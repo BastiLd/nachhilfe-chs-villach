@@ -4,6 +4,7 @@ Klickbarer Prototyp der schulinternen Nachhilfe-App. Alle Personen und Daten sin
 Grundlage ist der Bauplan „Schulinterne Nachhilfe-App (CHS Villach)“, Abschnitt „Design-System“.
 
 > `Design-Prototyp-Screens.pdf` zeigt alle 39 Screens am Computer und am Handy (Stand 29. November 2026).
+> `styleguide/` enthält den Styleguide (Corporate Design Manual) mit Logo, Farben, Schrift, Moodboard und Mockups sowie alle Logo-Dateien (SVG, PDF, PNG).
 > `Figuren-Vorher-Nachher.png` zeigt die Figuren vor und nach dem Neuzeichnen.
 > `Sicherung-vor-Umbau-2026-11-28.zip` enthält den Stand vor dem Umbau (`src`, `public`, README, `package.json`, `next.config.ts`), falls etwas von früher gebraucht wird.
 
