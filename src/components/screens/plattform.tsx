@@ -7,6 +7,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import {
   ArrowRight,
@@ -43,6 +44,7 @@ import { personId as idAusName } from "@/lib/beispiel"
 import { appConfig } from "@/lib/config"
 import { fachFarbKlasse } from "@/lib/data-design"
 import { datumZahlen, plusTage } from "@/lib/dates"
+import { lizenzStand, lizenzWechselText, zahlStand } from "@/lib/finanzen"
 import { SCHULE_ID, TESTPERSONEN, type FachFarbe, type LizenzStufe, type Schule } from "@/lib/modell"
 import { lizenzStufen, useDaten } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
@@ -79,10 +81,30 @@ function kuerzel(name: string) {
     .slice(0, 3)
 }
 
-function bezahltText(s: Schule) {
-  if (s.lizenz === "jaehrlich") return s.bezahltBis ? `bis ${datumZahlen(s.bezahltBis)}` : "noch offen"
-  if (s.lizenz === "einmalig") return "dauerhaft"
-  return "entfällt"
+/**
+ * Was bezahlt ist, aus den Rechnungen (dieselbe Quelle wie unter „Finanzen“): „bis 30.09.2027“, „dauerhaft“ oder
+ * die offene Rechnung. Eine einmalige Lizenz heißt erst nach der Zahlung „dauerhaft“.
+ */
+function BezahltText({ schule }: { schule: Schule }) {
+  const d = useDaten()
+  const stand = lizenzStand(d, schule)
+  const offen = stand.offen
+  const rechnung = offen ? (
+    <span className={zahlStand(offen, d.heute) === "ueberfaellig" ? "text-schlecht-text" : "text-achtung-text"}>
+      Rechnung <span className="whitespace-nowrap">{offen.nummer}</span> {zahlStand(offen, d.heute) === "ueberfaellig" ? "überfällig" : "offen"}
+    </span>
+  ) : null
+  if (schule.lizenz === "jaehrlich") {
+    if (!stand.bezahltBis) return rechnung ?? <>noch keine Rechnung</>
+    return (
+      <>
+        bis {datumZahlen(stand.bezahltBis)}
+        {rechnung ? <>, {rechnung}</> : null}
+      </>
+    )
+  }
+  if (schule.lizenz === "einmalig") return stand.bezahltEinmalig ? <>dauerhaft</> : (rechnung ?? <>noch keine Rechnung</>)
+  return <>entfällt</>
 }
 
 function SchulKachel({ schule, className }: { schule: Schule; className?: string }) {
@@ -112,17 +134,25 @@ function Unter14Badge() {
   )
 }
 
-/** Auswahl der Lizenz. An Schulen mit Kindern unter 14 sind die Stufen mit Werbung gesperrt. */
+/**
+ * Auswahl der Lizenz. An Schulen mit Kindern unter 14 sind die Stufen mit Werbung gesperrt.
+ * Werbefrei kostet: Der Hinweis sagt, welche Rechnung dabei entstanden ist oder storniert wurde, mit Weg zu den Finanzen.
+ */
 function LizenzWahl({ schule, id, className }: { schule: Schule; id?: string; className?: string }) {
+  const router = useRouter()
   return (
     <Select
       value={schule.lizenz}
       onValueChange={(wert) => {
         const stufe = wert as LizenzStufe
         if (stufe === schule.lizenz) return
-        lizenzSetzen(schule.id, stufe)
+        const ergebnis = lizenzSetzen(schule.id, stufe)
         const s = lizenzStufen[stufe]
-        toast.success(`${schule.name}: ${s.name}`, { description: `${s.mitWerbung ? s.werbung : "Keine Werbung"} · ${s.preis}` })
+        const rechnungen = lizenzWechselText(ergebnis)
+        toast.success(`${schule.name}: ${s.name}`, {
+          description: rechnungen ?? `${s.mitWerbung ? s.werbung : "Keine Werbung"} · ${s.preis}`,
+          ...(rechnungen ? { duration: 8000, action: { label: "Zu den Finanzen", onClick: () => router.push("/plattform/finanzen") } } : {}),
+        })
       }}
     >
       <SelectTrigger id={id} aria-label={id ? undefined : `Lizenz für ${schule.name}`} className={cn("w-full", className)}>
@@ -336,7 +366,9 @@ function SchulDetails({ schule, onWeg }: { schule: Schule; onWeg: () => void }) 
           </div>
           <div className="grid grid-cols-1 gap-1">
             <dt className="text-label text-muted-foreground uppercase">Bezahlt</dt>
-            <dd className="text-small font-bold">{bezahltText(schule)}</dd>
+            <dd className="text-small font-bold">
+              <BezahltText schule={schule} />
+            </dd>
           </div>
         </dl>
 
@@ -589,7 +621,9 @@ export function WerbungScreen() {
                   <td className="px-3 py-3 pt-5 text-small">
                     <WerbungText stufe={s.lizenz} />
                   </td>
-                  <td className="px-3 py-3 pt-5 text-small">{bezahltText(s)}</td>
+                  <td className="px-3 py-3 pt-5 text-small">
+                    <BezahltText schule={s} />
+                  </td>
                   <td className="max-w-56 py-3 pt-5 pl-3 text-small text-muted-foreground">{s.notiz || "keine Notiz"}</td>
                 </tr>
               ))}
@@ -620,7 +654,9 @@ export function WerbungScreen() {
                 </div>
                 <div className="grid grid-cols-1 gap-0.5">
                   <dt className="text-label text-muted-foreground uppercase">Bezahlt</dt>
-                  <dd className="font-bold">{bezahltText(s)}</dd>
+                  <dd className="font-bold">
+                    <BezahltText schule={s} />
+                  </dd>
                 </div>
               </dl>
               {s.notiz ? <p className="text-small text-muted-foreground">Notiz: {s.notiz}</p> : null}

@@ -1,14 +1,16 @@
 "use client"
 
-// Nutzer der Schule: suchen, einladen, Rollen und Status ändern. Jede Änderung landet im Protokoll.
+// Nutzer der Schule: suchen, einladen, Rollen und Status ändern, ein unpassendes Profilfoto entfernen.
+// Jede Änderung landet im Protokoll.
 
 import { Suspense, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Ban, GraduationCap, MailPlus, MessageCircle, MoreHorizontal, RotateCcw, Search, ShieldCheck, ShieldOff, UserCheck, UserPlus, UserSearch } from "lucide-react"
+import { Ban, EyeOff, GraduationCap, ImageOff, MailPlus, MessageCircle, MoreHorizontal, RotateCcw, Search, ShieldCheck, ShieldOff, UserCheck, UserPlus, UserSearch } from "lucide-react"
 import { toast } from "sonner"
 
 import { Aufklapp, ListenKopf, nameVon, RollenChips, useAdmin, useZiel, Zelle } from "@/components/admin/teile"
+import { FotoBild } from "@/components/avatar/foto-bild"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -18,8 +20,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { elternOkOffen, profilVon, vollerName } from "@/lib/abfragen"
-import { nutzerEinladen, nutzerRollen, nutzerStatus, profilSpeichern, tutorRolleEntziehen } from "@/lib/aktionen"
+import { nutzerEinladen, nutzerRollen, nutzerStatus, profilfotoEntfernenDurchVerwaltung, profilSpeichern, tutorRolleEntziehen } from "@/lib/aktionen"
 import { relativeZeit } from "@/lib/dates"
+import { anzeigeFoto } from "@/lib/fotos"
 import type { Daten, Person, Rolle, Termin } from "@/lib/modell"
 import { cn } from "@/lib/utils"
 import { passtZu } from "@/lib/suche"
@@ -27,7 +30,7 @@ import { passtZu } from "@/lib/suche"
 type RollenFilter = "alle" | "schueler" | "tutor" | "lehrperson" | "schuladmin"
 type StatusFilter = "alle" | Person["status"] | "eltern"
 
-type Aktion = "deaktivieren" | "aktivieren" | "tutor-weg" | "tutor-zurueck" | "admin-geben" | "admin-weg" | "lehrperson-geben" | "lehrperson-weg"
+type Aktion = "deaktivieren" | "aktivieren" | "tutor-weg" | "tutor-zurueck" | "admin-geben" | "admin-weg" | "lehrperson-geben" | "lehrperson-weg" | "foto-weg"
 
 const SEITE = 20
 
@@ -50,7 +53,8 @@ export function NutzerScreen() {
   const [q, setQ] = useState("")
   const [sichtbar, setSichtbar] = useState(SEITE)
   const [einladenOffen, setEinladen] = useState(false)
-  const frage = useZiel<{ aktion: Aktion; id: string }>()
+  // `foto`: beim Öffnen festgehalten (nur „foto-weg“), damit die Vorschau beim Ausblenden nicht auf die Figur springt
+  const frage = useZiel<{ aktion: Aktion; id: string; foto?: string | null }>()
 
   const zahl = (r: Rolle) => d.personen.filter((p) => p.rollen.includes(r)).length
   const liste = d.personen
@@ -117,6 +121,12 @@ export function NutzerScreen() {
     "admin-weg": { titel: `Admin-Rechte von ${zielName} entziehen?`, text: "Die Person kommt nicht mehr in die Verwaltung. Ihre Rolle als Lehrperson bleibt.", knopf: "Rechte entziehen", gefaehrlich: true },
     "lehrperson-geben": { titel: `${zielName} auch zur Lehrperson machen?`, text: "Die Person kann dann Förderkurse anlegen und betreuen.", knopf: "Zur Lehrperson machen" },
     "lehrperson-weg": { titel: `Lehrperson-Rolle von ${zielName} entziehen?`, text: "Die Person kann keine Förderkurse mehr anlegen. Ihre Admin-Rechte bleiben.", knopf: "Rolle entziehen", gefaehrlich: true },
+    "foto-weg": {
+      titel: `Profilfoto von ${zielName} entfernen?`,
+      text: `${frage.ziel?.foto ? "Das Foto wird gelöscht, und die Person erscheint wieder mit ihrer Figur. Sie" : "Das Foto wird gelöscht. Die Person"} bekommt Bescheid und kann jederzeit ein anderes Foto hochladen. Im Protokoll steht, wer es entfernt hat.`,
+      knopf: "Foto entfernen",
+      gefaehrlich: true,
+    },
   }
   const f = frage.ziel ? fragen[frage.ziel.aktion] : undefined
 
@@ -157,6 +167,10 @@ export function NutzerScreen() {
       case "lehrperson-weg":
         nutzerRollen(ziel.id, ohne("lehrperson"), ich)
         toast(`${zielName} ist keine Lehrperson mehr`)
+        break
+      case "foto-weg":
+        profilfotoEntfernenDurchVerwaltung(ziel.id, ich)
+        toast.success(`Profilfoto von ${zielName} entfernt`, { description: frage.ziel.foto ? "Die Person hat Bescheid bekommen und erscheint wieder mit ihrer Figur." : "Die Person hat Bescheid bekommen." })
         break
     }
   }
@@ -225,7 +239,7 @@ export function NutzerScreen() {
           <ListenKopf spalten={["Person", "Klasse", "Rollen", "Status", ""]} className={cn("@4xl:grid", SPALTEN)} />
           <ul className="divide-y divide-linie/70">
             {gezeigt.map((p) => (
-              <NutzerZeile key={p.id} d={d} p={p} ich={ich} onAktion={(aktion) => frage.oeffnen({ aktion, id: p.id })} />
+              <NutzerZeile key={p.id} d={d} p={p} ich={ich} onAktion={(aktion) => frage.oeffnen({ aktion, id: p.id, foto: aktion === "foto-weg" ? anzeigeFoto(d, p.id) : null })} />
             ))}
           </ul>
         </div>
@@ -300,7 +314,33 @@ export function NutzerScreen() {
         />
       </Suspense>
 
-      <Rueckfrage open={frage.offen} onOpenChange={frage.setOffen} titel={f?.titel ?? ""} text={f?.text} bestaetigen={f?.knopf ?? "Bestätigen"} gefaehrlich={f?.gefaehrlich} onBestaetigen={ausfuehren} />
+      <Rueckfrage open={frage.offen} onOpenChange={frage.setOffen} titel={f?.titel ?? ""} text={f?.text} bestaetigen={f?.knopf ?? "Bestätigen"} gefaehrlich={f?.gefaehrlich} onBestaetigen={ausfuehren}>
+        {frage.ziel?.aktion === "foto-weg" && ziel ? <FotoVorschau foto={frage.ziel.foto ?? null} vorname={ziel.vorname} /> : null}
+      </Rueckfrage>
+    </div>
+  )
+}
+
+/**
+ * Welches Foto gelöscht wird, damit die Verwaltung sicher die richtige Person erwischt. Ein Foto, das gerade niemand
+ * sieht (Fotos sind an der Schule aus, die Zustimmung der Eltern fehlt oder das Konto ist deaktiviert), zeigt die
+ * Verwaltung hier auch nicht an: Löschen geht trotzdem.
+ */
+function FotoVorschau({ foto, vorname }: { foto: string | null; vorname: string }) {
+  return (
+    <div className="flex items-center gap-3.5 rounded-tile bg-vertieft/70 p-3 ring-1 ring-linie/70">
+      {foto ? (
+        <span className="relative size-16 shrink-0 overflow-hidden rounded-[16px] bg-card shadow-[0_2px_0_rgb(27_31_59/0.1)] ring-1 ring-linie">
+          <FotoBild src={foto} onFehler={() => undefined} />
+        </span>
+      ) : (
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-[16px] bg-card text-muted-foreground ring-1 ring-linie" aria-hidden="true">
+          <EyeOff className="size-6" />
+        </span>
+      )}
+      <p className="text-small text-muted-foreground">
+        {foto ? `So erscheint ${vorname} gerade für alle an der Schule.` : "Dieses Foto ist gerade für niemanden sichtbar. Löschen kannst du es trotzdem."}
+      </p>
     </div>
   )
 }
@@ -454,6 +494,13 @@ function NutzerMenue({ d, p, ich, elternOffen, onAktion }: { d: Daten; p: Person
             ) : null}
 
             <DropdownMenuSeparator />
+            {/* Ein Foto ist ohne Freigabe sofort für alle an der Schule sichtbar: Ein unpassendes nimmt die Verwaltung hier weg */}
+            {p.foto ? (
+              <DropdownMenuItem className={eintrag} variant="destructive" onSelect={() => onAktion("foto-weg")}>
+                <ImageOff />
+                Profilfoto entfernen
+              </DropdownMenuItem>
+            ) : null}
             {p.status === "deaktiviert" ? (
               <DropdownMenuItem className={eintrag} onSelect={() => onAktion("aktivieren")}>
                 <RotateCcw />

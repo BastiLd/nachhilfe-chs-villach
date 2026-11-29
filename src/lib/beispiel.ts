@@ -4,6 +4,8 @@
 
 import { tutoren as tutorVorlagen } from "@/lib/data"
 import { istSchultag, plusTage, schulBasis, schultag, wochentagNr, type ISODatum, type Uhrzeit } from "@/lib/dates"
+import { BEISPIEL_SEIT, beispielBezahltBis, rechnungenBeispiel } from "@/lib/finanzen-daten"
+import { BEISPIEL_FOTOS } from "@/lib/fotos-beispiel"
 import {
   SCHULE_ID,
   type Benachrichtigung,
@@ -117,6 +119,11 @@ function lehrperson(titel: string, name: string, mehr: Partial<Person> = {}): Pe
 }
 
 function personen(): Person[] {
+  // Wer ein Beispielfoto hat, zeigt es standardmäßig (die Figur nur ohne Foto)
+  return personenOhneFoto().map((p) => (BEISPIEL_FOTOS[p.id] ? { ...p, foto: BEISPIEL_FOTOS[p.id] } : p))
+}
+
+function personenOhneFoto(): Person[] {
   return [
     schueler("Lena Moser", "4AK", { rollen: ["schueler", "tutor"] }),
     ...tutorVorlagen.map((t) => schueler(`${t.vorname} ${t.nachname}`, t.klasse, { rollen: ["schueler", "tutor"] })),
@@ -472,6 +479,8 @@ function benachrichtigungen(heute: ISODatum): Benachrichtigung[] {
 }
 
 function schulen(heute: ISODatum): Schule[] {
+  // Seit wann die Schulen dabei sind und bis wann bezahlt ist: dieselben Werte wie bei den Rechnungen (finanzen-daten.ts)
+  const seit = (id: string) => schultag(heute, BEISPIEL_SEIT[id])
   return [
     {
       id: SCHULE_ID,
@@ -479,12 +488,12 @@ function schulen(heute: ISODatum): Schule[] {
       ort: "Villach",
       farbe: "lila",
       unter14: false,
-      seit: schultag(heute, -58),
+      seit: seit(SCHULE_ID),
       lizenz: "werbung-wenig",
       notiz: "Pilotschule",
       zahlen: { nutzer: 0, tutoren: 0, sessionsMonat: 0 }, // wird aus den Beispieldaten berechnet
       admins: [
-        { id: "andrea-kofler", name: "Andrea Kofler", email: "a.kofler@chs.example", seit: schultag(heute, -58), status: "aktiv" },
+        { id: "andrea-kofler", name: "Andrea Kofler", email: "a.kofler@chs.example", seit: seit(SCHULE_ID), status: "aktiv" },
         { id: "markus-rainer", name: "Markus Rainer", email: "m.rainer@chs.example", seit: schultag(heute, -40), status: "aktiv" },
       ],
     },
@@ -494,12 +503,12 @@ function schulen(heute: ISODatum): Schule[] {
       ort: "Klagenfurt",
       farbe: "himmel",
       unter14: true,
-      seit: schultag(heute, -42),
+      seit: seit("bg-lindenweg"),
       lizenz: "jaehrlich",
-      bezahltBis: "2027-09-30",
+      bezahltBis: beispielBezahltBis(heute)["bg-lindenweg"],
       notiz: "",
       zahlen: { nutzer: 655, tutoren: 31, sessionsMonat: 140 },
-      admins: [{ id: "sa-strauss", name: "Michael Strauß", email: "m.strauss@lindenweg.example", seit: schultag(heute, -42), status: "aktiv" }],
+      admins: [{ id: "sa-strauss", name: "Michael Strauß", email: "m.strauss@lindenweg.example", seit: seit("bg-lindenweg"), status: "aktiv" }],
     },
     {
       id: "htl-drauufer",
@@ -507,11 +516,11 @@ function schulen(heute: ISODatum): Schule[] {
       ort: "Spittal",
       farbe: "pfirsich",
       unter14: false,
-      seit: schultag(heute, -38),
+      seit: seit("htl-drauufer"),
       lizenz: "werbung-normal",
       notiz: "",
       zahlen: { nutzer: 389, tutoren: 17, sessionsMonat: 54 },
-      admins: [{ id: "sa-ebner", name: "Karin Ebner", email: "k.ebner@drauufer.example", seit: schultag(heute, -38), status: "aktiv" }],
+      admins: [{ id: "sa-ebner", name: "Karin Ebner", email: "k.ebner@drauufer.example", seit: seit("htl-drauufer"), status: "aktiv" }],
     },
     {
       id: "ms-seebach",
@@ -519,7 +528,7 @@ function schulen(heute: ISODatum): Schule[] {
       ort: "Villach",
       farbe: "minze",
       unter14: true,
-      seit: schultag(heute, -14),
+      seit: seit("ms-seebach"),
       lizenz: "freigestellt",
       notiz: "Partnerschule der SV, ohne Kosten",
       zahlen: { nutzer: 204, tutoren: 9, sessionsMonat: 22 },
@@ -531,11 +540,11 @@ function schulen(heute: ISODatum): Schule[] {
       ort: "Wolfsberg",
       farbe: "rosa",
       unter14: false,
-      seit: schultag(heute, -12),
+      seit: seit("hlw-kreuzberg"),
       lizenz: "einmalig",
       notiz: "",
       zahlen: { nutzer: 298, tutoren: 12, sessionsMonat: 41 },
-      admins: [{ id: "sa-pirker", name: "Sabine Pirker", email: "s.pirker@kreuzberg.example", seit: schultag(heute, -12), status: "aktiv" }],
+      admins: [{ id: "sa-pirker", name: "Sabine Pirker", email: "s.pirker@kreuzberg.example", seit: seit("hlw-kreuzberg"), status: "aktiv" }],
     },
   ]
 }
@@ -582,7 +591,8 @@ export const einstellungenStandard: SchulEinstellungen = {
   module: { foerderkurse: true, online: true, zertifikat: true, chat: true },
   aussehen: { hauptfarbe: "#5B5BF7", akzentfarbe: "#FF7A45", radius: 12 },
   werbeKategorien: ["Schulbedarf", "Bücher", "Sport & Freizeit"],
-  datenschutz: { nachrichtenTage: 30, onlineStatusErlaubt: true, fotosErlaubt: false, kontakt: "datenschutz@chs.example" },
+  // Profilfotos sind Standard (freiwillig für jede Person); die Schule kann sie unter Datenschutz ausschalten
+  datenschutz: { nachrichtenTage: 30, onlineStatusErlaubt: true, fotosErlaubt: true, kontakt: "datenschutz@chs.example" },
 }
 
 /** Frühere Schuljahre: Es bleibt nur die Summe (einzelne Termine werden am Ende des Schuljahres gelöscht) */
@@ -614,6 +624,7 @@ export function beispielDaten(heute: ISODatum): Grunddaten {
     schulen: schulen(heute),
     datenAnfragen: datenAnfragen(heute),
     protokoll: protokoll(heute),
+    rechnungen: rechnungenBeispiel(heute),
   }
   cache.clear()
   cache.set(heute, daten)

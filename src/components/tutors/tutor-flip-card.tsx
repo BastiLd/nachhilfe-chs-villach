@@ -1,7 +1,7 @@
 "use client"
 
 // ===== KI START: Flip-Karte (ganze Datei) =====
-// Vorne: Avatar auf Pastell-Kachel, Name, Klasse, Fach-Tags, nächste freie Stunde.
+// Vorne: Profilfoto (sonst die Figur) auf Pastell-Fläche, Name, Klasse, Fach-Tags, nächste freie Stunde.
 // Hinten: Beschreibung, Sprachen, freie Zeiten, Ort.
 // „Termin buchen“ und Nachricht gibt es auf beiden Seiten.
 //
@@ -24,6 +24,7 @@ import { motion } from "motion/react"
 import { CalendarClock, CalendarPlus, Clock, Languages, MapPin, MessageCircle, RotateCcw, RotateCw, UserRoundCog } from "lucide-react"
 
 import { AvatarFigure } from "@/components/avatar/avatar-figure"
+import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { FachTags } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -51,15 +52,35 @@ type Props = {
   onBuchen?: (tutorId: string) => void
 }
 
-/** Große Figur der Vorderseite; eigener Baustein, damit sie beim Drehen und Darüberfahren nicht neu gezeichnet wird */
+/**
+ * Großes Bild der Vorderseite: das Profilfoto, sonst die winkende Figur. Eigener Baustein, damit es beim Drehen
+ * und Darüberfahren nicht neu gezeichnet wird.
+ */
 const KartenBild = memo(function KartenBild({ tutorId }: { tutorId: string }) {
   const avatar = useAvatar(tutorId)
+  const { foto, fehler } = useAnzeigeFoto(tutorId)
   return (
     <div className="absolute inset-0 flex items-end justify-center" style={{ background: hintergrundFarbe[avatar.hintergrund] }}>
-      <AvatarFigure config={avatar} crop="ganz" winken className="h-[96%] w-auto translate-y-[2%]" />
+      {foto ? <KartenFoto src={foto} onFehler={fehler} /> : <AvatarFigure config={avatar} crop="ganz" winken className="h-[96%] w-auto translate-y-[2%]" />}
     </div>
   )
 })
+
+// ===== KI START: Foto auf der Karte als Porträt =====
+// Über die ganze Kartenbreite wäre das Foto unscharf (gespeichert sind 256 × 256 Pixel). Darum steht es als Porträt
+// mit weißem Rand und leicht schräg auf der Pastell-Fläche der Person, mit weichem Licht dahinter: So bleibt es
+// scharf, wirkt gewollt, und Karten mit Foto und mit Figur passen nebeneinander.
+function KartenFoto({ src, onFehler }: { src: string; onFehler: () => void }) {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center pt-[7%]">
+      <span aria-hidden="true" className="absolute size-[72%] rounded-full bg-white/40 blur-2xl dark:bg-white/10" />
+      <span className="relative aspect-square h-[64%] -rotate-3 overflow-hidden rounded-[26px] bg-card shadow-[0_16px_30px_rgb(27_31_59/0.22),0_3px_0_rgb(27_31_59/0.14)] ring-[5px] ring-white dark:shadow-[0_16px_30px_rgb(0_0_0/0.45)] dark:ring-white/85">
+        <FotoBild src={src} onFehler={onFehler} />
+      </span>
+    </div>
+  )
+}
+// ===== KI ENDE: Foto auf der Karte als Porträt =====
 
 const KleinerAvatar = memo(PersonAvatar)
 

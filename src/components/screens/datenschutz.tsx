@@ -86,7 +86,7 @@ const fuenfPunkte = [
     icon: SlidersHorizontal,
     farbe: "bg-himmel text-[#1f5d99]",
     titel: "Du bestimmst, was andere sehen",
-    text: "Freiwilliges wie Tutor-Profil, Online-Status oder Lesebestätigung ist aus, bis du es einschaltest.",
+    text: "Freiwilliges wie Profilfoto, Tutor-Profil, Online-Status oder Lesebestätigung ist aus, bis du es einschaltest.",
   },
   {
     icon: EyeOff,
@@ -204,7 +204,12 @@ export function DatenschutzText() {
               "Damit dich andere finden und buchen können. Freiwillig: Du legst es selbst an und kannst es pausieren oder zurückgeben.",
               "Alle angemeldeten Personen deiner Schule.",
             ],
-            ["Avatar (gezeichnete Figur)", "Damit man dich wiedererkennt, ohne dass ein Foto nötig ist.", "Alle angemeldeten Personen deiner Schule."],
+            [
+              "Profilfoto (freiwillig)",
+              "Damit man dich leichter wiedererkennt. Lädst du eins hoch, erscheint es überall statt deiner Figur. Du kannst es jederzeit ändern oder entfernen.",
+              "Alle angemeldeten Personen deiner Schule, überall, wo dein Name steht.",
+            ],
+            ["Avatar (gezeichnete Figur)", "Damit man dich auch ohne Foto wiedererkennt. Sie erscheint, solange du kein Foto hast oder die Schule Fotos ausschaltet.", "Alle angemeldeten Personen deiner Schule."],
             [
               "Termine: Fach, Tag, Uhrzeit, Ort, Status, auf Wunsch ein Thema",
               "Buchen, erinnern, und die Stunden für das Zertifikat zählen.",
@@ -247,7 +252,8 @@ export function DatenschutzText() {
         <Heute>
           <p>
             Im Prototyp liegt nur das im Browser, was du selbst änderst: gewählte Ansicht, umgestaltete Avatare (samt der eigenen Kleidung, die sich die App vor einem Outfit merkt),
-            Privatsphäre-Einstellungen, neue Termine, Nachrichten und Anmeldungen, die Kenntnisnahme dieser Info und das Farbschema. Die genaue Liste steht unter <Link href="/cookies">Cookies und Speicher</Link>.
+            hochgeladene Profilfotos (verkleinert auf 256 × 256 Pixel), Privatsphäre-Einstellungen, neue Termine, Nachrichten und Anmeldungen, die Kenntnisnahme dieser Info und das
+            Farbschema. Die genaue Liste steht unter <Link href="/cookies">Cookies und Speicher</Link>.
           </p>
         </Heute>
         <Offen wer="Schul-IT und Datenschutzbeauftragte">
@@ -282,8 +288,9 @@ export function DatenschutzText() {
             <b>Tutor-Profil:</b> gibt es nur, wenn du dich als Tutorin oder Tutor bewirbst. Du kannst es pausieren oder die Rolle zurückgeben.
           </li>
           <li>
-            <b>Foto:</b> Im Prototyp gibt es nur gezeichnete Figuren. Ob echte Fotos möglich sind, legt die Schule fest (im Prototyp eingestellt: <SchulWert was="fotos" />
-            ).
+            <b>Profilfoto:</b> Lädst du eins hoch, zeigt die App überall dein Foto statt deiner Figur. Entfernst du es, ist sofort wieder die Figur da. Die Schule kann
+            Fotos für alle ausschalten (im Prototyp eingestellt: <SchulWert was="fotos" />
+            ) und ein unpassendes Foto entfernen; dann bekommst du Bescheid. Wer noch nicht 14 ist, kann ein Foto erst mit dem Okay der Eltern hochladen.
           </li>
           <li>
             <b>Online-Status:</b> der grüne Punkt neben deinem Namen. Zusätzlich muss die Schule ihn zulassen (im Prototyp eingestellt: <SchulWert was="onlineStatus" />
@@ -296,6 +303,23 @@ export function DatenschutzText() {
             <b>Gegebene Stunden auf der Tutor-Karte</b> und <b>E-Mail-Benachrichtigungen</b>.
           </li>
         </Punkte>
+        <Heute>
+          <p>
+            Ein Profilfoto lädst du unter „Profil &amp; Privatsphäre“ oder „Dein Look“ hoch. Der Prototyp schneidet es quadratisch zu, verkleinert es auf 256 × 256 Pixel und
+            speichert es nur in deinem Browser. Es geht an keinen Server: Zu sehen ist es nur auf diesem Gerät, dort aber auch in den anderen Ansichten (zum Beispiel als
+            Schuladmin). Als Schuladmin kannst du es unter „Nutzer“ entfernen, so wie die Verwaltung ein unpassendes Foto entfernt.
+          </p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Sollen Profilfotos an der Schule erlaubt sein? (Im Prototyp sind sie erlaubt, die Verwaltung kann sie unter „Einstellungen“ ausschalten.)</li>
+            <li>
+              Gibt die Verwaltung neue Fotos vorher frei? Im Prototyp ist ein Foto sofort sichtbar. Ein unpassendes Foto kann die Verwaltung unter „Nutzer“ nachträglich
+              entfernen: Die Person bekommt Bescheid, und das Protokoll hält fest, wer es war.
+            </li>
+            <li>Welche Regeln gelten für Fotos, zum Beispiel: nur das eigene Gesicht, keine anderen Personen darauf?</li>
+          </Punkte>
+        </Offen>
         <div>
           <Button asChild variant="outline">
             <Link href="/profil#privatsphaere">
@@ -314,7 +338,7 @@ export function DatenschutzText() {
           zeilen={[
             [
               "Schülerinnen und Schüler",
-              "Die Tutor-Profile der Schule, die eigenen Termine, Nachrichten und Kurse. Von anderen: den gekürzten Namen und die Klasse (wenn nicht ausgeblendet).",
+              "Die Tutor-Profile der Schule, die eigenen Termine, Nachrichten und Kurse. Von anderen: den gekürzten Namen, die Klasse (wenn nicht ausgeblendet) und das Profilfoto (wenn jemand eins hochgeladen hat, sonst die Figur).",
               "Termine und Nachrichten anderer. Wer bei wem Nachhilfe nimmt.",
             ],
             [
@@ -466,6 +490,7 @@ export function DatenschutzText() {
             ["Abgelehnte und abgesagte Anfragen", "30 Tage"],
             ["Klärungsfälle", "30 Tage nach der Entscheidung"],
             ["Abgelehnte Tutor-Bewerbungen", "30 Tage"],
+            ["Profilfoto", "Bis du es entfernst, die Verwaltung es als unpassend entfernt oder dein Konto gelöscht wird"],
             ["Dein Konto, wenn du die Schule verlässt", "Sofort gesperrt, nach 30 Tagen gelöscht"],
           ]}
         />
@@ -686,6 +711,10 @@ export function CookiesText() {
           <li>
             <b>Avatare:</b> Figuren, die du umgestaltet hast. Ziehst du ein fertiges Outfit an, merkt sich die App dazu die eigene Kleidung von davor, damit „Ohne Outfit“ sie
             zurückholen kann.
+          </li>
+          <li>
+            <b>Profilfotos:</b> Fotos, die du hochgeladen hast, zugeschnitten und verkleinert auf 256 × 256 Pixel (meist 15 bis 40 KB je Foto). Entfernst du ein Foto, ist es
+            auch hier weg.
           </li>
           <li>
             <b>Kenntnisnahme der Datenschutz-Info:</b> welche Fassung du wann bestätigt hast, und „14 oder älter: ja oder nein“.

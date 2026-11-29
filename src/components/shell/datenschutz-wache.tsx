@@ -30,21 +30,27 @@ export function DatenschutzWache() {
   const bereit = useBereit()
   // Der Dialog blendet beim Öffnen den Rest der Seite für Screenreader aus (aria-hidden). Geschieht das,
   // während React nachgeladene Teile der Seite noch übernimmt, meldet React einen Unterschied. Darum erst
-  // kurz nach dem Laden öffnen.
+  // öffnen, wenn der Seiteninhalt übernommen ist: Jedes Element, das React übernommen hat, trägt einen internen
+  // Schlüssel „__reactFiber$…“. Große Seiten (z. B. Finanzen) brauchen dafür länger als ein fester Puffer.
+  // Sicherheitsnetz: spätestens nach etwa 4 Sekunden öffnet der Dialog trotzdem.
   const [geladen, setGeladen] = useState(false)
   useEffect(() => {
-    const los = () => window.setTimeout(() => setGeladen(true), 120)
-    if (document.readyState === "complete") {
-      const t = los()
-      return () => window.clearTimeout(t)
-    }
     let t = 0
-    const beiLoad = () => {
-      t = los()
+    let versuche = 0
+    const uebernommen = () => {
+      const inhalt = document.getElementById("inhalt")
+      if (!inhalt) return true
+      return Array.from(inhalt.querySelectorAll("*")).every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")))
     }
-    window.addEventListener("load", beiLoad, { once: true })
+    const pruefe = () => {
+      versuche++
+      if (uebernommen() || versuche > 40) t = window.setTimeout(() => setGeladen(true), 120)
+      else t = window.setTimeout(pruefe, 100)
+    }
+    if (document.readyState === "complete") pruefe()
+    else window.addEventListener("load", pruefe, { once: true })
     return () => {
-      window.removeEventListener("load", beiLoad)
+      window.removeEventListener("load", pruefe)
       window.clearTimeout(t)
     }
   }, [])
@@ -75,11 +81,25 @@ const punkte = [
   { icon: EyeOff, titel: "Niemand schaut mit", text: "Keine Statistik, kein Tracking, keine Weitergabe an Werbung. Verwaltung und Lehrpersonen lesen keine Chats." },
 ]
 
+type Entwurf = { alter: "ja" | "nein" | null; gelesen: boolean }
+
+// Antworten, solange das Formular noch nicht abgeschickt ist: Wer in der Begrüßung von Schritt 4 kurz zurückblättert,
+// findet Altersfrage und Häkchen so vor, wie er sie verlassen hat. Liegt nur im Speicher dieses Tabs, nie im Browser.
+const entwuerfe = new Map<string, Entwurf>()
+
 /** Die drei Punkte, die Altersfrage und das Häkchen. Wird im Dialog und in der Begrüßung verwendet. */
 export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }: { personId: string; mitAlter: boolean; onFertig?: () => void; hell?: boolean }) {
   const id = useId()
-  const [alter, setAlter] = useState<"ja" | "nein" | null>(mitAlter ? null : "ja")
-  const [gelesen, setGelesen] = useState(false)
+  const [alter, setAlterRoh] = useState<Entwurf["alter"]>(() => (mitAlter ? (entwuerfe.get(personId)?.alter ?? null) : "ja"))
+  const [gelesen, setGelesenRoh] = useState(() => entwuerfe.get(personId)?.gelesen ?? false)
+  const setAlter = (wert: Entwurf["alter"]) => {
+    setAlterRoh(wert)
+    entwuerfe.set(personId, { alter: wert, gelesen })
+  }
+  const setGelesen = (wert: boolean) => {
+    setGelesenRoh(wert)
+    entwuerfe.set(personId, { alter, gelesen: wert })
+  }
   const bereit = gelesen && alter !== null
 
   return (
@@ -102,7 +122,7 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         <Link href="/datenschutz" className="font-bold text-marke underline underline-offset-2">
           Alles genau nachlesen
         </Link>{" "}
-        (Datenschutz-Info, Stand {DATENSCHUTZ_VERSION})
+        (Datenschutz-Info, <span className="whitespace-nowrap">Stand {DATENSCHUTZ_VERSION}</span>)
       </p>
 
       {mitAlter ? (
@@ -154,6 +174,7 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         disabled={!bereit}
         onClick={() => {
           kenntnisnahmeSetzen(personId, alter !== "nein")
+          entwuerfe.delete(personId)
           onFertig?.()
         }}
       >

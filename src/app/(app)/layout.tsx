@@ -20,9 +20,11 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider data-app-huelle="">
+      {/* Schrift wie auf den Hauptknöpfen: hell weiß, dunkel dunkel (Weiß auf der helleren Hauptfarbe im dunklen
+          Modus läge unter 4,5 : 1). Die Lesbarkeits-Prüfung der Schule prüft genau dieses Paar. */}
       <a
         href="#inhalt"
-        className="sr-only z-50 rounded-[10px] bg-marke px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-[10px] bg-marke px-4 py-2 font-bold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Zum Inhalt springen
       </a>

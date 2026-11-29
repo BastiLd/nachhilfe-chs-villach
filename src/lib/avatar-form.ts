@@ -506,6 +506,49 @@ export function teilKurve(a: Pt, c: Pt, b: Pt, t0: number, t1: number): [Pt, Pt,
  * Immer gleich viele Punkte, damit die Form weich wechseln kann.
  */
 export function glied(a: Pt, c: Pt, b: Pt, ra: number, rb: number, ende: "rund" | "flach" = "rund", anfang: "rund" | "flach" = "rund") {
+  const g = gliedPunkte(a, c, b, ra, rb)
+  return smoothClosed([...g.links, ...g.kappe(1, rb, 1, ende === "flach"), ...g.rechts.reverse(), ...g.kappe(0, ra, -1, anfang === "flach")])
+}
+
+/**
+ * Kurzes Stück mit geraden Enden (Bündchen): gerade Seiten, Enden leicht gewölbt wie das flache Ende von `glied`
+ * (so deckt es ein Ärmelende ganz ab), runde Ecken mit Radius `rund`. Als Linien und Bögen statt einer weichen Kurve
+ * durch Punkte: Bei einem kurzen, breiten Stück würde die Kurve an den Ecken wellig. Immer derselbe Aufbau
+ * (M L Q Q Q L Q Q Q Z), damit es weich wechseln kann.
+ */
+export function band(a: Pt, c: Pt, b: Pt, ra: number, rb: number, rund = 0.9) {
+  const q0 = quad(a, c, b, 0)
+  const q1 = quad(a, c, b, 1)
+  // Die Enden liegen wie das flache Ende von `glied` ein Stück über der Mittellinie hinaus und sind kaum gewölbt
+  const m0: Pt = [q0.x - q0.tx * 0.12 * ra, q0.y - q0.ty * 0.12 * ra]
+  const m1: Pt = [q1.x + q1.tx * 0.17 * rb, q1.y + q1.ty * 0.17 * rb]
+  const kante = (m: Pt, q: ReturnType<typeof quad>, r: number, s: 1 | -1): Pt => [m[0] - q.ty * r * s, m[1] + q.tx * r * s]
+  const [A0, B0, B1, A1] = [kante(m0, q0, ra, 1), kante(m1, q1, rb, 1), kante(m1, q1, rb, -1), kante(m0, q0, ra, -1)]
+  const wE: Pt = [m1[0] + q1.tx * 0.12 * rb, m1[1] + q1.ty * 0.12 * rb]
+  const wA: Pt = [m0[0] - q0.tx * 0.1 * ra, m0[1] - q0.ty * 0.1 * ra]
+  // Punkt im Abstand l von p in Richtung q (die Ecken laufen ohne Knick in Seite und Ende über)
+  const hin = (p: Pt, q: Pt, l: number): Pt => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+    return [p[0] + ((q[0] - p[0]) * l) / d, p[1] + ((q[1] - p[1]) * l) / d]
+  }
+  const P = (p: Pt) => `${f(p[0])} ${f(p[1])}`
+  const s0 = hin(A0, B0, rund)
+  return [
+    `M${P(s0)}`,
+    `L${P(hin(B0, A0, rund))}`,
+    `Q${P(B0)} ${P(hin(B0, wE, rund))}`,
+    `Q${P(wE)} ${P(hin(B1, wE, rund))}`,
+    `Q${P(B1)} ${P(hin(B1, A1, rund))}`,
+    `L${P(hin(A1, B1, rund))}`,
+    `Q${P(A1)} ${P(hin(A1, wA, rund))}`,
+    `Q${P(wA)} ${P(hin(A0, wA, rund))}`,
+    `Q${P(A0)} ${P(s0)}`,
+    "Z",
+  ].join(" ")
+}
+
+/** Kanten eines Glieds (links und rechts der Mittellinie, je 7 Punkte) und seine Enden */
+function gliedPunkte(a: Pt, c: Pt, b: Pt, ra: number, rb: number) {
   const N = 6
   const links: Pt[] = []
   const rechts: Pt[] = []
@@ -526,7 +569,7 @@ export function glied(a: Pt, c: Pt, b: Pt, ra: number, rb: number, ende: "rund" 
       return [q.x - q.ty * quer * r + q.tx * laengs * r, q.y + q.tx * quer * r + q.ty * laengs * r] as Pt
     })
   }
-  return smoothClosed([...links, ...kappe(1, rb, 1, ende === "flach"), ...rechts.reverse(), ...kappe(0, ra, -1, anfang === "flach")])
+  return { links, rechts, kappe }
 }
 
 /** Leicht gebogene Linie quer über ein Glied an der Stelle t (Saum, Naht) */
@@ -537,14 +580,22 @@ export function querLinie(a: Pt, c: Pt, b: Pt, t: number, r: number) {
   return `M${f(l[0])} ${f(l[1])} Q${f(q.x + q.tx * r * 0.22)} ${f(q.y + q.ty * r * 0.22)} ${f(re[0])} ${f(re[1])}`
 }
 
-/** Hängender Arm: Schulter, Stützpunkt, Handgelenk und Handmitte */
-export function armPunkte(Bk: Koerper, seite: -1 | 1) {
+/**
+ * Hängender Arm: Schulter, Stützpunkt und Handgelenk.
+ * `schwung` −1 … 1 beim Gehen: Die Figur schaut nach vorne, also schwingt der Arm zum Betrachter hin (1) oder weg (−1).
+ * Von vorne gesehen wird der Arm dabei kürzer (die Hand steigt), vorne wandert die Hand zur Körpermitte und wird
+ * etwas größer (näher), hinten wandert sie nach außen und wird kleiner.
+ */
+export function armPunkte(Bk: Koerper, seite: -1 | 1, schwung = 0) {
   const x = (d: number) => 60 + seite * d
+  const vor = Math.max(0, schwung)
+  const zurueck = Math.max(0, -schwung)
   return {
     schulter: [x(Bk.s - 2), 86.8] as Pt,
-    mitte: [x(Bk.s + 5.4), 96.5] as Pt,
-    gelenk: [x(Bk.s + 6.3), 108.6] as Pt,
-    hand: [x(Bk.s + 6.9), 113.4] as Pt,
+    mitte: [x(Bk.s + 5.4 - 1.5 * vor + 0.7 * zurueck), 96.5 - 1.9 * vor * vor - 0.8 * zurueck * zurueck] as Pt,
+    gelenk: [x(Bk.s + 6.3 - 3.6 * vor + 1.9 * zurueck), 108.6 - 5.4 * vor * vor - 2.4 * zurueck * zurueck] as Pt,
+    /** Größe von Arm und Hand (Tiefe) */
+    mass: 1 + 0.08 * schwung,
   }
 }
 
@@ -557,8 +608,591 @@ export function winkPunkte(Bk: Koerper) {
     ellbogen: [x(Bk.s + 10.4), 93.2] as Pt,
     unterMitte: [x(Bk.s + 16.4), 88] as Pt,
     gelenk: [x(Bk.s + 18), 78] as Pt,
-    hand: [x(Bk.s + 18.8), 71.4] as Pt,
   }
+}
+
+// ===== KI START: Hand heben zum Winken =====
+const minus = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]]
+const richtungGrad = (v: Pt) => (Math.atan2(v[1], v[0]) * 180) / Math.PI
+const kurzerWinkel = (w: number) => ((((w + 180) % 360) + 360) % 360) - 180
+function drehePunkt(p: Pt, um: Pt, grad: number): Pt {
+  const w = (grad * Math.PI) / 180
+  const [dx, dy] = minus(p, um)
+  return [um[0] + dx * Math.cos(w) - dy * Math.sin(w), um[1] + dx * Math.sin(w) + dy * Math.cos(w)]
+}
+const sanft = (v: number) => {
+  const x = Math.min(Math.max(v, 0), 1)
+  return x * x * (3 - 2 * x)
+}
+/** 2×2-Matrix [a c; b d] und Verschiebung so, dass `um` fest bleibt, als SVG-transform */
+function matrixUm([a, b, c, d]: [number, number, number, number], um: Pt) {
+  const e = um[0] - (a * um[0] + c * um[1])
+  const g = um[1] - (b * um[0] + d * um[1])
+  return `matrix(${f4(a)} ${f4(b)} ${f4(c)} ${f4(d)} ${f(e)} ${f(g)})`
+}
+/** Streckung um `laengs` in Richtung u (Einheitsvektor) und um `quer` quer dazu, als [a b c d] */
+function streckung(u: Pt, laengs: number, quer = 1): [number, number, number, number] {
+  const q = laengs - quer
+  return [quer + q * u[0] * u[0], q * u[0] * u[1], q * u[0] * u[1], quer + q * u[1] * u[1]]
+}
+/** Produkt zweier 2×2-Matrizen [a b c d] (erst n, dann m) */
+function mal([a, b, c, d]: [number, number, number, number], [e, g, h, k]: [number, number, number, number]): [number, number, number, number] {
+  return [a * e + c * g, b * e + d * g, a * h + c * k, b * h + d * k]
+}
+const drehung = (grad: number): [number, number, number, number] => {
+  const w = (grad * Math.PI) / 180
+  return [Math.cos(w), Math.sin(w), -Math.sin(w), Math.cos(w)]
+}
+
+/**
+ * Wie der Winkarm gedreht und verkürzt werden muss, damit er genau wie der hängende Arm liegt:
+ * Oberarm entlang des hängenden Oberarms, Hand an derselben Stelle. Der Unterarm des Winkarms ist länger als der
+ * hängende; er zeigt darum am Anfang schräg zum Betrachter und wird verkürzt gezeichnet.
+ */
+function winkStart(Bk: Koerper) {
+  const W = winkPunkte(Bk)
+  const R = armPunkte(Bk, 1)
+  const knick = teilKurve(R.schulter, R.mitte, R.gelenk, 0, 0.5)[2]
+  const schulter = kurzerWinkel(richtungGrad(minus(knick, W.schulter)) - richtungGrad(minus(W.ellbogen, W.schulter)))
+  const ellbogen = drehePunkt(W.ellbogen, W.schulter, schulter)
+  const unterarm = minus(W.gelenk, W.ellbogen)
+  const ziel = minus(R.gelenk, ellbogen)
+  return {
+    schulter,
+    ellbogen: kurzerWinkel(richtungGrad(ziel) - (richtungGrad(unterarm) + schulter)),
+    laenge: Math.hypot(ziel[0], ziel[1]) / Math.hypot(unterarm[0], unterarm[1]),
+  }
+}
+
+/** Gerade zwischen Stützstellen (xs fallend) */
+function stuetz(x: number, xs: number[], ys: number[]) {
+  if (x >= xs[0]) return ys[0]
+  for (let i = 1; i < xs.length; i++) {
+    if (x >= xs[i]) return ys[i - 1] + ((ys[i] - ys[i - 1]) * (xs[i - 1] - x)) / (xs[i - 1] - xs[i])
+  }
+  return ys[ys.length - 1]
+}
+
+/**
+ * Hand heben zum Winken (nach dem Hereinlaufen). h = 0: Der Arm hängt wie in Ruhe, die Faust an derselben Stelle;
+ * h = 1: Winkhaltung (über 1, wenn die Feder nachschwingt). Der Oberarm hebt sich zügig, der Unterarm klappt etwas
+ * später hoch und zeigt dabei zum Betrachter: Er ist am kürzesten, wenn er im Bild waagrecht liegt (echtes 3D statt
+ * eines ausgestreckten Arms); das Handgelenk knickt dabei schon nach oben. Gleich am Anfang öffnet sich die Faust:
+ * Die offene Hand blendet über der Faust ein, danach verschwindet die Faust.
+ * Der Winkarm ist anders gebaut als der hängende (Ellbogen, Unterarm). Damit beim Wechsel nichts springt, liegt am
+ * Anfang der hängende Arm genau wie vorher obenauf und blendet aus, während der Winkarm darunter einblendet.
+ * Ergebnis: SVG-transforms für die Gruppe um die Schulter, den Unterarm (dreht um den Ellbogen, verkürzt) und die
+ * Hand (hebt die Verkürzung wieder auf, die Hand bleibt gleich groß), dazu die Deckkraft von Winkarm, hängendem Arm,
+ * Faust und offener Hand.
+ */
+export function winkHub(Bk: Koerper, h: number) {
+  if (h >= 1 && h < 1.0005) return { schulter: undefined, unterarm: undefined, hand: undefined, arm: 1, haengend: 0, faust: 0, offen: 1 }
+  const P = winkPunkte(Bk)
+  const s = winkStart(Bk)
+  const k = Math.min(Math.max(h, 0), 1)
+  const hSchulter = h >= 1 ? h : 1 - Math.pow(1 - k, 1.5)
+  const hEllbogen = h >= 1 ? h : Math.pow(k, 1.1)
+  const l = Math.hypot(...minus(P.gelenk, P.ellbogen))
+  const u: Pt = [(P.gelenk[0] - P.ellbogen[0]) / l, (P.gelenk[1] - P.ellbogen[1]) / l]
+  // Richtung des Unterarms im Bild (Grad): hängend ≈ 80, waagrecht 0, Winkhaltung ≈ −63
+  const oben = richtungGrad(u)
+  const winkel = oben + s.schulter * (1 - hSchulter) + s.ellbogen * (1 - hEllbogen)
+  const unten = oben + s.schulter + s.ellbogen
+  const laenge = stuetz(winkel, [unten, 35, 0, -30, oben + 12, oben], [s.laenge, 0.47, 0.42, 0.6, 0.92, 1])
+  // Am Anfang schlanker (wie der hängende Unterarm), das Handgelenk knickt nach oben, solange der Unterarm flach liegt
+  const quer = stuetz(winkel, [unten, 35, 0], [0.84, 0.93, 1])
+  const knick = stuetz(winkel, [unten, 40, 0, -35, oben], [0, -20, -34, -14, 0])
+  const S = streckung(u, laenge, quer)
+  return {
+    schulter: `rotate(${f(s.schulter * (1 - hSchulter))} ${f(P.schulter[0])} ${f(P.schulter[1])})`,
+    unterarm: matrixUm(mal(drehung(s.ellbogen * (1 - hEllbogen)), S), P.ellbogen),
+    hand: laenge < 0.9995 || quer < 0.9995 || knick ? matrixUm(mal(streckung(u, 1 / laenge, 1 / quer), drehung(knick)), P.gelenk) : undefined,
+    arm: sanft(k / 0.08),
+    haengend: 1 - sanft((k - 0.03) / 0.17),
+    faust: 1 - sanft((k - 0.15) / 0.17),
+    offen: sanft(k / 0.18),
+  }
+}
+// ===== KI ENDE: Hand heben zum Winken =====
+
+// ---------------------------------------------------------------------------
+// Hände
+// Eigene Koordinaten jeder Hand: Handgelenk bei (0, 0), +y zu den Fingerspitzen, +x zur Außenseite
+// (Handrücken bzw. kleiner Finger), der Daumen liegt bei −x. Immer gleich viele Punkte, damit die Hand
+// beim Wechsel des Körperbaus und beim Gehen mit dem Arm mitwandert.
+// ---------------------------------------------------------------------------
+
+/** Lage einer Hand im Bild: Handgelenk, Richtung des Unterarms (u), Außenseite (n), Größe */
+export type HandLage = { gelenk: Pt; u: Pt; n: Pt; mass: number }
+
+/** Hand am Ende eines Unterarms von `von` nach `gelenk`; `aussen` = Bildseite des Handrückens (−1 links, 1 rechts) */
+export function handLage(von: Pt, gelenk: Pt, aussen: -1 | 1, mass = 1): HandLage {
+  const l = Math.hypot(gelenk[0] - von[0], gelenk[1] - von[1]) || 1
+  const u: Pt = [(gelenk[0] - von[0]) / l, (gelenk[1] - von[1]) / l]
+  const n: Pt = u[1] * aussen >= 0 ? [u[1], -u[0]] : [-u[1], u[0]]
+  return { gelenk, u, n, mass }
+}
+
+/** Punkt aus Hand-Koordinaten ins Bild */
+export function inHand(L: HandLage, [x, y]: Pt): Pt {
+  return [r2(L.gelenk[0] + (x * L.n[0] + y * L.u[0]) * L.mass), r2(L.gelenk[1] + (x * L.n[1] + y * L.u[1]) * L.mass)]
+}
+
+/** Fläche mit Vorzeichen in SVG-Koordinaten; negativ = dieselbe Drehrichtung wie `glied` */
+function flaeche(pts: Pt[]) {
+  let s = 0
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i]
+    const [x2, y2] = pts[(i + 1) % pts.length]
+    s += x1 * y2 - x2 * y1
+  }
+  return s / 2
+}
+
+/** Weiche Form in der Lage der Hand, immer in derselben Drehrichtung wie die Glieder (überlappt sauber mit dem Arm) */
+function handUmriss(L: HandLage, lokal: Pt[]) {
+  const pts = lokal.map((p) => inHand(L, p))
+  return smoothClosed(flaeche(pts) > 0 ? pts.reverse() : pts)
+}
+
+/** Weiche Linie durch drei Punkte (Falte), in der Lage der Hand */
+function handLinie(L: HandLage, a: Pt, c: Pt, b: Pt) {
+  const [p, q, r] = [inHand(L, a), inHand(L, c), inHand(L, b)]
+  return `M${f(p[0])} ${f(p[1])} Q${f(q[0])} ${f(q[1])} ${f(r[0])} ${f(r[1])}`
+}
+
+/**
+ * Ruhende Hand von vorne: Fäustling im Knete-Stil. Schmales Handgelenk, dann klar breiter als der Unterarm (so liest
+ * sie sich auch klein als Hand), unten rund eingerollte Finger. Der Daumen liegt innen als eigener runder Lappen,
+ * seine Spitze reicht bis knapp unter eine weiche Kerbe zu den Fingern. Oben (y < 0) steckt die Hand im Ärmel
+ * oder im Unterarm.
+ */
+const FAUST: Pt[] = [
+  // Handrücken (außen): aus dem schmalen Handgelenk breit bis zu den Knöcheln
+  [3.55, -2.4],
+  [3.7, 0.4],
+  [4.6, 3.0],
+  [5.25, 6.0],
+  // eingerollte Finger unten, breit und rund
+  [5.05, 8.9],
+  [4.0, 11.0],
+  [2.0, 12.15],
+  [-0.2, 12.1],
+  [-1.95, 11.3],
+  [-2.95, 10.25],
+  // weiche, runde Kerbe, wo die Daumenspitze an den Fingern liegt (drei Punkte: keine Ecke)
+  [-3.3, 9.55],
+  [-3.72, 9.08],
+  [-4.2, 9.38],
+  // Daumen: runder Lappen nach innen, die runde Spitze zeigt nach unten
+  [-4.85, 9.85],
+  [-5.55, 9.05],
+  [-5.95, 7.2],
+  [-5.7, 4.9],
+  [-4.85, 2.6],
+  [-3.8, 0.4],
+  [-3.35, -2.4],
+  [0.15, -3.1],
+]
+
+/** Handgelenk am nackten Unterarm: so breit wie dessen Ende (`HANDGELENK`), damit die Kanten ohne Stufe in die Hand laufen */
+export const HANDGELENK = 3.8
+
+const FAUST_NACKT: Pt[] = FAUST.map((p, i, alle) => {
+  const n = alle.length
+  const breit: Record<number, Pt> = {
+    0: [3.6, -2.6],
+    1: [HANDGELENK, 0.3],
+    [n - 3]: [-HANDGELENK - 0.05, 0.3],
+    [n - 2]: [-3.6, -2.6],
+    [n - 1]: [0.1, -3.2],
+  }
+  return breit[i] ?? p
+})
+
+/** Ruhende Hand: Umriss und eine kurze, weiche Falte, die von der Kerbe ein Stück am Daumen hochläuft */
+export function faust(L: HandLage, nackt = false) {
+  return {
+    hand: handUmriss(L, nackt ? FAUST_NACKT : FAUST),
+    daumen: handLinie(L, [-3.72, 8.8], [-3.45, 7.65], [-3.75, 6.4]),
+  }
+}
+
+type Finger = { b: Pt; winkel: number; laenge: number; r: number; rSpitze?: number }
+
+// Offene Hand, Handfläche zum Betrachter: vom kleinen Finger (außen) zum Zeigefinger, freundlich gespreizt
+const FINGER: Finger[] = [
+  { b: [3.8, 7.05], winkel: 21, laenge: 3.5, r: 1.14 },
+  { b: [1.4, 7.9], winkel: 7.5, laenge: 4.6, r: 1.28 },
+  { b: [-1.15, 8.15], winkel: -6, laenge: 5.0, r: 1.32 },
+  { b: [-3.7, 7.6], winkel: -19.5, laenge: 4.3, r: 1.26 },
+]
+const DAUMEN: Finger = { b: [-3.15, 2.2], winkel: -62, laenge: 4.5, r: 1.78, rSpitze: 1.62 }
+
+const achse = (w: number): Pt => [Math.sin((w * Math.PI) / 180), Math.cos((w * Math.PI) / 180)]
+const seiteVon = (w: number): Pt => [Math.cos((w * Math.PI) / 180), -Math.sin((w * Math.PI) / 180)]
+const plus = (a: Pt, b: Pt, k = 1): Pt => [a[0] + b[0] * k, a[1] + b[1] * k]
+
+/** Kante eines Fingers (+1 = Außenseite, −1 = Innenseite) als Punkt und Richtung */
+function kante(F: Finger, s: 1 | -1): [Pt, Pt] {
+  return [plus(F.b, seiteVon(F.winkel), s * F.r), achse(F.winkel)]
+}
+
+/** Schnittpunkt zweier Geraden (Punkt + Richtung); bei fast parallelen Kanten die Mitte der Startpunkte */
+function schnitt([p, u]: [Pt, Pt], [q, v]: [Pt, Pt]): Pt {
+  const det = u[0] * -v[1] - u[1] * -v[0]
+  if (Math.abs(det) < 1e-3) return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+  const t = ((q[0] - p[0]) * -v[1] - (q[1] - p[1]) * -v[0]) / det
+  return plus(p, u, t)
+}
+
+/** Fingerkuppe als Halbkreis (5 Punkte) von der Außen- zur Innenkante */
+function kuppe(F: Finger): Pt[] {
+  const u = achse(F.winkel)
+  const n = seiteVon(F.winkel)
+  const r = F.rSpitze ?? F.r
+  const t = plus(F.b, u, F.laenge)
+  return [0, 45, 90, 135, 180].map((g) => {
+    const w = (g * Math.PI) / 180
+    return [t[0] + r * (Math.cos(w) * n[0] + Math.sin(w) * u[0]), t[1] + r * (Math.cos(w) * n[1] + Math.sin(w) * u[1])] as Pt
+  })
+}
+
+/**
+ * Tal zwischen zwei Fingerkanten a und b (Punkt + Richtung zur Kuppe hin): ein kleiner Kreisbogen (Radius r), der beide
+ * Kanten berührt, statt einer Spitze an ihrem Schnittpunkt. Fünf Punkte: je ein Punkt weiter oben auf der Kante
+ * (`vorA`, `vorB`, damit die Kurve ruhig in den Bogen läuft; die Abstände zwischen den Punkten dürfen nicht zu
+ * ungleich sein, sonst schießt die Kurve über), die beiden Berührpunkte und dazwischen der tiefste Punkt.
+ */
+function tal(a: [Pt, Pt], b: [Pt, Pt], r: number, vorA: number, vorB = vorA): Pt[] {
+  const s = schnitt(a, b)
+  const m: Pt = [a[1][0] + b[1][0], a[1][1] + b[1][1]]
+  const lm = Math.hypot(m[0], m[1]) || 1
+  const w: Pt = [m[0] / lm, m[1] / lm]
+  const halb = Math.max(Math.acos(Math.min(1, a[1][0] * b[1][0] + a[1][1] * b[1][1])) / 2, 0.02)
+  const mitte = plus(s, w, r / Math.sin(halb))
+  const beruehrt = r / Math.tan(halb)
+  return [plus(s, a[1], beruehrt + vorA), plus(s, a[1], beruehrt), plus(mitte, w, -r), plus(s, b[1], beruehrt), plus(s, b[1], beruehrt + vorB)]
+}
+
+/** Offene Hand als EIN Umriss: runde Täler zwischen den Fingern und zum Daumen (keine Spitzen) */
+const OFFENE_HAND: Pt[] = (() => {
+  const pts: Pt[] = [
+    [3.85, -2.2],
+    [4.45, 1.6],
+    [5.0, 4.9],
+  ]
+  FINGER.forEach((F, i) => {
+    const u = achse(F.winkel)
+    const n = seiteVon(F.winkel)
+    if (i === 0) pts.push(plus(plus(F.b, n, F.r), u, F.laenge * 0.45))
+    pts.push(...kuppe(F))
+    if (i < FINGER.length - 1) pts.push(...tal(kante(F, -1), kante(FINGER[i + 1], 1), 0.24, 0.8))
+    else pts.push(plus(plus(F.b, n, -F.r), u, F.laenge * 0.45))
+  })
+  // Tal zwischen Zeigefinger und Daumen (runder Bogen; zum kurzen Daumen hin nur ein kurzer Anlauf), dann Daumen und Handballen
+  pts.push(...tal(kante(FINGER[FINGER.length - 1], -1), kante(DAUMEN, 1), 0.55, 1.1, 0.5))
+  pts.push(...kuppe(DAUMEN))
+  pts.push(plus(plus(DAUMEN.b, seiteVon(DAUMEN.winkel), -DAUMEN.r), achse(DAUMEN.winkel), DAUMEN.laenge * 0.45))
+  pts.push([-4.3, 0.4], [-3.85, -2.2], [0, -2.9])
+  return pts.map(([x, y]) => [r2(x), r2(y)] as Pt)
+})()
+
+/** Wie bei der ruhenden Hand: am nackten Unterarm ein breiteres Handgelenk */
+const OFFENE_HAND_NACKT: Pt[] = OFFENE_HAND.map((p, i, alle) => {
+  const n = alle.length
+  const breit: Record<number, Pt> = { 0: [3.6, -2.4], 1: [4.4, 1.0], [n - 3]: [-4.35, 0.6], [n - 2]: [-3.6, -2.4], [n - 1]: [0, -3.0] }
+  return breit[i] ?? p
+})
+
+/**
+ * Winkende Hand: nur der Umriss. (Eine Linie am Daumenballen wirkte in groß wie eine Narbe; die Form allein liest
+ * sich schon klar als offene Hand.)
+ */
+export function offeneHand(L: HandLage, nackt = false) {
+  return { hand: handUmriss(L, nackt ? OFFENE_HAND_NACKT : OFFENE_HAND) }
+}
+
+/**
+ * Nackter Unterarm und Hand als EIN Umriss: Die Kanten des Unterarms laufen ohne Knick in die Hand über.
+ * (Zwei übereinandergelegte Formen hätten am Handgelenk eine kleine Kerbe.) Der Teil der Hand im Unterarm fällt weg.
+ */
+function armUndHand(a: Pt, c: Pt, b: Pt, ra: number, rb: number, L: HandLage, lokal: Pt[]) {
+  const g = gliedPunkte(a, c, b, ra, rb)
+  const hand = lokal.filter(([, y]) => y >= 0).map((p) => inHand(L, p))
+  // Die Hand beginnt auf der Seite, auf der die linke Kante des Unterarms endet
+  const ende = g.links[g.links.length - 1]
+  const abstand = (p: Pt) => Math.hypot(p[0] - ende[0], p[1] - ende[1])
+  if (abstand(hand[hand.length - 1]) < abstand(hand[0])) hand.reverse()
+  // Die Kantenpunkte genau am Handgelenk entfallen: Sie lägen zu nah am ersten Punkt der Hand,
+  // und die Kurve bekäme dort einen kleinen Knick. So läuft die Kante gleichmäßig in die Hand.
+  const links = g.links.slice(0, -1)
+  const rechts = g.rechts.slice(0, -1).reverse()
+  return smoothClosed([...links, ...hand, ...rechts, ...g.kappe(0, ra, -1, false)])
+}
+
+/** Hängender nackter Arm mit ruhender Hand */
+export function armMitFaust(a: Pt, c: Pt, b: Pt, ra: number, rb: number, L: HandLage) {
+  return armUndHand(a, c, b, ra, rb, L, FAUST_NACKT)
+}
+
+/** Nackter Unterarm mit winkender Hand */
+export function armMitOffenerHand(a: Pt, c: Pt, b: Pt, ra: number, rb: number, L: HandLage) {
+  return armUndHand(a, c, b, ra, rb, L, OFFENE_HAND_NACKT)
+}
+
+// ---------------------------------------------------------------------------
+// Gehen
+// Die Figur schaut nach vorne. Ein Schritt ist darum vor allem ein Heben: Knie und Fuß kommen zum
+// Betrachter (der Fuß steigt, das Bein wird kürzer und etwas breiter), der Standfuß bleibt am Boden.
+// Dazu Gewicht über das Standbein, Wippen (am tiefsten beim Aufsetzen), Arme gegengleich, Kopf und Haar
+// schwingen leicht nach. Alles ist eine reine Rechnung aus dem Takt, damit man jede Haltung auch still
+// zeichnen kann (Prüfbilder) und der Browser sie ohne React in jedem Bild setzt.
+//
+// Gehen mit Weg (`Laufplan`, z. B. beim Hereinlaufen): Die Figur macht Seitschritte. Der Fuß in
+// Laufrichtung tritt zuerst, der andere setzt nach; so kreuzen sich die Beine nie. Ein Fuß am Boden
+// bleibt GENAU an seiner Stelle, während der Körper weiterzieht: Seine Lage in der Figur gleicht den Weg
+// aus, den der Körper seit dem Aufsetzen gemacht hat (kein Rutschen). Der erste und der letzte Schritt
+// sind halb so lang (anlaufen und abbremsen), danach stehen beide Füße wieder in der Ruhelage.
+// ---------------------------------------------------------------------------
+
+/** Stärken bei voller Kraft (Einheiten der Zeichenfläche bzw. Grad) */
+export const GANG = {
+  /** Sekunden für einen Doppelschritt, wenn die Figur auf der Stelle geht */
+  takt: 0.66,
+  hub: 7.2,
+  wippen: 1.8,
+  schwanken: 1.25,
+  neigen: 2.3,
+  lehnen: 1.6,
+  blick: 2.4,
+  schub: 1.8,
+  /** Anteil je Schritt, in dem beide Füße am Boden sind */
+  doppel: 0.05,
+}
+
+export type BeinPhase = {
+  /** Fuß über dem Boden */
+  hub: number
+  /** Fußspitze in Grad (+ = nach unten) */
+  spitze: number
+  /** Fuß seitlich zur Ruhelage (in Laufrichtung) */
+  seitlich: number
+  /** 0 … 1, wie nah Knie und Fuß zum Betrachter kommen */
+  naehe: number
+}
+
+export type GangPose = {
+  /** Oberkörper: Verschiebung, Neigung (Grad, um die Hüftmitte) und Stauchung beim Aufsetzen */
+  rumpf: { x: number; y: number; dreh: number; stauch: number }
+  /** Kopf zusätzlich zum Oberkörper (Neigung um den Hals) */
+  kopf: { y: number; dreh: number }
+  /** Haar hinten schwingt nach (Grad) */
+  haar: number
+  /** Gesicht schaut in die Laufrichtung */
+  blick: number
+  beine: { l: BeinPhase; r: BeinPhase }
+  /** Armschwung −1 … 1 (1 = zum Betrachter) */
+  arme: { l: number; r: number }
+}
+
+const STEHT: BeinPhase = { hub: 0, spitze: 0, seitlich: 0, naehe: 0 }
+export const RUHE: GangPose = {
+  rumpf: { x: 0, y: 0, dreh: 0, stauch: 0 },
+  kopf: { y: 0, dreh: 0 },
+  haar: 0,
+  blick: 0,
+  beine: { l: STEHT, r: STEHT },
+  arme: { l: 0, r: 0 },
+}
+
+const bruch = (v: number) => v - Math.floor(v)
+const TAU = Math.PI * 2
+
+/** Ein Bein; p = eigener Takt (0 = beide Füße am Boden, kurz danach hebt dieses Bein ab); schub = Weg des Fußes in der Figur */
+function beinPhase(p: number, kraft: number, schub: number): BeinPhase {
+  const d = GANG.doppel
+  if (p < d || p > 0.5 - d) {
+    // Standbein: Der Fuß bleibt am Boden und wandert gegen die Laufrichtung (er stößt den Körper weiter)
+    const s = bruch(p - (0.5 - d)) / (0.5 + 2 * d)
+    return { hub: 0, spitze: 0, seitlich: schub * (1 - 2 * s), naehe: 0 }
+  }
+  const t = (p - d) / (0.5 - 2 * d)
+  // Fuß steigt zügig und setzt etwas sanfter auf
+  const bogen = Math.sin(Math.PI * Math.pow(t, 0.82))
+  return { hub: GANG.hub * kraft * bogen, spitze: 7 * kraft * Math.sin(TAU * t), seitlich: -schub * Math.cos(Math.PI * t), naehe: kraft * bogen }
+}
+
+/** Gehen mit Weg: so viele Schritte, so lang (Einheiten der Zeichenfläche). Der Körper kommt (schritte − 1) · schritt weit. */
+export type Laufplan = { schritte: number; schritt: number }
+
+/**
+ * Weg des Körpers nach `takt` Doppelschritten (0 … (schritte − 1) · schritt): im ersten Schritt aus dem Stand
+ * anlaufen, dann gleichmäßig, im letzten Schritt bis zum Stillstand abbremsen (ohne Knick im Tempo).
+ */
+export function laufStrecke(takt: number, { schritte: n, schritt: s }: Laufplan) {
+  const ende = n / 2
+  const t = Math.min(Math.max(takt, 0), ende)
+  if (t <= 0.5) return 2 * s * t * t
+  if (t >= ende - 0.5) return (n - 1) * s - 2 * s * (ende - t) * (ende - t)
+  return 2 * s * t - 0.5 * s
+}
+
+/** Unterwegs steht der vordere Fuß etwas weiter vorn, der hintere etwas weiter hinten (Anteil der Schrittlänge):
+ *  So schließen die Füße beim Nachsetzen nicht ganz (die Beine kreuzen sich nicht) und öffnen sich nicht zu weit. */
+const SPREIZ = 0.25
+
+/**
+ * Wo ein Fuß am Boden steht bzw. gerade hinschwingt (Weg in Laufrichtung ab seiner Ruhelage beim Losgehen).
+ * fuss 0 tritt zuerst (Schritte 0, 2, 4 …), fuss 1 setzt nach (1, 3, 5 …). Schritt k landet bei (k + 1) · schritt
+ * (vorderer Fuß etwas davor, hinterer etwas dahinter), die letzten beiden Schritte bei (schritte − 1) · schritt:
+ * Dort steht der Körper am Ende, beide Füße in Ruhelage.
+ */
+export function fussStrecke(takt: number, fuss: 0 | 1, { schritte: n, schritt: s }: Laufplan) {
+  const d = GANG.doppel
+  const b = (fuss === 0 ? SPREIZ : -SPREIZ) * s
+  const ziel = (k: number) => (k < 0 ? 0 : k >= n - 2 ? (n - 1) * s : (k + 1) * s + b)
+  let stand = 0
+  for (let k = fuss; k < n; k += 2) {
+    const ab = k / 2 + d
+    const auf = k / 2 + 0.5 - d
+    if (takt <= ab) return stand
+    if (takt < auf) {
+      // In der Luft: sanft los und sanft auf (am Boden steht der Fuß still)
+      const u = (takt - ab) / (auf - ab)
+      return stand + (ziel(k) - stand) * (1 - Math.cos(Math.PI * u)) / 2
+    }
+    stand = ziel(k)
+  }
+  return stand
+}
+
+/**
+ * Haltung beim Gehen.
+ * takt: Doppelschritte (läuft beliebig weiter; 0 und 0,5 = beide Füße am Boden, dazwischen schwingt ein Bein)
+ * kraft: 0 = steht still, 1 = volles Gehen (beim Anlaufen und Abbremsen dazwischen)
+ * richtung: Laufrichtung im Bild (−1 nach links, 1 nach rechts, 0 auf der Stelle)
+ * plan: Gehen mit Weg (siehe oben). Dann tritt der Fuß in Laufrichtung zuerst, und die Füße am Boden stehen fest.
+ */
+export function gangPose(takt: number, kraft = 1, richtung = 0, plan?: Laufplan): GangPose {
+  if (kraft <= 0) return RUHE
+  const mitWeg = !!plan && richtung !== 0
+  // v = 1: das linke Bein schwingt im ersten Halbtakt (auf der Stelle); mit Weg nach rechts das rechte
+  const v = mitWeg && richtung > 0 ? -1 : 1
+  const p = bruch(takt)
+  const s = v * Math.sin(TAU * p)
+  const tief = 1 - Math.abs(s) // 1 beim Aufsetzen, 0 in der Mitte eines Schritts
+  const nach = (verzug: number) => v * Math.sin(TAU * (p - verzug))
+  const schub = mitWeg ? 0 : GANG.schub * kraft * richtung
+  const vorn = beinPhase(p, kraft, schub)
+  const hinten = beinPhase(bruch(p + 0.5), kraft, schub)
+  if (mitWeg) {
+    // Lage des Fußes in der Figur = wo er am Boden steht − wie weit der Körper schon ist
+    const koerper = laufStrecke(takt, plan)
+    vorn.seitlich = richtung * (fussStrecke(takt, 0, plan) - koerper)
+    hinten.seitlich = richtung * (fussStrecke(takt, 1, plan) - koerper)
+  }
+  const arm = kraft * Math.cos(TAU * p)
+  return {
+    rumpf: {
+      x: GANG.schwanken * kraft * s,
+      y: GANG.wippen * kraft * tief,
+      dreh: GANG.neigen * kraft * s + GANG.lehnen * kraft * richtung,
+      stauch: 0.018 * kraft * tief * tief * tief,
+    },
+    kopf: { y: 0.45 * kraft * (1 - Math.abs(nach(0.05))), dreh: 0.4 * GANG.neigen * kraft * nach(0.07) },
+    haar: -0.9 * GANG.neigen * kraft * nach(0.13),
+    blick: GANG.blick * kraft * richtung,
+    beine: v > 0 ? { l: vorn, r: hinten } : { l: hinten, r: vorn },
+    arme: { l: v * arm, r: -v * arm },
+  }
+}
+
+/** Drehpunkt des Oberkörpers (Hüftmitte) und des Kopfes (Hals) */
+const HUEFTE: Pt = [60, 112]
+const HALS: Pt = [60, 76]
+/** Zahl mit vier Stellen (für Maßstäbe nahe 1) */
+const f4 = (v: number) => String(Math.round(v * 10000) / 10000)
+
+/** Oberkörper beim Gehen als SVG-transform (undefined = Ruhe) */
+export function rumpfTransform(P: GangPose) {
+  const { x, y, dreh, stauch } = P.rumpf
+  if (!x && !y && !dreh && !stauch) return undefined
+  const [hx, hy] = HUEFTE
+  const st = stauch ? ` translate(${hx} ${hy}) scale(${f4(1 + stauch * 0.5)} ${f4(1 - stauch)}) translate(${-hx} ${-hy})` : ""
+  return `translate(${f(x)} ${f(y)}) rotate(${f(dreh)} ${hx} ${hy})${st}`
+}
+
+/** Kopf beim Gehen (zusätzlich zum Oberkörper) */
+export function kopfTransform(P: GangPose) {
+  const { y, dreh } = P.kopf
+  if (!y && !dreh) return undefined
+  return `translate(0 ${f(y)}) rotate(${f(dreh)} ${HALS[0]} ${HALS[1]})`
+}
+
+/** Haar hinter dem Körper: folgt Oberkörper und Kopf und schwingt um den Scheitel (T) nach */
+export function haarTransform(P: GangPose, T: number) {
+  const teile = [rumpfTransform(P), kopfTransform(P), P.haar ? `rotate(${f(P.haar)} 60 ${f(T)})` : undefined].filter(Boolean)
+  return teile.length ? teile.join(" ") : undefined
+}
+
+export function blickTransform(P: GangPose) {
+  return P.blick ? `translate(${f(P.blick)} 0)` : undefined
+}
+
+/** Wo ein Punkt des Oberkörpers beim Gehen landet (gleiche Rechnung wie `rumpfTransform`) */
+function rumpfPunkt(P: GangPose, [px, py]: Pt): Pt {
+  const { x, y, dreh, stauch } = P.rumpf
+  const dx = (px - HUEFTE[0]) * (1 + stauch * 0.5)
+  const dy = (py - HUEFTE[1]) * (1 - stauch)
+  const w = (dreh * Math.PI) / 180
+  return [HUEFTE[0] + dx * Math.cos(w) - dy * Math.sin(w) + x, HUEFTE[1] + dx * Math.sin(w) + dy * Math.cos(w) + y]
+}
+
+/**
+ * Bein beim Gehen in Bild-Koordinaten (die Beine hängen nicht im Oberkörper, damit der Standfuß am Boden bleibt):
+ * Hüfte folgt dem Oberkörper, der Fuß hebt sich. Je kürzer das Bein dadurch wird, desto mehr beugt sich das Knie
+ * nach außen; das gehobene Bein ist etwas breiter (näher am Betrachter).
+ */
+export function beinLage(Bk: Koerper, seite: -1 | 1, P: GangPose, hubMass = 1) {
+  const ruhe = beinPunkte(Bk, seite)
+  const b0 = seite < 0 ? P.beine.l : P.beine.r
+  // hubMass < 1: kleinere Schritte (im Rock, damit der Schuh nicht unter dem Saum verschwindet)
+  const b = hubMass === 1 ? b0 : { ...b0, hub: b0.hub * hubMass, naehe: b0.naehe * hubMass }
+  if (P === RUHE) return { ...ruhe, breite: 1, schuh: undefined as string | undefined }
+  const huefte = rumpfPunkt(P, ruhe.huefte)
+  const fuss: Pt = [ruhe.fuss[0] + b.seitlich - seite * 0.9 * b.naehe, ruhe.fuss[1] - b.hub]
+  const l0 = Math.hypot(ruhe.fuss[0] - ruhe.huefte[0], ruhe.fuss[1] - ruhe.huefte[1])
+  const l = Math.hypot(fuss[0] - huefte[0], fuss[1] - huefte[1])
+  const beuge = seite * 8 * Math.max(0, (l0 - l) / l0)
+  const knie: Pt = [
+    ruhe.knie[0] + (huefte[0] + fuss[0] - ruhe.huefte[0] - ruhe.fuss[0]) / 2 + beuge,
+    ruhe.knie[1] + (huefte[1] + fuss[1] - ruhe.huefte[1] - ruhe.fuss[1]) / 2,
+  ]
+  const [ax, ay] = ruhe.fuss
+  const dx = fuss[0] - ax
+  const dy = fuss[1] - ay
+  const dreh = seite * b.spitze
+  const mass = 1 + 0.05 * b.naehe
+  const schuh =
+    dx || dy || dreh
+      ? `translate(${f(dx)} ${f(dy)}) rotate(${f(dreh)} ${f(ax)} ${f(ay)}) translate(${f(ax)} ${f(ay)}) scale(${f4(mass)}) translate(${f(-ax)} ${f(-ay)})`
+      : undefined
+  return {
+    huefte: [r2(huefte[0]), r2(huefte[1])] as Pt,
+    knie: [r2(knie[0]), r2(knie[1])] as Pt,
+    fuss: [r2(fuss[0]), r2(fuss[1])] as Pt,
+    breite: 1 + 0.07 * b.naehe,
+    schuh,
+  }
+}
+
+/** Bodenschatten: wandert mit dem Gewicht, wird kleiner, wenn ein Fuß in der Luft ist */
+export function schattenTransform(P: GangPose) {
+  const n = Math.max(P.beine.l.naehe, P.beine.r.naehe)
+  const x = P.rumpf.x * 0.5
+  if (!x && !n) return undefined
+  return `translate(${f(60 + x)} 0) scale(${f4(1 - 0.05 * n)} 1) translate(-60 0)`
 }
 
 export function beinPunkte(Bk: Koerper, seite: -1 | 1) {

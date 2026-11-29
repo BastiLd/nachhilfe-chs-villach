@@ -1,36 +1,44 @@
 "use client"
 
-// Erscheinungsbild der Schule (Verwaltung → Einstellungen → Erscheinungsbild): Hauptfarbe, Akzentfarbe und
-// Rundung gelten für die ganze App. Die Werte werden als CSS-Variablen über die Standardwerte aus
-// globals.css gelegt. Hell- und Dunkelmodus bekommen je passende Abstufungen (im Dunkeln heller, damit Schrift
-// und Flächen lesbar bleiben). Solange alles beim Standard ist, wird nichts überschrieben.
-// Die Begrüßung (/willkommen) legt ihre Farben selbst fest und bleibt beim Standard.
+// Erscheinungsbild der Schule (Verwaltung → Einstellungen → Erscheinungsbild) für die ganze App: Haupt- und Akzentfarbe,
+// Rundung und alles aus den Experten-Einstellungen (Flächen, Schrift, Seitenleiste, Überschriften-Schrift, Schatten,
+// flache Knöpfe, Dekoration). Die Werte werden als CSS-Variablen über die Standardwerte aus globals.css gelegt, hell und
+// dunkel je passend (die Rechnung steht in lib/design-vorlagen.ts). Solange alles beim Standard ist, wird nichts
+// überschrieben. Die Begrüßung (/willkommen) liegt außerhalb dieser Hülle und bleibt beim Standard.
+// Ebenso der Plattform-Bereich: Der Plattform-Admin betreut alle Schulen und gehört zu keiner, darum sieht er (auch auf
+// gemeinsamen Seiten wie /profil, solange er von dort kommt) immer das Standard-Aussehen.
 
+import { useLayoutEffect, useMemo } from "react"
+
+import { Girlande } from "@/components/erscheinungsbild/girlande"
+import { AUSSEHEN_MERKMAL } from "@/components/shell/erst-besuch"
+import { useAnsicht } from "@/components/shell/use-ansicht"
 import { einstellungenStandard } from "@/lib/beispiel"
-import { useDaten } from "@/lib/prototype-store"
-
-const farbe = (wert: string) => (/^#[0-9a-f]{6}$/i.test(wert) ? wert : null)
+import { aufraeumen, aussehenCss } from "@/lib/design-vorlagen"
+import { useBereit } from "@/lib/prototype-store"
 
 export function Erscheinungsbild() {
-  const { hauptfarbe, akzentfarbe, radius } = useDaten().einstellungen.aussehen
-  const standard = einstellungenStandard.aussehen
-  const haupt = farbe(hauptfarbe)
-  const akzent = farbe(akzentfarbe)
-  const rundung = Number.isFinite(radius) ? Math.min(20, Math.max(4, Math.round(radius))) : standard.radius
+  const { bereich, daten } = useAnsicht()
+  const aussehen = daten.einstellungen.aussehen
+  const plattform = bereich === "plattform"
+  const bereit = useBereit()
+  // Der Bestand liefert dasselbe Objekt, solange sich nichts ändert: gerechnet wird nur bei einer Änderung
+  const { css, deko } = useMemo(() => {
+    const basis = einstellungenStandard.aussehen
+    return { css: aussehenCss(aussehen, basis), deko: aufraeumen(aussehen, basis).experte?.deko }
+  }, [aussehen])
 
-  const hell: string[] = []
-  const dunkel: string[] = []
-  if (haupt && haupt.toLowerCase() !== standard.hauptfarbe.toLowerCase()) {
-    hell.push(`--ds-primaer:${haupt}`, `--ds-primaer-hell:color-mix(in oklch,${haupt} 16%,white)`, `--ds-primaer-tief:color-mix(in oklch,${haupt} 78%,black)`)
-    dunkel.push(`--ds-primaer:color-mix(in oklch,${haupt} 72%,white)`, `--ds-primaer-hell:color-mix(in oklch,${haupt} 34%,#12142a)`, `--ds-primaer-tief:color-mix(in oklch,${haupt} 35%,white)`)
-  }
-  if (akzent && akzent.toLowerCase() !== standard.akzentfarbe.toLowerCase()) {
-    hell.push(`--ds-akzent:${akzent}`, `--ds-akzent-hell:color-mix(in oklch,${akzent} 18%,white)`, `--ds-akzent-tief:color-mix(in oklch,${akzent} 75%,black)`)
-    dunkel.push(`--ds-akzent:color-mix(in oklch,${akzent} 85%,white)`, `--ds-akzent-hell:color-mix(in oklch,${akzent} 30%,#12142a)`, `--ds-akzent-tief:color-mix(in oklch,${akzent} 40%,white)`)
-  }
-  if (rundung !== standard.radius) hell.push(`--ds-rundung:${rundung}px`)
-  if (!hell.length) return null
+  // Vor dem Zeichnen: Jetzt steht das CSS der Schule im Dokument, die Hülle darf erscheinen (siehe START_SKRIPT).
+  // Erst mit „bereit“ ist der gespeicherte Stand eingelesen; vorher gälte noch das Standard-Aussehen der Beispieldaten.
+  useLayoutEffect(() => {
+    if (bereit) document.documentElement.removeAttribute(AUSSEHEN_MERKMAL)
+  }, [bereit])
 
-  const css = `:root{${hell.join(";")}}${dunkel.length ? `.dark{${dunkel.join(";")}}` : ""}`
-  return <style>{css}</style>
+  if (plattform) return null
+  return (
+    <>
+      {css ? <style>{css}</style> : null}
+      {deko && deko !== "keine" ? <Girlande art={deko} /> : null}
+    </>
+  )
 }

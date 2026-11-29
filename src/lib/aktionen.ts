@@ -5,8 +5,9 @@
 // Aktionen werden nur aus Klick- und Absende-Handlern aufgerufen, nie beim Zeichnen.
 
 import { darfHandeln, dauer, kursSichtbarAb, nameFuer, personVon, vollerName } from "@/lib/abfragen"
-import { personId as idAusName } from "@/lib/beispiel"
-import { isoTag, jetztZeit, stundenText, tageZwischen, datumKurz, type ISODatum, type Uhrzeit } from "@/lib/dates"
+import { einstellungenStandard, personId as idAusName } from "@/lib/beispiel"
+import { isoTag, jetztZeit, stundenText, tageZwischen, datumKurz, datumZahlen, type ISODatum, type Uhrzeit } from "@/lib/dates"
+import { euro, lizenzErgebnis, lizenzWechselPlanen, summeCent, type LizenzErgebnis } from "@/lib/finanzen-daten"
 import {
   DATENSCHUTZ_VERSION,
   datenAnfrageArten,
@@ -32,7 +33,7 @@ import {
   type Termin,
   type TutorProfil,
 } from "@/lib/modell"
-import { aendere, baueDaten, entferne, fuegeHinzu, gespeichert, schreibe, type Gespeichert } from "@/lib/prototype-store"
+import { aendere, baueDaten, entferne, fuegeHinzu, gespeichert, lizenzStufen, schreibe, type Gespeichert } from "@/lib/prototype-store"
 
 let zaehler = 0
 /** Neue Kennung (nur in Aktionen) */
@@ -57,14 +58,14 @@ function stempelNach(letzte: string) {
 
 const neueste = (zeiten: string[]) => zeiten.reduce((max, z) => (z > max ? z : max), "")
 
-function melde(g: Gespeichert, an: string, art: BenachrichtigungArt, text: string, href: string): Gespeichert {
+export function melde(g: Gespeichert, an: string, art: BenachrichtigungArt, text: string, href: string): Gespeichert {
   const zeit = stempelNach(neueste(bestand().benachrichtigungen.filter((b) => b.an === an).map((b) => b.zeit)))
   const b: Benachrichtigung = { id: neueId("be"), an, art, text, href, zeit, gelesen: false }
   return fuegeHinzu(g, "benachrichtigungen", b)
 }
 
 /** Eintrag ins Protokoll der Verwaltung. `betrifft`: Personen, um die es geht (sie sehen den Eintrag in ihrer Auskunft). */
-function protokolliere(g: Gespeichert, wer: string, was: string, betrifft?: string[]): Gespeichert {
+export function protokolliere(g: Gespeichert, wer: string, was: string, betrifft?: string[]): Gespeichert {
   return fuegeHinzu(g, "protokoll", { id: neueId("p"), wer, was, zeit: jetztZeit(), ...(betrifft?.length ? { betrifft } : {}) })
 }
 
@@ -745,6 +746,19 @@ export function nutzerStatus(id: string, status: Person["status"], adminId: stri
   schreibe((g) => protokolliere(aendere(g, "personen", id, { status }), adminId, `Konto von ${vollerName(personVon(d, id))} ${text}`, [id]))
 }
 
+/**
+ * Die Verwaltung entfernt ein unpassendes Profilfoto. Danach zeigt die App wieder die Figur der Person.
+ * Die Person erfährt es über die Glocke, das Protokoll hält fest, wer es war.
+ */
+export function profilfotoEntfernenDurchVerwaltung(id: string, adminId: string) {
+  const p = personVon(bestand(), id)
+  if (!p?.foto) return
+  schreibe((g) => {
+    const neu = melde(aendere(g, "personen", id, { foto: undefined }), id, "daten", "Die Verwaltung hat dein Profilfoto entfernt. Du kannst jederzeit ein anderes hochladen.", "/profil")
+    return protokolliere(neu, adminId, `Profilfoto von ${vollerName(p)} entfernt`, [id])
+  })
+}
+
 const einstellungsName: Record<keyof SchulEinstellungen, string> = {
   faecher: "Fächer",
   klassen: "Klassen",
@@ -755,10 +769,24 @@ const einstellungsName: Record<keyof SchulEinstellungen, string> = {
   datenschutz: "Datenschutz und Fristen",
 }
 
+/**
+ * Bei Regeln, Modulen und Datenschutz nur speichern, was vom Standard abweicht. Die Screens geben immer den
+ * ganzen Bereich mit; ohne diesen Schritt bliebe jeder damalige Standard für immer im Browser hängen (so war es
+ * mit „Profilfotos aus“, bevor Fotos Standard wurden). Fehlende Werte ergänzt baueDaten aus dem Standard.
+ */
+function nurAbweichend<T extends object>(wert: T, standard: T) {
+  const basis = standard as Record<string, unknown>
+  return Object.fromEntries(Object.entries(wert).filter(([schluessel, w]) => w !== basis[schluessel])) as T
+}
+
 export function einstellungenSpeichern(teil: Partial<SchulEinstellungen>, adminId?: string) {
   const bereiche = (Object.keys(teil) as (keyof SchulEinstellungen)[]).map((k) => einstellungsName[k]).join(", ")
+  const sauber: Partial<SchulEinstellungen> = { ...teil }
+  if (teil.regeln) sauber.regeln = nurAbweichend(teil.regeln, einstellungenStandard.regeln)
+  if (teil.module) sauber.module = nurAbweichend(teil.module, einstellungenStandard.module)
+  if (teil.datenschutz) sauber.datenschutz = nurAbweichend(teil.datenschutz, einstellungenStandard.datenschutz)
   schreibe((g) => {
-    const neu = { ...g, einstellungen: { ...g.einstellungen, ...teil } }
+    const neu = { ...g, einstellungen: { ...g.einstellungen, ...sauber } }
     return adminId ? protokolliere(neu, adminId, `Einstellungen geändert: ${bereiche}`) : neu
   })
 }
@@ -774,8 +802,37 @@ export function schuleAnlegen(eingabe: { name: string; ort: string; unter14: boo
   return id
 }
 
-export function lizenzSetzen(schuleId: string, stufe: LizenzStufe) {
-  schreibe((g) => aendere(g, "schulen", schuleId, { lizenz: stufe, bezahltBis: stufe === "jaehrlich" ? `${Number(isoTag(new Date()).slice(0, 4)) + 1}-09-30` : undefined }))
+/**
+ * Lizenz einer Schule ändern. Werbefrei kostet: Dann entsteht eine offene Rechnung (oder eine Anfrage der Schule
+ * wird zur Rechnung), und „bezahlt bis“ steht erst da, wenn bezahlt ist. Unbezahltes, das nicht mehr passt, wird
+ * storniert. Die Regeln dazu stehen in `lizenzWechselPlanen` (finanzen-daten.ts).
+ */
+export function lizenzSetzen(schuleId: string, stufe: LizenzStufe): LizenzErgebnis | null {
+  const d = bestand()
+  const schule = d.schulen.find((s) => s.id === schuleId)
+  if (!schule) return null
+  const plan = lizenzWechselPlanen(d.rechnungen, schuleId, stufe, isoTag(new Date()), neueId("re"))
+  // Für die Rückmeldung im Hinweis und die Meldung an die Schule: neue, schon offene oder stornierte Rechnungen
+  const ergebnis = lizenzErgebnis(plan, d.rechnungen)
+  schreibe((g) => {
+    let neu = aendere(g, "schulen", schuleId, { lizenz: stufe, bezahltBis: plan.bezahltBis })
+    for (const a of plan.aendern) neu = aendere(neu, "rechnungen", a.id, a.teil)
+    if (plan.neu) neu = fuegeHinzu(neu, "rechnungen", plan.neu)
+    // Die eigene Schule erfährt den Wechsel in der Verwaltung (nur sie hat im Prototyp echte Schuladmins)
+    if (schuleId !== SCHULE_ID || stufe === schule.lizenz) return neu
+    const s = lizenzStufen[stufe]
+    // Eine stornierte Rechnung steht auch in der Meldung (wie im Hinweis der Plattform): Sonst wundert sich die Schule
+    // über die Rechnung, die sie schon weitergegeben hat
+    const weg = ergebnis.storniert
+    const storno = weg.length
+      ? ` ${weg.length === 1 ? "Die offene Rechnung" : "Die offenen Rechnungen"} ${weg.map((r) => `${r.nummer} über ${euro(r.cent)}`).join(" und ")} ${weg.length === 1 ? "ist" : "sind"} storniert.`
+      : ""
+    const text = plan.offen
+      ? `Eure Lizenz ist jetzt „${s.name}“. Die Rechnung ${plan.offen.nummer} über ${euro(summeCent(plan.offen))} ist bis ${datumZahlen(plan.offen.faelligAm)} zu zahlen.${storno}`
+      : `Eure Lizenz ist jetzt „${s.name}“ (${s.preis}).${storno}`
+    return meldeVerwaltung(neu, "system", text, "/admin/finanzen")
+  })
+  return ergebnis
 }
 
 export function schulNotiz(schuleId: string, notiz: string) {
@@ -927,9 +984,10 @@ export function datenAnfrageErledigen(id: string, status: "erledigt" | "abgelehn
     if (erledigt && a.art === "eltern") neu = aendere(neu, "personen", p.id, { elternOk: true })
     if (erledigt && a.art === "loeschung") {
       // Konto sperren, Tutor-Profil aus der Suche nehmen und alles Eigene aus dem Speicher entfernen
-      // (gestaltete Figur, Privatsphäre-Einstellungen, Kenntnisnahme). Die Beispieldaten selbst sind Teil des Programms.
+      // (Profilfoto, gestaltete Figur, Privatsphäre-Einstellungen, Kenntnisnahme). Die Beispieldaten selbst sind
+      // Teil des Programms. `foto: undefined` wird als null gespeichert und bleibt so auch nach dem Neuladen weg.
       if (p.rollen.includes("tutor")) neu = tutorRolleBeenden(neu, d, p)
-      neu = aendere(neu, "personen", p.id, { status: "deaktiviert" })
+      neu = aendere(neu, "personen", p.id, { status: "deaktiviert", foto: undefined })
       const ohne = <T,>(liste: Record<string, T>) => Object.fromEntries(Object.entries(liste).filter(([personId]) => personId !== p.id))
       neu = { ...neu, avatare: ohne(neu.avatare), eigeneKleidung: ohne(neu.eigeneKleidung), privatsphaere: ohne(neu.privatsphaere), kenntnisnahme: ohne(neu.kenntnisnahme) }
     }

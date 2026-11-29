@@ -37,7 +37,7 @@ export const lizenzStufen: Record<LizenzStufe, { name: string; werbung: string; 
   "werbung-wenig": { name: "Mit Werbung · wenig", werbung: "1 Anzeige auf der Startseite", preis: "0 €", mitWerbung: true },
   "werbung-normal": { name: "Mit Werbung · normal", werbung: "2 Anzeigen auf der Startseite", preis: "0 €", mitWerbung: true },
   einmalig: { name: "Werbefrei, einmalig", werbung: "keine", preis: "300 € einmalig", mitWerbung: false },
-  jaehrlich: { name: "Werbefrei, jährlich", werbung: "keine", preis: "75 € pro Jahr", mitWerbung: false },
+  jaehrlich: { name: "Werbefrei, jährlich", werbung: "keine", preis: "75 € pro Schuljahr", mitWerbung: false },
   freigestellt: { name: "Freigestellt", werbung: "keine", preis: "0 €, freigeschaltet", mitWerbung: false },
 }
 
@@ -59,6 +59,12 @@ export type Gespeichert = {
   aenderungen: { [K in Name]?: Record<string, Partial<Sammlungen[K]>> }
   neu: { [K in Name]?: Sammlungen[K][] }
   geloescht: { [K in Name]?: string[] }
+  /**
+   * Seit Ende November 2026 sind Profilfotos Standard (vorher waren sie aus). Ältere Stände ohne diese Markierung
+   * haben „Fotos aus“ oft nur mitgespeichert, weil es damals der Standard war (die Datenschutz-Einstellungen
+   * werden als Ganzes gespeichert). Beim Laden fällt dieser alte Wert darum weg, siehe `pruefe`.
+   */
+  fotosStandardNeu?: true
 }
 
 export const SPEICHER_NAME = "nachhilfe-prototyp-v3"
@@ -78,6 +84,7 @@ const LEER: Gespeichert = {
   aenderungen: {},
   neu: {},
   geloescht: {},
+  fotosStandardNeu: true,
 }
 
 let zustand: Gespeichert = LEER
@@ -86,10 +93,20 @@ const hoerer = new Set<() => void>()
 
 const istObjekt = (w: unknown): w is Record<string, unknown> => typeof w === "object" && w !== null && !Array.isArray(w)
 
+/** Älterer Stand: ein mitgespeichertes „Fotos aus“ stammt vom früheren Standard und fällt weg (siehe fotosStandardNeu) */
+function ohneAltenFotoStandard(e: Gespeichert["einstellungen"]): Gespeichert["einstellungen"] {
+  const ds = e.datenschutz as unknown
+  if (!istObjekt(ds) || ds.fotosErlaubt !== false) return e
+  const rest = { ...ds }
+  delete rest.fotosErlaubt
+  return { ...e, datenschutz: rest as SchulEinstellungen["datenschutz"] }
+}
+
 /** Gelesene Daten prüfen: alles Unbekannte oder Kaputte fällt weg, statt die App abstürzen zu lassen */
 function pruefe(roh: unknown): Gespeichert {
   if (!istObjekt(roh) || roh.version !== 3) return LEER
   const objekt = (w: unknown) => (istObjekt(w) ? w : {})
+  const einstellungen = objekt(roh.einstellungen) as Gespeichert["einstellungen"]
   const sammlungen = (w: unknown, alsListe: boolean) => {
     const aus: Record<string, unknown> = {}
     for (const [name, wert] of Object.entries(objekt(w))) {
@@ -104,12 +121,14 @@ function pruefe(roh: unknown): Gespeichert {
     begruesst: roh.begruesst === true,
     avatare: objekt(roh.avatare) as Gespeichert["avatare"],
     eigeneKleidung: objekt(roh.eigeneKleidung) as Gespeichert["eigeneKleidung"],
-    einstellungen: objekt(roh.einstellungen) as Gespeichert["einstellungen"],
+    // Die Markierung kommt gleich mit: Beim nächsten Speichern liegt der bereinigte Stand im Browser
+    einstellungen: roh.fotosStandardNeu === true ? einstellungen : ohneAltenFotoStandard(einstellungen),
     privatsphaere: objekt(roh.privatsphaere) as Gespeichert["privatsphaere"],
     kenntnisnahme: objekt(roh.kenntnisnahme) as Gespeichert["kenntnisnahme"],
     aenderungen: sammlungen(roh.aenderungen, false) as Gespeichert["aenderungen"],
     neu: sammlungen(roh.neu, true) as Gespeichert["neu"],
     geloescht: sammlungen(roh.geloescht, true) as Gespeichert["geloescht"],
+    fotosStandardNeu: true,
   }
 }
 
@@ -299,6 +318,7 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
     schulen,
     datenAnfragen: sammlung("datenAnfragen"),
     protokoll: sammlung("protokoll"),
+    rechnungen: sammlung("rechnungen"),
     einstellungen: {
       ...einstellungenStandard,
       ...g.einstellungen,

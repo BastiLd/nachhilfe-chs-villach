@@ -33,6 +33,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTag, Panel } from "@/components/ds"
@@ -519,11 +520,17 @@ function RaumKnopf({ icon: Icon, label, an, onClick }: { icon: LucideIcon; label
   )
 }
 
-/** Kachel einer Person. Es gibt kein echtes Bild: Bei „Kamera an“ ist der Avatar groß und lebendig. */
+/**
+ * Kachel einer Person. Es gibt kein echtes Bild: Bei „Kamera an“ ist die Figur groß und lebendig, ein Profilfoto
+ * steht als Porträt in der Mitte (KachelFoto).
+ */
 function Kachel({ id, name, kamera, mikro, hand = false }: { id: string; name: string; kamera: boolean; mikro: boolean; hand?: boolean }) {
+  const { foto, fehler } = useAnzeigeFoto(id)
   return (
     <div className="relative flex h-36 items-center justify-center overflow-hidden rounded-tile bg-[#1b1f3b] text-white ring-1 ring-linie/70">
-      {kamera ? (
+      {kamera && foto ? (
+        <KachelFoto src={foto} onFehler={fehler} />
+      ) : kamera ? (
         <PersonAvatar id={id} size="2xl" crop="buste" lebendig className="size-full [&>span:first-child]:size-full! [&>span:first-child]:rounded-none!" />
       ) : (
         <span className="-mt-5 grid grid-cols-1 justify-items-center gap-1.5">
@@ -555,6 +562,26 @@ function Kachel({ id, name, kamera, mikro, hand = false }: { id: string; name: s
     </div>
   )
 }
+
+// ===== KI START: Foto in der Kamera-Kachel =====
+// Über die ganze, breite Kachel gezogen wäre das Foto (gespeichert mit 256 × 256 Pixeln) unscharf, und Stirn und
+// Kinn wären abgeschnitten. Darum steht es wie bei einem Videoanruf als scharfes Quadrat in der Mitte, etwas über
+// dem Namen. Dahinter füllt dasselbe Foto stark weichgezeichnet und abgedunkelt die Kachel, damit sie nicht leer wirkt.
+// Lädt das Foto nicht, übernimmt die Figur (onFehler).
+function KachelFoto({ src, onFehler }: { src: string; onFehler: () => void }) {
+  return (
+    <>
+      <span aria-hidden="true" className="absolute inset-0 scale-125 opacity-55 blur-2xl">
+        <FotoBild src={src} onFehler={onFehler} />
+      </span>
+      <span aria-hidden="true" className="absolute inset-0 bg-[#1b1f3b]/30" />
+      <span className="relative aspect-square h-[70%] -translate-y-1.5 overflow-hidden rounded-[20px] bg-[#1b1f3b] shadow-[0_10px_24px_rgb(0_0_0/0.4)] ring-2 ring-white/85">
+        <FotoBild src={src} onFehler={onFehler} />
+      </span>
+    </>
+  )
+}
+// ===== KI ENDE: Foto in der Kamera-Kachel =====
 
 // ---------------------------------------------------------------------------
 // ===== KI START: Whiteboard zum freien Zeichnen =====

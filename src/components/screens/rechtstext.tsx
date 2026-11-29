@@ -17,6 +17,7 @@ import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { eigeneSchule } from "@/lib/abfragen"
 import { datumOhneTag } from "@/lib/dates"
+import { bytesVon } from "@/lib/fotos"
 import { DATENSCHUTZ_VERSION } from "@/lib/modell"
 import { allesLoeschen, lizenzStufen, SPEICHER_NAME, useBereit, useDaten } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
@@ -412,6 +413,16 @@ function teileVon(roh: string | null) {
   const neu = summe(g.neu, (v) => (Array.isArray(v) ? v.length : 0))
   const entfernt = summe(g.geloescht, (v) => (Array.isArray(v) ? v.length : 0))
   const anzahl = (n: number, eins: string, viele: string) => (n === 0 ? "nichts" : `${n} ${n === 1 ? eins : viele}`)
+  // Hochgeladene Profilfotos stehen als data:-Adresse in den Änderungen an Personen (oder bei neu angelegten Personen)
+  const teil = (w: unknown, name: string) => (typeof w === "object" && w !== null ? (w as Unbekannt)[name] : undefined)
+  const personenGeaendert = teil(g.aenderungen, "personen")
+  const personenNeu = teil(g.neu, "personen")
+  const fotos = [...(typeof personenGeaendert === "object" && personenGeaendert !== null ? Object.values(personenGeaendert) : []), ...(Array.isArray(personenNeu) ? personenNeu : [])]
+    .map((p) => teil(p, "foto"))
+    .filter((f): f is string => typeof f === "string" && f.startsWith("data:"))
+  // Größe der Fotos selbst (JPEG), wie unter „Meine Daten“ und in der Datenschutz-Info. Als data:-Adresse
+  // belegen sie im Speicher etwa ein Drittel mehr (Base64)
+  const fotoKb = Math.max(1, Math.round(fotos.reduce((s, f) => s + bytesVon(f), 0) / 1024))
   return [
     {
       name: "Gewählte Ansicht",
@@ -423,6 +434,11 @@ function teileVon(roh: string | null) {
       name: "Avatare",
       text: "Figuren, die du unter „Dein Look“ umgestaltet hast, und die eigene Kleidung von vor einem Outfit.",
       wert: `${anzahl(zahl(g.avatare), "Figur", "Figuren")}${zahl(g.eigeneKleidung) > 0 ? `, ${zahl(g.eigeneKleidung)}-mal eigene Kleidung gemerkt` : ""}`,
+    },
+    {
+      name: "Profilfotos",
+      text: "Fotos, die du hochgeladen hast, je 256 × 256 Pixel. Sie zählen unten auch bei den Änderungen mit.",
+      wert: fotos.length === 0 ? "nichts" : `${anzahl(fotos.length, "Foto", "Fotos")}, ca. ${fotoKb} KB`,
     },
     { name: "Kenntnisnahme der Datenschutz-Info", text: "Fassung, Zeitpunkt und „14 oder älter: ja oder nein“.", wert: anzahl(zahl(g.kenntnisnahme), "Testperson", "Testpersonen") },
     { name: "Privatsphäre-Einstellungen", text: "Was du unter „Profil & Privatsphäre“ umgestellt hast.", wert: anzahl(zahl(g.privatsphaere), "Testperson", "Testpersonen") },
@@ -535,7 +551,7 @@ export function AllesLoeschenKnopf({ className }: { className?: string }) {
         open={offen}
         onOpenChange={setOffen}
         titel="Alles auf diesem Gerät löschen?"
-        text="Das entfernt beide Einträge aus dem Browser-Speicher: deine Änderungen im Prototyp (Termine, Nachrichten, Datenanfragen, Avatare, Einstellungen, Kenntnisnahme) und das gewählte Farbschema. Die Beispieldaten sind danach wieder wie am Anfang, und die Datenschutz-Info erscheint noch einmal. Das lässt sich nicht rückgängig machen."
+        text="Das entfernt beide Einträge aus dem Browser-Speicher: deine Änderungen im Prototyp (Termine, Nachrichten, Datenanfragen, Avatare, Profilfotos, Einstellungen, Kenntnisnahme) und das gewählte Farbschema. Die Beispieldaten sind danach wieder wie am Anfang, und die Datenschutz-Info erscheint noch einmal. Das lässt sich nicht rückgängig machen."
         bestaetigen="Alles löschen"
         gefaehrlich
         onBestaetigen={() => {
