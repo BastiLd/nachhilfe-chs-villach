@@ -1,9 +1,13 @@
 import { Suspense } from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 
 import { WillkommenMitSchritt } from "@/components/screens/willkommen-schritt"
 
 export const metadata: Metadata = { title: "Willkommen" }
+
+// Die Begrüßung ist immer hell, auch im dunklen Design: Die Leiste des Browsers am Handy bekommt die Farbe der
+// Bühne (Schritt 1) statt des Dunkelblaus der App. Die übrigen Angaben (z. B. viewportFit) kommen vom Layout.
+export const viewport: Viewport = { themeColor: "#F4F1F3" }
 
 /** Begrüßung: eigene Seite ohne App-Hülle (Routen-Gruppe „pur“) */
 export default function WillkommenPage() {

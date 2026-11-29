@@ -19,10 +19,12 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { AnimatePresence, motion, useAnimate } from "motion/react"
-import { Camera, CameraOff, Check, Footprints, Glasses, GraduationCap, PaintBucket, PersonStanding, RotateCcw, ScanFace, Scissors, Shirt, Smile, Sparkles, Star, Undo2 } from "lucide-react"
+import { Check, Footprints, Glasses, GraduationCap, PaintBucket, PersonStanding, RotateCcw, ScanFace, Scissors, Shirt, Smile, Sparkles, Star, Undo2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { AvatarFigure, type AvatarCrop, type AvatarTeil } from "@/components/avatar/avatar-figure"
+import { FotoBereich } from "@/components/avatar/foto-bereich"
+import { HereinLaufen } from "@/components/avatar/herein-laufen"
 import { Rueckfrage } from "@/components/bausteine"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -53,8 +55,9 @@ import {
   stofffarben,
   type AvatarConfig,
 } from "@/lib/avatar"
+import { useFoto } from "@/lib/fotos"
 import { TESTPERSONEN } from "@/lib/modell"
-import { removeAvatar, saveAvatar, saveEigeneKleidung, useAvatar, useBereit, useDaten, useEigeneKleidung } from "@/lib/prototype-store"
+import { removeAvatar, saveAvatar, saveEigeneKleidung, useAvatar, useBereit, useEigeneKleidung } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 type OptionKey = "kopf" | "koerper" | "gesicht" | "frisur" | "brille" | "detail" | "hut" | "oberteil" | "hose" | "schuhe"
@@ -168,7 +171,6 @@ export function LookEditor() {
   // Der Editor liegt im Schüler-Bereich und bearbeitet immer die Figur der Testschülerin
   const ich = TESTPERSONEN.schueler
   const { istTutor } = useAnsicht()
-  const d = useDaten()
   const bereit = useBereit()
   const config = useAvatar(ich)
   const beispiel = avatarFor(ich)
@@ -185,6 +187,8 @@ export function LookEditor() {
   const gemeldet = useRef(false)
 
   const wo = istTutor ? "auf deiner Tutor-Karte, im Menü oben rechts und im Chat" : "im Menü oben rechts und im Chat"
+  // Mit Profilfoto sehen andere das Foto: Dann soll die Meldung nicht behaupten, die Figur erscheine dort
+  const mitFoto = useFoto(ich) !== null
   const aktivesOutfit = outfitVon(config)
   const ohneOutfit: Partial<AvatarConfig> = eigeneKleidung ?? kleidungVon(beispiel)
 
@@ -204,7 +208,10 @@ export function LookEditor() {
     // Einmal sagen, wo der Look überall auftaucht; danach reicht der Haken oben
     if (!gemeldet.current) {
       gemeldet.current = true
-      toast.success("Dein Look ist gespeichert", { id: "look-gespeichert", description: `Er erscheint ${wo}. Jede weitere Änderung wird sofort gespeichert.` })
+      toast.success("Dein Look ist gespeichert", {
+        id: "look-gespeichert",
+        description: mitFoto ? "Gerade sehen andere dein Foto. Deine Figur erscheint wieder, sobald du das Foto entfernst." : `Er erscheint ${wo}. Jede weitere Änderung wird sofort gespeichert.`,
+      })
     }
   }
 
@@ -274,8 +281,12 @@ export function LookEditor() {
             // Erst im Browser zeichnen: Sonst stünde kurz die Beispiel-Figur da, bevor die gespeicherte kommt
             <div className="h-(--buehne) w-full rounded-band bg-vertieft ring-1 ring-linie/70" aria-hidden="true" />
           )}
-          <Infos className="hidden lg:grid" wo={wo} fotosErlaubt={d.einstellungen.datenschutz.fotosErlaubt} />
+          <Infos className="hidden lg:grid" wo={wo} />
         </div>
+
+        {/* Am Handy und Tablet steht die Karte mit dem Profilfoto gleich unter der Bühne wie am Computer, nicht erst
+            nach der ganzen Liste: Ein Foto ist der Standard, die Figur nur der Ersatz */}
+        <Infos className="mb-4 lg:hidden" wo={wo} />
 
         <Laden
           config={config}
@@ -285,8 +296,6 @@ export function LookEditor() {
           onOutfit={outfitAnziehen}
           onOhneOutfit={() => (aktivesOutfit ? uebernehmen({ ...config, ...ohneOutfit }) : undefined)}
         />
-
-        <Infos className="mt-4 lg:hidden" wo={wo} fotosErlaubt={d.einstellungen.datenschutz.fotosErlaubt} />
       </div>
 
       <Rueckfrage
@@ -304,27 +313,28 @@ export function LookEditor() {
   )
 }
 
-/** Wo der Look erscheint, und ehrlich: wie es um ein Profilfoto steht (kein Schalter, der nichts tut) */
-function Infos({ wo, fotosErlaubt, className }: { wo: string; fotosErlaubt: boolean; className?: string }) {
-  const Foto = fotosErlaubt ? Camera : CameraOff
+/**
+ * Wo der Look erscheint, und das Profilfoto: Mit Foto zeigt die App überall das Foto, die Figur nur ohne.
+ * Hochladen, ändern und entfernen geht direkt hier (FotoBereich, auch mit den Gründen, wenn es nicht geht).
+ * Der Satz oben sagt, was andere gerade sehen; der Bereich darunter nur noch, was man mit dem Foto tun kann.
+ * Beides zusammen bleibt am Computer bei höchstens vier Zeilen, sonst passt die Karte nicht mehr unter die Bühne.
+ */
+function Infos({ wo, className }: { wo: string; className?: string }) {
+  const mitFoto = useFoto(TESTPERSONEN.schueler) !== null
   return (
     <div className={cn("grid grid-cols-1 gap-3 rounded-tile bg-card p-4 shadow-weich ring-1 ring-linie/70", className)}>
       <p className="text-small text-muted-foreground">
-        <span className="font-bold text-foreground">Hier sieht man deinen Look:</span> {wo}.
+        {mitFoto ? (
+          <>
+            <span className="font-bold text-foreground">Deine Figur macht gerade Pause:</span> Andere sehen überall dein Foto. Ohne Foto ist sie wieder da.
+          </>
+        ) : (
+          <>
+            <span className="font-bold text-foreground">Hier sieht man deinen Look:</span> {wo}.
+          </>
+        )}
       </p>
-      <div className="flex items-start gap-3 border-t border-linie pt-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-vertieft text-muted-foreground">
-          <Foto className="size-5" aria-hidden="true" />
-        </span>
-        <p className="grid grid-cols-1 gap-0.5 text-small">
-          <span className="font-bold">Profilfoto: {fotosErlaubt ? "noch nicht möglich" : "an deiner Schule ausgeschaltet"}</span>
-          <span className="text-muted-foreground">
-            {fotosErlaubt
-              ? "Foto-Upload folgt in der echten App; ein Foto bleibt freiwillig und wird von der Verwaltung freigegeben."
-              : "Alle zeigen sich mit ihrer Figur. So muss niemand ein Foto von sich hochladen."}
-          </span>
-        </p>
-      </div>
+      <FotoBereich personId={TESTPERSONEN.schueler} className="border-t border-linie pt-3" />
     </div>
   )
 }
@@ -339,8 +349,6 @@ function Buehne({ config, hupf }: { config: AvatarConfig; hupf: number }) {
   const [basis, setBasis] = useState(ziel)
   const [welle, setWelle] = useState<{ farbe: string; n: number } | null>(null)
   const [vorher, setVorher] = useState(ziel)
-  const [gelaufen, setGelaufen] = useState(false)
-  const angekommen = gelaufen || reduce
   const [huepfer, huepfen] = useAnimate()
 
   // Bei jeder Änderung kurz hüpfen (die Figur bleibt dieselbe, damit Formen weich übergehen).
@@ -388,17 +396,20 @@ function Buehne({ config, hupf }: { config: AvatarConfig; hupf: number }) {
       {/* Boden-Licht */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-white/35 to-transparent dark:from-white/10" />
 
-      <motion.div
+      {/* Laufbewegung und Timing stehen in herein-laufen.tsx (gleich wie in der Begrüßung) */}
+      <HereinLaufen
+        config={config}
+        reduce={reduce}
+        von="-75%"
+        dauer={1.5}
+        title="Deine Figur"
         className="absolute inset-x-0 top-[4%] bottom-[3%] flex justify-center"
-        initial={reduce ? { opacity: 0 } : { x: "-75%" }}
-        animate={reduce ? { opacity: 1 } : { x: "0%" }}
-        transition={reduce ? { duration: 0.25 } : { duration: 1.5, ease: [0.25, 0.8, 0.35, 1] }}
-        onAnimationComplete={() => setGelaufen(true)}
-      >
-        <motion.div ref={huepfer} className="h-full" style={{ originY: 1 }}>
-          <AvatarFigure config={config} crop="figur" lebendig={angekommen} gehen={!angekommen} winken={angekommen} title="Deine Figur" className="h-full w-auto" />
-        </motion.div>
-      </motion.div>
+        huelle={(figur) => (
+          <motion.div ref={huepfer} className="h-full" style={{ originY: 1 }}>
+            {figur}
+          </motion.div>
+        )}
+      />
     </div>
   )
 }

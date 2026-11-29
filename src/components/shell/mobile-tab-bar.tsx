@@ -1,7 +1,8 @@
 "use client"
 
 // ===== KI START: Handy-Leiste mit Ring-Knopf (ganze Datei) =====
-// Dunkle Leiste am Handy. „Session buchen“ sitzt nicht IN der Leiste: Die Leiste wölbt sich nach oben
+// Dunkle Leiste am Handy (Farben aus dem Erscheinungsbild der Schule: --ds-leiste …, folgen ihrer Seitenleiste
+// und Akzentfarbe; Standard Dunkelblau). „Session buchen“ sitzt nicht IN der Leiste: Die Leiste wölbt sich nach oben
 // und legt sich wie eine Fassung ganz um den Knopf, oben UND unten. Zwischen Fassung und Knopf bleibt
 // eine schmale Rille. Sie ist blickdicht und etwas dunkler als die Fassung, damit beim Scrollen
 // kein Inhalt durch den Ring scheint und der Knopf trotzdem frei in seiner Fassung sitzt.
@@ -92,17 +93,17 @@ function Leiste() {
   return (
     <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ filter: "drop-shadow(0 -4px 14px rgb(27 31 59 / 0.18))" }}>
       <div className="relative grid grid-cols-[1fr_auto_1fr] items-end">
-        <div className="grid grid-cols-2 rounded-tl-[18px] bg-[#1B1F3B] pb-[env(safe-area-inset-bottom)] dark:bg-[#272B52]">
+        <div className="grid grid-cols-2 rounded-tl-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           {links.map((tab) => (
             <TabLink key={tab.href} tab={tab} active={tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href)} />
           ))}
         </div>
         <svg width={BREITE} height={HUB + LEISTE} viewBox={`0 0 ${BREITE} ${HUB + LEISTE}`} className="-mx-px mb-[env(safe-area-inset-bottom)] block overflow-visible" aria-hidden="true">
           {/* Rille zwischen Fassung und Knopf: gefüllt, nicht durchsichtig (etwas größer als das Loch, damit kein Haarspalt bleibt) */}
-          <motion.circle cx={M} cy={ringY} r={LOCH_R + 0.6} className="fill-[#0E1128] dark:fill-[#15183A]" />
-          <motion.path d={d} fillRule="evenodd" className="fill-[#1B1F3B] dark:fill-[#272B52]" />
+          <motion.circle cx={M} cy={ringY} r={LOCH_R + 0.6} className="fill-(--ds-leiste-rille)" />
+          <motion.path d={d} fillRule="evenodd" className="fill-(--ds-leiste)" />
         </svg>
-        <div className="grid grid-cols-2 rounded-tr-[18px] bg-[#1B1F3B] pb-[env(safe-area-inset-bottom)] dark:bg-[#272B52]">
+        <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           {/* Ohne Chat-Modul (Einstellung der Schule) steht hier der Kalender */}
           {daten.einstellungen.module.chat ? (
             <TabLink tab={{ title: "Chats", href: "/nachrichten", icon: MessageCircle }} active={pathname.startsWith("/nachrichten")} zahl={ungelesen} />
@@ -117,7 +118,8 @@ function Leiste() {
           </button>
         </div>
 
-        {/* Hauptknopf in Akzentfarbe, rundum von der Fassung umschlossen */}
+        {/* Hauptknopf in Akzentfarbe, rundum von der Fassung umschlossen. Symbol und 3D-Kante kommen aus dem
+            Erscheinungsbild (dunkles Symbol auf heller Akzentfarbe, keine Kante bei flachen Knöpfen) */}
         <motion.div
           className="absolute left-1/2"
           style={{
@@ -134,12 +136,12 @@ function Leiste() {
           <Link
             href="/tutoren"
             aria-label="Session buchen"
-            className="flex size-full items-center justify-center rounded-full bg-cta text-white shadow-[inset_0_-4px_0_rgb(0_0_0/0.18),inset_0_2px_0_rgb(255_255_255/0.35)] outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
+            className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
           >
             <CalendarPlus className="size-6" aria-hidden="true" />
           </Link>
         </motion.div>
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(7px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold whitespace-nowrap text-[#FFB08A]">
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(7px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
           Session buchen
         </span>
       </div>

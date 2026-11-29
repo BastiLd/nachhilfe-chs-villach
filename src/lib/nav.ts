@@ -22,6 +22,7 @@ import {
   UserRoundCog,
   UserX,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react"
 
@@ -115,6 +116,7 @@ export const adminNav: NavGroup[] = [
       { title: "Nicht erschienen", href: "/admin/nicht-erschienen", icon: UserX },
       { title: "Absagen", href: "/admin/stornierungen", icon: CalendarX },
       { title: "Datenanfragen", href: "/admin/datenanfragen", icon: ShieldCheck },
+      { title: "Finanzen", href: "/admin/finanzen", icon: Wallet },
       { title: "Einstellungen", href: "/admin/einstellungen", icon: Settings },
     ],
   },
@@ -127,6 +129,7 @@ export const plattformNav: NavGroup[] = [
     items: [
       { title: "Schulen", href: "/plattform", icon: Building2 },
       { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone },
+      { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet },
       { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldCheck },
     ],
   },

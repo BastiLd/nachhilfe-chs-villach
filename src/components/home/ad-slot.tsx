@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { eigeneSchule, personVon } from "@/lib/abfragen"
 import { werbepartner } from "@/lib/data-design"
+import { werbeplaetze } from "@/lib/finanzen"
 import { lizenzStufen } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,10 @@ export function AdSlot() {
   const ab14 = d.kenntnisnahme[ich]?.ab14 === true && person?.unter14 !== true && !elternOkOffen(d, ich)
   if (!stufe.mitWerbung || schule.unter14 || !ab14) return null
 
-  const passend = werbepartner.filter((w) => d.einstellungen.werbeKategorien.includes(w.kategorie))
+  // Nur Partner mit gebuchtem Platz wechseln sich ab, genau die, die unter „Finanzen“ verrechnet werden
+  // (passend zu den Werbe-Bereichen der Schule, höchstens PARTNER_JE_FLAECHE je Anzeigenfläche)
+  const gebucht = werbeplaetze(d).find((p) => p.schule.id === schule.id)?.partner ?? []
+  const passend = gebucht.map((id) => werbepartner.find((w) => w.id === id)).filter((w): w is Partner => !!w)
   if (!passend.length) return null
   const anzahl = Math.min(schule.lizenz === "werbung-normal" ? 2 : 1, passend.length)
   // Jeden Tag ist eine andere Anzeige dran (für alle an der Schule dieselbe, nichts ist auf die Person zugeschnitten)

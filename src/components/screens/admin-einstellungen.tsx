@@ -6,12 +6,13 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, FileText, Lock, Megaphone, Plus, ShieldCheck, X } from "lucide-react"
+import { FileText, Lock, Megaphone, Plus, ShieldCheck, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { GespeichertFahne, GespeichertMarke, useAbgang, useAdmin, useGespeichertMarke } from "@/components/admin/teile"
 import { Feld, Hinweis, Schalter, SchalterZeile } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
+import { ErscheinungsbildPanel } from "@/components/erscheinungsbild/panel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -23,26 +24,9 @@ import { lizenzStufen } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
 import { cn } from "@/lib/utils"
 
-type Aussehen = SchulEinstellungen["aussehen"]
 type Regeln = SchulEinstellungen["regeln"]
 type Module = SchulEinstellungen["module"]
 type Datenschutz = SchulEinstellungen["datenschutz"]
-
-// Jede Hauptfarbe trägt weiße Schrift mit mindestens 4,5 : 1 (so bleiben Knöpfe in jeder Wahl gut lesbar)
-const hauptfarben = [
-  { wert: "#5B5BF7", name: "Veilchen" },
-  { wert: "#1B6FD1", name: "Seeblau" },
-  { wert: "#17804D", name: "Tannengrün" },
-  { wert: "#C8324A", name: "Mohnrot" },
-  { wert: "#B0569E", name: "Beere" },
-]
-
-const akzentfarben = [
-  { wert: "#FF7A45", name: "Marille" },
-  { wert: "#F2B62B", name: "Honig" },
-  { wert: "#4CC38A", name: "Minze" },
-  { wert: "#F27BA0", name: "Himbeere" },
-]
 
 /** Reihenfolge für Fächer und Klassen: deutsches Alphabet, Zahlen als Zahlen */
 const reihenfolge = new Intl.Collator("de", { numeric: true })
@@ -222,7 +206,7 @@ export function EinstellungenScreen() {
             />
             <SchalterZeile
               titel="Profilfotos erlaubt"
-              text="Standard sind die gezeichneten Avatare, sie verraten nichts über das Aussehen. Fotos gibt es nur, wenn du sie hier erlaubst, und auch dann freiwillig."
+              text="An (Standard): Wer ein Foto hochlädt, erscheint mit Foto, alle anderen mit ihrer gezeichneten Figur. Ein Foto bleibt freiwillig. Aus: Alle erscheinen nur mit ihrer Figur, hochgeladene Fotos bleiben verborgen."
               an={e.datenschutz.fotosErlaubt}
               onChange={(an) => datenschutz({ fotosErlaubt: an })}
             />
@@ -266,7 +250,7 @@ export function EinstellungenScreen() {
         </div>
       </Panel>
 
-      <Erscheinungsbild gespeichert={e.aussehen} marke={<GespeichertMarke marke={marke} bereich="aussehen" />} onSpeichern={(aussehen) => speichern("aussehen", { aussehen })} />
+      <ErscheinungsbildPanel gespeichert={e.aussehen} marke={<GespeichertMarke marke={marke} bereich="aussehen" />} onSpeichern={(aussehen) => speichern("aussehen", { aussehen })} />
 
       <Panel
         title={
@@ -529,108 +513,3 @@ function ListenEditor({
   )
 }
 
-// ---------------------------------------------------------------------------
-// Erscheinungsbild
-// ---------------------------------------------------------------------------
-
-function Erscheinungsbild({ gespeichert, marke, onSpeichern }: { gespeichert: Aussehen; marke: React.ReactNode; onSpeichern: (a: Aussehen) => void }) {
-  // Entwurf nur, solange etwas verändert ist; sonst gilt, was gespeichert ist
-  const [entwurf, setEntwurf] = useState<Aussehen | null>(null)
-  const a = entwurf ?? gespeichert
-  const geaendert = a.hauptfarbe !== gespeichert.hauptfarbe || a.akzentfarbe !== gespeichert.akzentfarbe || a.radius !== gespeichert.radius
-  // Auf dem jeweils letzten Entwurf aufbauen: So geht auch bei zwei schnellen Klicks hintereinander keiner verloren
-  const aendern = (teil: Partial<Aussehen>) => setEntwurf((alt) => ({ ...(alt ?? gespeichert), ...teil }))
-
-  return (
-    <Panel title="Erscheinungsbild" description="Probier Farben und Rundung aus. Gespeichert wird erst mit „Übernehmen“." action={marke}>
-      {/* Auch hier zählt die Breite der Karte: Erst ab genug Platz steht die Vorschau neben den Farben */}
-      <div className="@container grid grid-cols-1 gap-5">
-        <div className="grid grid-cols-1 gap-5 @md:grid-cols-[minmax(0,1fr)_12rem]">
-          <div className="grid grid-cols-1 content-start gap-4">
-            <Farbwahl titel="Hauptfarbe" farben={hauptfarben} wert={a.hauptfarbe} onChange={(hauptfarbe) => aendern({ hauptfarbe })} />
-            <Farbwahl titel="Akzentfarbe" farben={akzentfarben} wert={a.akzentfarbe} onChange={(akzentfarbe) => aendern({ akzentfarbe })} />
-            <Feld label={`Rundung der Ecken · ${a.radius} px`}>
-              {(id) => <input id={id} type="range" min={4} max={20} step={1} value={a.radius} onChange={(ev) => aendern({ radius: Number(ev.target.value) })} className="h-10 w-full accent-(--ds-primaer)" />}
-            </Feld>
-          </div>
-
-          <div className="grid grid-cols-1 content-start gap-2.5 rounded-tile bg-papier p-4 ring-1 ring-linie" role="img" aria-label={`Vorschau: Knöpfe in den gewählten Farben, Ecken mit ${a.radius} Pixel Rundung`}>
-            <span className="text-label text-muted-foreground uppercase">Vorschau</span>
-            <span
-              className="flex h-10 items-center justify-center px-3 text-small font-bold text-white shadow-knopf transition-[border-radius,background-color] duration-200"
-              style={{ background: a.hauptfarbe, borderRadius: a.radius }}
-            >
-              Termin anfragen
-            </span>
-            <span
-              className="flex h-10 items-center justify-center px-3 text-small font-bold text-[#1b1f3b] shadow-knopf transition-[border-radius,background-color] duration-200"
-              style={{ background: a.akzentfarbe, borderRadius: a.radius }}
-            >
-              Session buchen
-            </span>
-            <span className="grid grid-cols-1 gap-1 bg-card p-3 text-xs shadow-weich ring-1 ring-linie/70 transition-[border-radius] duration-200" style={{ borderRadius: a.radius + 6 }}>
-              <span className="font-bold">Karte</span>
-              <span className="text-muted-foreground">So rund werden Karten und Felder.</span>
-            </span>
-          </div>
-        </div>
-
-        <Hinweis>
-          <p>Die Vorschau zeigt das Ergebnis. Mit „Übernehmen“ gilt die Auswahl für die ganze App: Knöpfe, Markierungen und Ecken. Die Begrüßung bleibt bei den Standardfarben.</p>
-        </Hinweis>
-
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {geaendert ? (
-            <Button variant="ghost" onClick={() => setEntwurf(null)}>
-              Verwerfen
-            </Button>
-          ) : null}
-          <Button
-            disabled={!geaendert}
-            onClick={() => {
-              onSpeichern(a)
-              setEntwurf(null)
-            }}
-          >
-            <Check />
-            Übernehmen
-          </Button>
-        </div>
-      </div>
-    </Panel>
-  )
-}
-
-function Farbwahl({ titel, farben, wert, onChange }: { titel: string; farben: { wert: string; name: string }[]; wert: string; onChange: (w: string) => void }) {
-  const gewaehlt = farben.find((f) => f.wert.toLowerCase() === wert.toLowerCase())
-  return (
-    <div role="group" aria-label={titel} className="grid grid-cols-1 gap-2">
-      <span className="text-label text-muted-foreground uppercase">
-        {titel}
-        {gewaehlt ? <span className="text-foreground normal-case"> · {gewaehlt.name}</span> : null}
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {farben.map((f) => {
-          const an = gewaehlt?.wert === f.wert
-          return (
-            <button
-              key={f.wert}
-              type="button"
-              aria-label={f.name}
-              title={f.name}
-              aria-pressed={an}
-              onClick={() => onChange(f.wert)}
-              className={cn(
-                "flex size-11 items-center justify-center rounded-[12px] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-offset-2 ring-offset-card transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-0.5",
-                an && "ring-3 ring-foreground/70"
-              )}
-              style={{ background: f.wert }}
-            >
-              {an ? <Check className="size-5 text-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.4)]" aria-hidden="true" /> : null}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}

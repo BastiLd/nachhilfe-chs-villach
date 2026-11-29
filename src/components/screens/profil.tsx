@@ -11,6 +11,7 @@ import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
 import {
   ArrowRight,
+  Camera,
   Check,
   ChevronDown,
   CirclePause,
@@ -37,6 +38,8 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { FotoAvatar, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/components/avatar/foto-bereich"
+import { FotoBild } from "@/components/avatar/foto-bild"
 import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -48,6 +51,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { anstehende, gegebeneMinuten, klasseFuer, meineDaten, nameFuer, profilVon, stehtInSuche } from "@/lib/abfragen"
+import { bytesVon, fotoUrl } from "@/lib/fotos"
 import { datenAnfrageStellen, kenntnisnahmeZuruecknehmen, privatsphaereSpeichern, profilSpeichern, tutorRolleZurueckgeben } from "@/lib/aktionen"
 import { hintergrundName, labels, type AvatarConfig } from "@/lib/avatar"
 import { wochentagLang } from "@/lib/data"
@@ -111,6 +115,9 @@ export function fuerDatei(paket: DatenPaketInhalt) {
   return {
     ...paket,
     hinweisZuFeldnamen: "Die Feldnamen sind ohne Umlaute geschrieben, damit auch andere Programme die Datei lesen können. Die Werte sind lesbarer Text.",
+    profilfoto: paket.profilfoto.bild?.startsWith("data:")
+      ? { ...paket.profilfoto, hinweis: "„bild“ ist das Foto selbst (JPEG, 256 × 256 Pixel, als data:-Adresse). In die Adresszeile eines Browsers kopiert, zeigt er es an." }
+      : paket.profilfoto,
     termine: paket.termine.map((t) => ({ ...t, ort: ortText[t.ort] ?? t.ort, status: terminStatusText[t.status as TerminStatus] ?? t.status, meineRueckmeldung: rueckText[t.meineRueckmeldung] ?? t.meineRueckmeldung })),
     foerderkurse: paket.foerderkurse.map((k) => ({ ...k, status: anmeldungText[k.status] ?? k.status })),
     bewerbungen: paket.bewerbungen.map((b) => ({ ...b, status: bewerbungText[b.status] ?? b.status })),
@@ -231,6 +238,30 @@ function Angaben({ zeilen }: { zeilen: [name: string, wert: React.ReactNode][] }
 
 const nichtsDa = <p className="text-muted-foreground">Nichts gespeichert.</p>
 
+/** Profilfoto im Datenpaket: das Bild (nur für die Person selbst), woher es kommt und ob andere es gerade sehen */
+function ProfilfotoAngaben({ foto, fuerVerwaltung }: { foto: DatenPaketInhalt["profilfoto"]; fuerVerwaltung: boolean }) {
+  if (!foto.vorhanden) return <p>{fuerVerwaltung ? "Kein Foto gespeichert." : "Kein Foto gespeichert. Andere sehen deine gezeichnete Figur."}</p>
+  const bytes = foto.bild?.startsWith("data:") ? bytesVon(foto.bild) : null
+  const zeilen: [string, string][] = [
+    ["Herkunft", foto.herkunft === "selbst hochgeladen" ? "selbst hochgeladen" : "Beispielfoto der App"],
+    ["Für andere sichtbar", foto.sichtbar ? "ja, für alle an der Schule" : "nein, gerade verborgen"],
+  ]
+  if (bytes !== null) zeilen.push(["Gespeichert als", `JPEG, 256 × 256 Pixel, ca. ${Math.max(1, Math.round(bytes / 1024))} KB`])
+  return (
+    <div className="flex flex-wrap items-start gap-3.5">
+      {foto.bild ? (
+        <span className="relative size-20 shrink-0 overflow-hidden rounded-[20px] bg-vertieft ring-1 ring-linie">
+          <FotoBild src={fotoUrl(foto.bild)} onFehler={() => undefined} />
+        </span>
+      ) : null}
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-2">
+        <Angaben zeilen={zeilen} />
+        {fuerVerwaltung ? <p className="text-muted-foreground">Das Bild selbst steht nur in den Daten der Person.</p> : null}
+      </div>
+    </div>
+  )
+}
+
 /**
  * Das Datenpaket einer Person in lesbarer Form (kein rohes JSON). In der Verwaltung (`fuerVerwaltung`)
  * bleiben Nachrichtentexte und Themen verborgen: Die Verwaltung liest keine Unterhaltungen mit,
@@ -303,6 +334,10 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
             ) : null}
           </>
         )}
+      </Gruppe>
+
+      <Gruppe titel="Profilfoto">
+        <ProfilfotoAngaben foto={paket.profilfoto} fuerVerwaltung={fuerVerwaltung} />
       </Gruppe>
 
       <Gruppe titel="Privatsphäre-Einstellungen">
@@ -673,6 +708,7 @@ type Teil = { d: Daten; ich: string }
 function KontoKarte({ d, ich }: Teil) {
   const { persona, bereich } = useAnsicht()
   const [frage, setFrage] = useState(false)
+  const foto = useFotoVerwaltung(ich)
   const laeuft = d.datenAnfragen.some((a) => a.personId === ich && a.art === "berichtigung" && a.status === "offen")
   const person = persona.person
   const geloescht = person.status === "deaktiviert"
@@ -682,29 +718,52 @@ function KontoKarte({ d, ich }: Teil) {
   if (persona.klasse) zeilen.push(["Klasse", persona.klasse])
   zeilen.push(["Rolle", rolle])
   if (bereich !== "student" && person.email) zeilen.push(["Schul-Adresse", person.email])
+  // Name und Klasse kommen vom Konto; das Foto bestimmt die Person selbst (wenn es gerade geht)
+  const herkunft = bereich === "plattform" ? "Name und Rolle gehören zu deinem Plattform-Konto" : `${persona.klasse ? "Name und Klasse" : "Name und Rolle"} kommen vom Schulkonto`
+  const hinweis = geloescht ? null : fotoHinweis(foto, bereich === "plattform")
+  const knoepfe = foto.hatKnoepfe || bereich === "student"
 
   return (
     <div id="konto" className={sprungmarke}>
-      <Panel title="Mein Konto" description={bereich === "plattform" ? "Diese Angaben gehören zu deinem Plattform-Konto. Du kannst sie hier nicht ändern." : "Diese Angaben kommen vom Schulkonto. Du kannst sie hier nicht ändern."}>
+      <Panel title="Mein Konto" description={`${herkunft} und lassen sich hier nicht ändern.${foto.aenderbar ? " Dein Foto bestimmst du selbst." : ""}`}>
         <div className="grid grid-cols-1 gap-5">
-          <div className="flex flex-wrap items-center gap-4">
-            <PersonAvatar id={ich} size="xl" lebendig />
-            <div className="grid min-w-0 grid-cols-1 gap-1">
+          {/* Bild und Name stehen immer nebeneinander. Die Knöpfe stehen am Handy in einer eigenen Zeile darunter,
+              ab einer breiteren Spalte unter dem Namen (das Bild reicht dann über beide Zeilen) */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 @lg:gap-y-2.5">
+            <div className={cn("flex shrink-0", knoepfe && "@lg:row-span-2")}>
+              <FotoAvatar f={foto} />
+            </div>
+            <div className={cn("grid min-w-0 grid-cols-1 gap-1", knoepfe && "@lg:self-end")}>
               <p className="font-heading text-h2 break-words">{persona.name}</p>
               <p className="text-small text-muted-foreground">
                 {persona.klasse ? `${persona.klasse} · ` : ""}
                 {rolle}
               </p>
-              {bereich === "student" ? (
-                <Button asChild variant="outline" className="mt-1.5 w-fit">
-                  <Link href="/look">
-                    <Palette />
-                    Figur ändern
-                  </Link>
-                </Button>
-              ) : null}
             </div>
+            {knoepfe ? (
+              <div className="col-span-2 flex flex-wrap gap-2 @lg:col-span-1 @lg:self-start">
+                <FotoKnoepfe f={foto} kompakt />
+                {bereich === "student" ? (
+                  <Button asChild variant="outline">
+                    <Link href="/look">
+                      <Palette />
+                      Figur ändern
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
+          {hinweis ? (
+            <p className="flex items-start gap-2 text-small text-muted-foreground">
+              <Camera className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                {hinweis}
+                {foto.aenderbar ? " Im Prototyp bleibt es nur in diesem Browser." : ""}
+              </span>
+            </p>
+          ) : null}
+          {foto.elemente}
 
           <dl className="grid grid-cols-1 gap-2.5 @lg:grid-cols-3">
             {zeilen.map(([name, wert]) => (
@@ -1653,7 +1712,10 @@ function MeineDatenKarte({ d, ich }: Teil) {
             <li>
               {kommende === 0 ? "Du hast keine offenen Termine." : kommende === 1 ? "Dein offener Termin wird vorher abgesagt, die andere Person bekommt Bescheid." : `Deine ${kommende} offenen Termine werden vorher abgesagt, die anderen bekommen Bescheid.`}
             </li>
-            <li>Dein Konto wird sofort gesperrt und nach 30 Tagen endgültig gelöscht, mit Nachrichten, Anmeldungen und Einstellungen.</li>
+            <li>
+              Dein Konto wird sofort gesperrt und nach 30 Tagen endgültig gelöscht, mit Nachrichten, Anmeldungen und Einstellungen.
+              {persona.person.foto ? " Dein Profilfoto ist schon mit der Sperre weg." : ""}
+            </li>
             {hatStunden ? <li>Es bleibt nur die Summe deiner gegebenen Stunden je Schuljahr, damit dein Zertifikat gültig bleibt. Einzelne Termine bleiben nicht.</li> : null}
           </ul>
         </div>

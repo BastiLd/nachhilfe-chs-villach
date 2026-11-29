@@ -4,6 +4,7 @@
 
 import { stundenVorher, zertifikatArchiv } from "@/lib/beispiel"
 import { kalenderwoche, minutenZwischen, montagVon, plusTage, schuljahrVon, schultag, type ISODatum, type Uhrzeit } from "@/lib/dates"
+import { istUeberfaellig } from "@/lib/finanzen-daten"
 import { absageGruende, datenAnfrageArten, DATENSCHUTZ_VERSION, identitaetsPruefungen, pruefungFuerPerson, SCHULE_ID, type Daten, type Kurs, type Nachricht, type Person, type Rolle, type Termin, type TutorProfil, type Unterhaltung } from "@/lib/modell"
 
 // ---------------------------------------------------------------------------
@@ -507,6 +508,9 @@ export function zaehler(d: Daten, personId: string): Record<string, number> {
     "/admin/bewerbungen": offen.bewerbungen,
     "/admin/nicht-erschienen": offen.faelle,
     "/admin/datenanfragen": offen.datenAnfragen,
+    // Finanzen: bei der Schule ihre offenen Rechnungen, bei der Plattform überfällige Rechnungen und Anfragen
+    "/admin/finanzen": d.rechnungen.filter((r) => r.schuleId === SCHULE_ID && r.status === "offen").length,
+    "/plattform/finanzen": d.rechnungen.filter((r) => r.status === "angefragt" || istUeberfaellig(r, d.heute)).length,
   }
 }
 
@@ -569,7 +573,7 @@ export function eigeneSchule(d: Daten) {
 /**
  * Alles, was zu einer Person gespeichert ist (Auskunft nach Art. 15 und „Daten mitnehmen“ nach Art. 20 DSGVO).
  * Eine Auskunft muss vollständig sein, deshalb steht hier wirklich alles: Konto samt Schul-Adresse und
- * Zustimmung der Eltern, Tutor-Profil, Figur, Einstellungen, Kenntnisnahme, Termine mit der eigenen
+ * Zustimmung der Eltern, Tutor-Profil, Figur, Profilfoto, Einstellungen, Kenntnisnahme, Termine mit der eigenen
  * Rückmeldung, der eigenen Absage und der eigenen Zeit im Session-Raum, Klärungsfälle zu den eigenen
  * Terminen, Förderkurse (besucht und geleitet), eigene Nachrichten, eigene Meldungen, Blockierungen,
  * Benachrichtigungen, Bewerbungen, Datenanfragen und (bei der Verwaltung) die eigenen Einträge im Protokoll.
@@ -609,6 +613,14 @@ export function meineDaten(d: Daten, personId: string, fuer: "person" | "verwalt
       : null,
     tutorProfil: profilVon(d, personId) ?? null,
     avatar: d.avatare[personId] ?? "Beispiel-Avatar (nicht geändert)",
+    // Profilfoto: ob es eins gibt, woher, und ob andere es gerade sehen (die Schule kann Fotos ausschalten).
+    // Das Bild selbst nur für die Person (zum Mitnehmen); die Verwaltung erfährt hier nur, DASS es eins gibt.
+    profilfoto: {
+      vorhanden: !!p?.foto,
+      herkunft: !p?.foto ? null : p.foto.startsWith("data:") ? "selbst hochgeladen" : "Beispielfoto",
+      sichtbar: !!p?.foto && d.einstellungen.datenschutz.fotosErlaubt && p.status !== "deaktiviert" && !elternOkOffen(d, personId),
+      bild: mitInhalt ? (p?.foto ?? null) : null,
+    },
     privatsphaere: mitInhalt ? (d.privatsphaere[personId] ?? null) : null,
     kenntnisnahmeDatenschutz: d.kenntnisnahme[personId] ?? null,
     /** Zahlen, die beide Fassungen haben (für die Verwaltung das Einzige zu Nachrichten, Glocke und Blockierungen) */

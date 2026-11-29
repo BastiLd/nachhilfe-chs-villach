@@ -110,8 +110,9 @@
   /* --- Schriften --- */
   /* --ds-eszett: siehe @font-face „Eszett“ oben (als Variable, sonst lässt Tailwind den Namen weg) */
   --font-sans: var(--ds-eszett), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  /* Überschriften über --ds-schrift-titel (Standard Bricolage), damit die Schule unter „Erscheinungsbild“ eine andere wählen kann */
+  --font-heading: var(--ds-schrift-titel), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-display: var(--ds-schrift-titel), var(--font-jakarta), ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, monospace;
 
   /* Überschriften (Bricolage Grotesque) */
@@ -186,6 +187,15 @@
   --ds-linie: #e9e3d9;
   /* Nur für das „ß“, siehe @font-face oben */
   --ds-eszett: "Eszett";
+  /* Schrift der Überschriften (die Schule kann sie ändern, siehe shell/erscheinungsbild.tsx) */
+  --ds-schrift-titel: var(--font-bricolage);
+  /* Untere Leiste am Handy: Fläche, Rille um den Hauptknopf, Schrift „Session buchen“ (folgen der Seitenleiste der Schule),
+     Symbol auf dem Hauptknopf (weiß; bei einer hellen Akzentfarbe der Schule dunkel) und seine 3D-Kante (flache Knöpfe: keine) */
+  --ds-leiste: #1b1f3b;
+  --ds-leiste-rille: #0e1128;
+  --ds-leiste-akzent: #ffb08a;
+  --ds-leiste-symbol: #ffffff;
+  --ds-schatten-hauptknopf: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.35);
   /* Rundung (die Schule kann sie ändern, siehe shell/erscheinungsbild.tsx) */
   --ds-rundung: 12px;
   --ds-r-ctl: var(--ds-rundung);
@@ -246,8 +256,10 @@
   --ring: var(--ds-primaer);
   --highlight: var(--ds-achtung);
   --highlight-foreground: #7a4f00;
-  --chart-1: var(--ds-primaer);
-  --chart-2: var(--ds-akzent);
+  /* Diagrammfarben fest (geprüft auf Farbfehlsichtigkeit): bewusst NICHT an Haupt- und Akzentfarbe der Schule gekoppelt,
+     sonst lägen z. B. bei Herbst (Gold) oder Frühling (Grün) zwei Stücke im Ring fast gleich */
+  --chart-1: #5b5bf7;
+  --chart-2: #ff7a45;
   --chart-3: var(--ds-gut);
   --chart-4: var(--ds-achtung);
   --chart-5: #b06fd8;
@@ -294,6 +306,10 @@
   --highlight-foreground: #ffd27a;
   --sidebar: #0d0f22;
   --sidebar-border: #23274a;
+  --ds-leiste: #272b52;
+  --ds-leiste-rille: #15183a;
+  --chart-1: #7d7dff;
+  --chart-2: #ff8a5b;
 }
 
 @layer base {
@@ -351,6 +367,14 @@ html[data-erstbesuch] [data-app-huelle] {
    unsichtbar, bis der Browser den eigenen Stand eingelesen hat (sonst springen Zahlen und Listen um).
    Die Hülle (Menü, Kopfzeile) ist sofort da. Sicherheitsnetz: Nach 2 Sekunden erscheint der Inhalt in jedem Fall. */
 html[data-lokal] [data-app-huelle] main {
+  visibility: hidden;
+  animation: erstbesuch-zeigen 0s linear 2s forwards;
+}
+
+/* Die Schule hat ein eigenes Erscheinungsbild gespeichert (Farben, Seitenleiste, Schrift, Girlande): Dann bleibt die
+   ganze Hülle unsichtbar, bis shell/erscheinungsbild.tsx ihr CSS eingesetzt hat. Sonst blitzte erst das Standard-Design
+   (dunkelblaue Seitenleiste, Bricolage) auf und sprang dann um. Gleiches Sicherheitsnetz: nach 2 Sekunden sichtbar. */
+html[data-aussehen] [data-app-huelle] {
   visibility: hidden;
   animation: erstbesuch-zeigen 0s linear 2s forwards;
 }

@@ -622,9 +622,11 @@ function LoeschVorschau({ d, a, kommende, anmeldungen }: { d: Daten; a: DatenAnf
   const { zahlen, bewerbungen } = meineDaten(d, a.personId, "verwaltung")
   const minuten = gegebeneMinuten(d, a.personId)
   const zahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`
+  const mitFoto = !!d.personen.find((p) => p.id === a.personId)?.foto
   const weg = [
     "Das Konto in der App: sofort gesperrt, nach 30 Tagen endgültig entfernt",
     ...(profilVon(d, a.personId) ? ["Das Tutor-Profil (verschwindet sofort aus der Suche)"] : []),
+    ...(mitFoto ? ["Das Profilfoto (sofort, für alle)"] : []),
     "Avatar, Privatsphäre-Einstellungen und die Kenntnisnahme der Datenschutz-Info",
     `${zahl(zahlen.termine, "Termin", "Termine")}${kommende > 0 ? `, davon ${zahl(kommende, "kommender, der vorher abgesagt wird", "kommende, die vorher abgesagt werden")}` : ""}`,
     `${zahl(zahlen.eigeneNachrichten, "eigene Nachricht", "eigene Nachrichten")} in ${zahl(zahlen.unterhaltungen, "Unterhaltung", "Unterhaltungen")}`,
@@ -667,8 +669,8 @@ function LoeschVorschau({ d, a, kommende, anmeldungen }: { d: Daten; a: DatenAnf
       </div>
       <Hinweis art="info" titel="Im Prototyp">
         <p>
-          Das Konto wird als „deaktiviert“ markiert, kommende Termine werden abgesagt und Kursplätze freigegeben. Selbst gestaltete Figur, Privatsphäre-Einstellungen und Kenntnisnahme werden
-          aus dem Speicher entfernt. Die erfundenen Beispieldaten selbst bleiben Teil des Programms.
+          Das Konto wird als „deaktiviert“ markiert, kommende Termine werden abgesagt und Kursplätze freigegeben. Profilfoto, selbst gestaltete Figur, Privatsphäre-Einstellungen und
+          Kenntnisnahme werden aus dem Speicher entfernt. Die erfundenen Beispieldaten selbst bleiben Teil des Programms.
         </p>
       </Hinweis>
     </>

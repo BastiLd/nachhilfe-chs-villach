@@ -4,6 +4,8 @@
 
 import type { AvatarConfig } from "@/lib/avatar"
 import type { ISODatum, Uhrzeit } from "@/lib/dates"
+import type { AussehenExperte } from "@/lib/design-vorlagen"
+import type { Rechnung } from "@/lib/finanzen-daten"
 
 /** Zeitstempel in Ortszeit der Schule, z. B. "2026-11-27T14:32" */
 export type Zeit = string
@@ -30,6 +32,11 @@ export type Person = {
   /** Unter 14: Zustimmung der Erziehungsberechtigten nötig */
   unter14?: boolean
   elternOk?: boolean
+  /**
+   * Profilfoto: Pfad eines Beispielbilds (z. B. "/fotos/lena-moser.jpg") oder ein hochgeladenes Bild als
+   * data:-Adresse. Fehlt es (oder erlaubt die Schule keine Fotos), zeigt die App die gezeichnete Figur.
+   */
+  foto?: string
 }
 
 export type FreieZeit = { tag: Wochentag; von: Uhrzeit; bis: Uhrzeit }
@@ -246,7 +253,8 @@ export type SchulEinstellungen = {
     maxOffeneAnfragen: 3 | 5 | 10
   }
   module: { foerderkurse: boolean; online: boolean; zertifikat: boolean; chat: boolean }
-  aussehen: { hauptfarbe: string; akzentfarbe: string; radius: number }
+  /** Erscheinungsbild der Schule; `experte` = die zusätzlichen Einstellungen im Experten-Menü (alles freiwillig) */
+  aussehen: { hauptfarbe: string; akzentfarbe: string; radius: number; experte?: AussehenExperte }
   werbeKategorien: string[]
   /** Löschfristen und Regeln, die die Schule festlegt */
   datenschutz: {
@@ -387,6 +395,8 @@ export type Sammlungen = {
   schulen: Schule
   datenAnfragen: DatenAnfrage
   protokoll: ProtokollEintrag
+  /** Rechnungen und Buchungen (Finanzen): Typ und Beispiele in `finanzen-daten.ts` */
+  rechnungen: Rechnung
 }
 
 export type Daten = { [K in keyof Sammlungen]: Sammlungen[K][] } & {

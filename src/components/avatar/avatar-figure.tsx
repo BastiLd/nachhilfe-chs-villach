@@ -7,20 +7,26 @@
 //  - große Augen mit farbiger Iris, Pupille und Lichtpunkt, kräftige Brauen, Wangen
 //  - Haar und Hüte folgen dem Kopfumriss; Locken und Afro bestehen aus Kreisen (nichts Spitzes)
 //  - Arme und Beine sind weiche Schläuche; das Bein endet IN der Schuhöffnung
+//  - Hände: ruhend ein weicher Fäustling mit Daumenballen, winkend eine offene Hand mit vier runden Fingern
 //
 // Ebenen (hinten → vorne):
-//   Haar hinten · Bodenschatten · Beine/Schuhe/Hose · Rock · Hals · Oberteil · Arme ·
-//   Schal · Ohren · Kopf · Gesicht · Haar vorne · Brille · Kopfbedeckung · winkender Arm
+//   Haar hinten · Bodenschatten · Beine/Schuhe/Hose · [Oberkörper: Rock · Hals · Oberteil · Arme · Schal ·
+//   [Kopf: Ohren · Kopf · Gesicht · Haar vorne · Brille · Kopfbedeckung] · winkender Arm]
+//   Die Beine liegen bewusst NICHT im Oberkörper: Beim Gehen bleibt der Standfuß am Boden, während der Körper wippt.
 //
 // Bewegung (Motion, unterbrechbar), nur wenn `lebendig`, `winken` oder `gehen` gesetzt ist:
-//  - Kopfform, Körperbau, Arme und Beine verwandeln sich weich (gleiche Punktzahl, Feder)
+//  - Kopfform, Körperbau, Arme, Hände und Beine verwandeln sich weich (gleiche Punktzahl, Feder)
 //  - Hut fällt mit Stauchen und Nachfedern; Brille rutscht auf die Nase; neue Frisur ploppt auf
-//  - Ruhezustand: blinzeln und atmen; `gehen`: Beine und Arme schwingen; `winken`: Unterarm winkt
-//  - „Weniger Bewegung“: keine Schleifen, Formen wechseln ohne Feder
+//  - Ruhezustand: blinzeln und atmen (nur der Oberkörper, die Füße bleiben stehen)
+//  - `winken`: der Arm schwingt hoch, der Unterarm winkt, die Hand schwingt ein wenig nach
+//  - `gehen`: Gang aus `gangPose` (avatar-form.ts). Motion ruft in jedem Bild den Gang-Motor auf, der die Formen
+//    direkt am SVG setzt, ohne dass React neu zeichnet. Takt und Kraft kommen von außen (`gang`, z. B. beim
+//    Hereinlaufen passend zum Weg) oder laufen gleichmäßig auf der Stelle.
+//  - „Weniger Bewegung“: keine Schleifen, Formen wechseln ohne Feder, die Figur steht
 // Ohne diese Angaben wird ein ruhiges, leichtes SVG ohne Motion gezeichnet (Listen, kleine Profilbilder).
 
-import { useEffect, useId, useState } from "react"
-import { AnimatePresence, motion, type Transition } from "motion/react"
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react"
+import { animate, AnimatePresence, motion, useAnimationFrame, type MotionValue, type Transition } from "motion/react"
 
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import {
@@ -36,27 +42,46 @@ import {
   type AvatarConfig,
 } from "@/lib/avatar"
 import {
+  armMitFaust,
+  armMitOffenerHand,
   armPunkte,
+  band,
+  beinLage,
   beinPunkte,
+  blickTransform,
   BODEN,
+  faust,
+  GANG,
+  gangPose,
   gesichtMasse,
   glied,
   haarForm,
+  haarTransform,
+  HANDGELENK,
+  handLage,
   KINN,
   koerperMasse,
   kopfMasse,
   kopfRand,
+  kopfTransform,
   norm,
+  offeneHand,
   querLinie,
+  RUHE,
   rumpfPfad,
+  rumpfTransform,
   SAUM,
+  schattenTransform,
   schuhForm,
   teilKurve,
   umriss,
   unterRand,
+  winkHub,
   winkPunkte,
+  type GangPose,
   type Koerper,
   type Kopf,
+  type Laufplan,
   type Pt,
 } from "@/lib/avatar-form"
 
@@ -85,7 +110,6 @@ const viewBoxes: Record<AvatarCrop, string> = {
 }
 
 const FORM_FEDER: Transition = { type: "spring", stiffness: 170, damping: 19, mass: 1 }
-const SCHRITT = 0.56 // Sekunden pro Doppelschritt
 const TINTE = "#231B33"
 const LID = "#3A2733"
 const MUND = "#6A2438"
@@ -118,6 +142,18 @@ type Farben = {
 type Url = (name: string) => string
 type Id = (name: string) => string
 
+/** Gehen von außen steuern (z. B. beim Hereinlaufen), damit Schritte und zurückgelegter Weg zusammenpassen */
+export type GangSteuerung = {
+  /** Doppelschritte seit dem Losgehen (0,5 = ein Schritt) */
+  takt: MotionValue<number>
+  /** 0 = steht still, 1 = volles Gehen (Anlaufen und Abbremsen dazwischen) */
+  kraft: MotionValue<number>
+  /** Laufrichtung im Bild: Die Figur schaut dorthin und lehnt sich leicht hinein */
+  richtung?: -1 | 0 | 1
+  /** Gehen mit Weg (wird beim Start gemessen): Dann stehen die Füße am Boden fest, während der Rahmen weiterzieht */
+  plan?: { readonly current: Laufplan | null }
+}
+
 type Props = {
   config: AvatarConfig
   crop?: AvatarCrop
@@ -128,8 +164,14 @@ type Props = {
   title?: string
   /** Eine Hand ist zum Winken gehoben */
   winken?: boolean
-  /** Läuft auf der Stelle (Beine und Arme schwingen) */
+  /** Geht: ohne `gang` gleichmäßig auf der Stelle */
   gehen?: boolean
+  /** Takt und Kraft des Gehens von außen (nur zusammen mit `gehen`) */
+  gang?: GangSteuerung
+  /** Eine Haltung aus dem Gang still zeichnen (Prüfbilder): Takt, Kraft 0 … 1, Richtung, Weg */
+  gehBild?: { takt: number; kraft?: number; richtung?: number; plan?: Laufplan }
+  /** Mit `winken`: einen Zeitpunkt beim Heben der Hand still zeichnen (0 = Arm hängt, 1 = winkt; Prüfbilder) */
+  hebBild?: number
   /** Vorschau wie im Laden: nur dieses Teil farbig, der Rest als graue Figur */
   silhouette?: AvatarTeil
 }
@@ -142,6 +184,9 @@ export function AvatarFigure({
   title,
   winken = false,
   gehen = false,
+  gang,
+  gehBild,
+  hebBild,
   silhouette,
 }: Props) {
   // Auf dem Server und beim ersten Zeichnen im Browser gleich (false), damit das HTML zusammenpasst
@@ -178,7 +223,44 @@ export function AvatarFigure({
   const bewegt = (lebendig || gehen || winken) && !reduce
   const weich = lebendig && !reduce
   const laufen = gehen && !reduce
+  // Beim Gehen setzt der Gang-Motor die Formen von Armen und Beinen, nicht die Feder
+  const weichGlieder = weich && !laufen
   const atmen = lebendig && !reduce && !laufen
+  // Haltung beim Zeichnen: Ruhe oder ein still gezeichnetes Bild aus dem Gang
+  const pose = gehBild ? gangPose(gehBild.takt, gehBild.kraft ?? 1, gehBild.richtung ?? 0, gehBild.plan) : RUHE
+  // Winkt die Figur schon beim ersten Zeichnen, ist die Hand gleich oben; kommt das Winken später, hebt sie sich
+  const [winkenAnfang] = useState(winken)
+
+  // Teile, die beim Gehen mitlaufen, melden sich hier an; der Motor ruft sie in jedem Bild auf
+  const [schreiber] = useState(() => new Set<Schreiber>())
+  const register = useMemo<GangRegister | null>(
+    () =>
+      laufen
+        ? {
+            an: (s) => {
+              schreiber.add(s)
+              return () => {
+                schreiber.delete(s)
+              }
+            },
+          }
+        : null,
+    [laufen, schreiber]
+  )
+  // Oberkörper, Kopf, Blick, Haar hinten und Bodenschatten
+  const svgRef = useRef<SVGSVGElement>(null)
+  const ganzWerte = useCallback(
+    (p: GangPose): Werte => ({
+      "t:rumpf": rumpfTransform(p),
+      "t:kopf": kopfTransform(p),
+      "t:haar": haarTransform(p, T),
+      "t:blick": blickTransform(p),
+      "t:schatten": schattenTransform(p),
+    }),
+    [T]
+  )
+  useGangTeil(svgRef, ganzWerte, register, pose)
+  const ganz = ganzWerte(pose)
 
   // Unter Mützen schaut oben kein Haar heraus
   const kuppel = mitHut && config.hut !== "kopfhoerer"
@@ -194,9 +276,11 @@ export function AvatarFigure({
       : F.stoff
   const kurzarm = config.oberteil === "shirt" || config.oberteil === "streifen" || config.oberteil === "rechner"
   const ohren = !haar.ohneOhren
+  const armProps = { Bk, url, kurzarm, oberteil: config.oberteil, weich: weichGlieder, falte: F.haut.d }
 
   return (
     <svg
+      ref={svgRef}
       viewBox={viewBoxes[crop]}
       className={className}
       role={title ? "img" : undefined}
@@ -207,6 +291,10 @@ export function AvatarFigure({
       <defs>
         <Verlauf id={id("haut")} ton={F.haut} x1={60 - K.w * 0.32} y1={T} x2={60 + K.w * 0.3} y2={KINN + 8} />
         <Verlauf id={id("hautteil")} ton={F.haut} />
+        {/* Arm und Hand teilen sich einen Verlauf: So gibt es am Handgelenk keine Naht */}
+        <Verlauf id={id("armhaut-l")} ton={F.haut} {...armLicht(Bk, -1)} />
+        <Verlauf id={id("armhaut-r")} ton={F.haut} {...armLicht(Bk, 1)} />
+        {winken ? <Verlauf id={id("winkhaut")} ton={F.haut} {...winkLicht(Bk)} /> : null}
         <Verlauf id={id("haar")} ton={F.haar} x1={60 - K.w * 0.42} y1={T - 8} x2={60 + K.w * 0.42} y2={KINN + 24} />
         <Verlauf id={id("stoff")} ton={oben} x1={60 - Bk.s - 6} y1={78} x2={60 + Bk.s + 8} y2={SAUM + 4} />
         <Verlauf id={id("hose")} ton={F.hose} x1={60 - Bk.p} y1={108} x2={60 + Bk.p} y2={146} />
@@ -216,6 +304,18 @@ export function AvatarFigure({
         <radialGradient id={id("licht")} cx="0.32" cy="0.25" r="0.92">
           <Lichtstufen />
         </radialGradient>
+        {/* Weicher Glanz auf der Hand (im hellen Hautton, nicht weiß). Er endet, bevor die Hand im Unterarm steckt:
+            So entsteht am Handgelenk keine Kante. Ruhende Hand: Handgelenk oben, winkende Hand: Handgelenk unten. */}
+        <radialGradient id={id("handglanz")} cx="0.42" cy="0.6" r="0.4">
+          <stop offset="0" stopColor={F.haut.h} stopOpacity="0.55" />
+          <stop offset="1" stopColor={F.haut.h} stopOpacity="0" />
+        </radialGradient>
+        {winken ? (
+          <radialGradient id={id("winkglanz")} cx="0.45" cy="0.45" r="0.38">
+            <stop offset="0" stopColor={F.haut.h} stopOpacity="0.55" />
+            <stop offset="1" stopColor={F.haut.h} stopOpacity="0" />
+          </radialGradient>
+        ) : null}
         {/* dasselbe Licht für Oberteil und Ärmel gemeinsam, damit keine Naht entsteht */}
         <radialGradient id={id("lichtk")} gradientUnits="userSpaceOnUse" cx={60 - Bk.s * 0.5} cy={88} r={47}>
           <Lichtstufen />
@@ -243,124 +343,147 @@ export function AvatarFigure({
         ) : null}
       </defs>
 
-      <Wippen bewegt={bewegt} laufen={laufen} atmen={atmen}>
-        {/* Haar hinter Kopf und Körper */}
-        <g clipPath={haarClip}>
-          <Plopp name={`h-${config.frisur}`} an={weich} x={60} y={K.cy}>
-            {haar.kreiseHinten.map(([cx, cy, r], i) => (
-              <circle key={i} cx={z(cx)} cy={z(cy)} r={z(r)} fill={url("haar")} />
-            ))}
-            {haar.hinten.map((d, i) => (
-              <path key={i} d={d} fill={url("haar")} />
-            ))}
-            {haar.gummi ? (
-              <g transform={`rotate(${haar.gummi.winkel} ${z(haar.gummi.cx)} ${z(haar.gummi.cy)})`}>
-                <ellipse cx={z(haar.gummi.cx)} cy={z(haar.gummi.cy)} rx={haar.gummi.rx} ry={haar.gummi.ry} fill={silhouette ? shade(F.haar.m, -0.2) : F.stoff.m} />
-                <ellipse cx={z(haar.gummi.cx - 1)} cy={z(haar.gummi.cy - 0.8)} rx={z(haar.gummi.rx * 0.5)} ry={z(haar.gummi.ry * 0.35)} fill="#fff" opacity={0.35} />
+      <GangKontext value={register}>
+        {/* Ohne Beine atmet die ganze Figur; mit Beinen nur der Oberkörper (die Füße bleiben am Boden) */}
+        <Atmen bewegt={bewegt} an={atmen && !mitBeinen}>
+          {/* Haar hinter Kopf und Körper: folgt beim Gehen Oberkörper und Kopf und schwingt nach */}
+          <Atmen bewegt={bewegt} an={atmen && mitBeinen}>
+            <g data-g="t:haar" transform={ganz["t:haar"]}>
+              <g clipPath={haarClip}>
+                <Plopp name={`h-${config.frisur}`} an={weich} x={60} y={K.cy}>
+                  {haar.kreiseHinten.map(([cx, cy, r], i) => (
+                    <circle key={i} cx={z(cx)} cy={z(cy)} r={z(r)} fill={url("haar")} />
+                  ))}
+                  {haar.hinten.map((d, i) => (
+                    <path key={i} d={d} fill={url("haar")} />
+                  ))}
+                  {haar.gummi ? (
+                    <g transform={`rotate(${haar.gummi.winkel} ${z(haar.gummi.cx)} ${z(haar.gummi.cy)})`}>
+                      <ellipse cx={z(haar.gummi.cx)} cy={z(haar.gummi.cy)} rx={haar.gummi.rx} ry={haar.gummi.ry} fill={silhouette ? shade(F.haar.m, -0.2) : F.stoff.m} />
+                      <ellipse cx={z(haar.gummi.cx - 1)} cy={z(haar.gummi.cy - 0.8)} rx={z(haar.gummi.rx * 0.5)} ry={z(haar.gummi.ry * 0.35)} fill="#fff" opacity={0.35} />
+                    </g>
+                  ) : null}
+                  {haar.knoten && !kuppel ? (
+                    <g>
+                      <circle cx={z(haar.knoten[0])} cy={z(haar.knoten[1])} r={z(haar.knoten[2])} fill={url("haar")} />
+                      <circle cx={z(haar.knoten[0])} cy={z(haar.knoten[1])} r={z(haar.knoten[2])} fill={url("licht")} />
+                    </g>
+                  ) : null}
+                </Plopp>
               </g>
-            ) : null}
-            {haar.knoten && !kuppel ? (
-              <g>
-                <circle cx={z(haar.knoten[0])} cy={z(haar.knoten[1])} r={z(haar.knoten[2])} fill={url("haar")} />
-                <circle cx={z(haar.knoten[0])} cy={z(haar.knoten[1])} r={z(haar.knoten[2])} fill={url("licht")} />
-              </g>
-            ) : null}
-          </Plopp>
-        </g>
+            </g>
+          </Atmen>
 
-        {mitBeinen ? (
-          <>
-            <ellipse cx={60} cy={BODEN + 0.6} rx={29} ry={4.2} fill={url("boden")} />
-            <Bein seite={-1} Bk={Bk} config={config} F={F} url={url} bewegt={bewegt} weich={weich} laufen={laufen} />
-            <Bein seite={1} Bk={Bk} config={config} F={F} url={url} bewegt={bewegt} weich={weich} laufen={laufen} />
-            {config.hose === "rock" ? <Rock Bk={Bk} F={F} url={url} weich={weich} /> : null}
-          </>
-        ) : null}
+          {mitBeinen ? (
+            <>
+              <ellipse data-g="t:schatten" transform={ganz["t:schatten"]} cx={60} cy={BODEN + 0.6} rx={29} ry={4.2} fill={url("boden")} />
+              <Bein seite={-1} Bk={Bk} config={config} F={F} url={url} weich={weichGlieder} pose={pose} />
+              <Bein seite={1} Bk={Bk} config={config} F={F} url={url} weich={weichGlieder} pose={pose} />
+            </>
+          ) : null}
 
-        {/* Kapuze des Hoodies liegt hinter dem Hals */}
-        {config.oberteil === "hoodie" ? <ellipse cx={60} cy={80.6} rx={11.2} ry={5.4} fill={oben.d} /> : null}
+          <g data-g="t:rumpf" transform={ganz["t:rumpf"]}>
+            <Atmen bewegt={bewegt} an={atmen && mitBeinen}>
+              {mitBeinen && config.hose === "rock" ? <Rock Bk={Bk} F={F} url={url} weich={weichGlieder} pose={pose} /> : null}
 
-        {/* Hals, im Schatten des Kinns */}
-        <path d="M53.6 68 L66.4 68 L67 83 L53 83 Z" fill={url("haut")} />
-        <path d="M53.6 68 L66.4 68 L67 83 L53 83 Z" fill={F.haut.d} opacity={0.5} />
+              {/* Kapuze des Hoodies liegt hinter dem Hals */}
+              {config.oberteil === "hoodie" ? <ellipse cx={60} cy={80.6} rx={11.2} ry={5.4} fill={oben.d} /> : null}
 
-        <Oberteil config={config} Bk={Bk} F={F} oben={oben} url={url} weich={weich} silhouette={silhouette} />
+              {/* Hals, im Schatten des Kinns */}
+              <path d="M53.6 68 L66.4 68 L67 83 L53 83 Z" fill={url("haut")} />
+              <path d="M53.6 68 L66.4 68 L67 83 L53 83 Z" fill={F.haut.d} opacity={0.5} />
 
-        {/* Arme: links hängt, rechts hängt oder winkt */}
-        <Arm seite={-1} Bk={Bk} url={url} kurzarm={kurzarm} oberteil={config.oberteil} bewegt={bewegt} weich={weich} laufen={laufen} />
-        {winken ? null : (
-          <Arm seite={1} Bk={Bk} url={url} kurzarm={kurzarm} oberteil={config.oberteil} bewegt={bewegt} weich={weich} laufen={laufen} />
-        )}
+              <Oberteil config={config} Bk={Bk} F={F} oben={oben} url={url} weich={weich} silhouette={silhouette} />
 
-        {config.oberteil === "schal" ? <Schal F={F} /> : null}
+              {/* Arme: links hängt, rechts hängt oder winkt */}
+              <Arm seite={-1} {...armProps} pose={pose} />
+              {winken ? null : <Arm seite={1} {...armProps} pose={pose} />}
 
-        {/* Ohren */}
-        {ohren
-          ? ([-1, 1] as const).map((s) => (
-              <Ort key={s} x={s < 0 ? L - 0.4 : R + 0.4} y={G.ohrY} weich={weich}>
-                <circle r={5.3} fill={url("hautteil")} />
-                <circle cx={-s * 0.8} cy={0.3} r={2.7} fill={F.haut.d} opacity={0.55} />
-              </Ort>
-            ))
-          : null}
+              {config.oberteil === "schal" ? <Schal F={F} /> : null}
 
-        {/* Kopf mit weichem Licht */}
-        <Form d={kopfPfad} weich={weich} fill={url("haut")} />
-        <Form d={kopfPfad} weich={weich} fill={url("licht")} />
+              <g data-g="t:kopf" transform={ganz["t:kopf"]}>
+                {/* Ohren */}
+                {ohren
+                  ? ([-1, 1] as const).map((s) => (
+                      <Ort key={s} x={s < 0 ? L - 0.4 : R + 0.4} y={G.ohrY} weich={weich}>
+                        <circle r={5.3} fill={url("hautteil")} />
+                        <circle cx={-s * 0.8} cy={0.3} r={2.7} fill={F.haut.d} opacity={0.55} />
+                      </Ort>
+                    ))
+                  : null}
 
-        {/* Schatten des Haars auf der Stirn */}
-        {haar.vorne && !haar.stoppel ? (
-          <g clipPath={url("kopf")}>
-            <path d={haar.vorne.bereich} fill={F.haut.d} opacity={0.55} transform="translate(0 1.7)" />
-          </g>
-        ) : null}
+                {/* Kopf mit weichem Licht */}
+                <Form d={kopfPfad} weich={weich} fill={url("haut")} />
+                <Form d={kopfPfad} weich={weich} fill={url("licht")} />
 
-        {/* Gesicht (gezeichnet für eine Augenlinie bei y = 50, dann an den Kopf geschoben) */}
-        {mitGesicht ? (
-          <Ort y={G.augeY - 50} weich={weich}>
-            <Gesicht config={config} F={F} ax={G.augeX} url={url} id={id} blinzeln={lebendig && !reduce} />
-          </Ort>
-        ) : null}
+                {/* Schatten des Haars auf der Stirn */}
+                {haar.vorne && !haar.stoppel ? (
+                  <g clipPath={url("kopf")}>
+                    <path d={haar.vorne.bereich} fill={F.haut.d} opacity={0.55} transform="translate(0 1.7)" />
+                  </g>
+                ) : null}
 
-        {/* Haar vor dem Kopf */}
-        <g clipPath={haarClip}>
-          <Plopp name={`v-${config.frisur}`} an={weich} x={60} y={T + 6}>
-            {haar.vorne ? (
-              <>
-                <clipPath id={id("ansatz")}>
-                  <path d={haar.vorne.bereich} />
-                </clipPath>
-                <g clipPath={url("ansatz")}>
-                  <path d={haar.vorne.d} fill={haar.stoppel ? F.haar.m : url("haar")} opacity={haar.stoppel ? 0.5 : 1} />
+                {/* Gesicht (gezeichnet für eine Augenlinie bei y = 50, dann an den Kopf geschoben). Beim Gehen schaut
+                    es in die Laufrichtung; der Kopf schneidet es ab, damit die Wangen nie über den Rand ragen. */}
+                {mitGesicht ? (
+                  <g clipPath={url("kopf")}>
+                    <Ort y={G.augeY - 50} weich={weich}>
+                      <g data-g="t:blick" transform={ganz["t:blick"]}>
+                        <Gesicht config={config} F={F} ax={G.augeX} url={url} id={id} blinzeln={lebendig && !reduce} />
+                      </g>
+                    </Ort>
+                  </g>
+                ) : null}
+
+                {/* Haar vor dem Kopf */}
+                <g clipPath={haarClip}>
+                  <Plopp name={`v-${config.frisur}`} an={weich} x={60} y={T + 6}>
+                    {haar.vorne ? (
+                      <>
+                        <clipPath id={id("ansatz")}>
+                          <path d={haar.vorne.bereich} />
+                        </clipPath>
+                        <g clipPath={url("ansatz")}>
+                          <path d={haar.vorne.d} fill={haar.stoppel ? F.haar.m : url("haar")} opacity={haar.stoppel ? 0.5 : 1} />
+                        </g>
+                      </>
+                    ) : null}
+                    {haar.kreiseVorne.map(([cx, cy, r], i) => (
+                      <circle key={i} cx={z(cx)} cy={z(cy)} r={z(r)} fill={url("haar")} />
+                    ))}
+                    {haar.linien.map((d, i) => (
+                      <path key={i} d={d} stroke={F.haar.d} strokeOpacity={0.55} strokeWidth={1.1} strokeLinecap="round" fill="none" />
+                    ))}
+                    {haar.glanz.map((d, i) => (
+                      <path key={i} d={d} stroke="#fff" strokeOpacity={helligkeit(F.haar.m) > 0.6 ? 0.5 : 0.22} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+                    ))}
+                  </Plopp>
                 </g>
-              </>
-            ) : null}
-            {haar.kreiseVorne.map(([cx, cy, r], i) => (
-              <circle key={i} cx={z(cx)} cy={z(cy)} r={z(r)} fill={url("haar")} />
-            ))}
-            {haar.linien.map((d, i) => (
-              <path key={i} d={d} stroke={F.haar.d} strokeOpacity={0.55} strokeWidth={1.1} strokeLinecap="round" fill="none" />
-            ))}
-            {haar.glanz.map((d, i) => (
-              <path key={i} d={d} stroke="#fff" strokeOpacity={helligkeit(F.haar.m) > 0.6 ? 0.5 : 0.22} strokeWidth={2.4} strokeLinecap="round" fill="none" />
-            ))}
-          </Plopp>
-        </g>
 
-        {/* Brille */}
-        <Ort y={G.augeY - 50} weich={weich}>
-          <Auftritt name={mitBrille ? config.brille : null} an={weich} von={{ opacity: 0, y: -7 }} feder={{ type: "spring", stiffness: 420, damping: 18 }}>
-            <Brille art={config.brille} ax={G.augeX} farbe={silhouette && silhouette !== "brille" ? GRAU.brille : TINTE} />
-          </Auftritt>
-        </Ort>
+                {/* Brille (schaut mit dem Gesicht) */}
+                <Ort y={G.augeY - 50} weich={weich}>
+                  <g data-g="t:blick" transform={ganz["t:blick"]}>
+                    <Auftritt name={mitBrille ? config.brille : null} an={weich} von={{ opacity: 0, y: -7 }} feder={{ type: "spring", stiffness: 420, damping: 18 }}>
+                      <Brille art={config.brille} ax={G.augeX} farbe={silhouette && silhouette !== "brille" ? GRAU.brille : TINTE} />
+                    </Auftritt>
+                  </g>
+                </Ort>
 
-        {/* Kopfbedeckung */}
-        <Hutfall name={mitHut ? `${config.hut}-${config.kopf}` : null} an={weich} x={60} y={T + K.h * 0.3}>
-          <Kopfbedeckung art={config.hut} K={K} F={F} url={url} id={id} ohrY={G.ohrY} haarHoehe={haar.hoehe} />
-        </Hutfall>
+                {/* Kopfbedeckung */}
+                <Hutfall name={mitHut ? `${config.hut}-${config.kopf}` : null} an={weich} x={60} y={T + K.h * 0.3}>
+                  <Kopfbedeckung art={config.hut} K={K} F={F} url={url} id={id} ohrY={G.ohrY} haarHoehe={haar.hoehe} />
+                </Hutfall>
+              </g>
 
-        {winken ? <WinkeArm Bk={Bk} url={url} kurzarm={kurzarm} oberteil={config.oberteil} bewegt={bewegt} weich={weich} winkt={lebendig && !reduce} /> : null}
-      </Wippen>
+              {/* Winkender Arm: hebt sich aus der hängenden Haltung, wenn das Winken später beginnt (nach dem Hereinlaufen) */}
+              {winken ? (
+                <WinkeArm {...armProps} weich={weich} bewegt={bewegt} winkt={lebendig && !reduce} heben={bewegt && !winkenAnfang} hebBild={hebBild} />
+              ) : null}
+            </Atmen>
+          </g>
+        </Atmen>
+        {laufen ? <GangMotor schreiber={schreiber} gang={gang} /> : null}
+      </GangKontext>
     </svg>
   )
 }
@@ -404,6 +527,8 @@ function Verlauf({ id, ton, x1, y1, x2, y2 }: { id: string; ton: Ton; x1?: numbe
 
 type FormProps = {
   d: string
+  /** Schlüssel für den Gang-Motor (data-g) */
+  g?: string
   weich: boolean
   fill?: string
   opacity?: number
@@ -414,9 +539,9 @@ type FormProps = {
 }
 
 /** Pfad, der seine Form weich wechselt (nur wenn `weich`) */
-function Form({ d, weich, ...rest }: FormProps) {
-  if (!weich) return <path d={d} {...rest} />
-  return <motion.path initial={false} animate={{ d }} transition={FORM_FEDER} {...rest} />
+function Form({ d, weich, g, ...rest }: FormProps) {
+  if (!weich) return <path data-g={g} d={d} {...rest} />
+  return <motion.path data-g={g} initial={false} animate={{ d }} transition={FORM_FEDER} {...rest} />
 }
 
 /** Gruppe an einem Ort; wandert weich, wenn sich der Ort ändert */
@@ -429,24 +554,79 @@ function Ort({ x = 0, y = 0, weich, children }: { x?: number; y?: number; weich:
   )
 }
 
-/** Atmet im Ruhezustand leicht; beim Laufen wippt der ganze Körper */
-function Wippen({ bewegt, laufen, atmen, children }: { bewegt: boolean; laufen: boolean; atmen: boolean; children: React.ReactNode }) {
+/** Atmet im Ruhezustand leicht (hebt und senkt sich); gleiche Struktur mit und ohne Atmen, damit nichts neu entsteht */
+function Atmen({ bewegt, an, children }: { bewegt: boolean; an: boolean; children: React.ReactNode }) {
   if (!bewegt) return <g>{children}</g>
   return (
     <motion.g
-      animate={laufen ? { y: [0, -2.6, 0] } : atmen ? { y: [0, -1.1, 0] } : { y: 0 }}
-      transition={
-        laufen
-          ? { duration: SCHRITT / 2, ease: "easeInOut", repeat: Infinity }
-          : atmen
-            ? { duration: 3.6, ease: "easeInOut", repeat: Infinity }
-            : { duration: 0.2 }
-      }
+      animate={an ? { y: [0, -1.1, 0] } : { y: 0 }}
+      transition={an ? { duration: 3.6, ease: "easeInOut", repeat: Infinity } : { duration: 0.3, ease: "easeOut" }}
     >
       {children}
     </motion.g>
   )
 }
+
+// ===== KI START: Gang-Motor =====
+// Beim Gehen ändern sich in jedem Bild viele Formen (Beine, Arme, Hände) und Gruppen (Oberkörper, Kopf).
+// Statt React 60-mal pro Sekunde neu zeichnen zu lassen, melden sich die Teile beim Motor an. Der Motor
+// rechnet einmal pro Bild die Haltung (`gangPose`) und jedes Teil setzt seine Attribute direkt am SVG.
+// Jedes bewegte Element trägt dafür `data-g="d:name"` (Pfad) oder `data-g="t:name"` (transform).
+
+/** Werte eines Teils je Haltung: "d:…" = Pfad, "t:…" = transform (undefined = keins) */
+type Werte = Record<string, string | undefined>
+type Schreiber = (pose: GangPose) => void
+type GangRegister = { an: (s: Schreiber) => () => void }
+
+const GangKontext = createContext<GangRegister | null>(null)
+
+/** Setzt die Werte an allen passenden Elementen unter `wurzel` (nur Schlüssel, die dieses Teil kennt) */
+function setzen(wurzel: Element, werte: Werte) {
+  wurzel.querySelectorAll("[data-g]").forEach((el) => {
+    const k = el.getAttribute("data-g")
+    if (!k || !(k in werte)) return
+    const v = werte[k]
+    const attr = k.startsWith("t:") ? "transform" : "d"
+    if (v === undefined) el.removeAttribute(attr)
+    else el.setAttribute(attr, v)
+  })
+}
+
+/** Ein Teil läuft beim Gehen mit; danach steht wieder die gezeichnete Haltung da (wie im HTML, meist die Ruhe) */
+function useGangTeil(ref: React.RefObject<Element | null>, rechne: (p: GangPose) => Werte, register: GangRegister | null, danach: GangPose) {
+  useEffect(() => {
+    const wurzel = ref.current
+    if (!register || !wurzel) return
+    const ab = register.an((p) => setzen(wurzel, rechne(p)))
+    return () => {
+      ab()
+      setzen(wurzel, rechne(danach))
+    }
+  }, [ref, rechne, register, danach])
+}
+
+/** Sanftes Anlaufen, wenn die Figur ohne Steuerung auf der Stelle geht */
+const anlauf = (s: number) => {
+  const t = Math.min(1, s / 0.5)
+  return t * t * (3 - 2 * t)
+}
+
+/** Treibt den Gang an: in jedem Bild Takt und Kraft lesen, Haltung rechnen, an alle Teile geben */
+function GangMotor({ schreiber, gang }: { schreiber: Set<Schreiber>; gang?: GangSteuerung }) {
+  const zuletzt = useRef("")
+  useAnimationFrame((zeit) => {
+    const takt = gang ? gang.takt.get() : zeit / 1000 / GANG.takt
+    const kraft = gang ? gang.kraft.get() : anlauf(zeit / 1000)
+    // Steht der Takt (z. B. vor dem Losgehen), muss nichts neu gesetzt werden
+    const schluessel = `${takt.toFixed(4)}|${kraft.toFixed(4)}`
+    if (schluessel === zuletzt.current) return
+    zuletzt.current = schluessel
+    const pose = gangPose(takt, kraft, gang?.richtung ?? 0, gang?.plan?.current ?? undefined)
+    schreiber.forEach((s) => s(pose))
+  })
+  return null
+}
+// ===== KI ENDE: Gang-Motor =====
 
 /** Dreht eine Gruppe um einen festen Punkt (Zeichen-Koordinaten) */
 function Schwung({
@@ -989,149 +1169,317 @@ function Schal({ F }: { F: Farben }) {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Arme
-// ---------------------------------------------------------------------------
-
-/** Stäbchen mit runden Enden von a nach b. Immer dieselbe Drehrichtung, damit überlappende Teile eine Fläche bilden. */
-function staebchen(a: Pt, b: Pt, r: number) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-  const nx = (-(b[1] - a[1]) / l) * r
-  const ny = ((b[0] - a[0]) / l) * r
-  return `M${z(a[0] + nx)} ${z(a[1] + ny)} L${z(b[0] + nx)} ${z(b[1] + ny)} A${r} ${r} 0 0 0 ${z(b[0] - nx)} ${z(b[1] - ny)} L${z(a[0] - nx)} ${z(a[1] - ny)} A${r} ${r} 0 0 0 ${z(a[0] + nx)} ${z(a[1] + ny)} Z`
-}
-
-/** Offene Hand als EINE Fläche: Handfläche, vier gefächerte Finger und Daumen teilen sich Verlauf und Licht */
-function offeneHand(x: number, y: number) {
-  const fx = x
-  const fy = y + 3
-  const finger = (grad: number, bis: number, r: number) => {
-    const w = (grad * Math.PI) / 180
-    const von = 4.4
-    return staebchen([fx + Math.sin(w) * von, fy - Math.cos(w) * von], [fx + Math.sin(w) * (bis - r), fy - Math.cos(w) * (bis - r)], r)
-  }
-  const rx = 4.6
-  const ry = 4.8
-  const cy = y + 1
-  const flaeche = `M${z(x + rx)} ${z(cy)} A${rx} ${ry} 0 1 0 ${z(x - rx)} ${z(cy)} A${rx} ${ry} 0 1 0 ${z(x + rx)} ${z(cy)} Z`
-  return [flaeche, finger(-27, 10.7, 1.32), finger(-9, 11.6, 1.36), finger(9, 11.4, 1.32), finger(27, 10.2, 1.22), staebchen([x - 2.2, y + 2.6], [x - 6.5, y - 0.5], 1.5)].join(" ")
-}
-
-/** Fäustling mit Daumen; `offen` = winkende Hand mit gespreizten Fingern */
-function Hand({ p, seite, url, offen = false }: { p: Pt; seite: -1 | 1; url: Url; offen?: boolean }) {
-  const [x, y] = p
-  if (offen) {
-    const d = offeneHand(x, y)
-    return (
-      <g>
-        <path d={d} fill={url("hautteil")} />
-        <path d={d} fill={url("licht")} />
-      </g>
-    )
-  }
-  return (
-    <g>
-      <circle cx={z(x - seite * 3.7)} cy={z(y - 1.2)} r={2.3} fill={url("hautteil")} />
-      <circle cx={z(x)} cy={z(y)} r={5.2} fill={url("hautteil")} />
-      <circle cx={z(x)} cy={z(y)} r={5.2} fill={url("licht")} />
-    </g>
-  )
-}
+// ===== KI START: Arme und Hände =====
+// Ruhende Hand: Fäustling mit schmalem Handgelenk, breiter Hand und rundem Daumenlappen; winkende Hand: offene
+// Handfläche mit vier runden Fingern und Daumen als EIN Umriss (runde Täler, keine Spitzen). Arm und Hand teilen
+// sich einen Hautverlauf, darum gibt es am Handgelenk keine Naht. Bei langen Ärmeln kommt die Hand unter einem
+// deckenden Bündchen hervor, das etwas breiter ist als der Ärmel (so schaut keine Ärmelkante heraus).
 
 type ArmProps = {
   Bk: Koerper
   url: Url
   kurzarm: boolean
   oberteil: AvatarConfig["oberteil"]
-  bewegt: boolean
   weich: boolean
+  /** Farbe der feinen Falte am Daumen */
+  falte: string
 }
 
 const mitBuendchen = (o: AvatarConfig["oberteil"]) => o === "pulli" || o === "hoodie" || o === "schal" || o === "hemd"
+const WINK_ZEITEN = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1]
+/** So viel breiter als der Ärmel ist das Bündchen (Radius, Einheiten): Es deckt die Ärmelkante ganz ab */
+const BUND_PLUS = 0.35
 
 /** Ärmel (oder ganzer Arm) im Stoff, mit demselben Licht wie das Oberteil */
-function Stoffteil({ d, url, weich }: { d: string; url: Url; weich: boolean }) {
+function Stoffteil({ d, url, weich, g }: { d: string; url: Url; weich: boolean; g?: string }) {
   return (
     <>
-      <Form d={d} weich={weich} fill={url("stoff")} />
-      <Form d={d} weich={weich} fill={url("lichtk")} opacity={0.75} />
+      <Form g={g} d={d} weich={weich} fill={url("stoff")} />
+      <Form g={g} d={d} weich={weich} fill={url("lichtk")} opacity={0.75} />
     </>
   )
 }
 
-function Arm({ seite, Bk, url, kurzarm, oberteil, bewegt, weich, laufen }: ArmProps & { seite: -1 | 1; laufen: boolean }) {
-  const P = armPunkte(Bk, seite)
-  const ganz = glied(P.schulter, P.mitte, P.gelenk, 6.3, 4.9)
-  const aermel = glied(...teilKurve(P.schulter, P.mitte, P.gelenk, 0, 0.44), 6.7, 6.4, "flach")
-  const bund = glied(...teilKurve(P.schulter, P.mitte, P.gelenk, 0.84, 1), 6.3 + (4.9 - 6.3) * 0.84, 4.9, "rund", "flach")
+/** Bündchen: deckend im Stoff des Oberteils, darüber etwas dunkler (beim Hemd heller) */
+function Bund({ d, url, weich, oberteil, g }: { d: string; url: Url; weich: boolean; oberteil: AvatarConfig["oberteil"]; g?: string }) {
   return (
     <>
+      <Stoffteil g={g} d={d} url={url} weich={weich} />
+      <Form g={g} d={d} weich={weich} fill={oberteil === "hemd" ? "#fff" : SCHATTEN} opacity={oberteil === "hemd" ? 0.55 : 0.2} />
+    </>
+  )
+}
+
+/** Verlauf für die Haut von Arm und Hand: Licht von links oben über den ganzen Arm (wie sonst je Form) */
+function armLicht(Bk: Koerper, seite: -1 | 1) {
+  const P = armPunkte(Bk, seite)
+  const links = Math.min(P.schulter[0], P.gelenk[0]) - 6.5
+  const rechts = Math.max(P.schulter[0], P.gelenk[0]) + 6.5
+  // Das dunkle Ende liegt unter der Hand: Die Hand bleibt im warmen Mittelton und wirkt nicht schmutzig
+  return { x1: links + (rechts - links) * 0.15, y1: 80, x2: links + (rechts - links) * 0.85, y2: P.gelenk[1] + 21 }
+}
+
+function winkLicht(Bk: Koerper) {
+  const P = winkPunkte(Bk)
+  const links = P.schulter[0] - 6
+  const rechts = P.gelenk[0] + 8
+  return { x1: links + (rechts - links) * 0.15, y1: 62, x2: links + (rechts - links) * 0.85, y2: 100 }
+}
+
+/** Alle Formen eines hängenden Arms in einer Haltung (dieselbe Rechnung beim Zeichnen und in jedem Bild beim Gehen) */
+function armWerte(Bk: Koerper, seite: -1 | 1, schwung: number, kurzarm: boolean, oberteil: AvatarConfig["oberteil"]): Werte {
+  const P = armPunkte(Bk, seite, schwung)
+  const m = P.mass
+  const lage = handLage(P.mitte, P.gelenk, seite, m)
+  const hand = faust(lage, kurzarm)
+  const w: Werte = { "d:hand": hand.hand, "d:daumen": hand.daumen }
+  if (kurzarm) {
+    // Nackter Arm und Hand als ein Umriss (zum Handgelenk hin schmaler, dann die breitere Hand)
+    w["d:haut"] = armMitFaust(P.schulter, P.mitte, P.gelenk, 6.1 * m, HANDGELENK * m, lage)
+    w["d:aermel"] = glied(...teilKurve(P.schulter, P.mitte, P.gelenk, 0, 0.44), 6.7 * m, 6.4 * m, "flach")
+    w["d:naht"] = querLinie(P.schulter, P.mitte, P.gelenk, 0.4, 5.75 * m)
+    if (oberteil === "streifen") {
+      w["d:streifen1"] = querLinie(P.schulter, P.mitte, P.gelenk, 0.1, (6.7 - 0.3 * (0.1 / 0.44)) * m)
+      w["d:streifen2"] = querLinie(P.schulter, P.mitte, P.gelenk, 0.27, (6.7 - 0.3 * (0.27 / 0.44)) * m)
+    }
+    w["d:schatten"] = w["d:haut"]
+  } else {
+    // Der Ärmel endet gerade am Handgelenk, die Hand kommt darunter hervor
+    w["d:aermel"] = glied(P.schulter, P.mitte, P.gelenk, 6.3 * m, 4.9 * m, "flach")
+    w["d:bund"] = band(...teilKurve(P.schulter, P.mitte, P.gelenk, 0.84, 1), (6.3 + (4.9 - 6.3) * 0.84 + BUND_PLUS) * m, (4.9 + BUND_PLUS) * m)
+    w["d:schatten"] = w["d:aermel"]
+  }
+  return w
+}
+
+function Arm({ seite, Bk, url, kurzarm, oberteil, weich, falte, pose }: ArmProps & { seite: -1 | 1; pose: GangPose }) {
+  const ref = useRef<SVGGElement>(null)
+  const rechne = useCallback(
+    (p: GangPose) => armWerte(Bk, seite, seite < 0 ? p.arme.l : p.arme.r, kurzarm, oberteil),
+    [Bk, seite, kurzarm, oberteil]
+  )
+  useGangTeil(ref, rechne, useContext(GangKontext), pose)
+  const w = rechne(pose)
+  const d = (k: string) => w[k] ?? ""
+  const haut = url(seite < 0 ? "armhaut-l" : "armhaut-r")
+  // Feste Schlüssel: Beim Wechsel zwischen kurzem und langem Ärmel wird der nackte Arm (viele Punkte) nicht in die Hand
+  // (wenige Punkte) verwandelt, sondern neu gezeichnet; Ärmel und Handglanz (gleiche Punktzahl) wechseln weiter weich.
+  return (
+    <g ref={ref}>
       {/* Schatten des Arms auf dem Oberteil */}
       <g clipPath={url("rumpf")}>
-        <Form d={ganz} weich={weich} fill={SCHATTEN} opacity={0.16} />
-      </g>
-      <Schwung bewegt={bewegt} punkt={P.schulter} winkel={laufen ? (seite < 0 ? [-16, 16, -16] : [16, -16, 16]) : null} dauer={SCHRITT}>
-        {kurzarm ? (
-          <>
-            <Form d={ganz} weich={weich} fill={url("hautteil")} />
-            <Stoffteil d={aermel} url={url} weich={weich} />
-            {oberteil === "streifen"
-              ? [0.1, 0.27].map((t) => (
-                  <Form key={t} d={querLinie(P.schulter, P.mitte, P.gelenk, t, 6.7 - 0.3 * (t / 0.44))} weich={weich} stroke="#fff" strokeOpacity={0.88} strokeWidth={2.6} fill="none" />
-                ))
-              : null}
-            <Form d={querLinie(P.schulter, P.mitte, P.gelenk, 0.4, 5.75)} weich={weich} stroke={SCHATTEN} strokeOpacity={0.2} strokeWidth={1} strokeLinecap="round" fill="none" />
-          </>
-        ) : (
-          <>
-            <Stoffteil d={ganz} url={url} weich={weich} />
-            {mitBuendchen(oberteil) ? <Form d={bund} weich={weich} fill={oberteil === "hemd" ? "#fff" : SCHATTEN} opacity={oberteil === "hemd" ? 0.55 : 0.2} /> : null}
-          </>
-        )}
-        <Hand p={P.hand} seite={seite} url={url} />
-      </Schwung>
-    </>
-  )
-}
-
-function WinkeArm({ Bk, url, kurzarm, oberteil, bewegt, weich, winkt }: ArmProps & { winkt: boolean }) {
-  const P = winkPunkte(Bk)
-  const ober = glied(P.schulter, P.oberMitte, P.ellbogen, 6.3, 5.7)
-  const unter = glied(P.ellbogen, P.unterMitte, P.gelenk, 5.7, 4.9)
-  const aermel = glied(...teilKurve(P.schulter, P.oberMitte, P.ellbogen, 0, 0.82), 6.7, 6.4, "flach")
-  const bund = glied(...teilKurve(P.ellbogen, P.unterMitte, P.gelenk, 0.78, 1), 5.7 + (4.9 - 5.7) * 0.78, 4.9, "rund", "flach")
-  return (
-    <>
-      <g clipPath={url("rumpf")}>
-        <Form d={ober} weich={weich} fill={SCHATTEN} opacity={0.16} />
+        <Form key={kurzarm ? "kurz" : "lang"} g="d:schatten" d={d("d:schatten")} weich={weich} fill={SCHATTEN} opacity={0.16} />
       </g>
       {kurzarm ? (
         <>
-          <Form d={ober} weich={weich} fill={url("hautteil")} />
-          <Stoffteil d={aermel} url={url} weich={weich} />
+          <Form key="armhaut" g="d:haut" d={d("d:haut")} weich={weich} fill={haut} />
+          {/* Weicher Glanz auf dem Handrücken */}
+          <Form key="glanz" g="d:hand" d={d("d:hand")} weich={weich} fill={url("handglanz")} />
+          <Stoffteil key="aermel" g="d:aermel" d={d("d:aermel")} url={url} weich={weich} />
+          {oberteil === "streifen"
+            ? ["d:streifen1", "d:streifen2"].map((k) => (
+                <Form key={k} g={k} d={d(k)} weich={weich} stroke="#fff" strokeOpacity={0.88} strokeWidth={2.6} fill="none" />
+              ))
+            : null}
+          <Form key="naht" g="d:naht" d={d("d:naht")} weich={weich} stroke={SCHATTEN} strokeOpacity={0.2} strokeWidth={1} strokeLinecap="round" fill="none" />
         </>
       ) : (
-        <Stoffteil d={ober} url={url} weich={weich} />
+        <>
+          {/* Die Hand liegt hinter dem Ärmel: Sie kommt aus dem Bündchen heraus */}
+          <Form key="hand" g="d:hand" d={d("d:hand")} weich={weich} fill={haut} />
+          <Form key="glanz" g="d:hand" d={d("d:hand")} weich={weich} fill={url("handglanz")} />
+          <Stoffteil key="aermel" g="d:aermel" d={d("d:aermel")} url={url} weich={weich} />
+          {mitBuendchen(oberteil) ? <Bund key="bund" g="d:bund" d={d("d:bund")} url={url} weich={weich} oberteil={oberteil} /> : null}
+        </>
       )}
-      <Schwung
-        bewegt={bewegt}
-        punkt={P.ellbogen}
-        winkel={winkt ? [0, -15, 9, -13, 7, 0, 0] : null}
-        zeiten={[0, 0.15, 0.3, 0.45, 0.6, 0.75, 1]}
-        dauer={2.4}
-        pause={1.6}
-      >
-        {kurzarm ? <Form d={unter} weich={weich} fill={url("hautteil")} /> : <Stoffteil d={unter} url={url} weich={weich} />}
-        {!kurzarm && mitBuendchen(oberteil) ? <Form d={bund} weich={weich} fill={oberteil === "hemd" ? "#fff" : SCHATTEN} opacity={oberteil === "hemd" ? 0.55 : 0.2} /> : null}
-        <Hand p={P.hand} seite={1} url={url} offen />
-      </Schwung>
+      <Form g="d:daumen" d={d("d:daumen")} weich={weich} stroke={falte} strokeOpacity={0.42} strokeWidth={0.7} strokeLinecap="round" fill="none" />
+    </g>
+  )
+}
+
+/** Attribut setzen oder (bei undefined) entfernen */
+function setzeAttr(el: Element | null, name: string, wert: string | undefined) {
+  if (!el) return
+  if (wert === undefined) el.removeAttribute(name)
+  else el.setAttribute(name, wert)
+}
+
+/**
+ * Winkender Arm: Oberarm zur Seite, Unterarm nach oben, offene Hand.
+ * `heben`: Das Winken beginnt später (nach dem Hereinlaufen). Dann startet der Arm genau in der Haltung des hängenden
+ * Arms und hebt sich mit einer Feder (`winkHub` in avatar-form.ts): Der Ellbogen beugt sich, der Unterarm kommt
+ * verkürzt zum Betrachter, die Faust öffnet sich, dann hebt sich der Oberarm. Die Feder setzt die transforms direkt
+ * am SVG (ohne React-Render je Bild). `hebBild` zeichnet einen Zeitpunkt davon still (Prüfbilder).
+ */
+function WinkeArm({
+  Bk,
+  url,
+  kurzarm,
+  oberteil,
+  weich,
+  falte,
+  bewegt,
+  winkt,
+  heben,
+  hebBild,
+}: ArmProps & { bewegt: boolean; winkt: boolean; heben: boolean; hebBild?: number }) {
+  const P = winkPunkte(Bk)
+  const ober = glied(P.schulter, P.oberMitte, P.ellbogen, 6.3, 5.7)
+  const aermel = glied(...teilKurve(P.schulter, P.oberMitte, P.ellbogen, 0, 0.82), 6.7, 6.4, "flach")
+  const lage = handLage(P.unterMitte, P.gelenk, 1)
+  const unterStoff = glied(P.ellbogen, P.unterMitte, P.gelenk, 5.7, 4.9, "flach")
+  const bund = band(...teilKurve(P.ellbogen, P.unterMitte, P.gelenk, 0.78, 1), 5.7 + (4.9 - 5.7) * 0.78 + BUND_PLUS, 4.9 + BUND_PLUS)
+  const hand = offeneHand(lage, kurzarm)
+  const haut = url("winkhaut")
+
+  // Hand heben: einmal eine Feder von 0 bis 1
+  const [oben, setOben] = useState(!heben)
+  const armRef = useRef<SVGGElement>(null)
+  const altRef = useRef<SVGGElement>(null)
+  const schulterRef = useRef<SVGGElement>(null)
+  const unterRef = useRef<SVGGElement>(null)
+  const handRef = useRef<SVGGElement>(null)
+  const faustRef = useRef<SVGGElement>(null)
+  const offenRef = useRef<SVGGElement>(null)
+  useEffect(() => {
+    if (oben || hebBild !== undefined) return
+    const setze = (h: number) => {
+      const w = winkHub(Bk, h)
+      setzeAttr(armRef.current, "opacity", String(z(w.arm)))
+      setzeAttr(altRef.current, "opacity", String(z(w.haengend)))
+      setzeAttr(schulterRef.current, "transform", w.schulter)
+      setzeAttr(unterRef.current, "transform", w.unterarm)
+      setzeAttr(handRef.current, "transform", w.hand)
+      setzeAttr(faustRef.current, "opacity", String(z(w.faust)))
+      setzeAttr(offenRef.current, "opacity", String(z(w.offen)))
+    }
+    let aktiv = true
+    const feder = animate(0, 1, { type: "spring", stiffness: 190, damping: 17, onUpdate: setze })
+    feder.then(() => {
+      if (aktiv) setOben(true)
+    })
+    return () => {
+      aktiv = false
+      feder.stop()
+    }
+  }, [oben, hebBild, Bk])
+
+  // Gezeichnet wird der Anfang des Hebens (die Feder übernimmt ab dem ersten Bild), die Winkhaltung oder ein Prüfbild
+  const h = hebBild ?? (oben ? 1 : 0)
+  const stand = winkHub(Bk, h)
+  const hebt = h < 1
+  // Faust beim Heben: wie die Hand des hängenden Arms (Daumen zum Körper)
+  const zu = hebt ? faust(handLage(P.unterMitte, P.gelenk, -1), kurzarm) : null
+  const glanz = <Form d={hand.hand} weich={weich} fill={url("winkglanz")} />
+  const faustTeil = zu ? (
+    <g ref={faustRef} opacity={z(stand.faust)}>
+      <Form d={zu.hand} weich={weich} fill={haut} />
+      <Form d={zu.hand} weich={weich} fill={url("handglanz")} />
+      <Form d={zu.daumen} weich={weich} stroke={falte} strokeOpacity={0.42} strokeWidth={0.7} strokeLinecap="round" fill="none" />
+    </g>
+  ) : null
+
+  const unterarm = kurzarm ? (
+    hebt ? (
+      // Beim Heben Unterarm und Hand getrennt: Die Hand bleibt gleich groß, während der Unterarm verkürzt ist
+      <>
+        <Form d={glied(P.ellbogen, P.unterMitte, P.gelenk, 5.5, 4.3)} weich={weich} fill={haut} />
+        <g ref={handRef} transform={stand.hand}>
+          {faustTeil}
+          <g ref={offenRef} opacity={z(stand.offen)}>
+            <Form d={hand.hand} weich={weich} fill={haut} />
+            {glanz}
+          </g>
+        </g>
+      </>
+    ) : (
+      // Nackter Unterarm und Hand als ein Umriss (ohne Kerbe am Handgelenk)
+      <>
+        <Form d={armMitOffenerHand(P.ellbogen, P.unterMitte, P.gelenk, 5.5, 4.3, lage)} weich={weich} fill={haut} />
+        {glanz}
+      </>
+    )
+  ) : (
+    <>
+      <g ref={handRef} transform={stand.hand}>
+        {faustTeil}
+        <g ref={offenRef} opacity={hebt ? z(stand.offen) : undefined}>
+          {/* Im Ärmel ist die Hand ein eigenes Teil: Sie schwingt beim Winken ein wenig nach (Drehpunkt Handgelenk) */}
+          <Schwung bewegt={bewegt} punkt={P.gelenk} winkel={winkt ? [0, 5, -8, 7.5, -7, 2.5, 0] : null} zeiten={WINK_ZEITEN} dauer={2.4} pause={1.6}>
+            <Form d={hand.hand} weich={weich} fill={haut} />
+            {glanz}
+          </Schwung>
+        </g>
+      </g>
+      <Stoffteil d={unterStoff} url={url} weich={weich} />
+      {mitBuendchen(oberteil) ? <Bund d={bund} url={url} weich={weich} oberteil={oberteil} /> : null}
+    </>
+  )
+
+  return (
+    <>
+      <g ref={armRef} opacity={hebt ? z(stand.arm) : undefined}>
+        <g ref={schulterRef} transform={stand.schulter}>
+          <g clipPath={url("rumpf")}>
+            <Form d={ober} weich={weich} fill={SCHATTEN} opacity={0.16} />
+          </g>
+          {kurzarm ? (
+            <>
+              <Form d={ober} weich={weich} fill={haut} />
+              <Stoffteil d={aermel} url={url} weich={weich} />
+            </>
+          ) : (
+            <Stoffteil d={ober} url={url} weich={weich} />
+          )}
+          <Schwung bewegt={bewegt} punkt={P.ellbogen} winkel={winkt ? [0, -15, 9, -13, 7, 0, 0] : null} zeiten={WINK_ZEITEN} dauer={2.4} pause={1.6}>
+            <g ref={unterRef} transform={stand.unterarm}>
+              {unterarm}
+            </g>
+          </Schwung>
+        </g>
+      </g>
+      {/* Am Anfang des Hebens liegt der hängende Arm genau wie vorher obenauf und blendet aus */}
+      {hebt ? (
+        <g ref={altRef} opacity={z(stand.haengend)}>
+          <Arm seite={1} Bk={Bk} url={url} kurzarm={kurzarm} oberteil={oberteil} weich={false} falte={falte} pose={RUHE} />
+        </g>
+      ) : null}
     </>
   )
 }
+// ===== KI ENDE: Arme und Hände =====
 
 // ---------------------------------------------------------------------------
 // Beine, Hosen, Schuhe
 // ---------------------------------------------------------------------------
+
+/** Alle Formen eines Beins in einer Haltung (dieselbe Rechnung beim Zeichnen und in jedem Bild beim Gehen) */
+function beinWerte(Bk: Koerper, seite: -1 | 1, art: AvatarConfig["hose"], schuhe: AvatarConfig["schuhe"], P: GangPose): Werte {
+  const L = beinLage(Bk, seite, P, art === "rock" ? ROCK_HUB : 1)
+  const k = L.breite
+  const w: Werte = { "t:schuh": L.schuh }
+  if (art === "shorts" || art === "rock" || art === "jogger") {
+    w["d:haut"] = glied(L.huefte, L.knie, L.fuss, (Bk.bein - 0.7) * k, 5.1 * k)
+    if (schuhe === "sneaker") {
+      w["d:socke"] = glied(...teilKurve(L.huefte, L.knie, L.fuss, 0.76, 1), 5.5 * k, 5.4 * k, "flach", "flach")
+      w["d:sockenrand"] = querLinie(L.huefte, L.knie, L.fuss, 0.82, 5.4 * k)
+    }
+  }
+  const unten: Pt = [L.fuss[0], L.fuss[1] + 0.8]
+  if (art === "jeans" || art === "latzhose") {
+    w["d:hose"] = glied(L.huefte, L.knie, unten, Bk.bein * k, 6.2 * k, "flach")
+    // Die Linie endet knapp vor dem Rand, damit ihre runden Enden nicht über den Stoff hinausragen
+    w["d:saum"] = querLinie(L.huefte, L.knie, unten, 0.93, (Bk.bein + (6.2 - Bk.bein) * 0.93 - 0.75) * k)
+  } else if (art === "jogger") {
+    // Weites Bein, das sich über einem schmaleren Bündchen am Knöchel bauscht
+    w["d:hose"] = glied(...teilKurve(L.huefte, L.knie, L.fuss, 0, 0.87), (Bk.bein + 0.4) * k, 6.7 * k, "flach")
+    w["d:bund"] = glied(...teilKurve(L.huefte, L.knie, L.fuss, 0.83, 0.975), 5.6 * k, 5.3 * k, "flach", "flach")
+  } else if (art === "shorts") {
+    w["d:hose"] = glied(...teilKurve(L.huefte, L.knie, L.fuss, 0, 0.47), (Bk.bein + 0.5) * k, (Bk.bein + 0.9) * k, "flach")
+    w["d:saum"] = querLinie(L.huefte, L.knie, L.fuss, 0.42, (Bk.bein + 0.5 + 0.4 * (0.42 / 0.47) - 0.75) * k)
+  }
+  return w
+}
 
 function Bein({
   seite,
@@ -1139,88 +1487,75 @@ function Bein({
   config,
   F,
   url,
-  bewegt,
   weich,
-  laufen,
+  pose,
 }: {
   seite: -1 | 1
   Bk: Koerper
   config: AvatarConfig
   F: Farben
   url: Url
-  bewegt: boolean
   weich: boolean
-  laufen: boolean
+  pose: GangPose
 }) {
-  const P = beinPunkte(Bk, seite)
+  const ref = useRef<SVGGElement>(null)
   const art = config.hose
+  const rechne = useCallback((p: GangPose) => beinWerte(Bk, seite, art, config.schuhe, p), [Bk, seite, art, config.schuhe])
+  useGangTeil(ref, rechne, useContext(GangKontext), pose)
+  const w = rechne(pose)
+  const d = (k: string) => w[k] ?? ""
+  const P = beinPunkte(Bk, seite)
   const stiefel = config.schuhe === "stiefel"
   const nackt = art === "shorts" || art === "rock" || art === "jogger"
-  const haut = glied(P.huefte, P.knie, P.fuss, Bk.bein - 0.7, 5.1)
-  const socke = glied(...teilKurve(P.huefte, P.knie, P.fuss, 0.76, 1), 5.5, 5.4, "flach", "flach")
+  // Der Schuh ist an der Ruhelage gezeichnet; beim Gehen hebt, kippt und vergrößert ihn sein transform
   const schuh = schuhForm(config.schuhe, P.fuss[0], seite)
-  const unten: Pt = [P.fuss[0], P.fuss[1] + 0.8]
-
-  let hose: string | null = null
-  let saum: string | null = null
-  let buendchen: string | null = null
-  if (art === "jeans" || art === "latzhose") {
-    hose = glied(P.huefte, P.knie, unten, Bk.bein, 6.2, "flach")
-    // Die Linie endet knapp vor dem Rand, damit ihre runden Enden nicht über den Stoff hinausragen
-    saum = querLinie(P.huefte, P.knie, unten, 0.93, Bk.bein + (6.2 - Bk.bein) * 0.93 - 0.75)
-  } else if (art === "jogger") {
-    // Weites Bein, das sich über einem schmaleren Bündchen am Knöchel bauscht
-    hose = glied(...teilKurve(P.huefte, P.knie, P.fuss, 0, 0.87), Bk.bein + 0.4, 6.7, "flach")
-    buendchen = glied(...teilKurve(P.huefte, P.knie, P.fuss, 0.83, 0.975), 5.6, 5.3, "flach", "flach")
-  } else if (art === "shorts") {
-    hose = glied(...teilKurve(P.huefte, P.knie, P.fuss, 0, 0.47), Bk.bein + 0.5, Bk.bein + 0.9, "flach")
-    saum = querLinie(P.huefte, P.knie, P.fuss, 0.42, Bk.bein + 0.5 + 0.4 * (0.42 / 0.47) - 0.75)
-  }
 
   const hellerSchuh = helligkeit(F.schuh.m) > 0.75
   const schuhTeil = (
-    <g>
+    <g data-g="t:schuh" transform={w["t:schuh"]}>
       <path d={schuh.sohle} fill={config.schuhe === "sneaker" ? "#FFFFFF" : shade(F.schuh.m, -0.5)} />
       {config.schuhe === "sneaker" ? <path d={schuh.sohle} fill={SCHATTEN} opacity={0.1} /> : null}
       <path d={schuh.schaft} fill={url("schuh")} />
       <path d={schuh.schaft} fill={url("licht")} opacity={0.8} />
-      {schuh.flaechen.map((d, i) => (
-        <path key={i} d={d} fill={SCHATTEN} opacity={0.2} />
+      {schuh.flaechen.map((f, i) => (
+        <path key={i} d={f} fill={SCHATTEN} opacity={0.2} />
       ))}
-      {schuh.naehte.map((d, i) => (
-        <path key={i} d={d} stroke={SCHATTEN} strokeOpacity={0.24} strokeWidth={1.1} strokeLinecap="round" fill="none" />
+      {schuh.naehte.map((n, i) => (
+        <path key={i} d={n} stroke={SCHATTEN} strokeOpacity={0.24} strokeWidth={1.1} strokeLinecap="round" fill="none" />
       ))}
       <path d={schuh.kragen} stroke={F.schuh.d} strokeWidth={1.5} strokeLinecap="round" fill="none" />
-      {schuh.linien.map((d, i) => (
-        <path key={i} d={d} stroke={hellerSchuh ? shade(F.schuh.m, -0.3) : "#fff"} strokeOpacity={0.88} strokeWidth={1.3} strokeLinecap="round" fill="none" />
+      {schuh.linien.map((l, i) => (
+        <path key={i} d={l} stroke={hellerSchuh ? shade(F.schuh.m, -0.3) : "#fff"} strokeOpacity={0.88} strokeWidth={1.3} strokeLinecap="round" fill="none" />
       ))}
     </g>
   )
-  const hosenTeil = hose ? (
+  const hosenTeil = w["d:hose"] ? (
     <g>
       {/* Bündchen zuerst: Das Hosenbein liegt darüber und bauscht sich leicht */}
-      {buendchen ? (
+      {w["d:bund"] ? (
         <>
-          <Form d={buendchen} weich={weich} fill={url("hose")} />
-          <Form d={buendchen} weich={weich} fill={SCHATTEN} opacity={0.24} />
+          <Form g="d:bund" d={d("d:bund")} weich={weich} fill={url("hose")} />
+          <Form g="d:bund" d={d("d:bund")} weich={weich} fill={SCHATTEN} opacity={0.24} />
         </>
       ) : null}
-      <Form d={hose} weich={weich} fill={url("hose")} />
-      {saum ? <Form d={saum} weich={weich} stroke={SCHATTEN} strokeOpacity={0.26} strokeWidth={1.1} strokeLinecap="round" fill="none" /> : null}
+      <Form g="d:hose" d={d("d:hose")} weich={weich} fill={url("hose")} />
+      {w["d:saum"] ? <Form g="d:saum" d={d("d:saum")} weich={weich} stroke={SCHATTEN} strokeOpacity={0.26} strokeWidth={1.1} strokeLinecap="round" fill="none" /> : null}
     </g>
   ) : null
 
   return (
-    <Schwung bewegt={bewegt} punkt={[P.huefte[0], P.huefte[1] - 2]} winkel={laufen ? (seite < 0 ? [16, -16, 16] : [-16, 16, -16]) : null} dauer={SCHRITT}>
+    <g ref={ref}>
       {/* Schuhöffnung hinter dem Bein: das Bein steckt im Schuh */}
-      <ellipse cx={z(schuh.oeffnung.cx)} cy={z(schuh.oeffnung.cy)} rx={schuh.oeffnung.rx} ry={schuh.oeffnung.ry} fill={shade(F.schuh.m, -0.55)} />
+      <g data-g="t:schuh" transform={w["t:schuh"]}>
+        <ellipse cx={z(schuh.oeffnung.cx)} cy={z(schuh.oeffnung.cy)} rx={schuh.oeffnung.rx} ry={schuh.oeffnung.ry} fill={shade(F.schuh.m, -0.55)} />
+      </g>
       {nackt ? (
         <>
-          <Form d={haut} weich={weich} fill={url("hautteil")} />
-          {config.schuhe === "sneaker" ? (
+          <Form g="d:haut" d={d("d:haut")} weich={weich} fill={url("hautteil")} />
+          {w["d:socke"] ? (
             <>
-              <Form d={socke} weich={weich} fill="#F7F5F0" />
-              <Form d={querLinie(P.huefte, P.knie, P.fuss, 0.82, 5.4)} weich={weich} stroke={F.stoff.m} strokeOpacity={0.9} strokeWidth={1.2} fill="none" />
+              <Form g="d:socke" d={d("d:socke")} weich={weich} fill="#F7F5F0" />
+              <Form g="d:sockenrand" d={d("d:sockenrand")} weich={weich} stroke={F.stoff.m} strokeOpacity={0.9} strokeWidth={1.2} fill="none" />
             </>
           ) : null}
         </>
@@ -1236,23 +1571,33 @@ function Bein({
           {hosenTeil}
         </>
       )}
-    </Schwung>
+    </g>
   )
 }
 
-function Rock({ Bk, F, url, weich }: { Bk: Koerper; F: Farben; url: Url; weich: boolean }) {
+/** Im Rock sind die Schritte etwas kleiner, und der Saum hebt sich über dem gehobenen Knie */
+const ROCK_HUB = 0.85
+
+/** Rock in einer Haltung: Saum links und rechts heben sich, wenn das Knie darunter nach vorne kommt */
+function rockWerte(Bk: Koerper, P: GangPose): Werte {
   const p = Bk.p
-  const d = `M${z(60 - p + 1.4)} 111 C${z(60 - p - 2.4)} 118 ${z(60 - p - 6.4)} 125.4 ${z(60 - p - 7.4)} 130.6 C${z(60 - p - 7.7)} 132.4 ${z(60 - p - 6.2)} 133.6 ${z(60 - p - 4.4)} 133.5 C${z(60 - p * 0.5)} 134.9 ${z(60 + p * 0.5)} 134.9 ${z(60 + p + 4.4)} 133.5 C${z(60 + p + 6.2)} 133.6 ${z(60 + p + 7.7)} 132.4 ${z(60 + p + 7.4)} 130.6 C${z(60 + p + 6.4)} 125.4 ${z(60 + p + 2.4)} 118 ${z(60 + p - 1.4)} 111 Z`
+  const l = 2.4 * ROCK_HUB * P.beine.l.naehe
+  const r = 2.4 * ROCK_HUB * P.beine.r.naehe
+  return {
+    "d:rock": `M${z(60 - p + 1.4)} 111 C${z(60 - p - 2.4)} 118 ${z(60 - p - 6.4)} ${z(125.4 - l * 0.3)} ${z(60 - p - 7.4)} ${z(130.6 - l)} C${z(60 - p - 7.7)} ${z(132.4 - l)} ${z(60 - p - 6.2)} ${z(133.6 - l)} ${z(60 - p - 4.4)} ${z(133.5 - l)} C${z(60 - p * 0.5)} ${z(134.9 - l * 0.6)} ${z(60 + p * 0.5)} ${z(134.9 - r * 0.6)} ${z(60 + p + 4.4)} ${z(133.5 - r)} C${z(60 + p + 6.2)} ${z(133.6 - r)} ${z(60 + p + 7.7)} ${z(132.4 - r)} ${z(60 + p + 7.4)} ${z(130.6 - r)} C${z(60 + p + 6.4)} ${z(125.4 - r * 0.3)} ${z(60 + p + 2.4)} 118 ${z(60 + p - 1.4)} 111 Z`,
+    "d:falten": `M${z(60 - p * 0.42)} 121 L${z(60 - p * 0.62)} ${z(133.6 - l * 0.9)} M${z(60 + p * 0.42)} 121 L${z(60 + p * 0.62)} ${z(133.6 - r * 0.9)} M60 122 L60 ${z(134.3 - (l + r) * 0.45)}`,
+  }
+}
+
+function Rock({ Bk, F, url, weich, pose }: { Bk: Koerper; F: Farben; url: Url; weich: boolean; pose: GangPose }) {
+  const ref = useRef<SVGGElement>(null)
+  const rechne = useCallback((p: GangPose) => rockWerte(Bk, p), [Bk])
+  useGangTeil(ref, rechne, useContext(GangKontext), pose)
+  const w = rechne(pose)
   return (
-    <g>
-      <Form d={d} weich={weich} fill={url("hose")} />
-      <path
-        d={`M${z(60 - p * 0.42)} 121 L${z(60 - p * 0.62)} 133.6 M${z(60 + p * 0.42)} 121 L${z(60 + p * 0.62)} 133.6 M60 122 L60 134.3`}
-        stroke={F.hose.d}
-        strokeOpacity={0.55}
-        strokeWidth={1.2}
-        strokeLinecap="round"
-      />
+    <g ref={ref}>
+      <Form g="d:rock" d={w["d:rock"] ?? ""} weich={weich} fill={url("hose")} />
+      <path data-g="d:falten" d={w["d:falten"]} stroke={F.hose.d} strokeOpacity={0.55} strokeWidth={1.2} strokeLinecap="round" />
     </g>
   )
 }
