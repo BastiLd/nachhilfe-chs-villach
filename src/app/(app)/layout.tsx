@@ -1,0 +1,53 @@
+import { Suspense } from "react"
+
+import { AppFooter } from "@/components/shell/app-footer"
+import { AppHeader } from "@/components/shell/app-header"
+import { AppSidebar } from "@/components/shell/app-sidebar"
+import { DatenschutzWache } from "@/components/shell/datenschutz-wache"
+import { ErstBesuch } from "@/components/shell/erst-besuch"
+import { KontoSperre } from "@/components/shell/konto-sperre"
+import { Erscheinungsbild } from "@/components/shell/erscheinungsbild"
+import { MobileTabBar } from "@/components/shell/mobile-tab-bar"
+import { PrototypBand } from "@/components/shell/prototyp-band"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+
+/**
+ * Hülle der App: Seitenleiste, Kopfzeile, Inhalt, Fußzeile, am Handy die untere Leiste.
+ * Die Begrüßung (/willkommen) liegt außerhalb und hat keine Hülle. Beim allerersten Besuch der
+ * Startseite leitet <ErstBesuch /> dorthin weiter.
+ * Alles, was die Adresse liest, steht in <Suspense>, damit die Hülle sofort da ist.
+ */
+export default function AppLayout({ children }: LayoutProps<"/">) {
+  return (
+    <SidebarProvider data-app-huelle="">
+      <a
+        href="#inhalt"
+        className="sr-only z-50 rounded-[10px] bg-marke px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Zum Inhalt springen
+      </a>
+      <Suspense fallback={null}>
+        <AppSidebar />
+      </Suspense>
+      <SidebarInset>
+        <Suspense fallback={<div className="h-16 shrink-0 border-b border-linie/80 md:h-kopf" />}>
+          <AppHeader />
+          <PrototypBand />
+        </Suspense>
+        <main id="inhalt" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 outline-none md:px-rand md:py-gross">
+          {children}
+        </main>
+        <Suspense fallback={null}>
+          <AppFooter />
+        </Suspense>
+      </SidebarInset>
+      <Suspense fallback={null}>
+        <MobileTabBar />
+        <DatenschutzWache />
+        <KontoSperre />
+        <ErstBesuch />
+        <Erscheinungsbild />
+      </Suspense>
+    </SidebarProvider>
+  )
+}

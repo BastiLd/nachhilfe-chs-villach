@@ -1,0 +1,412 @@
+"use client"
+
+// Speicher des Prototyps (im Browser, localStorage). Es gibt keinen Server.
+//
+// Aufbau: Bestand = Beispieldaten für heute + alles, was im Browser geändert oder neu angelegt wurde.
+// Im localStorage liegen nur die Änderungen (klein und prüfbar), nie die Beispieldaten selbst.
+// Dadurch sehen die Beispiele an jedem Tag aktuell aus, und „Alles auf diesem Gerät löschen“
+// bringt den Prototyp sauber in den Anfangszustand zurück.
+//
+// Ab Etappe 2 kommt derselbe Bestand aus der Datenbank; die Aktionen in `aktionen.ts` werden dann
+// zu Server-Aktionen, die Screens bleiben gleich.
+
+import { useSyncExternalStore } from "react"
+
+import { useHeute } from "@/components/heute-provider"
+import { avatarAusGespeichert, avatarFor, type AvatarConfig } from "@/lib/avatar"
+import { beispielDaten, einstellungenStandard } from "@/lib/beispiel"
+import { plusTage, schultag, tageZwischen, type ISODatum } from "@/lib/dates"
+import { deutsch } from "@/lib/suche"
+import {
+  privatsphaereStandard,
+  SCHULE_ID,
+  type Daten,
+  type Kenntnisnahme,
+  type LizenzStufe,
+  type Nachricht,
+  type Privatsphaere,
+  type Sammlungen,
+  type SchulEinstellungen,
+  type Termin,
+  type Unterhaltung,
+} from "@/lib/modell"
+
+export type { LizenzStufe } from "@/lib/modell"
+
+export const lizenzStufen: Record<LizenzStufe, { name: string; werbung: string; preis: string; mitWerbung: boolean }> = {
+  "werbung-wenig": { name: "Mit Werbung · wenig", werbung: "1 Anzeige auf der Startseite", preis: "0 €", mitWerbung: true },
+  "werbung-normal": { name: "Mit Werbung · normal", werbung: "2 Anzeigen auf der Startseite", preis: "0 €", mitWerbung: true },
+  einmalig: { name: "Werbefrei, einmalig", werbung: "keine", preis: "300 € einmalig", mitWerbung: false },
+  jaehrlich: { name: "Werbefrei, jährlich", werbung: "keine", preis: "75 € pro Jahr", mitWerbung: false },
+  freigestellt: { name: "Freigestellt", werbung: "keine", preis: "0 €, freigeschaltet", mitWerbung: false },
+}
+
+type Name = keyof Sammlungen
+
+/** Was im Browser liegt: nur Änderungen gegenüber den Beispieldaten */
+export type Gespeichert = {
+  version: 3
+  nurSchueler: boolean
+  /** Welcher Bereich (Rolle) zuletzt offen war: Damit gehören Profil und Hilfe auch nach dem Neuladen zur richtigen Testperson */
+  zuletztBereich?: "student" | "lehrperson" | "schuladmin" | "plattform"
+  begruesst: boolean
+  avatare: Record<string, AvatarConfig>
+  /** Die Figur, wie sie vor dem ersten Outfit aussah: Daraus holt „Ohne Outfit“ die eigene Kleidung zurück */
+  eigeneKleidung: Record<string, AvatarConfig>
+  einstellungen: Partial<SchulEinstellungen>
+  privatsphaere: Record<string, Partial<Privatsphaere>>
+  kenntnisnahme: Record<string, Kenntnisnahme>
+  aenderungen: { [K in Name]?: Record<string, Partial<Sammlungen[K]>> }
+  neu: { [K in Name]?: Sammlungen[K][] }
+  geloescht: { [K in Name]?: string[] }
+}
+
+export const SPEICHER_NAME = "nachhilfe-prototyp-v3"
+/** So viele Tage bleiben die Minuten im Session-Raum gespeichert */
+export const RAUMZEIT_TAGE = 14
+const ALTE_NAMEN = ["nachhilfe-prototyp-v2", "nachhilfe-prototyp-v1", "nachhilfe-prototyp"]
+
+const LEER: Gespeichert = {
+  version: 3,
+  nurSchueler: false,
+  begruesst: false,
+  avatare: {},
+  eigeneKleidung: {},
+  einstellungen: {},
+  privatsphaere: {},
+  kenntnisnahme: {},
+  aenderungen: {},
+  neu: {},
+  geloescht: {},
+}
+
+let zustand: Gespeichert = LEER
+let geladen = false
+const hoerer = new Set<() => void>()
+
+const istObjekt = (w: unknown): w is Record<string, unknown> => typeof w === "object" && w !== null && !Array.isArray(w)
+
+/** Gelesene Daten prüfen: alles Unbekannte oder Kaputte fällt weg, statt die App abstürzen zu lassen */
+function pruefe(roh: unknown): Gespeichert {
+  if (!istObjekt(roh) || roh.version !== 3) return LEER
+  const objekt = (w: unknown) => (istObjekt(w) ? w : {})
+  const sammlungen = (w: unknown, alsListe: boolean) => {
+    const aus: Record<string, unknown> = {}
+    for (const [name, wert] of Object.entries(objekt(w))) {
+      if (alsListe ? Array.isArray(wert) : istObjekt(wert)) aus[name] = wert
+    }
+    return aus
+  }
+  return {
+    version: 3,
+    nurSchueler: roh.nurSchueler === true,
+    zuletztBereich: roh.zuletztBereich === "lehrperson" || roh.zuletztBereich === "schuladmin" || roh.zuletztBereich === "plattform" ? roh.zuletztBereich : undefined,
+    begruesst: roh.begruesst === true,
+    avatare: objekt(roh.avatare) as Gespeichert["avatare"],
+    eigeneKleidung: objekt(roh.eigeneKleidung) as Gespeichert["eigeneKleidung"],
+    einstellungen: objekt(roh.einstellungen) as Gespeichert["einstellungen"],
+    privatsphaere: objekt(roh.privatsphaere) as Gespeichert["privatsphaere"],
+    kenntnisnahme: objekt(roh.kenntnisnahme) as Gespeichert["kenntnisnahme"],
+    aenderungen: sammlungen(roh.aenderungen, false) as Gespeichert["aenderungen"],
+    neu: sammlungen(roh.neu, true) as Gespeichert["neu"],
+    geloescht: sammlungen(roh.geloescht, true) as Gespeichert["geloescht"],
+  }
+}
+
+// Der Text, der zuletzt aus dem Browser gelesen oder dorthin geschrieben wurde. Daran ist zu erkennen,
+// ob inzwischen ein anderer Tab geschrieben hat.
+let letzterText: string | null = null
+
+/** Aktuellen Stand aus dem Browser übernehmen, falls er sich seit dem letzten Lesen oder Schreiben geändert hat */
+function gleicheAb() {
+  try {
+    const roh = window.localStorage.getItem(SPEICHER_NAME)
+    if (roh === letzterText) return false
+    letzterText = roh
+    zustand = roh ? pruefe(JSON.parse(roh)) : LEER
+  } catch {
+    zustand = LEER
+  }
+  return true
+}
+
+function lade() {
+  if (geladen || typeof window === "undefined") return
+  geladen = true
+  try {
+    // Reste älterer Prototyp-Versionen aufräumen
+    for (const alt of ALTE_NAMEN) window.localStorage.removeItem(alt)
+  } catch {
+    // Speicher gesperrt: Dann läuft der Prototyp nur in diesem Tab
+  }
+  gleicheAb()
+  // Ein einziger Zuhörer für Änderungen aus anderen Tabs (auch wenn dort alles gelöscht wurde)
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== SPEICHER_NAME) return
+    if (gleicheAb()) hoerer.forEach((h) => h())
+  })
+}
+
+function abonnieren(h: () => void) {
+  lade()
+  hoerer.add(h)
+  return () => {
+    hoerer.delete(h)
+  }
+}
+
+/** Zustand ändern und im Browser ablegen (nur aus Aktionen aufrufen, nie beim Zeichnen) */
+export function schreibe(aendern: (g: Gespeichert) => Gespeichert) {
+  lade()
+  // Ein anderer Tab kann inzwischen geschrieben haben (das Ereignis dazu kommt in einem Tab im Hintergrund
+  // oft verspätet). Darum vor jeder Änderung den Stand aus dem Browser nachziehen: So überschreibt kein Tab
+  // die Änderungen eines anderen.
+  gleicheAb()
+  zustand = aendern(zustand)
+  try {
+    const text = JSON.stringify(zustand)
+    window.localStorage.setItem(SPEICHER_NAME, text)
+    letzterText = text
+  } catch {
+    // Speicher voll oder gesperrt: Der Prototyp läuft in diesem Tab trotzdem weiter
+  }
+  hoerer.forEach((h) => h())
+}
+
+/** Alles löschen, was der Prototyp auf diesem Gerät abgelegt hat */
+export function allesLoeschen() {
+  lade()
+  zustand = LEER
+  try {
+    window.localStorage.removeItem(SPEICHER_NAME)
+    window.localStorage.removeItem("theme")
+    letzterText = null
+  } catch {
+    // nichts zu tun
+  }
+  hoerer.forEach((h) => h())
+}
+
+export function gespeichert() {
+  lade()
+  return zustand
+}
+
+// ---------------------------------------------------------------------------
+// Änderungen an Sammlungen
+// ---------------------------------------------------------------------------
+
+export function aendere<K extends Name>(g: Gespeichert, name: K, id: string, teil: Partial<Sammlungen[K]>): Gespeichert {
+  const neue = (g.neu[name] ?? []) as Sammlungen[K][]
+  if (neue.some((e) => e.id === id)) {
+    return { ...g, neu: { ...g.neu, [name]: neue.map((e) => (e.id === id ? { ...e, ...teil } : e)) } }
+  }
+  // Ein Feld leeren heißt hier „undefined“. Das ginge beim Speichern verloren (JSON lässt es weg), und nach dem
+  // Neuladen stünde wieder der Wert aus den Beispieldaten da. Darum wird „leer“ als null abgelegt (siehe baueDaten).
+  const geleert = Object.fromEntries(Object.entries(teil).map(([feld, wert]) => [feld, wert === undefined ? null : wert])) as Partial<Sammlungen[K]>
+  const bisher = (g.aenderungen[name] ?? {}) as Record<string, Partial<Sammlungen[K]>>
+  return { ...g, aenderungen: { ...g.aenderungen, [name]: { ...bisher, [id]: { ...bisher[id], ...geleert } } } }
+}
+
+/** Beispiel-Eintrag mit seinen Änderungen: null in einer Änderung bedeutet „dieses Feld gibt es nicht mehr“ */
+function mitAenderung<T extends object>(eintrag: T, aenderung: Partial<T>): T {
+  const aus = { ...eintrag, ...aenderung } as Record<string, unknown>
+  for (const feld of Object.keys(aenderung)) if (aus[feld] === null) delete aus[feld]
+  return aus as T
+}
+
+export function fuegeHinzu<K extends Name>(g: Gespeichert, name: K, eintrag: Sammlungen[K]): Gespeichert {
+  return { ...g, neu: { ...g.neu, [name]: [...((g.neu[name] ?? []) as Sammlungen[K][]), eintrag] } }
+}
+
+export function entferne<K extends Name>(g: Gespeichert, name: K, id: string): Gespeichert {
+  const neue = (g.neu[name] ?? []) as Sammlungen[K][]
+  if (neue.some((e) => e.id === id)) return { ...g, neu: { ...g.neu, [name]: neue.filter((e) => e.id !== id) } }
+  return { ...g, geloescht: { ...g.geloescht, [name]: [...(g.geloescht[name] ?? []), id] } }
+}
+
+// ---------------------------------------------------------------------------
+// Bestand zusammensetzen
+// ---------------------------------------------------------------------------
+
+let letzter: { g: Gespeichert; heute: ISODatum; daten: Daten } | null = null
+
+/**
+ * Löschfrist für Nachrichten (Einstellung der Schule, Standard 30 Tage): Eine Nachricht bleibt, solange sie
+ * jünger ist als die Frist oder die beiden noch einen gemeinsamen Termin innerhalb der Frist haben (auch einen
+ * kommenden). Ältere fallen beim Zusammensetzen weg, egal ob Beispiel oder im Browser geschrieben.
+ */
+const klassenFolge = new Intl.Collator("de", { numeric: true, sensitivity: "base" })
+
+function nachrichtenMitFrist(nachrichten: Nachricht[], unterhaltungen: Unterhaltung[], termine: Termin[], heute: ISODatum, g: Gespeichert) {
+  const tage = g.einstellungen.datenschutz?.nachrichtenTage ?? einstellungenStandard.datenschutz.nachrichtenTage
+  const grenze = plusTage(heute, -tage)
+  const paare = new Map(unterhaltungen.map((u) => [u.id, u.teilnehmer]))
+  const nochAktiv = new Set<string>()
+  for (const [id, [a, b]] of paare) {
+    if (termine.some((t) => t.datum >= grenze && ((t.schuelerId === a && t.tutorId === b) || (t.schuelerId === b && t.tutorId === a)))) nochAktiv.add(id)
+  }
+  return nachrichten.filter((n) => n.zeit.slice(0, 10) >= grenze || nochAktiv.has(n.unterhaltungId))
+}
+
+export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
+  if (letzter && letzter.g === g && letzter.heute === heute) return letzter.daten
+  const grund = beispielDaten(heute)
+  const sammlung = <K extends Name>(name: K): Sammlungen[K][] => {
+    const weg = new Set(g.geloescht[name] ?? [])
+    const aend = (g.aenderungen[name] ?? {}) as Record<string, Partial<Sammlungen[K]>>
+    const basis = (grund[name] as Sammlungen[K][]).filter((e) => !weg.has(e.id)).map((e) => (aend[e.id] ? mitAenderung(e, aend[e.id]) : e))
+    return [...basis, ...((g.neu[name] ?? []) as Sammlungen[K][])]
+  }
+  const personen = sammlung("personen")
+  // Löschfrist: Die Minuten im Session-Raum gibt es nur 14 Tage lang (so steht es in der Datenschutz-Info).
+  // Ältere werden hier beim Zusammensetzen weggelassen, egal ob sie aus den Beispieldaten oder aus dem Browser kommen.
+  const termine = sammlung("termine").map((t) => {
+    if (!t.raumMinuten || tageZwischen(t.datum, heute) <= RAUMZEIT_TAGE) return t
+    const ohne = { ...t }
+    delete ohne.raumMinuten
+    return ohne
+  })
+  const privatsphaere: Record<string, Privatsphaere> = {}
+  for (const p of personen) privatsphaere[p.id] = { ...privatsphaereStandard, ...g.privatsphaere[p.id] }
+  // Zahlen der eigenen Schule aus dem Bestand (nichts fest Eingetipptes)
+  const monatAb = schultag(heute, -20)
+  const schulen = sammlung("schulen").map((s) =>
+    s.id === SCHULE_ID
+      ? {
+          ...s,
+          zahlen: {
+            nutzer: personen.filter((p) => p.status !== "deaktiviert").length,
+            tutoren: personen.filter((p) => p.status === "aktiv" && p.rollen.includes("tutor")).length,
+            sessionsMonat: termine.filter((t) => t.datum >= monatAb && t.datum <= heute && (t.status === "abgeschlossen" || t.status === "bestaetigt")).length,
+          },
+        }
+      : s
+  )
+  const daten: Daten = {
+    heute,
+    personen,
+    profile: sammlung("profile"),
+    termine,
+    faelle: sammlung("faelle"),
+    unterhaltungen: sammlung("unterhaltungen"),
+    nachrichten: nachrichtenMitFrist(sammlung("nachrichten"), sammlung("unterhaltungen"), termine, heute, g),
+    meldungen: sammlung("meldungen"),
+    kurse: sammlung("kurse"),
+    anmeldungen: sammlung("anmeldungen"),
+    bewerbungen: sammlung("bewerbungen"),
+    benachrichtigungen: sammlung("benachrichtigungen"),
+    schulen,
+    datenAnfragen: sammlung("datenAnfragen"),
+    protokoll: sammlung("protokoll"),
+    einstellungen: {
+      ...einstellungenStandard,
+      ...g.einstellungen,
+      faecher: [...(g.einstellungen.faecher ?? einstellungenStandard.faecher)].sort(deutsch.compare),
+      klassen: [...(g.einstellungen.klassen ?? einstellungenStandard.klassen)].sort(klassenFolge.compare),
+      regeln: { ...einstellungenStandard.regeln, ...g.einstellungen.regeln },
+      module: { ...einstellungenStandard.module, ...g.einstellungen.module },
+      aussehen: { ...einstellungenStandard.aussehen, ...g.einstellungen.aussehen },
+      datenschutz: { ...einstellungenStandard.datenschutz, ...g.einstellungen.datenschutz },
+    },
+    privatsphaere,
+    kenntnisnahme: g.kenntnisnahme,
+    avatare: g.avatare,
+    nurSchueler: g.nurSchueler,
+    begruesst: g.begruesst,
+  }
+  letzter = { g, heute, daten }
+  return daten
+}
+
+// ---------------------------------------------------------------------------
+// Lesen in Bausteinen
+// ---------------------------------------------------------------------------
+
+function useGespeichert() {
+  // Auf dem Server und beim ersten Zeichnen im Browser: ohne Änderungen (sonst passt das HTML nicht zusammen)
+  return useSyncExternalStore(
+    abonnieren,
+    () => zustand,
+    () => LEER
+  )
+}
+
+/** Der ganze Bestand für heute. Abfragen dazu stehen in `abfragen.ts`. */
+export function useDaten(): Daten {
+  const g = useGespeichert()
+  const heute = useHeute()
+  return baueDaten(g, heute)
+}
+
+const nie = () => () => {}
+
+/** Erst `true`, wenn der Browser übernommen hat (für Dinge, die es auf dem Server nicht gibt) */
+export function useBereit() {
+  return useSyncExternalStore(
+    nie,
+    () => true,
+    () => false
+  )
+}
+
+/** Zuletzt offener Bereich (für gemeinsame Seiten wie Profil und Hilfe) */
+export function useZuletztBereich() {
+  return useGespeichert().zuletztBereich ?? "student"
+}
+
+export function merkeBereich(bereich: NonNullable<Gespeichert["zuletztBereich"]>) {
+  if ((gespeichert().zuletztBereich ?? "student") === bereich) return
+  // Schüler ist der Standard: Dann steht dazu nichts im Speicher
+  schreibe((g) => ({ ...g, zuletztBereich: bereich === "student" ? undefined : bereich }))
+}
+
+export function useNurSchueler() {
+  const wert = useGespeichert().nurSchueler
+  return [wert, (v: boolean) => schreibe((g) => ({ ...g, nurSchueler: v }))] as const
+}
+
+/** Avatar einer Person: gespeicherte Version (geprüft) oder der Beispiel-Avatar */
+export function useAvatar(personId: string) {
+  const gespeicherte = useGespeichert().avatare[personId]
+  const basis = avatarFor(personId)
+  return gespeicherte ? avatarAusGespeichert(gespeicherte, basis) : basis
+}
+
+export function saveAvatar(personId: string, config: AvatarConfig) {
+  schreibe((g) => ({ ...g, avatare: { ...g.avatare, [personId]: config } }))
+}
+
+/** Gestaltete Figur wieder entfernen: Es gilt wieder die Figur vom Anfang, und im Speicher steht nichts mehr dazu */
+export function removeAvatar(personId: string) {
+  schreibe((g) => {
+    if (!(personId in g.avatare) && !(personId in g.eigeneKleidung)) return g
+    const avatare = { ...g.avatare }
+    const eigeneKleidung = { ...g.eigeneKleidung }
+    delete avatare[personId]
+    delete eigeneKleidung[personId]
+    return { ...g, avatare, eigeneKleidung }
+  })
+}
+
+/** Die Figur vor dem ersten Outfit (geprüft wie eine gespeicherte Figur), sonst null */
+export function useEigeneKleidung(personId: string): AvatarConfig | null {
+  const gemerkt = useGespeichert().eigeneKleidung[personId]
+  return gemerkt ? avatarAusGespeichert(gemerkt, avatarFor(personId)) : null
+}
+
+/** Merken, wie die Figur vor dem Anziehen eines Outfits aussah (null = vergessen) */
+export function saveEigeneKleidung(personId: string, config: AvatarConfig | null) {
+  schreibe((g) => {
+    const eigeneKleidung = { ...g.eigeneKleidung }
+    if (config) eigeneKleidung[personId] = config
+    else delete eigeneKleidung[personId]
+    return { ...g, eigeneKleidung }
+  })
+}
+
+export function useLizenz(schuleId: string) {
+  const d = useDaten()
+  const wert = d.schulen.find((s) => s.id === schuleId)?.lizenz ?? "werbung-wenig"
+  return [wert, (v: LizenzStufe) => schreibe((g) => aendere(g, "schulen", schuleId, { lizenz: v }))] as const
+}

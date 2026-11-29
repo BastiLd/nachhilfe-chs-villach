@@ -1,0 +1,715 @@
+"use client"
+
+// Hilfe je Rolle: Fragen und Antworten zu genau dieser App, mit Suche. Die Antworten nennen die Regeln,
+// die die Schule eingestellt hat (Absagefrist, Löschfrist …), und führen mit einem Knopf zum passenden Screen.
+// Aufklappen geht mit <details>/<summary>, also auch ohne JavaScript und mit der Tastatur.
+
+import { useId, useState } from "react"
+import Link from "next/link"
+import { ArrowRight, ChevronDown, LifeBuoy, Mail, MessageCircle, Phone, Search, SearchX, X } from "lucide-react"
+
+import { Hinweis, Leer } from "@/components/bausteine"
+import { elternOkOffen } from "@/components/shell/datenschutz-wache"
+import { useAnsicht } from "@/components/shell/use-ansicht"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { personVon, vollerName } from "@/lib/abfragen"
+import type { Daten } from "@/lib/modell"
+import { TESTPERSONEN } from "@/lib/modell"
+import type { Ansicht } from "@/lib/nav"
+import { lizenzStufen } from "@/lib/prototype-store"
+import { passtZu } from "@/lib/suche"
+
+type Frage = { id: string; frage: string; antwort: string[]; link: { href: string; text: string } }
+type Gruppe = { titel: string; fragen: Frage[] }
+
+// ---------------------------------------------------------------------------
+// Die Fragen
+// ---------------------------------------------------------------------------
+
+function schuelerFragen(d: Daten): Gruppe[] {
+  const r = d.einstellungen.regeln
+  const tage = d.einstellungen.datenschutz.nachrichtenTage
+  return [
+    {
+      titel: "Termine",
+      fragen: [
+        {
+          id: "buchen",
+          frage: "Wie buche ich einen Termin?",
+          antwort: [
+            "Öffne „Finde Tutoren“ und such dir jemanden für dein Fach aus. Auf der Karte tippst du auf „Session buchen“, wählst Fach, Tag und Uhrzeit und ob ihr euch online oder in der Schule trefft. Wenn du magst, schreibst du kurz dazu, worum es geht.",
+            `Das ist zuerst eine Anfrage. Die Tutorin oder der Tutor bestätigt, lehnt ab oder schlägt eine andere Zeit vor. Du bekommst jedes Mal Bescheid über die Glocke oben. Gleichzeitig darfst du höchstens ${r.maxOffeneAnfragen} offene Anfragen haben.`,
+          ],
+          link: { href: "/tutoren", text: "Tutoren finden" },
+        },
+        {
+          id: "absagen",
+          frage: "Wie sage ich ab, und bis wann?",
+          antwort: [
+            `Unter „Meine Buchungen“ öffnest du den Termin und tippst auf „Absagen“. Du wählst einen Grund aus einer kurzen Liste. Mehr musst du nicht erklären, es gibt absichtlich kein Textfeld.`,
+            `Rechtzeitig ist eine Absage bis ${r.absageFristStunden} Stunden vor dem Termin. Später zählt sie als kurzfristig. ${
+              r.nachZweiMal === "gespraech" ? "Nach zwei kurzfristigen Absagen meldet sich die Verwaltung für ein kurzes Gespräch." : "Nach zwei kurzfristigen Absagen bekommst du einen freundlichen Hinweis von der Verwaltung."
+            } Niemand wird ohne Vorwarnung gesperrt.`,
+          ],
+          link: { href: "/buchungen", text: "Meine Buchungen" },
+        },
+        {
+          id: "gegenvorschlag",
+          frage: "Was bedeutet „Neue Zeit vorgeschlagen“?",
+          antwort: [
+            "Die Tutorin oder der Tutor kann zu deiner Zeit nicht und schlägt eine andere vor. Unter „Meine Buchungen“ siehst du beide Zeiten nebeneinander.",
+            "Nimmst du an, ist der Termin zur neuen Zeit bestätigt. Lehnst du ab, ist die Anfrage beendet, und du kannst eine neue stellen, auch bei jemand anderem.",
+          ],
+          link: { href: "/buchungen", text: "Vorschläge ansehen" },
+        },
+        {
+          id: "stattgefunden",
+          frage: "Warum fragt die App „Hat es stattgefunden?“",
+          antwort: [
+            "Nach jedem Termin beantwortet ihr beide diese Frage mit Ja oder Nein. Sagen beide Ja, ist der Termin abgeschlossen, und die Stunde zählt für das Zertifikat der Tutorin oder des Tutors.",
+            "Sagt eine Person Ja und die andere Nein, schaut sich die Verwaltung den Fall an und fragt bei euch nach. Nur in so einem Fall sieht sie bei Online-Terminen, wie lange jede Person im Session-Raum war. Den Inhalt der Stunde sieht sie nie.",
+          ],
+          link: { href: "/buchungen", text: "Offene Rückmeldungen" },
+        },
+        {
+          id: "kalender",
+          frage: "Wo sehe ich alle meine Termine auf einmal?",
+          antwort: ["Im Kalender stehen deine Nachhilfe-Termine, deine offenen Anfragen und die Förderkurse, für die du angemeldet bist. Ein Tipp auf einen Eintrag führt zur passenden Seite."],
+          link: { href: "/kalender", text: "Zum Kalender" },
+        },
+      ],
+    },
+    {
+      titel: "Förderkurse",
+      fragen: [
+        {
+          id: "kurse",
+          frage: "Wie melde ich mich für einen Förderkurs an, und was ist die Warteliste?",
+          antwort: [
+            "Unter „Kursangebote“ siehst du alle Förderkurse, die für deine Klasse gedacht sind. Lehrpersonen leiten sie, die Teilnahme kostet nichts. Mit „Anmelden“ bist du dabei.",
+            "Ist der Kurs voll, kommst du auf die Warteliste. Meldet sich jemand ab, rückt die erste Person der Warteliste automatisch nach und bekommt Bescheid. Abmelden kannst du dich jederzeit an derselben Stelle.",
+          ],
+          link: { href: "/kurse", text: "Kursangebote" },
+        },
+      ],
+    },
+    {
+      titel: "Nachrichten",
+      fragen: [
+        {
+          id: "melden",
+          frage: "Jemand schreibt mir etwas Unangenehmes. Was kann ich tun?",
+          antwort: [
+            "Du kannst die einzelne Nachricht melden: Tippe bei der Nachricht auf „Melden“ und wähle einen Grund. Die Verwaltung sieht dann genau diese eine Nachricht und kümmert sich darum. Den Rest eurer Unterhaltung sieht sie nicht.",
+            "Du kannst die Person außerdem blockieren. Dann könnt ihr euch beide nicht mehr schreiben. Der bisherige Chat bleibt sichtbar, gemeinsame Termine bleiben bestehen, und du kannst die Blockierung jederzeit aufheben.",
+          ],
+          link: { href: "/nachrichten", text: "Zu den Nachrichten" },
+        },
+        {
+          id: "mitlesen",
+          frage: "Wer kann meine Nachrichten lesen, und wie lange bleiben sie?",
+          antwort: [
+            "Nur du und die Person, mit der du schreibst. Lehrpersonen und Verwaltung können keine Unterhaltungen öffnen.",
+            `Nachrichten werden ${tage} Tage nach eurem letzten gemeinsamen Termin gelöscht, spätestens am Ende des Schuljahres. Bitte schreib trotzdem keine Gesundheits- oder Familienangaben hinein.`,
+          ],
+          link: { href: "/datenschutz#ds-nachrichten", text: "Datenschutz: Nachrichten" },
+        },
+      ],
+    },
+    {
+      titel: "Tutor werden",
+      fragen: [
+        {
+          id: "tutor-werden",
+          frage: "Wie werde ich selbst Tutorin oder Tutor?",
+          antwort: [
+            "Unter „Tutor werden“ gibst du an, in welchen Fächern du helfen willst, in welchen Sprachen du erklären kannst und wann du Zeit hast. Dazu schreibst du ein paar Sätze über dich.",
+            "Die Verwaltung schaut sich die Bewerbung an. Sie gibt dich frei, stellt eine Rückfrage oder lehnt mit einer Begründung ab. Nach der Freigabe erscheint dein Profil in der Suche, und du siehst zusätzlich den Tutor-Bereich.",
+          ],
+          link: { href: "/tutor-werden", text: "Tutor werden" },
+        },
+      ],
+    },
+    {
+      titel: "Privatsphäre und Daten",
+      fragen: [
+        {
+          id: "privatsphaere",
+          frage: "Was sehen andere von mir?",
+          antwort: [
+            "Andere Schülerinnen und Schüler sehen deinen Vornamen, den ersten Buchstaben deines Nachnamens und deine Klasse. Beides kannst du unter „Profil & Privatsphäre“ ändern. Tutorinnen und Tutoren stehen mit vollem Namen in der Suche, damit man sie findet.",
+            "Der grüne Online-Punkt und die Lesebestätigung sind aus, bis du sie einschaltest. Dort stellst du auch ein, wer dir schreiben darf.",
+          ],
+          link: { href: "/profil#privatsphaere", text: "Privatsphäre einstellen" },
+        },
+        {
+          id: "daten",
+          frage: "Wie sehe ich, was über mich gespeichert ist, und wie lasse ich es löschen?",
+          antwort: [
+            "Unter „Profil & Privatsphäre“ gibt es den Abschnitt „Meine Daten“. Dort siehst du alles sofort, kannst es als Datei herunterladen und eine Auskunft, eine Einschränkung oder die Löschung anfragen oder widersprechen.",
+            "Die Schule muss innerhalb eines Monats antworten. Vor einer Löschung werden deine offenen Termine abgesagt.",
+          ],
+          link: { href: "/profil#daten", text: "Meine Daten" },
+        },
+        {
+          id: "unter14",
+          frage: "Warum fragt die App, ob ich schon 14 bin?",
+          antwort: [
+            "Bis die Schule festgelegt hat, worauf sich die App stützt, gilt: Unter 14 braucht es das Okay deiner Eltern (so sieht es das österreichische Datenschutzgesetz bei einer Einwilligung vor). Die App speichert nur „14 oder älter: ja oder nein“, kein Geburtsdatum.",
+            "Bis die Zustimmung da ist, kannst du dich umsehen, aber noch nicht buchen, schreiben oder dich anmelden. Das Formular bekommst du von der Verwaltung.",
+          ],
+          link: { href: "/datenschutz#ds-unter-14", text: "Datenschutz: unter 14" },
+        },
+      ],
+    },
+  ]
+}
+
+function tutorFragen(d: Daten): Gruppe {
+  const r = d.einstellungen.regeln
+  return {
+    titel: "Für dich als Tutorin oder Tutor",
+    fragen: [
+      {
+        id: "anfragen",
+        frage: "Wie beantworte ich eine Anfrage?",
+        antwort: [
+          "Neue Anfragen stehen unter „Meine Sessions“ ganz oben. Du kannst bestätigen, ablehnen oder eine andere Zeit vorschlagen. Bei einem Termin in der Schule gibst du beim Bestätigen den Raum an.",
+          "Antworte möglichst bald: Eine Anfrage, die bis zum Termin unbeantwortet bleibt, verfällt.",
+        ],
+        link: { href: "/sessions", text: "Meine Sessions" },
+      },
+      {
+        id: "freie-zeiten",
+        frage: "Wie ändere ich meine freien Zeiten oder Fächer?",
+        antwort: [
+          "Unter „Profil & Privatsphäre“ im Abschnitt „Tutor-Profil“. Du kannst Fächer, Sprachen, deinen Text, die freien Zeiten und den Ort (online, vor Ort) ändern. Rechts siehst du, wie deine Karte für andere aussieht.",
+          "Schon bestätigte Termine bleiben, auch wenn du die Zeit danach aus dem Profil nimmst.",
+        ],
+        link: { href: "/profil#tutor-profil", text: "Tutor-Profil bearbeiten" },
+      },
+      {
+        id: "pause",
+        frage: "Ich brauche eine Pause, zum Beispiel vor Schularbeiten. Was mache ich?",
+        antwort: [
+          "Schalte im Tutor-Profil „Profil pausieren“ ein und speichere. Du stehst dann nicht in der Suche und bekommst keine neuen Anfragen. Bestehende Termine und deine Stunden bleiben.",
+          "Willst du ganz aufhören, kannst du dort auch die Tutor-Rolle zurückgeben. Dann werden kommende Termine abgesagt, deine gegebenen Stunden bleiben für das Zertifikat.",
+        ],
+        link: { href: "/profil#tutor-profil", text: "Zum Tutor-Profil" },
+      },
+      {
+        id: "zertifikat",
+        frage: "Welche Stunden zählen für das Zertifikat?",
+        antwort: [
+          "Gezählt werden nur Termine, bei denen beide Seiten „Hat stattgefunden“ gemeldet haben, auf die Minute genau. Das Zertifikat gibt es je Schuljahr.",
+          "Aus früheren Schuljahren bleibt nur die Summe der Stunden gespeichert, nicht die einzelnen Termine. Ob deine Stunden auf deiner Tutor-Karte stehen, entscheidest du unter „Privatsphäre“.",
+        ],
+        link: { href: "/zertifikat", text: "Zum Zertifikat" },
+      },
+      {
+        id: "tutor-absagen",
+        frage: "Was, wenn ich als Tutorin oder Tutor absagen muss?",
+        antwort: [
+          `Unter „Meine Sessions“ öffnest du den Termin und sagst mit einem Grund aus der Liste ab. Die Schülerin oder der Schüler bekommt sofort Bescheid. Rechtzeitig ist auch für dich: bis ${r.absageFristStunden} Stunden vorher.`,
+          "Statt abzusagen kannst du im Chat einen neuen Termin vorschlagen.",
+        ],
+        link: { href: "/sessions", text: "Meine Sessions" },
+      },
+      {
+        id: "meine-schueler",
+        frage: "Was sehe ich von meinen Schülerinnen und Schülern?",
+        antwort: ["Namen, Klasse, das Fach und eure gemeinsamen Termine. Mehr nicht: keine Noten, keine anderen Termine, keine Nachrichten mit anderen."],
+        link: { href: "/meine-schueler", text: "Meine Schüler" },
+      },
+    ],
+  }
+}
+
+function lehrerFragen(d: Daten): Gruppe[] {
+  return [
+    {
+      titel: "Förderkurse",
+      fragen: [
+        {
+          id: "kurs-anlegen",
+          frage: "Wie lege ich einen Förderkurs an?",
+          antwort: [
+            "Unter „Förderkurs erstellen“ gibst du Titel, Fach, Raum, die Zahl der Plätze und die Termine an: einmalig, mehrere Termine oder wöchentlich. Eine Vorschau zeigt, wie Schülerinnen und Schüler den Kurs sehen.",
+            `Du wählst, für welche Klassen der Kurs gedacht ist. Ohne Auswahl sehen ihn alle Klassen. Sichtbar wird ein Kurs ${d.einstellungen.regeln.kurseSichtbarTage} Tage vor dem ersten Termin, so hat es die Schule eingestellt.`,
+          ],
+          link: { href: "/lehrer/kurs-erstellen", text: "Förderkurs erstellen" },
+        },
+        {
+          id: "kurs-termin-absagen",
+          frage: "Wie sage ich einen einzelnen Termin oder den ganzen Kurs ab?",
+          antwort: [
+            "Unter „Meine Förderkurse“ klappst du den Kurs auf. Bei jedem Termin steht „Absagen“: Der Termin ist danach als „entfällt“ markiert. Ganz unten kannst du den ganzen Kurs absagen.",
+            "Alle angemeldeten Schülerinnen und Schüler werden in der App automatisch verständigt. Du musst niemandem einzeln schreiben.",
+          ],
+          link: { href: "/lehrer", text: "Meine Förderkurse" },
+        },
+        {
+          id: "warteliste",
+          frage: "Was passiert, wenn mein Kurs voll ist?",
+          antwort: [
+            "Weitere Anmeldungen kommen auf die Warteliste. Meldet sich jemand ab, rückt die erste Person der Warteliste automatisch nach und wird verständigt.",
+            "Hast du mehr Platz, erhöhst du die Zahl der Plätze im Kurs und lässt die Wartenden nachrücken.",
+          ],
+          link: { href: "/lehrer", text: "Anmeldungen ansehen" },
+        },
+        {
+          id: "kurs-aendern",
+          frage: "Kann ich Raum, Beschreibung oder Plätze nachträglich ändern?",
+          antwort: ["Ja. Klapp den Kurs unter „Meine Förderkurse“ auf und ändere die Angaben. Die Änderung gilt sofort für alle, die den Kurs sehen."],
+          link: { href: "/lehrer", text: "Meine Förderkurse" },
+        },
+      ],
+    },
+    {
+      titel: "Nachrichten",
+      fragen: [
+        {
+          id: "teilnehmer-anschreiben",
+          frage: "Wie schreibe ich Teilnehmerinnen und Teilnehmern?",
+          antwort: [
+            "In der Karte deines Kurses gibt es „Nachricht an alle“: Damit schreibst du allen Angemeldeten auf einmal, zum Beispiel bei einem Raumwechsel. Einzelnen schreibst du unter „Nachrichten“.",
+            "Sagst du einen Termin ab, brauchst du keine Nachricht: Das meldet die App von selbst.",
+          ],
+          link: { href: "/lehrer/nachrichten", text: "Zu den Nachrichten" },
+        },
+        {
+          id: "lehrer-verwaltung",
+          frage: "An wen wende ich mich bei Fragen zu Räumen oder zur App?",
+          antwort: ["An die Verwaltung der Schule. Du erreichst sie direkt über die Nachrichten."],
+          link: { href: `/lehrer/nachrichten?mit=${TESTPERSONEN.schuladmin}`, text: "Verwaltung anschreiben" },
+        },
+      ],
+    },
+    {
+      titel: "Was ich sehe und was nicht",
+      fragen: [
+        {
+          id: "lehrer-sicht",
+          frage: "Welche Daten von Schülerinnen und Schülern sehe ich?",
+          antwort: [
+            "Du siehst, wer für deine eigenen Förderkurse angemeldet ist oder auf der Warteliste steht, mit Name und Klasse.",
+            "Du siehst bewusst nicht, wer Nachhilfe nimmt oder gibt, keine Nachhilfe-Termine und keine Unterhaltungen anderer. So bleibt Nachhilfe etwas, das niemand vor Lehrpersonen rechtfertigen muss.",
+          ],
+          link: { href: "/datenschutz#ds-wer-sieht-was", text: "Datenschutz: Wer sieht was" },
+        },
+        {
+          id: "lehrer-daten",
+          frage: "Was ist über mich selbst gespeichert?",
+          antwort: [
+            "Dein Name, deine Schul-Adresse, deine Kurse und deine Nachrichten. Unter „Profil & Privatsphäre“ kannst du alles ansehen, als Datei herunterladen und Benachrichtigungen einstellen.",
+          ],
+          link: { href: "/profil#daten", text: "Meine Daten" },
+        },
+      ],
+    },
+  ]
+}
+
+function adminFragen(d: Daten): Gruppe[] {
+  return [
+    {
+      titel: "Tägliche Aufgaben",
+      fragen: [
+        {
+          id: "bewerbungen",
+          frage: "Wie bearbeite ich eine Tutor-Bewerbung?",
+          antwort: [
+            "Unter „Bewerbungen“ siehst du Fächer, Sprachen, freie Zeiten und den Text der Person. Du kannst freigeben, eine Rückfrage stellen oder mit einer Begründung ablehnen.",
+            "Nach der Freigabe ist das Profil sofort in der Suche. Die Begründung einer Ablehnung liest die Person selbst: Schreib sie freundlich und ohne Angaben zu Gesundheit oder Familie.",
+          ],
+          link: { href: "/admin/bewerbungen", text: "Zu den Bewerbungen" },
+        },
+        {
+          id: "klaerung",
+          frage: "Was ist ein Klärungsfall, und wie entscheide ich ihn?",
+          antwort: [
+            "Nach jedem Termin melden beide Seiten, ob er stattgefunden hat. Widersprechen sich die Antworten, entsteht unter „Nicht erschienen“ ein Klärungsfall.",
+            "Du kannst bei beiden nachfragen. Bei Online-Terminen siehst du in diesem Fall, und nur dann, wie lange jede Person im Session-Raum war. Deine Entscheidung (stattgefunden oder nicht) bekommen beide mitgeteilt, und sie steht im Protokoll.",
+          ],
+          link: { href: "/admin/nicht-erschienen", text: "Zu den Klärungsfällen" },
+        },
+        {
+          id: "gemeldet",
+          frage: "Was mache ich mit einer gemeldeten Nachricht?",
+          antwort: [
+            "Unter „Nachrichten“ siehst du die gemeldete Nachricht, den Grund und wer gemeldet hat. Mehr von der Unterhaltung siehst du nicht.",
+            "Sprich mit den Beteiligten und markiere die Meldung danach als erledigt. Auch das steht im Protokoll.",
+          ],
+          link: { href: "/admin/nachrichten", text: "Gemeldete Nachrichten" },
+        },
+        {
+          id: "nutzer",
+          frage: "Wie lade ich jemanden ein oder sperre ein Konto?",
+          antwort: [
+            "Unter „Nutzer“ lädst du Schülerinnen, Schüler und Lehrpersonen ein, änderst Rollen und deaktivierst Konten. Ein deaktiviertes Konto verschwindet aus der Suche.",
+            "Der Prototyp verschickt keine E-Mails: Eine Einladung erscheint in der Liste als „eingeladen“.",
+          ],
+          link: { href: "/admin/nutzer", text: "Zu den Nutzern" },
+        },
+      ],
+    },
+    {
+      titel: "Datenschutz",
+      fragen: [
+        {
+          id: "datenanfragen",
+          frage: "Wie beantworte ich eine Datenanfrage, und welche Frist gilt?",
+          antwort: [
+            "Unter „Datenanfragen“ stehen Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und die Zustimmungen der Eltern. Jede Anfrage braucht innerhalb eines Monats eine Antwort (Art. 12 Abs. 3 DSGVO). Die App zeigt, wie viele Tage noch bleiben.",
+            "Prüf zuerst, ob die Anfrage wirklich von der Person kommt. Bei einer Auskunft siehst du eine Übersicht ohne den Wortlaut von Nachrichten. Bei einer Löschung zeigt die App vorher, was gelöscht wird und was bleibt. Offene Termine werden dabei abgesagt. Wie du die Identität geprüft hast, hältst du mit einem Klick fest: Das steht im Protokoll, nicht in der Notiz an die Person.",
+          ],
+          link: { href: "/admin/datenanfragen", text: "Zu den Datenanfragen" },
+        },
+        {
+          id: "eltern",
+          frage: "Ein Kind ist noch nicht 14. Was ist zu tun?",
+          antwort: [
+            "Die App legt automatisch eine Anfrage „Zustimmung der Eltern“ an. Gib dem Kind das Formular mit. Liegt es unterschrieben im Sekretariat, bestätigst du die Zustimmung unter „Datenanfragen“.",
+            "Bis dahin kann sich das Kind umsehen, aber nicht buchen, schreiben oder sich anmelden.",
+          ],
+          link: { href: "/admin/datenanfragen", text: "Zustimmungen ansehen" },
+        },
+        {
+          id: "admin-nicht",
+          frage: "Was sieht die Verwaltung bewusst nicht?",
+          antwort: [
+            "Keine Unterhaltungen (nur einzelne gemeldete Nachrichten). Keine Zeiten im Session-Raum, außer in einem offenen Klärungsfall. Keine Gründe für Absagen: Den Grund sehen nur die beiden Beteiligten, weil er auf Gesundheit oder Familie hinweisen kann.",
+            "Das ist Absicht. Nachhilfe funktioniert nur, wenn Schülerinnen und Schüler der App vertrauen. Alles, was du entscheidest, steht dafür nachvollziehbar im Protokoll.",
+          ],
+          link: { href: "/datenschutz#ds-wer-sieht-was", text: "Datenschutz: Wer sieht was" },
+        },
+      ],
+    },
+    {
+      titel: "Einstellungen",
+      fragen: [
+        {
+          id: "einstellungen",
+          frage: "Was kann ich für unsere Schule einstellen?",
+          antwort: [
+            `Fächer und Klassen, die Regeln (zum Beispiel die Absagefrist, derzeit ${d.einstellungen.regeln.absageFristStunden} Stunden) und die Module: Förderkurse, Online-Nachhilfe, Zertifikat und Nachrichten lassen sich einzeln ein- und ausschalten.`,
+            `Dazu kommen Datenschutz-Regeln: nach wie vielen Tagen Nachrichten gelöscht werden (derzeit ${d.einstellungen.datenschutz.nachrichtenTage}) und ob der Online-Status erlaubt ist. Jede Änderung steht im Protokoll.`,
+          ],
+          link: { href: "/admin/einstellungen", text: "Zu den Einstellungen" },
+        },
+        {
+          id: "absagen-uebersicht",
+          frage: "Wo sehe ich, wer oft kurzfristig absagt?",
+          antwort: [
+            "Unter „Absagen“ stehen alle abgesagten Termine: wer abgesagt hat und ob es rechtzeitig oder kurzfristig war. Den Grund siehst du mit Absicht nicht. So erkennst du Muster und kannst das Gespräch suchen, bevor es Ärger gibt.",
+          ],
+          link: { href: "/admin/stornierungen", text: "Zu den Absagen" },
+        },
+      ],
+    },
+  ]
+}
+
+function plattformFragen(): Gruppe[] {
+  const stufen = Object.values(lizenzStufen)
+    .map((s) => `${s.name} (${s.preis})`)
+    .join(", ")
+  return [
+    {
+      titel: "Schulen",
+      fragen: [
+        {
+          id: "schule-anlegen",
+          frage: "Wie lege ich eine neue Schule an?",
+          antwort: [
+            "Unter „Schulen“ tippst du auf „Schule hinzufügen“ und gibst Name, Ort und eine Farbe an. Wichtig ist das Häkchen „Schule für Kinder unter 14“ (zum Beispiel eine Mittelschule): Es legt fest, dass es an dieser Schule nie Werbung gibt. An allen anderen Schulen sieht ohnehin niemand unter 14 eine Anzeige.",
+            "Danach lädst du mindestens eine Person als Schuladmin ein. Alles Weitere (Fächer, Klassen, Regeln) stellt die Schule selbst ein.",
+          ],
+          link: { href: "/plattform", text: "Zu den Schulen" },
+        },
+        {
+          id: "schuladmins",
+          frage: "Wie lade ich Schuladmins ein, und wer darf das sein?",
+          antwort: [
+            "Unter „Schuladmins“ wählst du die Schule und gibst Name und Schul-E-Mail-Adresse an. Schuladmins sind erwachsene Mitarbeiterinnen und Mitarbeiter der Schule, keine Schülerinnen oder Schüler.",
+            "Der Prototyp verschickt keine E-Mails: Die Einladung steht in der Liste als „eingeladen“. Du kannst sie dort auch wieder entfernen.",
+          ],
+          link: { href: "/plattform/schuladmins", text: "Zu den Schuladmins" },
+        },
+        {
+          id: "notiz",
+          frage: "Wofür ist die Notiz bei einer Schule?",
+          antwort: ["Für Organisatorisches, zum Beispiel „Pilotschule“ oder „Rechnung geht an das Sekretariat“. Bitte keine Angaben über einzelne Personen hineinschreiben."],
+          link: { href: "/plattform", text: "Zu den Schulen" },
+        },
+      ],
+    },
+    {
+      titel: "Werbung und Lizenzen",
+      fragen: [
+        {
+          id: "lizenzen",
+          frage: "Welche Lizenzstufen gibt es?",
+          antwort: [
+            `Fünf Stufen: ${stufen}.`,
+            "Mit Werbung erscheinen eine oder zwei Anzeigen auf der Startseite. Jede Schule kann jederzeit auf eine werbefreie Stufe wechseln. Die Preise sind ein Vorschlag und im Prototyp nur zur Veranschaulichung da.",
+          ],
+          link: { href: "/plattform/werbung", text: "Werbung & Lizenzen" },
+        },
+        {
+          id: "unter-14",
+          frage: "Warum gibt es an Schulen für Kinder unter 14 keine Werbung?",
+          antwort: [
+            "Kinder können Werbung schlechter von Inhalt unterscheiden und brauchen besonderen Schutz. Deshalb ist Werbung an diesen Schulen fest ausgeschaltet. Das lässt sich in der App auch nicht umgehen: Die Stufen mit Werbung sind dort gesperrt.",
+            "Solche Schulen bekommen eine werbefreie Stufe oder werden freigestellt.",
+          ],
+          link: { href: "/plattform/werbung", text: "Werbung & Lizenzen" },
+        },
+        {
+          id: "werbepartner",
+          frage: "Was erfahren Werbepartner über die Schülerinnen und Schüler?",
+          antwort: [
+            "Nichts. Anzeigen passen zum Ort (eine Schul-App), nicht zur Person. Es gibt kein Tracking, keine Profile und keinen Klick-Verlauf. Jede Schule legt fest, aus welchen Bereichen Anzeigen kommen dürfen.",
+            "Die Werbepartner im Prototyp sind erfunden.",
+          ],
+          link: { href: "/datenschutz#ds-werbung", text: "Datenschutz: Werbung" },
+        },
+      ],
+    },
+    {
+      titel: "Was die Plattform nie sieht",
+      fragen: [
+        {
+          id: "plattform-sicht",
+          frage: "Welche Daten anderer Schulen sehe ich?",
+          antwort: [
+            "Nur Zahlen je Schule: wie viele Nutzer, wie viele Tutorinnen und Tutoren, wie viele Termine im Monat. Dazu die Lizenz und die Schuladmins mit ihrer Schul-Adresse.",
+            "Du siehst nie einzelne Schülerinnen und Schüler anderer Schulen, keine Termine und keine Nachrichten.",
+          ],
+          link: { href: "/datenschutz#ds-wer-sieht-was", text: "Datenschutz: Wer sieht was" },
+        },
+        {
+          id: "ansicht-als",
+          frage: "Was macht „Ansicht als …“?",
+          antwort: [
+            "Damit siehst du die App so, wie eine Schülerin, eine Lehrperson oder die Verwaltung sie sieht. Das geht nur mit erfundenen Testpersonen. In ein echtes Konto kann sich niemand hineinschalten, auch der Plattform-Admin nicht.",
+          ],
+          link: { href: "/plattform", text: "Zu den Schulen" },
+        },
+        {
+          id: "plattform-daten",
+          frage: "Wo stelle ich meine eigenen Daten ein?",
+          antwort: ["Unter „Profil & Privatsphäre“. Dort kannst du auch alles löschen, was der Prototyp auf diesem Gerät gespeichert hat."],
+          link: { href: "/profil#daten", text: "Meine Daten" },
+        },
+      ],
+    },
+  ]
+}
+
+function gruppenFuer(ansicht: Ansicht, d: Daten): Gruppe[] {
+  if (ansicht === "plattform") return plattformFragen()
+  if (ansicht === "schuladmin") return adminFragen(d)
+  if (ansicht === "lehrperson") return lehrerFragen(d)
+  const schueler = schuelerFragen(d)
+  if (ansicht !== "tutor") return schueler
+  // Als Tutorin gibt es „Tutor werden“ nicht mehr, dafür die Tutor-Fragen ganz oben
+  return [tutorFragen(d), ...schueler.filter((g) => g.titel !== "Tutor werden")]
+}
+
+const ansichtText: Record<Ansicht, string> = {
+  schueler: "Schülerinnen und Schüler",
+  tutor: "Tutorinnen und Tutoren",
+  lehrperson: "Lehrpersonen",
+  schuladmin: "die Verwaltung",
+  plattform: "den Plattform-Admin",
+}
+
+// ---------------------------------------------------------------------------
+// Der Screen
+// ---------------------------------------------------------------------------
+
+export function HilfeScreen() {
+  const { ansicht, daten: d } = useAnsicht()
+  const [suche, setSuche] = useState("")
+  const suchId = useId()
+  const gruppen = gruppenFuer(ansicht, d)
+  // Umlaute in jeder Schreibweise (z. B. „loeschen“ findet „löschen“)
+  const passt = (f: Frage) => passtZu(`${f.frage} ${f.antwort.join(" ")} ${f.link.text}`, suche)
+  const treffer = gruppen.map((g) => ({ ...g, fragen: g.fragen.filter(passt) })).filter((g) => g.fragen.length > 0)
+  const anzahl = treffer.reduce((s, g) => s + g.fragen.length, 0)
+  const gesamt = gruppen.reduce((s, g) => s + g.fragen.length, 0)
+
+  // Zwei Spalten erst, wenn der Inhalt selbst breit genug ist (mit offener Seitenleiste ist er bei 1024 px schmal)
+  return (
+    <div className="@container">
+    <div className="grid grid-cols-1 gap-gross @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-klein">
+        <div className="grid grid-cols-1 gap-2">
+          <label htmlFor={suchId} className="text-label text-muted-foreground uppercase">
+            Fragen durchsuchen
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id={suchId}
+              type="search"
+              value={suche}
+              onChange={(e) => setSuche(e.target.value)}
+              placeholder="zum Beispiel: absagen, Warteliste, löschen"
+              autoComplete="off"
+              className="h-12 rounded-tile pr-12 pl-11 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {suche ? (
+              <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1" aria-label="Suche leeren" onClick={() => setSuche("")}>
+                <X />
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-small text-muted-foreground" role="status">
+            {suche.trim() === "" ? `${gesamt} Fragen für ${ansichtText[ansicht]}.` : anzahl === 0 ? "Keine passende Frage gefunden." : `${anzahl} von ${gesamt} Fragen ${anzahl === 1 ? "passt" : "passen"}.`}
+          </p>
+        </div>
+
+        {anzahl === 0 ? (
+          <Leer icon={SearchX} titel="Dazu steht hier noch nichts" text="Versuch es mit einem anderen Wort, oder frag direkt nach. Rechts steht, an wen du dich wenden kannst.">
+            <Button type="button" variant="outline" onClick={() => setSuche("")}>
+              Alle Fragen zeigen
+            </Button>
+          </Leer>
+        ) : (
+          treffer.map((g, i) => (
+            <section key={g.titel} aria-labelledby={`${suchId}-gruppe-${i}`} className="grid grid-cols-1 gap-2.5">
+              <h2 id={`${suchId}-gruppe-${i}`} className="px-1 font-heading text-h3">
+                {g.titel}
+              </h2>
+              <ul className="grid grid-cols-1 gap-2.5">
+                {g.fragen.map((f) => (
+                  <li key={f.id}>
+                    <details className="group rounded-card bg-card shadow-weich ring-1 ring-linie/70 transition-shadow open:shadow-schwebend/50">
+                      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-5 [&::-webkit-details-marker]:hidden">
+                        <span className="flex-1">{f.frage}</span>
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-vertieft text-muted-foreground transition-colors group-open:bg-marke-hell group-open:text-marke-tief">
+                          <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                        </span>
+                      </summary>
+                      <div className="grid grid-cols-1 gap-3 px-4 pb-4 md:px-5 md:pb-5">
+                        <div className="grid max-w-[68ch] grid-cols-1 gap-2 leading-[1.6] text-foreground/90">
+                          {f.antwort.map((absatz) => (
+                            <p key={absatz}>{absatz}</p>
+                          ))}
+                        </div>
+                        <Button asChild variant="secondary" className="w-fit">
+                          <Link href={f.link.href}>
+                            {f.link.text}
+                            <ArrowRight />
+                          </Link>
+                        </Button>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
+
+      <KontaktKarte />
+    </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Kontakt
+// ---------------------------------------------------------------------------
+
+function KontaktKarte() {
+  const { ansicht, bereich, ich, daten: d } = useAnsicht()
+  const chatAn = d.einstellungen.module.chat
+  const gesperrt = bereich === "student" && elternOkOffen(d, ich)
+  const kontakt = d.einstellungen.datenschutz.kontakt
+  const chatPfad = bereich === "student" ? "/nachrichten" : bereich === "lehrperson" ? "/lehrer/nachrichten" : null
+
+  return (
+    <aside aria-label="Kontakt" className="grid grid-cols-1 gap-klein @3xl:sticky @3xl:top-24">
+      <section className="grid grid-cols-1 gap-3 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70">
+        <span className="flex size-11 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
+          <LifeBuoy className="size-5" aria-hidden="true" />
+        </span>
+        {chatPfad ? (
+          <>
+            <div className="grid grid-cols-1 gap-1">
+              <h2 className="font-heading text-h3">{bereich === "student" ? "Frag die Schülervertretung" : "Frag die Verwaltung"}</h2>
+              <p className="text-small text-foreground/80">
+                {bereich === "student"
+                  ? "Du findest keine Antwort oder etwas funktioniert nicht? Schreib uns. Im Prototyp landet deine Nachricht bei der Testperson der Verwaltung."
+                  : `Zu Räumen, Kursen oder zur App. Im Prototyp ist das die Testperson ${vollerName(personVon(d, TESTPERSONEN.schuladmin))}.`}
+              </p>
+            </div>
+            {!chatAn ? (
+              <p className="text-small font-semibold">Nachrichten sind an dieser Schule ausgeschaltet. Wende dich bitte direkt an das Sekretariat.</p>
+            ) : gesperrt ? (
+              <>
+                <Button type="button" disabled className="w-full">
+                  <MessageCircle />
+                  Nachricht schreiben
+                </Button>
+                <p className="text-small font-semibold">Schreiben geht, sobald deine Eltern zugestimmt haben. Bis dahin hilft dir das Sekretariat weiter.</p>
+              </>
+            ) : (
+              <Button asChild className="w-full">
+                <Link href={`${chatPfad}?mit=${TESTPERSONEN.schuladmin}`}>
+                  <MessageCircle />
+                  Nachricht schreiben
+                </Link>
+              </Button>
+            )}
+          </>
+        ) : (
+          <div className="grid grid-cols-1 gap-1">
+            <h2 className="font-heading text-h3">Fragen zur App</h2>
+            <p className="text-small text-foreground/80">
+              {ansicht === "schuladmin"
+                ? "Für technische Fragen ist die Schülervertretung da, die die App entwickelt. Über welchen Weg du sie erreichst, wird vor dem Start festgelegt."
+                : "Du betreust die Plattform selbst. Fragen der Schulen kommen über ihre Schuladmins zu dir. Der Kontaktweg dafür wird vor dem Start festgelegt."}
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="grid grid-cols-1 gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
+        <h2 className="flex items-center gap-2 font-heading text-h3">
+          <Mail className="size-5 text-marke" aria-hidden="true" />
+          Fragen zum Datenschutz
+        </h2>
+        <p className="text-small font-bold wrap-anywhere">{kontakt}</p>
+        <p className="text-small text-muted-foreground">Im Prototyp eine erfundene Adresse. Die echte legt die Schule vor dem Start fest.</p>
+        <Link href="/datenschutz" className="-mb-2 inline-flex min-h-10 w-fit items-center rounded-[8px] text-small font-bold text-marke-tief underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          Datenschutz-Info lesen
+        </Link>
+      </section>
+
+      <Hinweis art="achtung" titel="Diese App ist nicht für dringende Probleme da">
+        {bereich === "student" ? (
+          <>
+            <p>Nachrichten hier liest niemand sofort. Wenn es dir nicht gut geht oder etwas Schlimmes passiert ist: Sprich mit einer Lehrperson, der du vertraust.</p>
+            <p className="flex items-start gap-2">
+              <Phone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                Oder ruf <b>Rat auf Draht</b> an: Telefon <b>147</b>. Das ist die Notrufnummer für Kinder und Jugendliche in Österreich, kostenlos, anonym und rund um die Uhr erreichbar.
+              </span>
+            </p>
+          </>
+        ) : (
+          <p>
+            Nachrichten hier liest niemand sofort. Wenn es einer Schülerin oder einem Schüler nicht gut geht, gelten die üblichen Wege der Schule. Kinder und Jugendliche erreichen{" "}
+            <b>Rat auf Draht</b> unter der Telefonnummer <b>147</b>, kostenlos, anonym und rund um die Uhr.
+          </p>
+        )}
+      </Hinweis>
+    </aside>
+  )
+}

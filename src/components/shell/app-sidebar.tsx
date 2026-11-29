@@ -1,0 +1,131 @@
+"use client"
+
+import Link from "next/link"
+import { motion } from "motion/react"
+
+import { AppLogo } from "@/components/app-logo"
+import { useAnsicht } from "@/components/shell/use-ansicht"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  useSidebar,
+} from "@/components/ui/sidebar"
+import { zaehler } from "@/lib/abfragen"
+import { appConfig } from "@/lib/config"
+import { ansichten, footerLinks } from "@/lib/nav"
+import { useBereit } from "@/lib/prototype-store"
+
+const untertitel = {
+  student: appConfig.schoolName,
+  lehrperson: `Lehrpersonen · ${appConfig.schoolName}`,
+  schuladmin: `Verwaltung · ${appConfig.schoolName}`,
+  plattform: "Plattform · alle Schulen",
+} as const
+
+export function AppSidebar() {
+  const { nav, ansicht, bereich, pathname, ich, daten } = useAnsicht()
+  const home = ansichten[ansicht].home
+  const { setOpenMobile } = useSidebar()
+  // Rote Zähler kommen aus dem Bestand: Sie ändern sich, sobald etwas erledigt ist.
+  // Auf dem Server (und bis der Browser übernommen hat) gibt es noch keine: Dort wäre nur der Stand der
+  // Beispieldaten bekannt, und die Zahlen würden nach dem Laden sichtbar umspringen.
+  const bereit = useBereit()
+  const offen: Record<string, number> = bereit ? zaehler(daten, ich) : {}
+
+  // Aktiv ist der längste passende Eintrag (z. B. /admin/nutzer statt /admin)
+  const alle = nav.flatMap((g) => g.items.map((i) => i.href))
+  const aktiv = alle.filter((href) => pathname === href || (href !== home && pathname.startsWith(`${href}/`))).sort((a, b) => b.length - a.length)[0]
+
+  return (
+    <Sidebar collapsible="icon" className="border-r-0">
+      <SidebarHeader className="px-3 pt-5 pb-3 group-data-[collapsible=icon]:px-1.5">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild tooltip={`${appConfig.appName} · ${appConfig.schoolName}`} className="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!">
+              <Link href={home} onClick={() => setOpenMobile(false)}>
+                <AppLogo className="size-9!" />
+                <span className="grid grid-cols-1 leading-tight group-data-[collapsible=icon]:hidden">
+                  <span className="font-heading text-h3">{appConfig.appName}</span>
+                  <span className="text-xs text-white/60">{untertitel[bereich]}</span>
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent className="px-0">
+        <nav aria-label="Hauptmenü">
+          {nav.map((group, index) => (
+            <SidebarGroup key={group.label ?? index} className="py-1.5 pr-3 pl-0 group-data-[collapsible=icon]:pr-1.5 group-data-[collapsible=icon]:pl-1.5">
+              {group.label ? <SidebarGroupLabel className="pl-5 text-label tracking-[0.1em] text-white/55 uppercase">{group.label}</SidebarGroupLabel> : null}
+              <SidebarMenu className="gap-0.5">
+                {group.items.map((item) => {
+                  const active = aktiv === item.href
+                  const zahl = offen[item.href] ?? 0
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
+                        className="relative h-11 rounded-none rounded-r-[8px] pl-5 font-semibold text-white/75 hover:bg-white/6 hover:text-white data-[active=true]:bg-transparent data-[active=true]:font-bold data-[active=true]:text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-[8px] group-data-[collapsible=icon]:p-0!"
+                      >
+                        <Link href={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
+                          {/* ===== KI START: gleitende Markierung ===== */}
+                          {active ? (
+                            <motion.span
+                              layoutId="nav-markierung"
+                              className="absolute inset-0 -z-0 rounded-r-[8px] bg-white/10 shadow-[inset_4px_0_0_var(--ds-akzent)] group-data-[collapsible=icon]:rounded-[8px]"
+                              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                            />
+                          ) : null}
+                          {/* ===== KI ENDE: gleitende Markierung ===== */}
+                          <item.icon className="relative" />
+                          <span className="relative group-data-[collapsible=icon]:hidden">
+                            {item.title}
+                            {zahl ? <span className="sr-only"> ({zahl} offen)</span> : null}
+                          </span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {zahl ? (
+                        <>
+                          <SidebarMenuBadge className="top-3 rounded-[6px] bg-gefahr font-bold text-white peer-hover/menu-button:text-white peer-data-active/menu-button:text-white">{zahl}</SidebarMenuBadge>
+                          <span aria-hidden="true" className="pointer-events-none absolute top-1 right-1 hidden size-2 rounded-[3px] bg-gefahr ring-2 ring-sidebar group-data-[collapsible=icon]:block" />
+                        </>
+                      ) : null}
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
+        </nav>
+      </SidebarContent>
+
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
+        <div className="rounded-[10px] bg-white/6 p-3 text-xs text-white/65">
+          <p className="font-bold text-white">{appConfig.providedBy}</p>
+          <p>{appConfig.schoolName}</p>
+          <nav aria-label="Rechtliches" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {footerLinks.map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => setOpenMobile(false)} className="inline-flex min-h-10 items-center underline-offset-2 hover:text-white hover:underline">
+                {link.title}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  )
+}

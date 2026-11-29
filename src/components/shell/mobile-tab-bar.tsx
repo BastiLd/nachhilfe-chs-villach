@@ -1,0 +1,172 @@
+"use client"
+
+// ===== KI START: Handy-Leiste mit Ring-Knopf (ganze Datei) =====
+// Dunkle Leiste am Handy. „Session buchen“ sitzt nicht IN der Leiste: Die Leiste wölbt sich nach oben
+// und legt sich wie eine Fassung ganz um den Knopf, oben UND unten. Zwischen Fassung und Knopf bleibt
+// eine schmale Rille. Sie ist blickdicht und etwas dunkler als die Fassung, damit beim Scrollen
+// kein Inhalt durch den Ring scheint und der Knopf trotzdem frei in seiner Fassung sitzt.
+// Der Knopf schwingt ganz leicht wie eine Welle; die Fassung atmet mit, aber weniger,
+// dadurch lebt auch die Lücke. „Weniger Bewegung“: alles steht still.
+//
+// Die Leiste gibt es nur am Handy im Schüler-Bereich. Alle anderen Seiten (und alle anderen Rollen)
+// erreicht man über den Menü-Knopf oben links; der fünfte Platz „Mehr“ öffnet dasselbe Menü.
+
+import Link from "next/link"
+import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react"
+import { CalendarDays, CalendarPlus, House, Menu, MessageCircle, Search, type LucideIcon } from "lucide-react"
+
+import { useAnsicht } from "@/components/shell/use-ansicht"
+import { useSidebar } from "@/components/ui/sidebar"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
+import { ungelesenGesamt } from "@/lib/abfragen"
+import { cn } from "@/lib/utils"
+
+const BREITE = 136 // Breite des Mittelstücks
+const M = BREITE / 2
+const HUB = 40 // so weit wölbt sich die Fassung über die Leiste
+const LEISTE = 66 // Höhe der Leiste
+const KNOPF_R = 29
+const LOCH_R = 36 // Knopf + Lücke
+const RING_R = 45 // äußerer Rand der Fassung
+const MITTE_Y = HUB + 6 // Knopfmitte knapp unter der Oberkante der Leiste
+const PERIODE = 3.2
+const AUSSCHLAG = 2.6
+
+type Tab = { title: string; href: string; icon: LucideIcon }
+
+const links: Tab[] = [
+  { title: "Start", href: "/", icon: House },
+  { title: "Tutoren", href: "/tutoren", icon: Search },
+]
+
+/** Mittelstück: Oberkante wölbt sich als Kreis um den Knopf; das Loch ist die Lücke */
+function mittelstueck(cy: number) {
+  const f = (v: number) => v.toFixed(2)
+  const dy = -16 // hier setzt die weiche Rundung zur Leiste am Außenkreis an
+  const dx = Math.sqrt(RING_R * RING_R - dy * dy)
+  const yA = cy + dy
+  const aussen = [
+    `M0 ${HUB}`,
+    `H6`,
+    `C${f(M - dx - 10)} ${HUB} ${f(M - dx - 4)} ${f(yA + 6)} ${f(M - dx)} ${f(yA)}`,
+    `A${RING_R} ${RING_R} 0 0 1 ${f(M + dx)} ${f(yA)}`,
+    `C${f(M + dx + 4)} ${f(yA + 6)} ${f(M + dx + 10)} ${HUB} ${BREITE - 6} ${HUB}`,
+    `H${BREITE}`,
+    `V${HUB + LEISTE + 60}`,
+    `H0 Z`,
+  ].join(" ")
+  const loch = `M${f(M - LOCH_R)} ${f(cy)} a${LOCH_R} ${LOCH_R} 0 1 0 ${LOCH_R * 2} 0 a${LOCH_R} ${LOCH_R} 0 1 0 ${-LOCH_R * 2} 0 Z`
+  return `${aussen} ${loch}`
+}
+
+export function MobileTabBar() {
+  const { bereich } = useAnsicht()
+  const mobil = useIsMobile()
+  // Nur am Handy im Schüler-Bereich zeichnen: Sonst liefe die Wellen-Rechnung unsichtbar mit
+  if (bereich !== "student" || !mobil) return null
+  return <Leiste />
+}
+
+function Leiste() {
+  const { pathname, ich, daten } = useAnsicht()
+  const { setOpenMobile } = useSidebar()
+  const ruhig = useWenigerBewegung()
+  const ungelesen = ungelesenGesamt(daten, ich)
+
+  const welle = useMotionValue(0)
+  const neigung = useMotionValue(0)
+  useAnimationFrame((t) => {
+    if (ruhig) return
+    const phase = (t / 1000 / PERIODE) * Math.PI * 2
+    welle.set(Math.sin(phase))
+    neigung.set(Math.cos(phase) * 2.4)
+  })
+  const knopfY = useTransform(welle, (w) => w * AUSSCHLAG)
+  const scaleX = useTransform(welle, (w) => 1 + w * 0.014)
+  const scaleY = useTransform(welle, (w) => 1 - w * 0.014)
+  // Die Fassung folgt nur halb so stark: die Lücke wird oben und unten abwechselnd etwas breiter
+  const ringY = useTransform(welle, (w) => MITTE_Y + w * AUSSCHLAG * 0.45)
+  const d = useTransform(ringY, (cy) => mittelstueck(cy))
+
+  return (
+    <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ filter: "drop-shadow(0 -4px 14px rgb(27 31 59 / 0.18))" }}>
+      <div className="relative grid grid-cols-[1fr_auto_1fr] items-end">
+        <div className="grid grid-cols-2 rounded-tl-[18px] bg-[#1B1F3B] pb-[env(safe-area-inset-bottom)] dark:bg-[#272B52]">
+          {links.map((tab) => (
+            <TabLink key={tab.href} tab={tab} active={tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href)} />
+          ))}
+        </div>
+        <svg width={BREITE} height={HUB + LEISTE} viewBox={`0 0 ${BREITE} ${HUB + LEISTE}`} className="-mx-px mb-[env(safe-area-inset-bottom)] block overflow-visible" aria-hidden="true">
+          {/* Rille zwischen Fassung und Knopf: gefüllt, nicht durchsichtig (etwas größer als das Loch, damit kein Haarspalt bleibt) */}
+          <motion.circle cx={M} cy={ringY} r={LOCH_R + 0.6} className="fill-[#0E1128] dark:fill-[#15183A]" />
+          <motion.path d={d} fillRule="evenodd" className="fill-[#1B1F3B] dark:fill-[#272B52]" />
+        </svg>
+        <div className="grid grid-cols-2 rounded-tr-[18px] bg-[#1B1F3B] pb-[env(safe-area-inset-bottom)] dark:bg-[#272B52]">
+          {/* Ohne Chat-Modul (Einstellung der Schule) steht hier der Kalender */}
+          {daten.einstellungen.module.chat ? (
+            <TabLink tab={{ title: "Chats", href: "/nachrichten", icon: MessageCircle }} active={pathname.startsWith("/nachrichten")} zahl={ungelesen} />
+          ) : (
+            <TabLink tab={{ title: "Kalender", href: "/kalender", icon: CalendarDays }} active={pathname.startsWith("/kalender")} />
+          )}
+          <button type="button" onClick={() => setOpenMobile(true)} className="relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold text-white/70 transition-colors hover:text-white" style={{ height: LEISTE }}>
+            <span className="relative flex h-8 w-12 items-center justify-center">
+              <Menu className="size-5" aria-hidden="true" />
+            </span>
+            Mehr
+          </button>
+        </div>
+
+        {/* Hauptknopf in Akzentfarbe, rundum von der Fassung umschlossen */}
+        <motion.div
+          className="absolute left-1/2"
+          style={{
+            width: KNOPF_R * 2,
+            height: KNOPF_R * 2,
+            marginLeft: -KNOPF_R,
+            bottom: `calc(${LEISTE + HUB - MITTE_Y - KNOPF_R}px + env(safe-area-inset-bottom))`,
+            y: knopfY,
+            rotate: neigung,
+            scaleX,
+            scaleY,
+          }}
+        >
+          <Link
+            href="/tutoren"
+            aria-label="Session buchen"
+            className="flex size-full items-center justify-center rounded-full bg-cta text-white shadow-[inset_0_-4px_0_rgb(0_0_0/0.18),inset_0_2px_0_rgb(255_255_255/0.35)] outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
+          >
+            <CalendarPlus className="size-6" aria-hidden="true" />
+          </Link>
+        </motion.div>
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(7px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold whitespace-nowrap text-[#FFB08A]">
+          Session buchen
+        </span>
+      </div>
+    </nav>
+  )
+}
+
+function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: number }) {
+  return (
+    <Link
+      href={tab.href}
+      aria-current={active ? "page" : undefined}
+      className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold transition-colors", active ? "text-white" : "text-white/70 hover:text-white")}
+      style={{ height: LEISTE }}
+    >
+      <span className="relative flex h-8 w-12 items-center justify-center">
+        {active ? <motion.span layoutId="tab-markierung" className="absolute inset-0 rounded-[10px] bg-white/14" transition={{ type: "spring", stiffness: 500, damping: 34 }} /> : null}
+        <tab.icon className="relative size-5" aria-hidden="true" />
+        {zahl ? (
+          <span className="absolute top-0 right-1 flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-gefahr px-1 text-[0.6rem] text-white">
+            {zahl}
+            <span className="sr-only"> ungelesen</span>
+          </span>
+        ) : null}
+      </span>
+      {tab.title}
+    </Link>
+  )
+}
+// ===== KI ENDE: Handy-Leiste mit Ring-Knopf (ganze Datei) =====

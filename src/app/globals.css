@@ -1,0 +1,380 @@
+/* Klassen nur in src/ suchen (der Projektordner enthält Nextcloud-Dateien, die nicht immer lokal liegen) */
+@import "tailwindcss" source("../");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * „ß“: In Plus Jakarta Sans hängt das ß unter die Zeile und sieht wie ein griechisches β aus.
+ * Nur dieses eine Zeichen (und das große ẞ) kommt deshalb aus einer Systemschrift.
+ * Gibt es keine davon auf dem Gerät, bleibt das ß aus Plus Jakarta Sans.
+ */
+@font-face {
+  font-family: "Eszett";
+  src: local("Segoe UI"), local("SegoeUI"), local("Helvetica Neue"), local("HelveticaNeue"),
+    local("Roboto"), local("Roboto-Regular"), local("Arial"), local("ArialMT");
+  font-weight: 100 550;
+  unicode-range: U+00DF, U+1E9E;
+}
+@font-face {
+  font-family: "Eszett";
+  src: local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Helvetica Neue Bold"),
+    local("HelveticaNeue-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Arial Bold"),
+    local("Arial-BoldMT");
+  font-weight: 551 900;
+  unicode-range: U+00DF, U+1E9E;
+}
+
+/*
+ * Design-System (Bauplan, Abschnitt „Design-System“).
+ * Alle Werte stehen hier einmal als CSS-Variable und werden unten als Tailwind-Klassen
+ * verfügbar gemacht, z. B. bg-papier, text-tinte, bg-cta, rounded-card, shadow-knopf, text-h1.
+ */
+
+@theme inline {
+  /* --- shadcn-Grundfarben (zeigen auf die Variablen der Schule) --- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* --- Design-System: Text und Flächen --- */
+  --color-tinte: var(--ds-tinte);
+  --color-gedaempft: var(--ds-gedaempft);
+  --color-papier: var(--ds-papier);
+  --color-karte: var(--ds-karte);
+  --color-vertieft: var(--ds-vertieft);
+  --color-linie: var(--ds-linie);
+
+  /* --- Marke --- */
+  --color-marke: var(--ds-primaer);
+  --color-marke-hell: var(--ds-primaer-hell);
+  --color-marke-tief: var(--ds-primaer-tief);
+  /* Akzent nur für die Hauptaktion „Session buchen“ */
+  --color-cta: var(--ds-akzent);
+  --color-cta-hell: var(--ds-akzent-hell);
+  --color-cta-tief: var(--ds-akzent-tief);
+  /* Schrift auf der Akzentfarbe (dunkel: Weiß hätte zu wenig Kontrast) */
+  --color-auf-cta: var(--ds-auf-akzent);
+
+  /* --- Pastell --- */
+  --color-minze: var(--ds-minze);
+  --color-pfirsich: var(--ds-pfirsich);
+  --color-lila: var(--ds-lila);
+  --color-himmel: var(--ds-himmel);
+  --color-butter: var(--ds-butter);
+  --color-rosa: var(--ds-rosa);
+
+  /* --- Status --- */
+  --color-gut: var(--ds-gut);
+  --color-achtung: var(--ds-achtung);
+  --color-schlecht: var(--ds-schlecht);
+  /* Gefüllte Knöpfe mit weißer Schrift: dunkler als die Statusfarben, damit die Schrift lesbar bleibt */
+  --color-gut-flaeche: var(--ds-gut-flaeche);
+  --color-gefahr: var(--ds-gefahr);
+  /* Status als SCHRIFT auf hellem oder getöntem Grund (mindestens 4,5 : 1): text-gut-text, text-achtung-text, text-schlecht-text */
+  --color-gut-text: var(--ds-gut-text);
+  --color-achtung-text: var(--ds-achtung-text);
+  --color-schlecht-text: var(--ds-schlecht-text);
+
+  /* --- Schriften --- */
+  /* --ds-eszett: siehe @font-face „Eszett“ oben (als Variable, sonst lässt Tailwind den Namen weg) */
+  --font-sans: var(--ds-eszett), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* Überschriften (Bricolage Grotesque) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.75rem;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 2.625rem;
+  --text-h1--font-weight: 800;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h2--font-weight: 700;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h3--font-weight: 700;
+
+  /* Text (Plus Jakarta Sans) */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-small--font-weight: 500;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-label--font-weight: 700;
+  --text-label--letter-spacing: 0.06em;
+  --text-knopf: 0.9375rem;
+  --text-knopf--line-height: 1.25rem;
+  --text-knopf--font-weight: 700;
+
+  /* --- Radien: Buttons/Eingaben 12, Kacheln 16, Karten 20, Fächer-Band 28 ---
+     Alle hängen an --ds-rundung (Standard 12px), damit die Schule unter „Erscheinungsbild“ die Rundung ändern kann */
+  --radius-ctl: var(--ds-r-ctl);
+  --radius-tile: var(--ds-r-tile);
+  --radius-card: var(--ds-r-card);
+  --radius-band: var(--ds-r-band);
+  /* shadcn-Stufen auf dieselben Werte gelegt */
+  --radius-sm: var(--ds-r-sm);
+  --radius-md: var(--ds-r-md);
+  --radius-lg: var(--ds-r-ctl);
+  --radius-xl: var(--ds-r-tile);
+  --radius-2xl: var(--ds-r-card);
+  --radius-3xl: var(--ds-r-band);
+  --radius-4xl: 8px;
+
+  /* --- Schatten: weich, 3D-Knopf, schwebend --- */
+  --shadow-weich: var(--ds-schatten-weich);
+  --shadow-knopf: var(--ds-schatten-knopf);
+  --shadow-knopf-gedrueckt: var(--ds-schatten-knopf-gedrueckt);
+  --shadow-schwebend: var(--ds-schatten-schwebend);
+
+  /* --- Layout (Computer) --- */
+  --spacing-kopf: 72px;
+  --spacing-rand: 40px;
+  --spacing-gross: 28px;
+  --spacing-klein: 20px;
+}
+
+:root {
+  /* Text */
+  --ds-tinte: #1b1f3b;
+  /* war #6b6f86: auf „vertieft“ nur 4,3 : 1, so sind es 4,9 : 1 */
+  --ds-gedaempft: #62667d;
+  --ds-auf-dunkel: #ffffff;
+  /* Flächen */
+  --ds-papier: #faf7f2;
+  --ds-karte: #ffffff;
+  --ds-vertieft: #f2eee7;
+  --ds-linie: #e9e3d9;
+  /* Nur für das „ß“, siehe @font-face oben */
+  --ds-eszett: "Eszett";
+  /* Rundung (die Schule kann sie ändern, siehe shell/erscheinungsbild.tsx) */
+  --ds-rundung: 12px;
+  --ds-r-ctl: var(--ds-rundung);
+  --ds-r-tile: calc(var(--ds-rundung) + 4px);
+  --ds-r-card: calc(var(--ds-rundung) + 8px);
+  --ds-r-band: calc(var(--ds-rundung) + 16px);
+  --ds-r-sm: max(4px, calc(var(--ds-rundung) - 4px));
+  --ds-r-md: max(4px, calc(var(--ds-rundung) - 2px));
+  /* Marke */
+  --ds-primaer: #5b5bf7;
+  --ds-primaer-hell: #e6e5ff;
+  --ds-primaer-tief: #3d3dc9;
+  --ds-akzent: #ff7a45;
+  --ds-akzent-hell: #ffe3d6;
+  --ds-akzent-tief: #c9501f;
+  --ds-auf-akzent: #1b1f3b;
+  /* Pastell */
+  --ds-minze: #c7eedd;
+  --ds-pfirsich: #ffdcc8;
+  --ds-lila: #dfd8ff;
+  --ds-himmel: #cfe6ff;
+  --ds-butter: #fff0b8;
+  --ds-rosa: #ffd3de;
+  /* Status */
+  --ds-gut: #22a86a;
+  --ds-achtung: #e8a21a;
+  --ds-schlecht: #e8465a;
+  --ds-gut-flaeche: #17804d;
+  --ds-gefahr: #c8324a;
+  /* Die Statusfarben oben sind für Flächen und Symbole. Als Schrift wären sie zu blass: dafür diese dunkleren Töne. */
+  --ds-gut-text: #11704a;
+  --ds-achtung-text: #8a5a00;
+  --ds-schlecht-text: #b42339;
+  /* Schatten */
+  --ds-schatten-weich: 0 8px 24px rgb(27 31 59 / 0.08);
+  --ds-schatten-knopf: 0 4px 0 rgb(27 31 59 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35);
+  --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(27 31 59 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25);
+  --ds-schatten-schwebend: 0 20px 40px rgb(27 31 59 / 0.16);
+
+  /* shadcn-Variablen auf das Design-System gelegt */
+  --background: var(--ds-papier);
+  --foreground: var(--ds-tinte);
+  --card: var(--ds-karte);
+  --card-foreground: var(--ds-tinte);
+  --popover: var(--ds-karte);
+  --popover-foreground: var(--ds-tinte);
+  --primary: var(--ds-primaer);
+  --primary-foreground: #ffffff;
+  --secondary: var(--ds-primaer-hell);
+  --secondary-foreground: var(--ds-primaer-tief);
+  --muted: var(--ds-vertieft);
+  --muted-foreground: var(--ds-gedaempft);
+  --accent: var(--ds-vertieft);
+  --accent-foreground: var(--ds-tinte);
+  --destructive: var(--ds-schlecht);
+  --border: var(--ds-linie);
+  --input: var(--ds-linie);
+  --ring: var(--ds-primaer);
+  --highlight: var(--ds-achtung);
+  --highlight-foreground: #7a4f00;
+  --chart-1: var(--ds-primaer);
+  --chart-2: var(--ds-akzent);
+  --chart-3: var(--ds-gut);
+  --chart-4: var(--ds-achtung);
+  --chart-5: #b06fd8;
+  --radius: 12px;
+  /* Seitenleiste dunkel (Tinte) mit kräftigen Akzenten */
+  --sidebar: #1b1f3b;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8b8bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b1f3b;
+  --sidebar-ring: #8b8bff;
+}
+
+.dark {
+  --ds-tinte: #f3f1ff;
+  --ds-gedaempft: #a4a7c2;
+  --ds-papier: #12142a;
+  --ds-karte: #1b1e3a;
+  --ds-vertieft: #23274a;
+  --ds-linie: #2e3258;
+  --ds-primaer: #7d7dff;
+  --ds-primaer-hell: #2c2c66;
+  --ds-primaer-tief: #c9c8ff;
+  --ds-akzent: #ff8a5b;
+  --ds-akzent-hell: #4a2a1f;
+  --ds-akzent-tief: #ffc2a8;
+  --ds-minze: #1f4a3b;
+  --ds-pfirsich: #4d3326;
+  --ds-lila: #34305e;
+  --ds-himmel: #213b5a;
+  --ds-butter: #4a4222;
+  --ds-rosa: #4d2734;
+  --ds-gut-text: #5fd6a0;
+  --ds-achtung-text: #f5c45c;
+  --ds-schlecht-text: #ff8a99;
+  --ds-schatten-weich: 0 8px 24px rgb(0 0 0 / 0.3);
+  --ds-schatten-knopf: 0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2);
+  --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.15);
+  --ds-schatten-schwebend: 0 20px 40px rgb(0 0 0 / 0.45);
+  --primary-foreground: #12142a;
+  --ds-auf-akzent: #12142a;
+  --highlight-foreground: #ffd27a;
+  --sidebar: #0d0f22;
+  --sidebar-border: #23274a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility text-label-caps {
+  @apply text-label uppercase;
+}
+
+/* Seite gleitet beim Öffnen herein (nur wenn Bewegung erwünscht ist, siehe PageTransition) */
+/* Nur die Deckkraft: Ein Verschieben (translate) machte den Rahmen kurz zum Bezug für „fixed“-Elemente
+   der Seite (z. B. den Vollbild-Chat am Handy), die dann einen Moment falsch saßen */
+@keyframes seite-herein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Allererster Besuch: Die Hülle bleibt unsichtbar, bis die Begrüßung übernimmt (siehe shell/erst-besuch.tsx).
+   Sicherheitsnetz: Nach 3 Sekunden erscheint sie in jedem Fall. */
+html[data-erstbesuch] [data-app-huelle] {
+  visibility: hidden;
+  animation: erstbesuch-zeigen 0s linear 3s forwards;
+}
+@keyframes erstbesuch-zeigen {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Es gibt gespeicherte Änderungen: Der Server kennt nur die Beispieldaten. Der Seiteninhalt bleibt darum
+   unsichtbar, bis der Browser den eigenen Stand eingelesen hat (sonst springen Zahlen und Listen um).
+   Die Hülle (Menü, Kopfzeile) ist sofort da. Sicherheitsnetz: Nach 2 Sekunden erscheint der Inhalt in jedem Fall. */
+html[data-lokal] [data-app-huelle] main {
+  visibility: hidden;
+  animation: erstbesuch-zeigen 0s linear 2s forwards;
+}
+
+/* Drucken (Zertifikat): nur der Inhalt, ohne Hülle */
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  header,
+  footer,
+  nav,
+  .nicht-drucken {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

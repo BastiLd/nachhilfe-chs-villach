@@ -1,0 +1,864 @@
+// Die drei Rechtsseiten als Text: Datenschutz, Cookies, Impressum.
+// Bewusst ohne "use client": Der Text wird auf dem Server gezeichnet. Nur die kleinen Teile, die den
+// Speicher im Browser lesen (Fristen der Schule, was auf dem Gerät liegt), kommen aus `rechtstext.tsx`.
+//
+// Grundsatz für alle Texte hier: Nichts über einen echten Betreiber erfinden. Was die Schule noch
+// festlegen muss, steht in einem markierten Kasten („Vor dem Start festzulegen“ / „Noch zu klären“).
+// Was HEUTE im Prototyp gilt, steht getrennt von dem, was für die echte App geplant ist.
+
+import Link from "next/link"
+import { Database, Download, EyeOff, IdCard, Megaphone, ShieldCheck, SlidersHorizontal, UserRoundCog } from "lucide-react"
+
+import { Hinweis } from "@/components/bausteine"
+import {
+  Abschnitt,
+  GeraeteSpeicher,
+  Heute,
+  HeuteSpaeter,
+  MeineKenntnisnahme,
+  Offen,
+  Punkte,
+  Rechtstext,
+  SchulWert,
+  SpeicherName,
+  Tabelle,
+  WerbungStand,
+  type Kapitel,
+} from "@/components/screens/rechtstext"
+import { Button } from "@/components/ui/button"
+import { DATENSCHUTZ_VERSION } from "@/lib/modell"
+
+/**
+ * Kapitel-Liste mit laufender Nummer; `ohne` nennt Einträge ohne Nummer (Zusammenfassung).
+ * Jede Sprungmarke bekommt das Kürzel der Seite davor ("ds-werbung"): Seiten bleiben beim Wechseln im
+ * Hintergrund bestehen, deshalb darf es dieselbe Marke nicht auf zwei Seiten geben.
+ */
+function nummeriere(seite: string, liste: [id: string, titel: string][], ohne: string[] = []): Kapitel[] {
+  let nr = 0
+  return liste.map(([id, titel]) => (ohne.includes(id) ? { id: `${seite}-${id}`, titel } : { id: `${seite}-${id}`, titel, nr: ++nr }))
+}
+
+function Stand() {
+  return (
+    <p className="px-1 text-small text-muted-foreground">
+      Stand: <span className="font-bold text-foreground">{DATENSCHUTZ_VERSION}</span> · Design-Prototyp der Schülervertretung der CHS Villach
+    </p>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Datenschutz
+// ---------------------------------------------------------------------------
+
+const dsKapitel = nummeriere(
+  "ds",
+  [
+    ["kurz", "Das Wichtigste in fünf Punkten"],
+    ["was", "Was ist das hier?"],
+    ["verantwortlich", "Wer ist verantwortlich?"],
+    ["daten", "Welche Daten wir verarbeiten"],
+    ["grundlage", "Wozu und auf welcher Grundlage"],
+    ["wer-sieht-was", "Wer sieht was"],
+    ["session-raum", "Session-Raum"],
+    ["nachrichten", "Nachrichten"],
+    ["werbung", "Werbung"],
+    ["dauer", "Wie lange wir speichern"],
+    ["unter-14", "Wenn du noch nicht 14 bist"],
+    ["rechte", "Deine Rechte"],
+    ["beschwerde", "Beschwerde"],
+    ["speicher", "Cookies und Speicher im Browser"],
+    ["sicherheit", "Sicherheit"],
+    ["aenderungen", "Änderungen an diesem Text"],
+  ],
+  ["kurz"]
+)
+
+const ds = (id: string) => dsKapitel.find((k) => k.id === `ds-${id}`)!
+
+const fuenfPunkte = [
+  {
+    icon: IdCard,
+    farbe: "bg-lila text-marke-tief",
+    titel: "Nur das Nötige",
+    text: "Dein Name und deine Klasse kommen vom Schulkonto. Kein Geburtsdatum, keine Adresse, keine Telefonnummer, keine Noten.",
+  },
+  {
+    icon: SlidersHorizontal,
+    farbe: "bg-himmel text-[#1f5d99]",
+    titel: "Du bestimmst, was andere sehen",
+    text: "Freiwilliges wie Tutor-Profil, Online-Status oder Lesebestätigung ist aus, bis du es einschaltest.",
+  },
+  {
+    icon: EyeOff,
+    farbe: "bg-minze text-gut-text",
+    titel: "Niemand liest mit",
+    text: "Verwaltung und Lehrpersonen sehen keine Chats. Geprüft wird nur eine einzelne Nachricht, die jemand meldet.",
+  },
+  {
+    icon: Megaphone,
+    farbe: "bg-pfirsich text-cta-tief",
+    titel: "Kein Tracking",
+    text: "Keine Statistik-Programme, keine Cookies, keine Profile für Werbung, keine Weitergabe deiner Daten.",
+  },
+  {
+    icon: Download,
+    farbe: "bg-butter text-[#7a5a00]",
+    titel: "Ansehen, mitnehmen, löschen",
+    text: "Unter „Profil & Privatsphäre“ siehst du alles, was über dich gespeichert ist, und kannst es als Datei holen oder löschen lassen.",
+  },
+]
+
+export function DatenschutzText() {
+  return (
+    <Rechtstext kapitel={dsKapitel}>
+      <Stand />
+      <Abschnitt {...ds("kurz")}>
+        <ol className="grid grid-cols-1 gap-3">
+          {fuenfPunkte.map((p, i) => (
+            <li key={p.titel} className="flex gap-3.5">
+              <span className={`flex size-11 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground ${p.farbe}`}>
+                <p.icon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="grid grid-cols-1 gap-0.5">
+                <span className="font-bold">
+                  {i + 1}. {p.titel}
+                </span>
+                <span className="text-muted-foreground">{p.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <Hinweis art="achtung" titel="Das hier ist noch ein Prototyp">
+          <p>
+            Alle Personen und Daten in dieser App sind erfunden. Dieser Text beschreibt, wie die echte App geplant ist. Wo die Schule noch etwas entscheiden muss, steht ein gelber Kasten.
+            Was heute schon gilt, steht in einem grünen Kasten.
+          </p>
+        </Hinweis>
+      </Abschnitt>
+
+      <Abschnitt {...ds("was")}>
+        <p>
+          „Nachhilfe“ ist eine App der Schülervertretung der CHS Villach. Schülerinnen und Schüler finden darin Tutorinnen und Tutoren aus der eigenen Schule, buchen Termine und melden
+          sich für Förderkurse an. Lehrpersonen bieten Förderkurse an, die Verwaltung der Schule kümmert sich um Freigaben und Streitfälle.
+        </p>
+        <HeuteSpaeter
+          heute={
+            <>
+              <p>Du siehst einen Design-Prototyp. Alle Namen, Termine und Nachrichten sind ausgedacht. Es gibt keine Anmeldung und keine Datenbank.</p>
+              <p>
+                Was du anklickst oder eintippst, bleibt im Speicher deines Browsers auf diesem Gerät. Der Server liefert nur die Seiten aus. Er erfährt dabei, welche Seite du aufrufst (wie
+                jeder Webserver), aber nichts von dem, was du eintippst oder einstellst.
+              </p>
+              <p>
+                Genau nachsehen und alles löschen kannst du unter <Link href="/cookies">Cookies und Speicher</Link>.
+              </p>
+            </>
+          }
+          spaeter={
+            <>
+              <p>Du meldest dich mit deinem Schulkonto an. Deine Daten liegen dann auf einem Server, damit du sie auf jedem Gerät hast.</p>
+              <p>Dieser Text wird vor dem Start fertig gemacht, von der Schule geprüft und dir beim ersten Anmelden gezeigt.</p>
+            </>
+          }
+        />
+      </Abschnitt>
+
+      <Abschnitt {...ds("verantwortlich")}>
+        <Heute>
+          <p>
+            Heute verarbeitet niemand Daten von dir auf einem Server. Der Prototyp wurde von Basti Klaus für die Schülervertretung der CHS Villach entwickelt. Mehr dazu steht im{" "}
+            <Link href="/impressum">Impressum</Link>.
+          </p>
+        </Heute>
+        <p>
+          Sobald echte Daten verarbeitet werden, muss hier stehen, wer dafür verantwortlich ist und wen du fragen kannst. Das steht noch nicht fest. Wir erfinden hier nichts, sondern
+          schreiben auf, was fehlt:
+        </p>
+        <Offen wer="Direktion, gemeinsam mit der Schul-IT und der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Wer ist die verantwortliche Stelle (Name, Anschrift, Kontakt)?</li>
+            <li>Wer ist die oder der Datenschutzbeauftragte, und wie erreichst du sie oder ihn?</li>
+            <li>Wer betreibt den Server, in welchem Land steht er, und welcher Vertrag regelt das?</li>
+            <li>
+              An welche Adresse schickst du Fragen zum Datenschutz? Im Prototyp steht dafür der Platzhalter <SchulWert was="kontakt" /> (eine erfundene Adresse, dort kommt nichts an).
+            </li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("daten")}>
+        <p>Die App braucht wenig. Diese Tabelle zeigt, was die echte App speichern soll, wozu, und wer es zu sehen bekommt.</p>
+        <Tabelle
+          titel="Daten, Zweck und Sichtbarkeit in der echten App"
+          kopf={["Daten", "Wozu", "Wer sieht es"]}
+          zeilen={[
+            [
+              "Name und Klasse",
+              "Damit klar ist, mit wem man lernt. Beides kommt vom Schulkonto, du tippst es nicht ein.",
+              "Mitschülerinnen und Mitschüler sehen dich als „Lena M.“ (einstellbar) und deine Klasse (abschaltbar). Tutorinnen und Tutoren stehen mit vollem Namen in der Suche. Lehrpersonen und Verwaltung sehen den vollen Namen.",
+            ],
+            ["Rolle (Schüler, Tutor, Lehrperson, Verwaltung)", "Damit du die richtigen Seiten siehst.", "Die Verwaltung. Im Chat sehen andere, ob du Schülerin, Tutorin, Lehrperson oder Verwaltung bist, damit klar ist, mit wem sie schreiben."],
+            ["„14 oder älter: ja oder nein“", "Damit klar ist, ob deine Eltern zustimmen müssen. Kein Geburtsdatum.", "Die Verwaltung."],
+            [
+              "Tutor-Profil: Fächer, Sprachen, Beschreibung, freie Zeiten",
+              "Damit dich andere finden und buchen können. Freiwillig: Du legst es selbst an und kannst es pausieren oder zurückgeben.",
+              "Alle angemeldeten Personen deiner Schule.",
+            ],
+            ["Avatar (gezeichnete Figur)", "Damit man dich wiedererkennt, ohne dass ein Foto nötig ist.", "Alle angemeldeten Personen deiner Schule."],
+            [
+              "Termine: Fach, Tag, Uhrzeit, Ort, Status, auf Wunsch ein Thema",
+              "Buchen, erinnern, und die Stunden für das Zertifikat zählen.",
+              "Du und die andere Person des Termins. Die Verwaltung für Organisation und Streitfälle.",
+            ],
+            [
+              "Grund einer Absage",
+              "Damit die andere Person Bescheid weiß. Du wählst aus einer festen Liste, es gibt kein Textfeld.",
+              "Nur die andere Person des Termins. Die Verwaltung sieht den Grund nicht, nur ob rechtzeitig oder kurzfristig abgesagt wurde.",
+            ],
+            ["Rückmeldung „Hat es stattgefunden?“", "Damit nur echte Stunden gezählt werden.", "Du und die andere Person. Die Verwaltung nur, wenn sich eure Antworten widersprechen."],
+            ["Nachrichten", "Damit ihr euch absprechen könnt.", "Nur die zwei Personen der Unterhaltung. Eine gemeldete Nachricht zusätzlich die Verwaltung (nur diese eine)."],
+            ["Anmeldungen zu Förderkursen", "Plätze vergeben und die Warteliste führen.", "Die Lehrperson des Kurses und die Verwaltung."],
+            ["Bewerbung als Tutorin oder Tutor", "Damit die Verwaltung dich freischalten kann.", "Die Verwaltung."],
+            ["Deine Privatsphäre-Einstellungen", "Damit deine Wahl auf jedem Gerät gilt.", "Nur du. Auch bei einer Auskunft sieht die Verwaltung sie nicht."],
+            [
+              "Zeiten im Session-Raum (betreten, verlassen)",
+              "Nur um einen Streit zu klären, ob ein Online-Termin stattgefunden hat.",
+              "Du selbst unter „Meine Daten“ (nur deine eigene Zeit). Die Verwaltung nur in einem offenen Klärungsfall.",
+            ],
+            ["Benachrichtigungen (die Glocke)", "Damit du mitbekommst, was sich bei deinen Terminen, Kursen und Anfragen tut.", "Nur du."],
+            [
+              "Meldungen und Blockierungen",
+              "Damit die Verwaltung eine gemeldete Nachricht prüfen kann und damit eine Blockierung hält.",
+              "Meldung: du und die Verwaltung. Blockierung: nur du. Die andere Person merkt nur, dass sie dir nicht mehr schreiben kann.",
+            ],
+            [
+              "Datenanfragen: Art, Zeitpunkt, Antwort der Verwaltung und wie geprüft wurde, dass die Anfrage von dir kommt",
+              "Damit du eine Antwort bekommst und die Schule nachweisen kann, dass sie rechtzeitig geantwortet hat.",
+              "Du und die Verwaltung. Du liest dabei nur, dass geprüft wurde. Auf welchem Weg, steht bei der Verwaltung.",
+            ],
+            ["Protokoll der Verwaltung", "Damit nachvollziehbar ist, wer in der Verwaltung was entschieden hat.", "Die Verwaltung."],
+          ]}
+        />
+        <h3>Was die App nicht speichert</h3>
+        <p>
+          Kein Geburtsdatum, keine Adresse, keine Telefonnummer, keine Noten, keine Angaben zu Gesundheit, Religion oder Familie, kein Standort, keine Kontakte aus deinem Handy. Bitte
+          schreib solche Dinge auch nicht in Textfelder.
+        </p>
+        <Heute>
+          <p>
+            Im Prototyp liegt nur das im Browser, was du selbst änderst: gewählte Ansicht, umgestaltete Avatare (samt der eigenen Kleidung, die sich die App vor einem Outfit merkt),
+            Privatsphäre-Einstellungen, neue Termine, Nachrichten und Anmeldungen, die Kenntnisnahme dieser Info und das Farbschema. Die genaue Liste steht unter <Link href="/cookies">Cookies und Speicher</Link>.
+          </p>
+        </Heute>
+        <Offen wer="Schul-IT und Datenschutzbeauftragte">
+          <Punkte>
+            <li>Welche Angaben liefert das Schulkonto bei der Anmeldung genau (Name, Klasse, sonst noch etwas)?</li>
+            <li>Welche technischen Daten schreibt der Server mit (zum Beispiel IP-Adresse und Zeitpunkt), wozu, und wie lange?</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("grundlage")}>
+        <p>
+          Die Daten dienen nur einem Zweck: Nachhilfe und Förderkurse an deiner Schule organisieren. Sie werden nicht für Noten verwendet, nicht um Personen zu bewerten und nicht für
+          Werbe-Profile.
+        </p>
+        <Offen art="klaeren" titel="Auf welche Regel im Gesetz stützt sich die App?" wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <p>Es gibt zwei Möglichkeiten, und die Schule muss vor dem Start eine wählen:</p>
+          <Punkte>
+            <li>
+              <b>Einwilligung:</b> Du (oder unter 14 deine Eltern) stimmst ausdrücklich zu. Dann kannst du die Zustimmung jederzeit zurücknehmen (Art. 7 Abs. 3 DSGVO).
+            </li>
+            <li>
+              <b>Aufgabe der Schule:</b> Die Schule bietet die Nachhilfe als Teil ihrer Arbeit an. Dann brauchst du nicht zuzustimmen, kannst aber widersprechen (Art. 21 DSGVO).
+            </li>
+          </Punkte>
+          <p>Davon hängt ab, was der Dialog beim ersten Start bedeutet. Heute ist er nur eine Kenntnisnahme: Du bestätigst, dass du die Info gelesen hast, mehr nicht.</p>
+        </Offen>
+        <h3>Freiwilliges schaltest du einzeln ein</h3>
+        <p>Egal, wie die Schule entscheidet: Diese Dinge sind immer freiwillig. Sie sind aus, bis du sie einschaltest, und Ausschalten hat keine Nachteile.</p>
+        <Punkte>
+          <li>
+            <b>Tutor-Profil:</b> gibt es nur, wenn du dich als Tutorin oder Tutor bewirbst. Du kannst es pausieren oder die Rolle zurückgeben.
+          </li>
+          <li>
+            <b>Foto:</b> Im Prototyp gibt es nur gezeichnete Figuren. Ob echte Fotos möglich sind, legt die Schule fest (im Prototyp eingestellt: <SchulWert was="fotos" />
+            ).
+          </li>
+          <li>
+            <b>Online-Status:</b> der grüne Punkt neben deinem Namen. Zusätzlich muss die Schule ihn zulassen (im Prototyp eingestellt: <SchulWert was="onlineStatus" />
+            ).
+          </li>
+          <li>
+            <b>Lesebestätigung:</b> ob andere sehen, dass du ihre Nachricht gelesen hast.
+          </li>
+          <li>
+            <b>Gegebene Stunden auf der Tutor-Karte</b> und <b>E-Mail-Benachrichtigungen</b>.
+          </li>
+        </Punkte>
+        <div>
+          <Button asChild variant="outline">
+            <Link href="/profil#privatsphaere">
+              <UserRoundCog />
+              Privatsphäre einstellen
+            </Link>
+          </Button>
+        </div>
+      </Abschnitt>
+
+      <Abschnitt {...ds("wer-sieht-was")}>
+        <p>Jede Rolle sieht nur, was sie für ihre Aufgabe braucht.</p>
+        <Tabelle
+          titel="Was jede Rolle sieht und was nicht"
+          kopf={["Rolle", "Sieht", "Sieht nicht"]}
+          zeilen={[
+            [
+              "Schülerinnen und Schüler",
+              "Die Tutor-Profile der Schule, die eigenen Termine, Nachrichten und Kurse. Von anderen: den gekürzten Namen und die Klasse (wenn nicht ausgeblendet).",
+              "Termine und Nachrichten anderer. Wer bei wem Nachhilfe nimmt.",
+            ],
+            [
+              "Tutorinnen und Tutoren",
+              "Zusätzlich: Anfragen an sie und ihre eigenen Schülerinnen und Schüler (Name, Klasse, Fach, gemeinsame Termine).",
+              "Andere Termine dieser Personen, Noten, Termine anderer Tutorinnen und Tutoren.",
+            ],
+            [
+              "Lehrpersonen",
+              "Ihre eigenen Förderkurse mit Anmeldungen und Warteliste (Name und Klasse) und ihre eigenen Nachrichten.",
+              "Nachhilfe-Termine, Nachrichten anderer, und wer überhaupt Nachhilfe nimmt.",
+            ],
+            [
+              "Schuladmin (Verwaltung)",
+              "Konten, Termine, Bewerbungen, Klärungsfälle, Datenanfragen und einzelne gemeldete Nachrichten. Schuladmins sind erwachsene Mitarbeiterinnen und Mitarbeiter der Schule, jede Entscheidung steht im Protokoll.",
+              "Unterhaltungen, und wer mit wem schreibt. Den Grund einer Absage und das Thema eines Termins. Zeiten im Session-Raum, außer in einem offenen Klärungsfall.",
+            ],
+            [
+              "Plattform-Admin",
+              "Je Schule nur Zahlen (Nutzer, Tutoren, Termine im Monat), die Lizenz und die Schuladmins mit Namen und Schul-E-Mail-Adresse.",
+              "Einzelne Schülerinnen und Schüler anderer Schulen, Termine, Nachrichten. „Ansicht als …“ zeigt nur erfundene Testpersonen, nie ein echtes Konto.",
+            ],
+            ["Werbepartner", "Nichts.", "Alles: keine Namen, keine Klassen, keine Zahlen über einzelne Personen, kein Klick-Verlauf."],
+          ]}
+        />
+        <Hinweis art="datenschutz" titel="Unterhaltungen bleiben privat">
+          <p>
+            Weder Lehrpersonen noch Verwaltung noch Plattform-Admin können Unterhaltungen öffnen. Meldest du eine Nachricht, sieht die Verwaltung genau diese eine Nachricht, deinen Grund
+            und wer gemeldet hat.
+          </p>
+        </Hinweis>
+      </Abschnitt>
+
+      <Abschnitt {...ds("session-raum")}>
+        <p>Online-Termine finden im Session-Raum statt: Video, ein Chat für die Stunde, ein Whiteboard und Dateien, die ihr euch zeigt.</p>
+        <Punkte>
+          <li>
+            <b>Es wird nichts aufgezeichnet:</b> kein Bild, kein Ton, kein Bildschirm.
+          </li>
+          <li>
+            <b>Kamera und Mikrofon sind beim Betreten aus</b>, außer du stellst es unter „Profil & Privatsphäre“ anders ein.
+          </li>
+          <li>
+            <b>Chat, Dateien und Whiteboard des Raums</b> sind sofort weg, wenn die Session endet.
+          </li>
+          <li>
+            <b>Gespeichert wird nur</b>, wann jede Person den Raum betreten und verlassen hat. Diese Zeiten sieht die Verwaltung nur in einem offenen Klärungsfall, also wenn ihr euch
+            nicht einig seid, ob der Termin stattgefunden hat. Nach 14 Tagen werden sie gelöscht.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>
+            Im Prototyp gibt es keine echte Video-Verbindung: Der Session-Raum ist eine Vorschau, es wird nichts übertragen und nichts aufgezeichnet. Probierst du dort „Teilen“ aus
+            (Bildschirm zeigen), siehst nur du selbst die Vorschau auf deinem Gerät.
+          </p>
+          <p>
+            Die Raumzeiten in den Beispieldaten sind erfunden. Betrittst du den Raum bei einem Termin von heute, merkt sich der Prototyp beim Verlassen, wie viele Minuten du dort warst (nur
+            in deinem Browser).
+          </p>
+          <p>
+            Die Frist von 14 Tagen gilt schon heute: Ältere Raumzeiten lässt die App überall weg, auch unter „Meine Daten“ und in einem Klärungsfall. Das passiert an einer einzigen
+            Stelle, bevor irgendeine Seite die Daten bekommt.
+          </p>
+        </Heute>
+        <Offen wer="Schul-IT, mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Welche Technik überträgt das Video, und läuft es über einen eigenen Server oder über einen fremden Dienst?</li>
+            <li>In welchem Land steht dieser Server, und was speichert er selbst?</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("nachrichten")}>
+        <Punkte>
+          <li>
+            <b>Wer mitlesen kann:</b> nur die zwei Personen der Unterhaltung.
+          </li>
+          <li>
+            <b>Wer dir schreiben darf,</b> stellst du selbst ein: nur Personen, mit denen du einen Termin hast (so ist es am Anfang), alle an deiner Schule, oder niemand. Tutorinnen und
+            Tutoren bleiben für Anfragen erreichbar. Lehrpersonen und Verwaltung dürfen dir schreiben, wenn es um Kurse oder Organisatorisches geht.
+          </li>
+          <li>
+            <b>Melden:</b> Du kannst eine einzelne Nachricht melden. Die Verwaltung sieht dann nur diese Nachricht, nicht den Rest der Unterhaltung.
+          </li>
+          <li>
+            <b>Blockieren:</b> Du kannst eine Person blockieren. Dann könnt ihr euch beide nicht mehr schreiben. Der bisherige Chat bleibt sichtbar, und du kannst die Blockierung jederzeit aufheben.
+          </li>
+          <li>
+            <b>Löschen:</b> Nachrichten werden <SchulWert was="nachrichtenTage" /> Tage nach eurem letzten gemeinsamen Termin gelöscht, spätestens am Ende des Schuljahres. Die Zahl der
+            Tage legt die Schule fest.
+          </li>
+        </Punkte>
+        <Hinweis art="datenschutz">
+          <p>Bitte schreib keine Gesundheits- oder Familienangaben in Nachrichten, weder über dich noch über andere.</p>
+        </Hinweis>
+        <Heute>
+          <p>Nachrichten, die du im Prototyp schreibst, liegen nur in deinem Browser. Niemand bekommt sie, und es antwortet auch niemand. Die Löschfrist gilt auch im Prototyp: Ältere Nachrichten ohne gemeinsamen Termin in dieser Zeit verschwinden von selbst.</p>
+        </Heute>
+      </Abschnitt>
+
+      <Abschnitt {...ds("werbung")}>
+        <Offen art="klaeren" titel="Gibt es überhaupt Werbung?" wer="Direktion, gemeinsam mit der Schülervertretung">
+          <p>
+            Das ist offen. Werbung wäre ein Weg, die App ohne Kosten für die Schule zu betreiben. Die Schule kann stattdessen eine werbefreie Lizenz wählen. Ebenfalls offen: ob gezählt
+            wird, wie oft eine Anzeige insgesamt gezeigt wurde (ohne Bezug zu einer Person).
+          </p>
+        </Offen>
+        <p>Falls es Werbung gibt, gelten diese Regeln. Sie sind im Prototyp schon so gebaut:</p>
+        <Punkte>
+          <li>
+            <b>Nur passend zum Ort, nicht zu dir:</b> Alle an der Schule sehen dieselben Anzeigen, zum Beispiel für Schulbedarf. Es gibt kein Tracking und keine Profile.
+          </li>
+          <li>
+            <b>Nur auf der Startseite</b>, nie in Nachrichten, im Session-Raum oder im Kalender.
+          </li>
+          <li>
+            <b>Nie an Schulen für Kinder unter 14</b> (zum Beispiel Mittelschulen; das wird beim Anlegen der Schule festgelegt). Dort ist Werbung fest ausgeschaltet. Auch an allen anderen Schulen sieht keine Anzeige, wer unter 14 ist oder die Altersfrage
+            noch nicht beantwortet hat.
+          </li>
+          <li>
+            <b>Die Schule entscheidet,</b> aus welchen Bereichen Anzeigen kommen dürfen.
+          </li>
+          <li>
+            <b>Werbepartner bekommen keine Daten:</b> keine Namen, keine Klassen, keinen Klick-Verlauf. Anzeigen liegen auf dem eigenen Server, dein Browser lädt nichts von fremden
+            Adressen nach.
+          </li>
+        </Punkte>
+        <WerbungStand />
+      </Abschnitt>
+
+      <Abschnitt {...ds("dauer")}>
+        <p>
+          So kurz wie möglich. Die Fristen in dieser Tabelle sind ein <b>Vorschlag, die Schule legt sie fest</b>.
+        </p>
+        <Tabelle
+          titel="Vorgeschlagene Speicherdauer"
+          kopf={["Was", "Wie lange (Vorschlag)"]}
+          zeilen={[
+            [
+              "Nachrichten",
+              // Der key ist nötig, weil die Zelle als Teil einer Liste an den Rahmen übergeben wird
+              <span key="nachrichten">
+                <SchulWert was="nachrichtenTage" /> Tage nach dem letzten gemeinsamen Termin, spätestens bis zum Ende des Schuljahres
+              </span>,
+            ],
+            ["Chat, Dateien und Whiteboard im Session-Raum", "Sofort nach der Session gelöscht"],
+            ["Zeiten im Session-Raum", "14 Tage"],
+            ["Einzelne Termine", "Bis zum Ende des Schuljahres. Danach bleibt nur die Summe der Stunden für das Zertifikat."],
+            ["Abgelehnte und abgesagte Anfragen", "30 Tage"],
+            ["Klärungsfälle", "30 Tage nach der Entscheidung"],
+            ["Abgelehnte Tutor-Bewerbungen", "30 Tage"],
+            ["Dein Konto, wenn du die Schule verlässt", "Sofort gesperrt, nach 30 Tagen gelöscht"],
+          ]}
+        />
+        <Heute>
+          <p>
+            Im Prototyp gelten zwei Fristen von selbst: Zeiten im Session-Raum fallen nach 14 Tagen weg, und Nachrichten nach der Frist der Schule (ohne gemeinsamen Termin in dieser Zeit). Alles andere bleibt in deinem Browser, bis du es unter{" "}
+            <Link href="/cookies">Cookies und Speicher</Link> löschst.
+          </p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Alle Fristen der Tabelle bestätigen oder ändern.</li>
+            <li>Wie lange das Protokoll der Verwaltung und erledigte Datenanfragen aufbewahrt werden.</li>
+            <li>Wie lange Sicherungskopien des Servers bestehen.</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("unter-14")}>
+        <p>
+          Stützt sich die App auf eine Einwilligung, gilt in Österreich: Ab 14 entscheidest du selbst (§ 4 Abs. 4 Datenschutzgesetz), bist du jünger, müssen deine Eltern zustimmen.
+          Welche Grundlage gilt, legt die Schule noch fest (siehe „Wozu und auf welcher Grundlage“). Bis dahin gilt im Prototyp vorsichtshalber: unter 14 nur mit dem Okay deiner Eltern. So
+          läuft das:
+        </p>
+        <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
+          <li>Beim ersten Start fragt die App: „Bist du schon 14 Jahre alt?“ Gespeichert wird nur ja oder nein, kein Geburtsdatum.</li>
+          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor bewerben geht noch nicht.</li>
+          <li>Die Verwaltung bekommt Bescheid und gibt dir ein Formular für deine Eltern mit.</li>
+          <li>Liegt das unterschriebene Formular im Sekretariat, schaltet die Verwaltung dich frei.</li>
+        </ol>
+        <p>Deine Eltern können ihre Zustimmung jederzeit zurücknehmen (Art. 7 Abs. 3 DSGVO). Wer unter 14 ist, sieht außerdem nie Werbung, und an Schulen für Kinder unter 14 gibt es gar keine.</p>
+        <Heute>
+          <p>
+            Die Sperre sitzt im Prototyp an zwei Stellen: Die Knöpfe sind gesperrt, und zusätzlich lehnt die App die Aktion selbst ab (buchen, schreiben, anmelden, bewerben), falls doch
+            jemand an einem Knopf vorbeikommt. In der echten App prüft das der Server.
+          </p>
+          <p>Die Verwaltung im Prototyp ist eine Testperson: Wechsle auf die Ansicht „Schuladmin“ und öffne „Datenanfragen“, um die Zustimmung einzutragen oder abzulehnen.</p>
+        </Heute>
+        <Offen wer="Direktion und Schul-IT">
+          <Punkte>
+            <li>Kommt die Altersangabe von dir selbst (wie im Prototyp) oder vom Schulkonto?</li>
+            <li>Wie sieht das Formular für die Eltern aus, und wo wird es aufbewahrt?</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("rechte")}>
+        <p>Diese Rechte hast du nach der Datenschutz-Grundverordnung (DSGVO). Die Schule muss dir innerhalb eines Monats antworten (Art. 12 Abs. 3).</p>
+        <dl className="grid grid-cols-1 gap-2.5">
+          {[
+            ["Auskunft", "Art. 15", "Du darfst wissen, was über dich gespeichert ist. In der App siehst du das sofort selbst."],
+            ["Berichtigung", "Art. 16", "Stimmt etwas nicht, wird es korrigiert. Name und Klasse kommen vom Schulkonto und werden dort geändert."],
+            ["Löschung", "Art. 17", "Du kannst verlangen, dass deine Daten gelöscht werden."],
+            ["Einschränkung", "Art. 18", "Du kannst verlangen, dass deine Daten vorerst nicht weiter verwendet werden, zum Beispiel solange etwas geprüft wird."],
+            ["Mitnehmen", "Art. 20", "Du bekommst deine Daten als Datei, die auch ein anderes Programm lesen kann (Datenübertragbarkeit). Das Recht gilt, wenn sich die App auf eine Einwilligung stützt; die Datei bekommst du in der App aber in jedem Fall."],
+            ["Widerspruch", "Art. 21", "Du kannst sagen: Ich will das nicht. Dann muss die Schule prüfen, ob sie deine Daten weiter verwenden darf."],
+            ["Widerruf", "Art. 7 Abs. 3", "Hast du in etwas eingewilligt, kannst du das jederzeit zurücknehmen. Ab dann gilt es nicht mehr."],
+          ].map(([recht, artikel, text]) => (
+            <div key={recht} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
+              <dt className="flex flex-wrap items-baseline gap-x-2 font-bold">
+                {recht}
+                <span className="text-small font-semibold text-muted-foreground">{artikel} DSGVO</span>
+              </dt>
+              <dd className="text-muted-foreground">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          Das alles geht direkt in der App unter „Meine Daten“: Ansehen und Mitnehmen sofort, Auskunft, Berichtigung, Einschränkung, Widerspruch und Löschung als Anfrage an die
+          Verwaltung. Du musst dafür nichts eintippen. Nur beim Widerspruch fragt die Verwaltung nach deinem Grund, weil das Gesetz ihn verlangt (Art. 21). Lehnt die Verwaltung eine Anfrage ab, muss sie dir den Grund schreiben. Eine Zustimmung deiner Eltern nehmen
+          deine Eltern im Sekretariat zurück.
+        </p>
+        <Heute>
+          <p>
+            Im Prototyp landet jede Anfrage bei der Testperson der Verwaltung (Ansicht „Schuladmin“, „Datenanfragen“). Eine Löschung sperrt das Konto der Testperson wirklich, sagt ihre
+            kommenden Termine ab und gibt Kursplätze frei.
+          </p>
+          <p>
+            Bei Einschränkung und Widerspruch wird nur die Antwort der Verwaltung vermerkt, an den Daten ändert sich nichts. In der echten App ruht das Konto bei einer Einschränkung (Daten
+            bleiben, werden aber nicht verwendet), und nach einem anerkannten Widerspruch endet die Verarbeitung.
+          </p>
+        </Heute>
+        <Offen art="klaeren" titel="Wann gilt der Widerspruch?" wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <p>
+            Das Recht auf Widerspruch (Art. 21) gibt es, wenn sich die App auf die Aufgabe der Schule stützt und nicht auf eine Einwilligung. Welche Grundlage gilt, ist noch offen (siehe
+            Abschnitt {ds("grundlage").nr}). Stützt sich die App auf eine Einwilligung, nimmst du stattdessen die Einwilligung zurück.
+          </p>
+        </Offen>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/profil#daten">
+              <Database />
+              Meine Daten ansehen
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/profil#privatsphaere">
+              <UserRoundCog />
+              Privatsphäre einstellen
+            </Link>
+          </Button>
+        </div>
+      </Abschnitt>
+
+      <Abschnitt {...ds("beschwerde")}>
+        <p>Findest du, dass mit deinen Daten etwas falsch läuft, sprich zuerst mit der Schule. Du kannst dich aber auch jederzeit direkt bei der Datenschutzbehörde beschweren:</p>
+        <address className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-4 not-italic">
+          <span className="font-bold">Österreichische Datenschutzbehörde</span>
+          <span>Barichgasse 40–42, 1030 Wien</span>
+          <span>E-Mail: dsb@dsb.gv.at</span>
+          <span>Web: www.dsb.gv.at</span>
+        </address>
+      </Abschnitt>
+
+      <Abschnitt {...ds("speicher")}>
+        <p>
+          Die App setzt keine Cookies. Sie legt nur zwei Einträge im Speicher deines Browsers ab: dein Farbschema und (im Prototyp) deine Änderungen. Beides ist technisch nötig, damit die
+          App funktioniert. Es gibt keine Statistik, keine Werbe-Cookies und keine fremden Dienste. Beim Öffnen einer Seite lesen zwei winzige Skripte diese Einträge einmal aus, damit
+          nichts Falsches aufblitzt: eines das Farbschema, eines deine Änderungen. Sie speichern nichts und schicken nichts weg.
+        </p>
+        <div>
+          <Button asChild variant="outline">
+            <Link href="/cookies">
+              <ShieldCheck />
+              Cookies und Speicher im Detail
+            </Link>
+          </Button>
+        </div>
+      </Abschnitt>
+
+      <Abschnitt {...ds("sicherheit")}>
+        <p>Diese Grundsätze sind im Prototyp schon angelegt und bleiben:</p>
+        <Punkte>
+          <li>Jede Rolle bekommt nur ihre eigenen Seiten und Daten. (Im Prototyp kannst du zum Ausprobieren zwischen Testpersonen wechseln.)</li>
+          <li>Entscheidungen der Verwaltung stehen in einem Protokoll, das sich nicht ändern lässt.</li>
+          <li>Die App lädt nichts von fremden Servern: keine Schriften, keine Skripte, keine Bilder, keine Statistik.</li>
+          <li>Suchmaschinen sollen die App nicht aufnehmen, sie ist nur für die Schule gedacht.</li>
+        </Punkte>
+        <Offen wer="Schul-IT, mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Anmeldung: über welches Schulkonto, und mit welchem Schutz (zum Beispiel einem zweiten Schritt für die Verwaltung)?</li>
+            <li>Verschlüsselte Übertragung und verschlüsselte Speicherung auf dem Server.</li>
+            <li>Wer außer der App selbst Zugriff auf die Datenbank hat, und wie das mitgeschrieben wird.</li>
+            <li>Sicherungskopien: wo sie liegen und wann sie gelöscht werden.</li>
+            <li>Was passiert, wenn doch einmal Daten in falsche Hände geraten, und wer dann wen verständigt.</li>
+            <li>Ob vor dem Start eine Datenschutz-Folgenabschätzung nötig ist.</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("aenderungen")}>
+        <p>
+          Dieser Text hat eine Fassung: <b>{DATENSCHUTZ_VERSION}</b>. Ändert sich etwas Wichtiges, bekommt er eine neue Fassung. Die App zeigt dir die Info dann noch einmal und bittet dich
+          wieder um eine Kenntnisnahme. So bekommst du Änderungen sicher mit.
+        </p>
+        <MeineKenntnisnahme />
+      </Abschnitt>
+
+      <Stand />
+    </Rechtstext>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Cookies und Speicher
+// ---------------------------------------------------------------------------
+
+const cookieKapitel = nummeriere("ck", [
+  ["kurz", "Kurz gesagt: keine Cookies"],
+  ["speicher", "Was im Browser-Speicher liegt"],
+  ["jetzt", "Was gerade auf diesem Gerät liegt"],
+  ["nicht", "Was es hier nicht gibt"],
+  ["banner", "Warum es kein Cookie-Banner gibt"],
+  ["spaeter", "Was sich mit der echten App ändert"],
+])
+
+const ck = (id: string) => cookieKapitel.find((k) => k.id === `ck-${id}`)!
+
+export function CookiesText() {
+  return (
+    <Rechtstext kapitel={cookieKapitel}>
+      <Stand />
+      <Abschnitt {...ck("kurz")}>
+        <p>
+          Diese App setzt <b>kein einziges Cookie</b>. Sie merkt sich zwei Dinge im Speicher deines Browsers (das nennt sich „Local Storage“): dein Farbschema und, weil es noch keinen
+          Server gibt, deine Änderungen im Prototyp. Beides bleibt auf deinem Gerät und wird nirgendwohin geschickt.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt {...ck("speicher")}>
+        <p>Es gibt genau zwei Einträge:</p>
+        <Tabelle
+          titel="Einträge im Browser-Speicher"
+          kopf={["Eintrag", "Was drinsteht", "Wozu"]}
+          zeilen={[
+            [
+              <code key="t" className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">
+                theme
+              </code>,
+              "Dein Farbschema: hell, dunkel oder wie dein Gerät.",
+              "Damit die App beim nächsten Öffnen so aussieht, wie du sie eingestellt hast. Entsteht erst, wenn du im Konto-Menü oben rechts unter „Darstellung“ etwas auswählst.",
+            ],
+            [
+              <SpeicherName key="s" />,
+              "Alles, was du im Prototyp änderst. Die Teile stehen in der Liste darunter.",
+              "Ersetzt im Prototyp den Server: Ohne diesen Eintrag wäre nach jedem Neuladen alles wieder weg.",
+            ],
+          ]}
+        />
+        <h3>Die Teile des zweiten Eintrags</h3>
+        <Punkte>
+          <li>
+            <b>Gewählte Ansicht:</b> ob du die App als Schülerin mit oder ohne Tutor-Bereich ansiehst, und welche Rolle zuletzt offen war.
+          </li>
+          <li>
+            <b>Begrüßung gesehen:</b> damit die Begrüßung nur einmal kommt.
+          </li>
+          <li>
+            <b>Avatare:</b> Figuren, die du umgestaltet hast. Ziehst du ein fertiges Outfit an, merkt sich die App dazu die eigene Kleidung von davor, damit „Ohne Outfit“ sie
+            zurückholen kann.
+          </li>
+          <li>
+            <b>Kenntnisnahme der Datenschutz-Info:</b> welche Fassung du wann bestätigt hast, und „14 oder älter: ja oder nein“.
+          </li>
+          <li>
+            <b>Privatsphäre-Einstellungen:</b> was du unter „Profil & Privatsphäre“ umgestellt hast.
+          </li>
+          <li>
+            <b>Alle Änderungen und neuen Einträge im Prototyp:</b> Termine, Nachrichten, Anmeldungen, Bewerbungen, Benachrichtigungen, Datenanfragen und so weiter.
+          </li>
+          <li>
+            <b>Schul-Einstellungen:</b> was in der Ansicht „Schuladmin“ geändert wurde.
+          </li>
+        </Punkte>
+        <p>Die Beispieldaten selbst (die erfundenen Personen und Termine) liegen nicht im Speicher. Sie sind Teil des Programms.</p>
+        <h3>Wer diese Einträge liest</h3>
+        <p>
+          Nur die App selbst, in deinem Browser. Damit beim Öffnen nichts Falsches aufblitzt (zum Beispiel die Beispieldaten, obwohl du schon etwas geändert hast), liest ein winziges Skript
+          den zweiten Eintrag einmal aus, noch bevor die Seite erscheint. Es schaut nur nach, ob es den Eintrag gibt und ob du die Begrüßung schon gesehen hast. Genauso liest ein zweites
+          winziges Skript dein Farbschema, damit die Seite nicht kurz hell aufleuchtet. Beide schreiben nichts, setzen kein Cookie und schicken nichts an den Server.
+        </p>
+        <p>
+          Der Prototyp räumt außerdem eine Frist selbst auf: Minuten im Session-Raum, die älter als 14 Tage sind, lässt die App beim Lesen weg, auch wenn sie noch im Eintrag stehen.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt {...ck("jetzt")}>
+        <p>Diese Übersicht liest dein Browser in diesem Moment aus. Sie zeigt nur, was wirklich da ist.</p>
+        <GeraeteSpeicher />
+      </Abschnitt>
+
+      <Abschnitt {...ck("nicht")}>
+        <Punkte>
+          <li>
+            <b>Keine Statistik:</b> Niemand zählt, welche Seiten du öffnest oder wie lange du bleibst.
+          </li>
+          <li>
+            <b>Keine Werbe-Cookies:</b> Anzeigen (falls es sie gibt) erkennen dich nicht wieder.
+          </li>
+          <li>
+            <b>Keine fremden Dienste:</b> Die App lädt nichts von anderen Adressen nach, keine Skripte, keine Bilder, keine eingebetteten Videos.
+          </li>
+          <li>
+            <b>Schriften vom eigenen Server:</b> Die beiden Schriften der App wurden beim Bauen einmal heruntergeladen und liegen seither bei der App. Dein Browser fragt dafür nie bei
+            Google oder einem anderen Anbieter an.
+          </li>
+        </Punkte>
+      </Abschnitt>
+
+      <Abschnitt {...ck("banner")}>
+        <p>
+          Eine Zustimmung braucht es nur für Dinge, die technisch nicht nötig sind, zum Beispiel Statistik oder Werbe-Cookies. Was unbedingt nötig ist, damit ein Dienst funktioniert, den du
+          selbst aufrufst, darf ohne Zustimmung auf deinem Gerät gespeichert werden (§ 165 Abs. 3 Telekommunikationsgesetz 2021). Erklärt werden muss es trotzdem. Das tut diese Seite.
+        </p>
+        <p>Die zwei Einträge hier sind genau solche nötigen Dinge. Deshalb gibt es kein Banner.</p>
+        <Hinweis art="info" titel="Was das ändern würde">
+          <p>
+            Käme jemals Statistik, ein eingebettetes Video von einer fremden Seite oder Werbung mit Wiedererkennung dazu, bräuchte es vorher deine Zustimmung, mit einem ehrlichen „Nein“
+            als gleich großem Knopf. Geplant ist nichts davon.
+          </p>
+        </Hinweis>
+      </Abschnitt>
+
+      <Abschnitt {...ck("spaeter")}>
+        <HeuteSpaeter
+          heute={<p>Kein Cookie, zwei Einträge im Browser-Speicher, keine Anmeldung.</p>}
+          spaeter={
+            <>
+              <p>
+                Mit der Anmeldung über das Schulkonto kommt <b>ein Cookie</b> dazu: das Sitzungs-Cookie. Es enthält nur eine zufällige Kennung, damit du angemeldet bleibst, und ist
+                technisch nötig.
+              </p>
+              <p>Deine Änderungen liegen dann auf dem Server statt im Browser. Der zweite Eintrag im Browser-Speicher fällt weg, das Farbschema bleibt.</p>
+            </>
+          }
+        />
+        <Offen wer="Schul-IT">
+          <Punkte>
+            <li>Name und Laufzeit des Sitzungs-Cookies, und wann man automatisch abgemeldet wird.</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Stand />
+    </Rechtstext>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Impressum
+// ---------------------------------------------------------------------------
+
+const impressumKapitel = nummeriere("im", [
+  ["projekt", "Was das hier ist"],
+  ["fehlt", "Was vor dem Start ergänzt wird"],
+  ["daten", "Erfundene Namen und Adressen"],
+  ["inhalte", "Inhalte und Urheberrecht"],
+])
+
+const im = (id: string) => impressumKapitel.find((k) => k.id === `im-${id}`)!
+
+export function ImpressumText() {
+  return (
+    <Rechtstext kapitel={impressumKapitel}>
+      <Stand />
+      <Abschnitt {...im("projekt")}>
+        <dl className="grid grid-cols-1 gap-2.5 @lg:grid-cols-2">
+          {[
+            ["Projekt", "„Nachhilfe“: schulinterne Nachhilfe und Förderkurse"],
+            ["Von wem", "Ein Projekt der Schülervertretung der CHS Villach"],
+            ["Entwickelt von", "Basti Klaus"],
+            ["Stand", "Design-Prototyp, nicht öffentlich, keine echten Daten"],
+          ].map(([name, wert]) => (
+            <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
+              <dt className="text-label text-muted-foreground uppercase">{name}</dt>
+              <dd className="font-bold">{wert}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          Der Prototyp zeigt, wie die App aussehen und sich anfühlen soll. Er ist nicht für die Öffentlichkeit gedacht, es gibt keine Anmeldung, und es werden keine Daten echter Personen
+          verarbeitet.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt {...im("fehlt")}>
+        <p>
+          Geht die App an der Schule in Betrieb, braucht sie ein vollständiges Impressum und eine Offenlegung (§ 25 Mediengesetz, § 5 E-Commerce-Gesetz). Diese Angaben stehen noch nicht
+          fest. Wir tragen hier keine erfundene Adresse ein:
+        </p>
+        <Offen wer="Direktion, gemeinsam mit der Schülervertretung">
+          <Punkte>
+            <li>
+              <b>Medieninhaber und Betreiber:</b> Name und Anschrift (zum Beispiel die Schule oder ihr Träger).
+            </li>
+            <li>
+              <b>Kontakt:</b> eine E-Mail-Adresse und eine Telefonnummer, über die man schnell jemanden erreicht.
+            </li>
+            <li>
+              <b>Vertretung:</b> wer nach außen für den Betreiber spricht.
+            </li>
+            <li>
+              <b>Grundlegende Richtung:</b> ein Satz, wozu die App da ist (zum Beispiel: „Organisation von Nachhilfe und Förderkursen an der Schule“).
+            </li>
+            <li>
+              <b>Aufsicht:</b> welche Behörde zuständig ist, falls das für den Betreiber gilt.
+            </li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...im("daten")}>
+        <p>
+          Die Personen im Prototyp sind ausgedacht: Schülerinnen und Schüler, Lehrpersonen, Verwaltung, die anderen Schulen und die Werbepartner. Übereinstimmungen mit echten Menschen,
+          Schulen oder Firmen wären Zufall. Die einzige Ausnahme: Die Testperson „Plattform-Admin“ trägt den Namen des Entwicklers, Basti Klaus.
+        </p>
+        <p>
+          Die E-Mail-Adressen enden auf <code className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">.example</code>. Diese Endung ist für Beispiele reserviert: Solche
+          Adressen gibt es nicht, dort kommt nichts an.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt {...im("inhalte")}>
+        <p>
+          Die Figuren und Texte wurden für dieses Projekt gemacht. Die Figuren stammen aus keinem Spiel, keinem Film und von keiner Marke. Die Symbole kommen aus der freien Sammlung „Lucide“.
+          Die beiden Schriften (Bricolage Grotesque und Plus Jakarta Sans) sind frei lizenziert und liegen auf dem eigenen Server.
+        </p>
+        <p>
+          Wie mit Daten umgegangen wird, steht unter <Link href="/datenschutz">Datenschutz</Link> und <Link href="/cookies">Cookies und Speicher</Link>.
+        </p>
+      </Abschnitt>
+
+      <Stand />
+    </Rechtstext>
+  )
+}
