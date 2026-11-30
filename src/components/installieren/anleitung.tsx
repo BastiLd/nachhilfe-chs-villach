@@ -6,9 +6,10 @@
 // Erlaubt der Browser das direkte Installieren (Chrome und Edge auf Android und am Computer), gibt es dazu einen Knopf.
 // Installieren ist freiwillig: Im Browser geht alles genauso.
 //
-// Bilder: Für das iPhone gibt es echte Screenshots (public/anleitung/*.webp), der pulsierende Ring (`zeiger`, in
-// Prozent von links/oben) liegt über der Stelle zum Antippen. Auf dem Bild des Home-Bildschirms sind alle anderen
-// Apps unscharf gemacht. Wo noch ein Screenshot fehlt (Android, Computer), zeichnet die App ein Platzhalter-Bild:
+// Bilder: Für iPhone und Android gibt es echte Screenshots (public/anleitung/*.webp), der pulsierende Ring (`zeiger`,
+// in Prozent von links/oben) liegt über der Stelle zum Antippen. Auf dem Bild des iPhone-Home-Bildschirms sind alle
+// anderen Apps unscharf gemacht; die Android-Bilder stammen aus dem Emulator von Android Studio (Pixel 9, Chrome).
+// Wo noch ein Screenshot fehlt (Computer), zeichnet die App ein Platzhalter-Bild:
 // ein vereinfachtes Handy, die Stelle zum Antippen ist markiert. Neue Screenshots kommen nach public/anleitung/
 // und werden unten in `ECHTE_BILDER` eingetragen.
 
@@ -39,7 +40,10 @@ type Schritt = {
  * Echte Screenshots, die schon in public/anleitung/ liegen (Name ohne „.png“). Solange ein Name hier fehlt,
  * zeichnet die App das Platzhalter-Bild.
  */
-export const ECHTE_BILDER: string[] = ["ios-1-teilen", "ios-2-mehr", "ios-3-liste", "ios-4-hinzufuegen", "ios-5-fertig"]
+export const ECHTE_BILDER: string[] = [
+  "ios-1-teilen", "ios-2-mehr", "ios-3-liste", "ios-4-hinzufuegen", "ios-5-fertig",
+  "android-1-menue", "android-2-liste", "android-3-installieren", "android-4-bestaetigen", "android-5-startbildschirm", "android-6-fertig",
+]
 
 export const ANLEITUNG: Record<Geraet, { name: string; browser: string; schritte: Schritt[] }> = {
   ios: {
@@ -57,10 +61,12 @@ export const ANLEITUNG: Record<Geraet, { name: string; browser: string; schritte
     name: "Android",
     browser: "Chrome",
     schritte: [
-      { bild: "android-1-menue", platzhalter: "android-menue", titel: "Auf die drei Punkte tippen", text: "Ganz oben rechts neben der Adresse: ⋮", zeiger: { x: 91, y: 7 } },
-      { bild: "android-2-installieren", platzhalter: "android-liste", titel: "„App installieren“ wählen", text: "Manchmal heißt es „Zum Startbildschirm hinzufügen“.", zeiger: { x: 60, y: 52 } },
-      { bild: "android-3-bestaetigen", platzhalter: "android-dialog", titel: "„Installieren“ tippen", text: "Es öffnet sich ein kleines Fenster. Bestätigen, fertig.", zeiger: { x: 72, y: 60 } },
-      { bild: "android-4-fertig", platzhalter: "home", titel: "Fertig!", text: "Die Nachhilfe-App liegt jetzt auf deinem Startbildschirm.", zeiger: { x: 37, y: 30 } },
+      { bild: "android-1-menue", platzhalter: "android-menue", titel: "Auf die drei Punkte tippen", text: "Ganz oben rechts neben der Adresse.", zeiger: { x: 94.2, y: 8.9 } },
+      { bild: "android-2-liste", platzhalter: "android-liste", titel: "„Installieren und Verknüpfung erstellen“", text: "Fast ganz unten im Menü. In älteren Versionen heißt es „App installieren“ oder „Zum Startbildschirm hinzufügen“.", zeiger: { x: 22, y: 87.2 } },
+      { bild: "android-3-installieren", platzhalter: "android-liste", titel: "„Installieren“ wählen", text: "Der obere der beiden Einträge.", zeiger: { x: 30, y: 83.5 } },
+      { bild: "android-4-bestaetigen", platzhalter: "android-dialog", titel: "Noch einmal „Installieren“", text: "Chrome fragt zur Sicherheit nach.", zeiger: { x: 82.9, y: 63.1 } },
+      { bild: "android-5-startbildschirm", platzhalter: "android-dialog", titel: "„Zum Startbildschirm hinzufügen“", text: "Unten rechts. Du kannst das Symbol auch selbst an eine Stelle ziehen.", zeiger: { x: 65.2, y: 93.1 } },
+      { bild: "android-6-fertig", platzhalter: "home", titel: "Fertig!", text: "Die Nachhilfe-App liegt jetzt auf deinem Startbildschirm.", zeiger: { x: 14.6, y: 11.2 } },
     ],
   },
   computer: {
@@ -214,7 +220,7 @@ export function InstallAnleitung({ kompakt = false, className }: { kompakt?: boo
           </div>
         </div>
       ) : (
-        <ol className={cn("grid grid-cols-2 gap-4", a.schritte.length > 4 ? "sm:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4")}>
+        <ol className={cn("grid grid-cols-2 gap-4", a.schritte.length > 5 ? "sm:grid-cols-3 xl:grid-cols-6" : a.schritte.length > 4 ? "sm:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4")}>
           {a.schritte.map((s, i) => (
             <li key={s.bild} className="grid grid-cols-1 content-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
               <SchrittBild schritt={s} nr={i + 1} className="mx-auto w-full max-w-[11rem]" />
@@ -258,7 +264,7 @@ function SchrittBild({ schritt, nr, className }: { schritt: Schritt; nr: number;
         <div className="relative">
           <div className="overflow-hidden rounded-[18px] ring-2 ring-tinte/80 dark:ring-foreground/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${process.env.NEXT_PUBLIC_BASIS ?? ""}/anleitung/${schritt.bild}.webp`} alt={`Bildschirmfoto: ${schritt.titel}`} width={591} height={1280} className="block h-auto w-full" loading="lazy" />
+            <img src={`${process.env.NEXT_PUBLIC_BASIS ?? ""}/anleitung/${schritt.bild}.webp`} alt={`Bildschirmfoto: ${schritt.titel}`} className="block h-auto w-full" loading="lazy" />
           </div>
           <span className="absolute size-0" style={{ left: `${schritt.zeiger.x}%`, top: `${schritt.zeiger.y}%` }}>
             <motion.span

@@ -10,11 +10,15 @@ Schon da (iPhone):
   ios-4-hinzufuegen.webp   Fenster „Zum Home-Bildschirm“ mit „Hinzufügen“ oben rechts
   ios-5-fertig.webp        Home-Bildschirm mit dem Symbol der App (alle anderen Apps sind unscharf gemacht)
 
+Schon da (Android, aus dem Emulator von Android Studio: Pixel 9, Chrome):
+  android-1-menue.webp            Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
+  android-2-liste.webp            Menü offen, „Installieren und Verknüpfung erstellen“
+  android-3-installieren.webp     Auswahl „Installieren“ oder „Verknüpfung erstellen“
+  android-4-bestaetigen.webp      Fenster „App installieren“
+  android-5-startbildschirm.webp  Fenster „Zum Startbildschirm hinzufügen“
+  android-6-fertig.webp           Startbildschirm mit dem Symbol der App
+
 Fehlen noch:
-  android-1-menue          Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
-  android-2-installieren   Menü offen, „App installieren“ (oder „Zum Startbildschirm hinzufügen“)
-  android-3-bestaetigen    Fenster „App installieren“ mit „Installieren“
-  android-4-fertig         Startbildschirm mit dem Symbol der App
   computer-1-leiste        Chrome oder Edge am Computer, Adresszeile mit dem Installieren-Symbol
   computer-2-dialog        Fenster „App installieren“
 
