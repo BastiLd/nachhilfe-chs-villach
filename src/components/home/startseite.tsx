@@ -34,6 +34,7 @@ import { Hinweis, Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { DatumBlock, FachTag, Panel, StatusBadge } from "@/components/ds"
 import { AdSlot } from "@/components/home/ad-slot"
+import { StartseiteEinfach } from "@/components/home/startseite-einfach"
 import { SubjectChains } from "@/components/home/subject-chains"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -67,7 +68,16 @@ const KETTEN_FAECHER = ["Mathematik", "Deutsch", "Englisch", "Italienisch", "Spa
 
 const zahlwort = (n: number, eins: string, mehr: string) => `${n} ${n === 1 ? eins : mehr}`
 
+/**
+ * Startseite im Schüler-Bereich. Standard ist die einfache Fassung (Kontakt über Teams). Die ausführliche mit
+ * Terminen und Kennzahlen gibt es, wenn der Plattform-Admin das Buchen in der App für die Schule eingeschaltet hat.
+ */
 export function Startseite() {
+  const { tab } = useAnsicht()
+  return tab("/buchungen") ? <StartseiteMitBuchung /> : <StartseiteEinfach />
+}
+
+function StartseiteMitBuchung() {
   const { ich, daten: d, istTutor } = useAnsicht()
   const heute = d.heute
   const gesperrt = elternOkOffen(d, ich)

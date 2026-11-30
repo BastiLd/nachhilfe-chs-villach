@@ -579,7 +579,7 @@ function schulen(heute: ISODatum): Schule[] {
       unter14: false,
       seit: seit(SCHULE_ID),
       lizenz: "werbung-wenig",
-      notiz: "Pilotschule",
+      notiz: "Pilotschule der Schülervertretung",
       zahlen: { nutzer: 0, tutoren: 0, sessionsMonat: 0 }, // wird aus den Beispieldaten berechnet
       admins: [
         { id: "andrea-kofler", name: "Andrea Kofler", email: "a.kofler@chs.example", seit: seit(SCHULE_ID), status: "aktiv" },

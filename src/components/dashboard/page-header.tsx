@@ -6,14 +6,30 @@ type Props = {
   eyebrow?: React.ReactNode
 }
 
-/** Seitenkopf: H1 (Bricolage Grotesque 36/42 ExtraBold), Beschreibung und Aktionen */
+/**
+ * Farbband in den vier Farben der CHS (Türkis :wirtschaft, Rot :medien, Orange :kunst, Dunkelblau aus dem Logo).
+ * Reiner Schmuck, der die App als Teil der Schule kenntlich macht.
+ */
+export function ChsBand({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`flex h-1.5 w-16 overflow-hidden rounded-full ${className}`}>
+      <span className="flex-1 bg-(--chs-tuerkis)" />
+      <span className="flex-1 bg-(--chs-rot)" />
+      <span className="flex-1 bg-(--chs-orange)" />
+      <span className="flex-1 bg-(--chs-blau) dark:bg-[#6f86a8]" />
+    </span>
+  )
+}
+
+/** Seitenkopf: Farbband der Schule, H1 (Open Sans, kräftig), Beschreibung und Aktionen */
 export function PageHeader({ title, description, actions, eyebrow }: Props) {
   return (
     // Titel und Aktionen stehen nebeneinander, solange der Titel mindestens 18rem hat; sonst rutschen die
     // Aktionen darunter (z. B. am Tablet neben dem offenen Menü), statt den Titel zu quetschen
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="grid min-w-[min(18rem,100%)] flex-1 grid-cols-1 gap-1.5">
-        {eyebrow ? <p className="text-label text-marke uppercase">{eyebrow}</p> : null}
+        <ChsBand className="mb-1" />
+        {eyebrow ? <p className="text-label text-marke uppercase dark:text-marke-tief">{eyebrow}</p> : null}
         <h1 className="font-heading text-[1.75rem] leading-[2.125rem] font-extrabold tracking-[-0.015em] md:text-[2.75rem] md:leading-[3rem] md:tracking-[-0.025em]">
           {title}
         </h1>
