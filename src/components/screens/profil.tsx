@@ -19,8 +19,8 @@ import {
   Download,
   Eye,
   FileSearch,
+  GraduationCap,
   Hand,
-  HandHeart,
   Mail,
   MapPin,
   Palette,
@@ -1221,7 +1221,7 @@ function TutorWerdenKarte({ d, ich }: Teil) {
         <section className="flex flex-col gap-4 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70 @xl:flex-row @xl:items-center @xl:justify-between md:p-6">
           <div className="flex items-start gap-3.5">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-              <HandHeart className="size-5" aria-hidden="true" />
+              <GraduationCap className="size-5" aria-hidden="true" />
             </span>
             <div className="grid grid-cols-1 gap-0.5">
               <h2 className="font-heading text-h3">Dein Tutor-Profil ist gerade ausgeblendet</h2>
@@ -1243,7 +1243,7 @@ function TutorWerdenKarte({ d, ich }: Teil) {
       <section className="flex flex-col gap-4 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70 @xl:flex-row @xl:items-center @xl:justify-between md:p-6">
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-            <HandHeart className="size-5" aria-hidden="true" />
+            <GraduationCap className="size-5" aria-hidden="true" />
           </span>
           <div className="grid grid-cols-1 gap-0.5">
             <h2 className="font-heading text-h3">{bewerbung ? "Deine Tutor-Bewerbung läuft" : "Selbst Nachhilfe geben?"}</h2>

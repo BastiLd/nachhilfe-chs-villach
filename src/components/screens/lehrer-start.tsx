@@ -8,7 +8,7 @@
 // Lehrpersonen werden mit „Sie“ angesprochen.
 
 import Link from "next/link"
-import { FileSignature, HandHeart, Megaphone, Search, ShieldCheck, Users } from "lucide-react"
+import { FileSignature, GraduationCap, Megaphone, Search, ShieldCheck, Users } from "lucide-react"
 
 import { Leer } from "@/components/bausteine"
 import { NeuigkeitenStart } from "@/components/neuigkeiten/start-karte"
@@ -24,7 +24,7 @@ import type { Bewerbung } from "@/lib/modell"
 import { blaetterFuerLehrperson } from "@/lib/tutor-anmeldung"
 
 const punkte = [
-  { icon: HandHeart, farbe: "bg-rosa text-[#a3304f]", titel: "Schüler helfen Schülern", text: "Schülerinnen und Schüler ab der 3. Klasse geben Jüngeren Nachhilfe in Fächern, die sie selbst gut können." },
+  { icon: GraduationCap, farbe: "bg-rosa text-[#a3304f]", titel: "Schüler helfen Schülern", text: "Schülerinnen und Schüler ab der 3. Klasse geben Jüngeren Nachhilfe in Fächern, die sie selbst gut können." },
   { icon: FileSignature, farbe: "bg-butter text-[#7a5a00]", titel: "Sie bestätigen mit Ihrer Unterschrift", text: "Wer Nachhilfe geben möchte, kommt mit einem ausgedruckten Blatt zu Ihnen. Sie kreuzen das Fach an und unterschreiben, wenn die Leistungen dafür reichen." },
   { icon: ShieldCheck, farbe: "bg-minze text-gut-text", titel: "Die Schülervertretung gibt frei", text: "Das unterschriebene Blatt wird hochgeladen, die Schülervertretung prüft es. Termine machen sich die Schülerinnen und Schüler selbst über Teams aus." },
 ]

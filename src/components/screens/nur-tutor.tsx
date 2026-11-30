@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { HandHeart } from "lucide-react"
+import { GraduationCap } from "lucide-react"
 
 import { Leer } from "@/components/bausteine"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -18,13 +18,13 @@ export function NurTutor({ children, auchMitStunden = false }: { children: React
   if (istTutor || (auchMitStunden && hatZertifikat(daten, ich))) return <>{children}</>
   return (
     <Leer
-      icon={HandHeart}
+      icon={GraduationCap}
       titel="Dieser Bereich ist für Tutorinnen und Tutoren"
       text="Hier stehen Anfragen, deine Schülerinnen und Schüler und dein Zertifikat, sobald du selbst Nachhilfe gibst. Lust darauf? Die Bewerbung dauert zwei Minuten."
     >
       <Button asChild>
         <Link href="/tutor-werden">
-          <HandHeart />
+          <GraduationCap />
           Tutor werden
         </Link>
       </Button>

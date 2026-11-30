@@ -4,7 +4,7 @@
 // Absichtlich ruhig: vier Zahlen, sechs Kacheln, fertig. Alles Weitere liegt auf den eigenen Seiten.
 
 import Link from "next/link"
-import { ArrowRight, BellRing, ClipboardCheck, FileSignature, HandHeart, MessagesSquare, PanelLeft, QrCode, Send, Users, UsersRound, type LucideIcon } from "lucide-react"
+import { ArrowRight, BellRing, ClipboardCheck, FileSignature, GraduationCap, MessagesSquare, PanelLeft, QrCode, Send, Users, UsersRound, type LucideIcon } from "lucide-react"
 
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { SchulenScreen } from "@/components/screens/plattform"
@@ -36,7 +36,7 @@ export function PlattformUebersicht() {
       <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-klein xl:grid-cols-4">
         <StatTile label="Warten auf Freigabe" value={offen} icon={ClipboardCheck} farbe="lila" emphasis={offen > 0} hint="unterschrieben gesendet" />
         <StatTile label="Blatt erstellt" value={blatt} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" />
-        <StatTile label="Tutorinnen und Tutoren" value={tutorenListe(d).length} icon={HandHeart} farbe="minze" hint="in der Übersicht sichtbar" />
+        <StatTile label="Tutorinnen und Tutoren" value={tutorenListe(d).length} icon={GraduationCap} farbe="minze" hint="in der Übersicht sichtbar" />
         <StatTile label="Personen" value={d.personen.filter((x) => x.status !== "deaktiviert").length} icon={Users} farbe="himmel" hint="an der CHS Villach" />
       </section>
 

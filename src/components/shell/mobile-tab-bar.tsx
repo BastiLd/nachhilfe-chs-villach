@@ -19,7 +19,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react"
-import { Building2, CalendarDays, CalendarPlus, CircleQuestionMark, ClipboardCheck, HandHeart, House, IdCard, Menu, MessageCircle, Search, UserRoundCog, Users, type LucideIcon } from "lucide-react"
+import { CalendarDays, CalendarPlus, CircleQuestionMark, ClipboardCheck, GraduationCap, House, IdCard, LayoutDashboard, Menu, MessageCircle, Search, UserRoundCog, Users, type LucideIcon } from "lucide-react"
 
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -83,13 +83,13 @@ function Leiste() {
     wer === "sv"
       ? { title: "Freigaben", href: "/sv", icon: ClipboardCheck, zahl: offen["/sv"] }
       : wer === "plattform"
-        ? { title: "Plattform", href: "/plattform", icon: Building2 }
+        ? { title: "Plattform", href: "/plattform", icon: LayoutDashboard }
         : wer === "lehrperson" || wer === "schuladmin"
           ? profilTab
           : buchen
             ? { title: "Tutoren", href: "/tutoren", icon: Search }
             : tab("/tutor-werden")
-              ? { title: istTutor ? "Tutor-Profil" : "Tutor werden", href: "/tutor-werden", icon: istTutor ? IdCard : HandHeart }
+              ? { title: istTutor ? "Tutor-Profil" : "Tutor werden", href: "/tutor-werden", icon: istTutor ? IdCard : GraduationCap }
               : profilTab
   const start: Tab = wer === "lehrperson" ? { ...START, href: "/lehrer" } : wer === "schuladmin" ? { ...START, href: "/admin" } : START
   const haupt = wer === "lehrperson" ? { text: "Tutoren", href: "/lehrer/tutoren", icon: Search } : wer === "schuladmin" ? { text: "Nutzer", href: "/admin/nutzer", icon: Users } : null

@@ -1,19 +1,23 @@
 Bilder für die Anleitung „Als App installieren“
 
-Hierher kommen die echten Handy-Screenshots (PNG, hochkant, am besten unbearbeitet).
+Hier liegen die Handy-Screenshots der Anleitung als WebP (hochkant, verkleinert).
 Solange ein Bild fehlt, zeichnet die App ein Platzhalter-Bild.
 
-Dateinamen:
-  ios-1-teilen.png         Safari mit der Nachhilfe-Seite, unten der Teilen-Knopf
-  ios-2-liste.png          Teilen-Menü offen, „Zum Home-Bildschirm“ ist zu sehen
-  ios-3-hinzufuegen.png    Fenster „Zum Home-Bildschirm“ mit „Hinzufügen“ oben rechts
-  ios-4-fertig.png         Home-Bildschirm mit dem Symbol der App
-  android-1-menue.png      Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
-  android-2-installieren.png  Menü offen, „App installieren“ (oder „Zum Startbildschirm hinzufügen“)
-  android-3-bestaetigen.png   Fenster „App installieren“ mit „Installieren“
-  android-4-fertig.png     Startbildschirm mit dem Symbol der App
-  computer-1-leiste.png    Chrome oder Edge am Computer, Adresszeile mit dem Installieren-Symbol
-  computer-2-dialog.png    Fenster „App installieren“
+Schon da (iPhone):
+  ios-1-teilen.webp        Browser mit der Nachhilfe-Seite, der Teilen-Knopf neben der Adresse
+  ios-2-mehr.webp          Teilen-Menü offen, „Mehr anzeigen“
+  ios-3-liste.webp         ganze Liste, „Zum Home-Bildschirm“ ist zu sehen
+  ios-4-hinzufuegen.webp   Fenster „Zum Home-Bildschirm“ mit „Hinzufügen“ oben rechts
+  ios-5-fertig.webp        Home-Bildschirm mit dem Symbol der App (alle anderen Apps sind unscharf gemacht)
 
-Danach den Namen (ohne .png) in src/components/installieren/anleitung.tsx bei ECHTE_BILDER eintragen
-und dort bei `zeiger` angeben, wohin der Pfeil zeigen soll (Prozent von links und von oben).
+Fehlen noch:
+  android-1-menue          Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
+  android-2-installieren   Menü offen, „App installieren“ (oder „Zum Startbildschirm hinzufügen“)
+  android-3-bestaetigen    Fenster „App installieren“ mit „Installieren“
+  android-4-fertig         Startbildschirm mit dem Symbol der App
+  computer-1-leiste        Chrome oder Edge am Computer, Adresszeile mit dem Installieren-Symbol
+  computer-2-dialog        Fenster „App installieren“
+
+Neues Bild einbauen: als <name>.webp hier ablegen, den Namen in src/components/installieren/anleitung.tsx bei
+ECHTE_BILDER eintragen und dort bei `zeiger` angeben, wohin der Ring zeigen soll (Prozent von links und von oben).
+Auf Bildern vom Startbildschirm bitte fremde Apps unkenntlich machen.

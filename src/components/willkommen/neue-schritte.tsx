@@ -10,7 +10,7 @@
 // „Weniger Bewegung“: Alles steht sofort da, nichts fällt, schreibt oder stempelt.
 
 import { motion } from "motion/react"
-import { GraduationCap, HandHeart, MessagesSquare, Search, Smartphone } from "lucide-react"
+import { BookOpen, GraduationCap, MessagesSquare, Search, Smartphone } from "lucide-react"
 
 import { InstallAnleitung } from "@/components/installieren/anleitung"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -93,7 +93,7 @@ export function SoGehts({ reduce, fokus }: { reduce: boolean; fokus: boolean }) 
 
         <motion.li {...karte(2, -1)} className="flex items-center gap-3 rounded-[20px] bg-white p-4 shadow-[0_14px_30px_rgb(29_90_138/0.14)] ring-1 ring-tinte/5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-butter text-[#7a5a00]">
-            <GraduationCap className="size-5" aria-hidden="true" />
+            <BookOpen className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-heading text-h3">3. Gemeinsam lernen</p>
@@ -197,7 +197,7 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
           transition={{ ...FEDER, delay: reduce ? 0 : 0.5 }}
           className="absolute top-0 right-2 flex size-14 items-center justify-center rounded-[18px] bg-[#f59b15] text-tinte shadow-[0_5px_0_rgb(147_86_0/0.45)] lg:right-6"
         >
-          <HandHeart className="size-7" />
+          <GraduationCap className="size-7" />
         </motion.span>
       </div>
     </div>

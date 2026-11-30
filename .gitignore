@@ -44,3 +44,7 @@ next-env.d.ts
 /Duobilder Fuer Skins/
 /Sicherung-vor-Umbau-*.zip
 /.claude/
+
+# Rohe Screenshots und fertige Videos (nicht ins Repository)
+WhatsApp Image*.jpeg
+/videos/

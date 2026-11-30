@@ -11,7 +11,7 @@
 // für die Schule ein, erscheint stattdessen die ausführliche Startseite mit Terminen (startseite.tsx).
 
 import Link from "next/link"
-import { ArrowRight, CircleQuestionMark, FileSignature, GraduationCap, HandHeart, Hourglass, MessagesSquare, Search, Sparkles, UserRoundCog } from "lucide-react"
+import { ArrowRight, BookOpen, CircleQuestionMark, FileSignature, GraduationCap, Hourglass, MessagesSquare, Search, Sparkles, UserRoundCog } from "lucide-react"
 
 import { Hinweis } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
@@ -37,7 +37,7 @@ const KETTEN_FAECHER = ["Mathematik", "Deutsch", "Englisch", "Italienisch", "Spa
 const schritte = [
   { icon: Search, farbe: "bg-himmel text-[#1f5d99]", titel: "Tutor finden", text: "Schau in der Übersicht, wer in deinem Fach hilft und wann die Person Zeit hat." },
   { icon: MessagesSquare, farbe: "bg-lila text-marke-tief", titel: "In Teams schreiben", text: "Ein Knopf öffnet Teams mit der richtigen Person. Ihr macht euch den Termin selbst aus." },
-  { icon: GraduationCap, farbe: "bg-butter text-[#7a5a00]", titel: "Gemeinsam lernen", text: "In der Schule oder online, so wie es für euch beide passt. Kostet nichts." },
+  { icon: BookOpen, farbe: "bg-butter text-[#7a5a00]", titel: "Gemeinsam lernen", text: "In der Schule oder online, so wie es für euch beide passt. Kostet nichts." },
 ]
 
 export function StartseiteEinfach() {
@@ -219,7 +219,7 @@ function TutorKarte({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: boo
     return (
       <div className="@container" data-tour="tutor-karte">
         <section className={cn(huelle, "bg-marke-hell/70 ring-marke/25")}>
-          <Kopf icon={HandHeart} titel="Du gibst Nachhilfe">
+          <Kopf icon={GraduationCap} titel="Du gibst Nachhilfe">
             {profil?.sperre ? (
               <span className="font-bold text-achtung-text">Dein Profil ist gerade pausiert. Den Grund findest du in deinem Tutor-Bereich.</span>
             ) : profil?.pausiert ? (
@@ -278,14 +278,14 @@ function TutorKarte({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: boo
   return (
     <div className="@container" data-tour="tutor-karte">
       <section className={cn(huelle, "bg-marke-hell/70 ring-marke/25")}>
-        <Kopf icon={HandHeart} titel={entwurf ? "Du hast eine Anmeldung angefangen" : "Du bist gut in einem Fach?"}>
+        <Kopf icon={GraduationCap} titel={entwurf ? "Du hast eine Anmeldung angefangen" : "Du bist gut in einem Fach?"}>
           {entwurf
             ? "Deine Angaben sind gespeichert. Mach einfach dort weiter, wo du aufgehört hast."
             : "Werde Tutorin oder Tutor: Fächer wählen, Blatt von der Lehrperson unterschreiben lassen, hochladen. Die Schülervertretung gibt dich frei."}
         </Kopf>
         <Button asChild className="shrink-0">
           <Link href="/tutor-werden">
-            <HandHeart />
+            <GraduationCap />
             {entwurf ? "Weitermachen" : "Tutor werden"}
           </Link>
         </Button>
@@ -294,7 +294,7 @@ function TutorKarte({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: boo
   )
 }
 
-function Kopf({ icon: Icon, titel, children }: { icon: typeof HandHeart; titel: string; children: React.ReactNode }) {
+function Kopf({ icon: Icon, titel, children }: { icon: typeof GraduationCap; titel: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3.5">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich dark:text-marke-tief">

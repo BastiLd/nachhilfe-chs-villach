@@ -6,9 +6,11 @@
 // Erlaubt der Browser das direkte Installieren (Chrome und Edge auf Android und am Computer), gibt es dazu einen Knopf.
 // Installieren ist freiwillig: Im Browser geht alles genauso.
 //
-// Bilder: Bis echte Handy-Screenshots da sind, zeichnet die App zu jedem Schritt ein Platzhalter-Bild (ein
-// vereinfachtes Handy, die Stelle zum Antippen ist markiert). Echte Screenshots kommen nach public/anleitung/ und
-// werden unten in `ECHTE_BILDER` eingetragen. Der Pfeil (`zeiger`, in Prozent von links/oben) liegt dann darüber.
+// Bilder: Für das iPhone gibt es echte Screenshots (public/anleitung/*.webp), der pulsierende Ring (`zeiger`, in
+// Prozent von links/oben) liegt über der Stelle zum Antippen. Auf dem Bild des Home-Bildschirms sind alle anderen
+// Apps unscharf gemacht. Wo noch ein Screenshot fehlt (Android, Computer), zeichnet die App ein Platzhalter-Bild:
+// ein vereinfachtes Handy, die Stelle zum Antippen ist markiert. Neue Screenshots kommen nach public/anleitung/
+// und werden unten in `ECHTE_BILDER` eingetragen.
 
 import { useEffect, useState } from "react"
 import { motion } from "motion/react"
@@ -24,7 +26,7 @@ export type Geraet = "ios" | "android" | "computer"
 type PlatzhalterArt = "ios-teilen" | "ios-liste" | "ios-hinzufuegen" | "home" | "android-menue" | "android-liste" | "android-dialog" | "computer-leiste" | "computer-dialog"
 
 type Schritt = {
-  /** Dateiname ohne Endung in public/anleitung/, z. B. „ios-1-teilen“ */
+  /** Dateiname ohne Endung in public/anleitung/, z. B. „ios-1-teilen“ (die Datei heißt dann ios-1-teilen.webp) */
   bild: string
   platzhalter: PlatzhalterArt
   titel: string
@@ -37,17 +39,18 @@ type Schritt = {
  * Echte Screenshots, die schon in public/anleitung/ liegen (Name ohne „.png“). Solange ein Name hier fehlt,
  * zeichnet die App das Platzhalter-Bild.
  */
-export const ECHTE_BILDER: string[] = []
+export const ECHTE_BILDER: string[] = ["ios-1-teilen", "ios-2-mehr", "ios-3-liste", "ios-4-hinzufuegen", "ios-5-fertig"]
 
 export const ANLEITUNG: Record<Geraet, { name: string; browser: string; schritte: Schritt[] }> = {
   ios: {
     name: "iPhone & iPad",
-    browser: "Safari",
+    browser: "Safari oder Chrome",
     schritte: [
-      { bild: "ios-1-teilen", platzhalter: "ios-teilen", titel: "Auf „Teilen“ tippen", text: "Unten in der Mitte: das Quadrat mit dem Pfeil nach oben.", zeiger: { x: 50, y: 93 } },
-      { bild: "ios-2-liste", platzhalter: "ios-liste", titel: "„Zum Home-Bildschirm“ wählen", text: "Im Menü etwas nach unten wischen, dann auf „Zum Home-Bildschirm“ tippen.", zeiger: { x: 50, y: 72 } },
-      { bild: "ios-3-hinzufuegen", platzhalter: "ios-hinzufuegen", titel: "„Hinzufügen“ tippen", text: "Oben rechts. Den Namen kannst du so lassen.", zeiger: { x: 85, y: 9 } },
-      { bild: "ios-4-fertig", platzhalter: "home", titel: "Fertig!", text: "Die Nachhilfe-App liegt jetzt bei deinen anderen Apps.", zeiger: { x: 37, y: 30 } },
+      { bild: "ios-1-teilen", platzhalter: "ios-teilen", titel: "Auf „Teilen“ tippen", text: "Das Quadrat mit dem Pfeil nach oben. Es sitzt neben der Adresse oder unten in der Leiste.", zeiger: { x: 6.6, y: 8.6 } },
+      { bild: "ios-2-mehr", platzhalter: "ios-liste", titel: "„Mehr anzeigen“ tippen", text: "Damit klappt die ganze Liste auf. Steht „Zum Home-Bildschirm“ schon da, überspring den Schritt.", zeiger: { x: 82.6, y: 41.2 } },
+      { bild: "ios-3-liste", platzhalter: "ios-liste", titel: "„Zum Home-Bildschirm“ wählen", text: "In der Liste etwas nach unten wischen, dann antippen.", zeiger: { x: 13, y: 79.4 } },
+      { bild: "ios-4-hinzufuegen", platzhalter: "ios-hinzufuegen", titel: "„Hinzufügen“ tippen", text: "Oben rechts. Den Namen kannst du so lassen, „Als Web-App öffnen“ bleibt an.", zeiger: { x: 79, y: 10.8 } },
+      { bild: "ios-5-fertig", platzhalter: "home", titel: "Fertig!", text: "Die Nachhilfe-App liegt jetzt bei deinen anderen Apps.", zeiger: { x: 59.4, y: 48.5 } },
     ],
   },
   android: {
@@ -185,9 +188,9 @@ export function InstallAnleitung({ kompakt = false, className }: { kompakt?: boo
         </div>
       ) : null}
 
-      {geraet === "ios" && lage?.iosAndererBrowser ? (
+      {geraet === "ios" && lage && !lage.iosAndererBrowser ? (
         <p className="rounded-tile bg-butter/70 p-3 text-small">
-          Du bist nicht in Safari. Bei Chrome und Firefox am iPhone ist „Teilen“ <b>oben rechts</b> in der Adresszeile. Der Rest ist gleich.
+          Die Bilder zeigen einen anderen Browser als Safari. In Safari sitzt „Teilen“ <b>unten in der Leiste</b> (manchmal hinter „…“). Der Rest ist gleich.
         </p>
       ) : null}
 
@@ -211,7 +214,7 @@ export function InstallAnleitung({ kompakt = false, className }: { kompakt?: boo
           </div>
         </div>
       ) : (
-        <ol className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <ol className={cn("grid grid-cols-2 gap-4", a.schritte.length > 4 ? "sm:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4")}>
           {a.schritte.map((s, i) => (
             <li key={s.bild} className="grid grid-cols-1 content-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
               <SchrittBild schritt={s} nr={i + 1} className="mx-auto w-full max-w-[11rem]" />
@@ -251,14 +254,16 @@ function SchrittBild({ schritt, nr, className }: { schritt: Schritt; nr: number;
   return (
     <div className={cn("relative", className)}>
       {echt ? (
-        <div className="relative overflow-hidden rounded-[18px] ring-2 ring-tinte/80 dark:ring-foreground/60">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${process.env.NEXT_PUBLIC_BASIS ?? ""}/anleitung/${schritt.bild}.png`} alt={`Bildschirmfoto: ${schritt.titel}`} className="block w-full" loading="lazy" />
-          {/* Pfeil auf die Stelle zum Antippen */}
+        // Der Ring liegt über dem Bild, nicht darin: So wird er am Rand nicht abgeschnitten (z. B. „Teilen“ ganz links)
+        <div className="relative">
+          <div className="overflow-hidden rounded-[18px] ring-2 ring-tinte/80 dark:ring-foreground/60">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${process.env.NEXT_PUBLIC_BASIS ?? ""}/anleitung/${schritt.bild}.webp`} alt={`Bildschirmfoto: ${schritt.titel}`} width={591} height={1280} className="block h-auto w-full" loading="lazy" />
+          </div>
           <span className="absolute size-0" style={{ left: `${schritt.zeiger.x}%`, top: `${schritt.zeiger.y}%` }}>
             <motion.span
               aria-hidden="true"
-              className="absolute -top-6 -left-6 size-12 rounded-full ring-4 ring-cta"
+              className="absolute -top-5 -left-5 size-10 rounded-full bg-cta/15 ring-4 ring-cta"
               animate={ruhig ? undefined : { scale: [1, 1.25, 1], opacity: [1, 0.55, 1] }}
               transition={{ duration: 1.4, repeat: Infinity }}
             />

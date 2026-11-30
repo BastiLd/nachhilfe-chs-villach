@@ -25,8 +25,9 @@ import {
   ExternalLink,
   FileSignature,
   FileText,
-  HandHeart,
+  GraduationCap,
   Hourglass,
+  Lightbulb,
   PencilLine,
   Plus,
   Printer,
@@ -79,7 +80,7 @@ const uhrzeiten: Uhrzeit[] = Array.from({ length: 22 }, (_, i) => {
 })
 
 const punkte = [
-  { icon: HandHeart, farbe: "bg-rosa text-[#a3304f]", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
+  { icon: Lightbulb, farbe: "bg-rosa text-[#a3304f]", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
   { icon: Clock, farbe: "bg-himmel text-[#1f5d99]", titel: "Du bestimmst die Zeiten", text: "Du trägst ein, wann du Zeit hast. Wer Hilfe braucht, schreibt dir in Teams, und ihr macht euch den Termin selbst aus." },
   { icon: Award, farbe: "bg-butter text-[#7a5a00]", titel: "Deine Lehrperson steht hinter dir", text: "Sie bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Danach gibt dich die Schülervertretung frei." },
 ]
@@ -1185,7 +1186,7 @@ function Abgelehnt({ b, d, onNeu }: { b: Bewerbung; d: Daten; onNeu: () => void 
         <p className="break-words whitespace-pre-line">{b.begruendung?.trim() || "Es wurde keine Begründung angegeben. Frag gern bei der Schülervertretung nach."}</p>
       </div>
       <Button onClick={onNeu} className="justify-self-start">
-        <HandHeart />
+        <GraduationCap />
         Verstanden, neu anmelden
         <ArrowRight />
       </Button>
