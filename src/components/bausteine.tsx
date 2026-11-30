@@ -110,7 +110,7 @@ export function Schalter({ an, onChange, label, disabled }: { an: boolean; onCha
         an ? "justify-end bg-marke" : "justify-start bg-gedaempft/80"
       )}
     >
-      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(27_31_59/0.2)]" />
+      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)]" />
     </button>
   )
 }

@@ -3,10 +3,11 @@
 import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 
-import { hatZertifikat, personVon, vollerName } from "@/lib/abfragen"
-import { TESTPERSONEN, type Daten, type Person } from "@/lib/modell"
-import { adminNav, bereichFuer, lehrerNav, modulSeiten, plattformNav, studentNav, type Ansicht, type Bereich } from "@/lib/nav"
+import { personVon, vollerName } from "@/lib/abfragen"
+import { SCHULE_ID, TESTPERSONEN, type Daten, type Person } from "@/lib/modell"
+import { bereichFuer, menueFuer, modulSeiten, tabAn, tabBereichVon, type Ansicht, type Bereich } from "@/lib/nav"
 import { merkeBereich, useDaten, useZuletztBereich } from "@/lib/prototype-store"
+import { darfFreigeben, istTeamMitglied } from "@/lib/tutor-anmeldung"
 
 export type Persona = {
   id: string
@@ -27,13 +28,23 @@ export type Persona = {
 const rollenText: Record<Ansicht, string> = {
   schueler: "Schülerin",
   tutor: "Schülerin & Tutorin",
+  sv: "SV-Mitglied",
   lehrperson: "Lehrperson",
   schuladmin: "Schuladmin",
   plattform: "Plattform-Admin",
 }
 
+const testperson: Record<Ansicht, string> = {
+  schueler: TESTPERSONEN.schueler,
+  tutor: TESTPERSONEN.schueler,
+  sv: TESTPERSONEN.sv,
+  lehrperson: TESTPERSONEN.lehrperson,
+  schuladmin: TESTPERSONEN.schuladmin,
+  plattform: TESTPERSONEN.plattform,
+}
+
 function personaFuer(d: Daten, ansicht: Ansicht): Persona {
-  const id = ansicht === "plattform" ? TESTPERSONEN.plattform : ansicht === "schuladmin" ? TESTPERSONEN.schuladmin : ansicht === "lehrperson" ? TESTPERSONEN.lehrperson : TESTPERSONEN.schueler
+  const id = testperson[ansicht]
   const person = personVon(d, id)!
   return {
     id,
@@ -42,14 +53,18 @@ function personaFuer(d: Daten, ansicht: Ansicht): Persona {
     name: vollerName(person),
     anrede: ansicht === "lehrperson" ? [person.titel, person.nachname].filter(Boolean).join(" ") : person.vorname,
     rolleLabel: rollenText[ansicht],
-    klasse: ansicht === "schueler" || ansicht === "tutor" ? person.klasse : undefined,
+    klasse: ansicht === "schueler" || ansicht === "tutor" || ansicht === "sv" ? person.klasse : undefined,
     person,
   }
 }
 
 /**
  * Aktuelle Ansicht (aus Adresse und Umschalter) und die Testperson, als die man die App sieht.
- * Im Prototyp gibt es keine Anmeldung: Jede Rolle hat eine erfundene Testperson.
+ * Im Prototyp gibt es keine Anmeldung: Jede Rolle hat eine Testperson.
+ *
+ * Das Menü kommt aus der Liste aller möglichen Tabs (lib/nav.ts) und dem, was der Plattform-Admin für diese Schule
+ * und diesen Bereich eingestellt hat (Plattform → Menüs & Tabs). `tab("/buchungen")` sagt Screens, ob eine Funktion
+ * gerade eingeschaltet ist: Dann zeigen sie den passenden Knopf, sonst den Weg über Teams.
  */
 export function useAnsicht() {
   const pathname = usePathname()
@@ -65,6 +80,7 @@ export function useAnsicht() {
   const istTutor = !!lena?.rollen.includes("tutor") && !d.nurSchueler
   const ansicht: Ansicht = bereich === "student" ? (istTutor ? "tutor" : "schueler") : bereich
   const persona = personaFuer(d, ansicht)
+  const tabBereich = tabBereichVon[ansicht]
 
   // Schaltet die Schule ein Modul aus, verschwinden auch seine Menüpunkte (die Seiten zeigen dann einen Hinweis)
   const moduleAn = d.einstellungen.module
@@ -73,8 +89,8 @@ export function useAnsicht() {
     ...(moduleAn.chat ? [] : modulSeiten.chat),
     ...(moduleAn.zertifikat ? [] : modulSeiten.zertifikat),
   ])
-  const alleMenues = ansicht === "plattform" ? plattformNav : ansicht === "schuladmin" ? adminNav : ansicht === "lehrperson" ? lehrerNav : studentNav(istTutor, hatZertifikat(d, TESTPERSONEN.schueler))
-  const nav = aus.size ? alleMenues.map((g) => ({ ...g, items: g.items.filter((i) => !aus.has(i.href)) })).filter((g) => g.items.length > 0) : alleMenues
+  const nav = menueFuer(d.plattform, SCHULE_ID, tabBereich, { tutor: istTutor, teamChat: istTeamMitglied(d, persona.id), freigabe: darfFreigeben(d, persona.id), aus })
+  const tab = (href: string) => tabAn(d.plattform, SCHULE_ID, tabBereich, href) && !aus.has(href)
 
-  return { ansicht, bereich, persona, ich: persona.id, istTutor, nav, pathname, daten: d }
+  return { ansicht, bereich, tabBereich, persona, ich: persona.id, istTutor, nav, tab, pathname, daten: d }
 }

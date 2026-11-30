@@ -70,7 +70,7 @@ const zielText: Record<string, string> = {
   "/buchungen": "Zu meinen Buchungen",
   "/sessions": "Zu meinen Sessions",
   "/kurse": "Zum Kursangebot",
-  "/lehrer": "Zu meinen Förderkursen",
+  "/lehrer/kurse": "Zu meinen Förderkursen",
 }
 
 const stunden = (zeit: Uhrzeit) => {
@@ -508,7 +508,7 @@ function WochenRaster({
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       className={cn(
-                        "grid size-full grid-cols-1 content-start gap-0.5 overflow-hidden rounded-ctl p-1.5 text-left shadow-[0_3px_0_rgb(27_31_59/0.12)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60",
+                        "grid size-full grid-cols-1 content-start gap-0.5 overflow-hidden rounded-ctl p-1.5 text-left shadow-[0_3px_0_rgb(34_48_63/0.12)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60",
                         eintragStil(e),
                         auswahlId === e.id && "ring-3 ring-marke/60"
                       )}

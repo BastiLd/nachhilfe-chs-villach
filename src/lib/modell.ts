@@ -12,7 +12,8 @@ export type Zeit = string
 
 export type Wochentag = "Mo" | "Di" | "Mi" | "Do" | "Fr"
 export type Ort = "online" | "vor-ort"
-export type Rolle = "schueler" | "tutor" | "lehrperson" | "schuladmin" | "plattform"
+/** „sv“ = Mitglied der Schülervertretung: gibt Tutor-Anmeldungen frei (steht über Lehrpersonen, unter dem Plattform-Admin) */
+export type Rolle = "schueler" | "tutor" | "sv" | "lehrperson" | "schuladmin" | "plattform"
 export type FachFarbe = "himmel" | "rosa" | "minze" | "pfirsich" | "butter" | "lila"
 
 // ---------------------------------------------------------------------------
@@ -25,10 +26,16 @@ export type Person = {
   nachname: string
   titel?: string
   klasse?: string
-  /** Nur bei Lehrpersonen und Admins (Schul-Adresse); Schüler melden sich über das Schulkonto an */
+  /**
+   * Schul-Adresse. Sie wird für „In Teams schreiben“ gebraucht. In der echten App kommt sie aus der Anmeldung
+   * mit dem Schulkonto (Microsoft), im Prototyp steht bei den erfundenen Personen eine erfundene Adresse.
+   */
   email?: string
   rollen: Rolle[]
-  status: "aktiv" | "eingeladen" | "deaktiviert"
+  /** „pausiert“: vom Plattform-Admin vorübergehend gesperrt, immer mit Begründung (`pause`) */
+  status: "aktiv" | "eingeladen" | "pausiert" | "deaktiviert"
+  /** Wer das Konto pausiert hat und warum (Pflicht bei „pausiert“) */
+  pause?: { von: string; grund: string; am: Zeit }
   /** Unter 14: Zustimmung der Erziehungsberechtigten nötig */
   unter14?: boolean
   elternOk?: boolean
@@ -51,6 +58,13 @@ export type TutorProfil = {
   vorOrt: boolean
   /** Pausiert: nicht in der Suche, bestehende Termine bleiben */
   pausiert: boolean
+  /**
+   * Von der SV, der Verwaltung oder dem Plattform-Admin pausiert, immer mit Begründung. Solange das hier steht,
+   * kann die Person die Pause nicht selbst beenden.
+   */
+  sperre?: { von: string; grund: string; am: Zeit }
+  /** Welche Lehrperson je Fach bestätigt hat (aus dem unterschriebenen Blatt) */
+  lehrpersonen?: Record<string, string>
   tutorSeit: ISODatum
 }
 
@@ -178,6 +192,25 @@ export type KursAnmeldung = { id: string; kursId: string; schuelerId: string; st
 // Tutor werden
 // ---------------------------------------------------------------------------
 
+/**
+ * Ein Bestätigungsblatt: Die Lehrperson unterschreibt darauf, dass die Schülerin oder der Schüler das Fach gut genug
+ * kann. Hat jemand in mehreren Fächern dieselbe Lehrperson, stehen diese Fächer zusammen auf einem Blatt.
+ */
+export type Bestaetigungsblatt = {
+  id: string
+  lehrperson: string
+  faecher: string[]
+  /** Das unterschriebene Blatt als Foto oder PDF (data:-Adresse). Fehlt es, ist noch nichts hochgeladen. */
+  upload?: { name: string; art: "bild" | "pdf"; daten: string; am: Zeit }
+}
+
+/**
+ * Tutor-Anmeldung in Stufen:
+ *  „blatt“       Angaben gespeichert, Blätter erstellt. Jetzt ausdrucken, unterschreiben lassen, hochladen.
+ *  „offen“       Alle Blätter hochgeladen und gesendet: Die SV (oder wer dafür eingestellt ist) entscheidet.
+ *  „rueckfrage“  Die SV hat nachgefragt.
+ *  „freigegeben“ / „abgelehnt“
+ */
 export type Bewerbung = {
   id: string
   personId: string
@@ -185,13 +218,38 @@ export type Bewerbung = {
   sprachen: string[]
   beschreibung: string
   freieZeiten: FreieZeit[]
-  eingereichtAm: Zeit
-  status: "offen" | "rueckfrage" | "freigegeben" | "abgelehnt"
-  /** Rückfragen der Verwaltung und Antworten */
+  /** Je Fach der Name der Lehrperson, die unterschreiben soll */
+  lehrpersonen: Record<string, string>
+  blaetter: Bestaetigungsblatt[]
+  /** Wann die Angaben gespeichert und die Blätter erstellt wurden */
+  angelegtAm: Zeit
+  /** Wann die unterschriebenen Blätter gesendet wurden (erst ab Stufe „offen“) */
+  eingereichtAm?: Zeit
+  status: "blatt" | "offen" | "rueckfrage" | "freigegeben" | "abgelehnt"
+  /** Rückfragen der SV und Antworten */
   verlauf: { von: string; text: string; zeit: Zeit }[]
   begruendung?: string
   entschiedenAm?: Zeit
+  entschiedenVon?: string
 }
+
+/** Angefangene Tutor-Anmeldung: wird bei jeder Eingabe gespeichert, damit nach dem Schließen nichts verloren ist */
+export type TutorEntwurf = {
+  schritt: number
+  faecher: string[]
+  lehrpersonen: Record<string, string>
+  sprachen: string[]
+  beschreibung: string
+  freieZeiten: FreieZeit[]
+  einverstanden: boolean
+  geaendertAm: Zeit
+}
+
+// ---------------------------------------------------------------------------
+// Team-Chat (Plattform-Admin, SV und wen der Plattform-Admin sonst dazunimmt)
+// ---------------------------------------------------------------------------
+
+export type TeamNachricht = { id: string; von: string; zeit: Zeit; text: string }
 
 // ---------------------------------------------------------------------------
 // Benachrichtigungen
@@ -209,6 +267,7 @@ export type BenachrichtigungArt =
   | "bewerbung"
   | "klaerung"
   | "daten"
+  | "team"
   | "system"
 
 export type Benachrichtigung = {
@@ -263,6 +322,56 @@ export type SchulEinstellungen = {
     fotosErlaubt: boolean
     kontakt: string
   }
+}
+
+// ---------------------------------------------------------------------------
+// Plattform-Einstellungen (nur der Plattform-Admin)
+// ---------------------------------------------------------------------------
+
+/** Bereiche mit eigenem Menü. Schüler und Tutoren teilen sich „schueler“. */
+export type TabBereich = "schueler" | "sv" | "lehrperson" | "schuladmin" | "plattform"
+
+/** Wer eine Benachrichtigung zu Tutor-Anmeldungen bekommt */
+export type MeldeEmpfaenger = "plattform" | "sv" | "schuladmin"
+
+/** Eigene Gestaltung eines QR-Codes (alles freiwillig; was fehlt, kommt aus dem gewählten Design) */
+export type QrAnpassung = {
+  vorne?: string
+  hinten?: string
+  auge?: string
+  verlauf?: string
+  form?: string
+  augenForm?: string
+  logo?: string
+  rahmen?: string
+  rahmenText?: string
+}
+
+export type PlattformEinstellungen = {
+  /** Ab welcher Schulstufe man Nachhilfe geben darf (3 = ab der 3. Klasse) */
+  tutorAbStufe: number
+  /** Wer Tutor-Anmeldungen freigeben, ablehnen und pausieren darf. Der Plattform-Admin darf es immer. */
+  freigabeDurch: { sv: boolean; schuladmin: boolean }
+  /** Wer wann Bescheid bekommt: sobald die Blätter erstellt sind, und sobald sie unterschrieben gesendet wurden */
+  melden: { blatt: MeldeEmpfaenger[]; eingereicht: MeldeEmpfaenger[] }
+  /**
+   * Menü je Schule und Bereich: nur Abweichungen vom Standard (Adresse → sichtbar ja/nein).
+   * Das Menü des Plattform-Admins selbst steht unter der Schule „*“.
+   */
+  tabs: Record<string, Partial<Record<TabBereich, Record<string, boolean>>>>
+  /** Beispieldaten der eigenen Schule (erfundene Personen, Tutoren, Termine) und die erfundenen anderen Schulen */
+  beispieldaten: boolean
+  beispielSchulen: boolean
+  /** An wen man sich bei Problemen wendet (steht ganz oben auf der Hilfe-Seite) */
+  kontakt: { name: string; klasse: string; email: string }
+  /** Endung der Schul-Adressen: In der echten App dürfen sich nur Konten mit dieser Endung anmelden */
+  schulDomain: string
+  /** Team-Chat für SV, Verwaltung und wen der Plattform-Admin sonst dazunimmt (Standard: aus) */
+  teamChat: { an: boolean; name: string; mitglieder: string[]; ganzeSv: boolean; alleSchuladmins: boolean }
+  /** Hilfe-Bot: auf der Hilfe-Seite und (wenn gewünscht) als kleiner Knopf auf jeder Seite */
+  bot: { an: boolean; ueberall: boolean }
+  /** QR-Code: Link, gewähltes Design, eigene Anpassung und gemerkte Designs */
+  qr: { link: string; design: string; anpassung: QrAnpassung; favoriten: string[] }
 }
 
 // ---------------------------------------------------------------------------
@@ -391,6 +500,7 @@ export type Sammlungen = {
   kurse: Kurs
   anmeldungen: KursAnmeldung
   bewerbungen: Bewerbung
+  teamNachrichten: TeamNachricht
   benachrichtigungen: Benachrichtigung
   schulen: Schule
   datenAnfragen: DatenAnfrage
@@ -405,18 +515,23 @@ export type Daten = { [K in keyof Sammlungen]: Sammlungen[K][] } & {
   privatsphaere: Record<string, Privatsphaere>
   kenntnisnahme: Record<string, Kenntnisnahme>
   avatare: Record<string, AvatarConfig>
+  /** Was nur der Plattform-Admin einstellt: Menüs, Freigabe-Regeln, Benachrichtigungen, Team-Chat, QR-Code … */
+  plattform: PlattformEinstellungen
+  /** Angefangene Tutor-Anmeldungen je Person */
+  entwuerfe: Record<string, TutorEntwurf>
   /** Sieht sich die Testperson gerade als Schülerin ohne Tutor-Bereich an? */
   nurSchueler: boolean
   /** Hat die Begrüßung schon einmal gesehen */
   begruesst: boolean
 }
 
-/** Die vier Testpersonen, als die man den Prototyp ansehen kann */
+/** Die Testpersonen, als die man den Prototyp ansehen kann. Echt ist nur der Plattform-Admin (Bastian Klaus). */
 export const TESTPERSONEN = {
   schueler: "lena-moser",
+  sv: "marlene-hauser",
   lehrperson: "petra-url",
   schuladmin: "andrea-kofler",
-  plattform: "basti-klaus",
+  plattform: "bastian-klaus",
 } as const
 
 export const SCHULE_ID = "chs-villach"

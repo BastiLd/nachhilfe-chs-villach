@@ -64,7 +64,7 @@ const personen = (n: number) => (n === 1 ? "1 Person" : `${n} Personen`)
 
 function Kennzahl({ label, wert, hinweis, icon: Icon, farbe, className }: { label: string; wert: React.ReactNode; hinweis?: React.ReactNode; icon: LucideIcon; farbe: string; className?: string }) {
   return (
-    <li className={cn("flex items-center gap-3 rounded-tile bg-card p-4 shadow-[0_4px_0_var(--ds-linie),0_12px_24px_rgb(27_31_59/0.05)] ring-1 ring-linie", className)}>
+    <li className={cn("flex items-center gap-3 rounded-tile bg-card p-4 shadow-[0_4px_0_var(--ds-linie),0_12px_24px_rgb(34_48_63/0.05)] ring-1 ring-linie", className)}>
       {/* Symbol nur, wenn die Kachel breit genug ist: Bei drei Kacheln neben der Seitenleiste (lg) bliebe sonst kaum Platz für den Text */}
       <span className={cn("hidden size-11 shrink-0 items-center justify-center rounded-[12px] sm:flex lg:hidden xl:flex dark:text-foreground", farbe)}>
         <Icon className="size-5" aria-hidden="true" />

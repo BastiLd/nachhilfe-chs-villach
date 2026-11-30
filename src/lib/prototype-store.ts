@@ -14,7 +14,7 @@ import { useSyncExternalStore } from "react"
 
 import { useHeute } from "@/components/heute-provider"
 import { avatarAusGespeichert, avatarFor, type AvatarConfig } from "@/lib/avatar"
-import { beispielDaten, einstellungenStandard } from "@/lib/beispiel"
+import { beispielDaten, einstellungenStandard, leereDaten, plattformStandard } from "@/lib/beispiel"
 import { plusTage, schultag, tageZwischen, type ISODatum } from "@/lib/dates"
 import { deutsch } from "@/lib/suche"
 import {
@@ -24,10 +24,12 @@ import {
   type Kenntnisnahme,
   type LizenzStufe,
   type Nachricht,
+  type PlattformEinstellungen,
   type Privatsphaere,
   type Sammlungen,
   type SchulEinstellungen,
   type Termin,
+  type TutorEntwurf,
   type Unterhaltung,
 } from "@/lib/modell"
 
@@ -48,8 +50,14 @@ export type Gespeichert = {
   version: 3
   nurSchueler: boolean
   /** Welcher Bereich (Rolle) zuletzt offen war: Damit gehören Profil und Hilfe auch nach dem Neuladen zur richtigen Testperson */
-  zuletztBereich?: "student" | "lehrperson" | "schuladmin" | "plattform"
+  zuletztBereich?: "student" | "sv" | "lehrperson" | "schuladmin" | "plattform"
   begruesst: boolean
+  /** Die kurze Führung durch die App (nach der Begrüßung) wurde gesehen oder übersprungen */
+  tourGesehen?: boolean
+  /** Einstellungen des Plattform-Admins: nur was vom Standard abweicht (siehe `plattformStandard`) */
+  plattform: Partial<PlattformEinstellungen>
+  /** Angefangene Tutor-Anmeldungen je Person: bei jeder Eingabe gespeichert */
+  entwuerfe: Record<string, TutorEntwurf>
   avatare: Record<string, AvatarConfig>
   /** Die Figur, wie sie vor dem ersten Outfit aussah: Daraus holt „Ohne Outfit“ die eigene Kleidung zurück */
   eigeneKleidung: Record<string, AvatarConfig>
@@ -76,6 +84,8 @@ const LEER: Gespeichert = {
   version: 3,
   nurSchueler: false,
   begruesst: false,
+  plattform: {},
+  entwuerfe: {},
   avatare: {},
   eigeneKleidung: {},
   einstellungen: {},
@@ -117,8 +127,12 @@ function pruefe(roh: unknown): Gespeichert {
   return {
     version: 3,
     nurSchueler: roh.nurSchueler === true,
-    zuletztBereich: roh.zuletztBereich === "lehrperson" || roh.zuletztBereich === "schuladmin" || roh.zuletztBereich === "plattform" ? roh.zuletztBereich : undefined,
+    zuletztBereich:
+      roh.zuletztBereich === "sv" || roh.zuletztBereich === "lehrperson" || roh.zuletztBereich === "schuladmin" || roh.zuletztBereich === "plattform" ? roh.zuletztBereich : undefined,
     begruesst: roh.begruesst === true,
+    tourGesehen: roh.tourGesehen === true ? true : undefined,
+    plattform: objekt(roh.plattform) as Gespeichert["plattform"],
+    entwuerfe: objekt(roh.entwuerfe) as Gespeichert["entwuerfe"],
     avatare: objekt(roh.avatare) as Gespeichert["avatare"],
     eigeneKleidung: objekt(roh.eigeneKleidung) as Gespeichert["eigeneKleidung"],
     // Die Markierung kommt gleich mit: Beim nächsten Speichern liegt der bereinigte Stand im Browser
@@ -268,9 +282,31 @@ function nachrichtenMitFrist(nachrichten: Nachricht[], unterhaltungen: Unterhalt
   return nachrichten.filter((n) => n.zeit.slice(0, 10) >= grenze || nochAktiv.has(n.unterhaltungId))
 }
 
+/** Einstellungen des Plattform-Admins: Standard, darüber das Gespeicherte (auch in den Unter-Bereichen) */
+export function plattformMitStandard(p: Partial<PlattformEinstellungen>): PlattformEinstellungen {
+  const s = plattformStandard
+  return {
+    ...s,
+    ...p,
+    freigabeDurch: { ...s.freigabeDurch, ...p.freigabeDurch },
+    melden: { ...s.melden, ...p.melden },
+    tabs: p.tabs ?? s.tabs,
+    kontakt: { ...s.kontakt, ...p.kontakt },
+    teamChat: { ...s.teamChat, ...p.teamChat },
+    bot: { ...s.bot, ...p.bot },
+    qr: { ...s.qr, ...p.qr, anpassung: { ...s.qr.anpassung, ...p.qr?.anpassung } },
+  }
+}
+
+/** Die erfundenen anderen Schulen (alles außer der eigenen), die es nur als Beispiel gibt */
+const beispielSchulIds = new Set(["bg-lindenweg", "htl-drauufer", "ms-seebach", "hlw-kreuzberg"])
+const istBeispielSchule = (id: string) => beispielSchulIds.has(id)
+
 export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
   if (letzter && letzter.g === g && letzter.heute === heute) return letzter.daten
-  const grund = beispielDaten(heute)
+  const plattform = plattformMitStandard(g.plattform)
+  // Der Plattform-Admin kann die erfundenen Beispiele ausschalten: Dann bleiben nur die Testpersonen und die eigene Schule
+  const grund = plattform.beispieldaten ? beispielDaten(heute) : leereDaten(heute)
   const sammlung = <K extends Name>(name: K): Sammlungen[K][] => {
     const weg = new Set(g.geloescht[name] ?? [])
     const aend = (g.aenderungen[name] ?? {}) as Record<string, Partial<Sammlungen[K]>>
@@ -290,7 +326,9 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
   for (const p of personen) privatsphaere[p.id] = { ...privatsphaereStandard, ...g.privatsphaere[p.id] }
   // Zahlen der eigenen Schule aus dem Bestand (nichts fest Eingetipptes)
   const monatAb = schultag(heute, -20)
-  const schulen = sammlung("schulen").map((s) =>
+  const schulen = sammlung("schulen")
+    .filter((s) => s.id === SCHULE_ID || plattform.beispielSchulen || !istBeispielSchule(s.id))
+    .map((s) =>
     s.id === SCHULE_ID
       ? {
           ...s,
@@ -314,6 +352,7 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
     kurse: sammlung("kurse"),
     anmeldungen: sammlung("anmeldungen"),
     bewerbungen: sammlung("bewerbungen"),
+    teamNachrichten: sammlung("teamNachrichten"),
     benachrichtigungen: sammlung("benachrichtigungen"),
     schulen,
     datenAnfragen: sammlung("datenAnfragen"),
@@ -332,6 +371,8 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
     privatsphaere,
     kenntnisnahme: g.kenntnisnahme,
     avatare: g.avatare,
+    plattform,
+    entwuerfe: g.entwuerfe,
     nurSchueler: g.nurSchueler,
     begruesst: g.begruesst,
   }
@@ -373,6 +414,15 @@ export function useBereit() {
 /** Zuletzt offener Bereich (für gemeinsame Seiten wie Profil und Hilfe) */
 export function useZuletztBereich() {
   return useGespeichert().zuletztBereich ?? "student"
+}
+
+/** Wurde die kurze Führung durch die App schon gesehen (oder übersprungen)? */
+export function useTourGesehen() {
+  return useGespeichert().tourGesehen === true
+}
+
+export function setTourGesehen(gesehen: boolean) {
+  schreibe((g) => ({ ...g, tourGesehen: gesehen ? true : undefined }))
 }
 
 export function merkeBereich(bereich: NonNullable<Gespeichert["zuletztBereich"]>) {
@@ -429,4 +479,16 @@ export function useLizenz(schuleId: string) {
   const d = useDaten()
   const wert = d.schulen.find((s) => s.id === schuleId)?.lizenz ?? "werbung-wenig"
   return [wert, (v: LizenzStufe) => schreibe((g) => aendere(g, "schulen", schuleId, { lizenz: v }))] as const
+}
+
+/**
+ * Liegt der aktuelle Stand wirklich im Browser? Ist der Speicher voll (z. B. nach mehreren hochgeladenen Fotos),
+ * läuft der Prototyp in diesem Tab weiter, aber nach dem Neuladen wäre das Letzte weg. Screens können dann warnen.
+ */
+export function speicherOk() {
+  try {
+    return window.localStorage.getItem(SPEICHER_NAME) === letzterText && letzterText === JSON.stringify(zustand)
+  } catch {
+    return false
+  }
 }

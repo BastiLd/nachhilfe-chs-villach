@@ -17,7 +17,7 @@ export default function Page() {
         description="Titel, Ort und Termine eintragen. Die gewählten Klassen finden den Kurs dann unter „Kursangebote“ und können sich anmelden."
         actions={
           <Button asChild variant="outline">
-            <Link href="/lehrer">
+            <Link href="/lehrer/kurse">
               <ArrowLeft />
               Zu meinen Kursen
             </Link>

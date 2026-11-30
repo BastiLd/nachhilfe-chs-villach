@@ -1,5 +1,6 @@
 import {
   Award,
+  BellRing,
   BookOpen,
   Building2,
   CalendarCheck,
@@ -9,32 +10,57 @@ import {
   CalendarX,
   CircleQuestionMark,
   CirclePlus,
-  FileCheck,
+  ClipboardCheck,
   GraduationCap,
   HandHeart,
   House,
   Megaphone,
   MessageCircle,
+  MessagesSquare,
   Palette,
+  PanelLeft,
+  QrCode,
   Search,
   Settings,
   ShieldCheck,
   UserRoundCog,
   UserX,
   Users,
+  UsersRound,
   Wallet,
   type LucideIcon,
 } from "lucide-react"
 
+import type { PlattformEinstellungen, TabBereich } from "@/lib/modell"
+
 /** Rollen, zwischen denen der Plattform-Admin mit „Ansicht als …“ wechseln kann */
-export type Ansicht = "schueler" | "tutor" | "lehrperson" | "schuladmin" | "plattform"
+export type Ansicht = "schueler" | "tutor" | "sv" | "lehrperson" | "schuladmin" | "plattform"
 
 export const ansichten: Record<Ansicht, { label: string; home: string; beschreibung: string }> = {
-  schueler: { label: "Schüler", home: "/", beschreibung: "Tutoren finden, buchen, Kurse" },
-  tutor: { label: "Schüler & Tutor", home: "/", beschreibung: "zusätzlich Anfragen und eigene Schüler" },
-  lehrperson: { label: "Lehrperson", home: "/lehrer", beschreibung: "Förderkurse anlegen und betreuen" },
+  schueler: { label: "Schüler", home: "/", beschreibung: "Tutoren finden und in Teams anschreiben" },
+  tutor: { label: "Schüler & Tutor", home: "/", beschreibung: "zusätzlich das eigene Tutor-Profil" },
+  sv: { label: "SV-Mitglied", home: "/sv", beschreibung: "Tutor-Anmeldungen freigeben" },
+  lehrperson: { label: "Lehrperson", home: "/lehrer", beschreibung: "nur das Nötigste: Übersicht und Unterschriften" },
   schuladmin: { label: "Schuladmin", home: "/admin", beschreibung: "Verwaltung der CHS Villach" },
-  plattform: { label: "Plattform-Admin", home: "/plattform", beschreibung: "alle Schulen, Werbung, Lizenzen" },
+  plattform: { label: "Plattform-Admin", home: "/plattform", beschreibung: "alles einstellen und verwalten" },
+}
+
+/** Zu welchem Menü-Bereich eine Ansicht gehört (Schüler und Tutoren teilen sich eines) */
+export const tabBereichVon: Record<Ansicht, TabBereich> = {
+  schueler: "schueler",
+  tutor: "schueler",
+  sv: "sv",
+  lehrperson: "lehrperson",
+  schuladmin: "schuladmin",
+  plattform: "plattform",
+}
+
+export const tabBereichName: Record<TabBereich, string> = {
+  schueler: "Schüler und Tutoren",
+  sv: "Schülervertretung",
+  lehrperson: "Lehrpersonen",
+  schuladmin: "Schuladmins",
+  plattform: "Plattform-Admin (du)",
 }
 
 /** Rote Zähler kommen nicht von hier, sondern aus dem Bestand (`zaehler()` in abfragen.ts) */
@@ -42,109 +68,167 @@ export type NavItem = { title: string; href: string; icon: LucideIcon }
 
 export type NavGroup = { label?: string; items: NavItem[] }
 
-const allgemein = (nachrichten: string): NavGroup => ({
-  label: "Allgemein",
-  items: [
-    { title: "Nachrichten", href: nachrichten, icon: MessageCircle },
-    { title: "Profil & Privatsphäre", href: "/profil", icon: UserRoundCog },
-    { title: "Hilfe", href: "/hilfe", icon: CircleQuestionMark },
-  ],
-})
-
-/** `mitZertifikat`: auch ohne Tutor-Rolle, wenn es aus früherer Nachhilfe Stunden gibt */
-export function studentNav(mitTutor: boolean, mitZertifikat = false): NavGroup[] {
-  return [
-    { items: [{ title: "Startseite", href: "/", icon: House }] },
-    {
-      label: "Schüler",
-      items: [
-        { title: "Finde Tutoren", href: "/tutoren", icon: Search },
-        { title: "Meine Tutoren", href: "/meine-tutoren", icon: Users },
-        { title: "Meine Buchungen", href: "/buchungen", icon: CalendarCheck },
-      ],
-    },
-    mitTutor
-      ? {
-          label: "Tutoren",
-          items: [
-            { title: "Meine Schüler", href: "/meine-schueler", icon: GraduationCap },
-            { title: "Meine Sessions", href: "/sessions", icon: CalendarClock },
-            { title: "Zertifikat", href: "/zertifikat", icon: Award },
-          ],
-        }
-      : {
-          label: "Tutoren",
-          items: [
-            { title: "Tutor werden", href: "/tutor-werden", icon: HandHeart },
-            ...(mitZertifikat ? [{ title: "Zertifikat", href: "/zertifikat", icon: Award }] : []),
-          ],
-        },
-    { label: "Förderkurse", items: [{ title: "Kursangebote", href: "/kurse", icon: BookOpen }] },
-    {
-      label: "Allgemein",
-      items: [
-        { title: "Kalender", href: "/kalender", icon: CalendarDays },
-        { title: "Nachrichten", href: "/nachrichten", icon: MessageCircle },
-        { title: "Dein Look", href: "/look", icon: Palette },
-        { title: "Profil & Privatsphäre", href: "/profil", icon: UserRoundCog },
-        { title: "Hilfe", href: "/hilfe", icon: CircleQuestionMark },
-      ],
-    },
-  ]
+/**
+ * Ein möglicher Menüpunkt. Welche davon wirklich zu sehen sind, stellt der Plattform-Admin je Schule und
+ * Bereich ein (Plattform → Menüs & Tabs). `standard` ist der Zustand, solange er nichts geändert hat.
+ */
+export type TabDef = NavItem & {
+  gruppe?: string
+  standard: boolean
+  /** Lässt sich nicht ausblenden (Startseite, Hilfe, die Menü-Verwaltung selbst) */
+  fest?: boolean
+  /** Erscheint nur unter dieser Bedingung, auch wenn der Tab eingeschaltet ist */
+  wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe"
+  /** Anderer Titel für Tutorinnen und Tutoren */
+  titelTutor?: string
+  /** Kurze Erklärung in der Menü-Verwaltung */
+  info: string
 }
 
-export const lehrerNav: NavGroup[] = [
-  {
-    label: "Förderkurse",
-    items: [
-      { title: "Meine Förderkurse", href: "/lehrer", icon: BookOpen },
-      { title: "Förderkurs erstellen", href: "/lehrer/kurs-erstellen", icon: CirclePlus },
-    ],
-  },
-  allgemein("/lehrer/nachrichten"),
-]
+const profil = (gruppe: string): TabDef => ({
+  title: "Profil & Privatsphäre",
+  href: "/profil",
+  icon: UserRoundCog,
+  gruppe,
+  standard: true,
+  info: "Eigene Angaben, Privatsphäre-Schalter, eigene Daten ansehen und löschen lassen.",
+})
+const hilfe = (gruppe: string): TabDef => ({
+  title: "Hilfe",
+  href: "/hilfe",
+  icon: CircleQuestionMark,
+  gruppe,
+  standard: true,
+  fest: true,
+  info: "Kontakt zu dir (Teams), der Hilfe-Bot und häufige Fragen. Bleibt immer sichtbar.",
+})
+const teamChat = (gruppe: string): TabDef => ({
+  title: "Team-Chat",
+  href: "/team-chat",
+  icon: MessagesSquare,
+  gruppe,
+  standard: true,
+  wenn: "teamChat",
+  info: "Erscheint nur bei Mitgliedern, und nur wenn du den Team-Chat einschaltest (Plattform → Nachrichten).",
+})
 
-export const adminNav: NavGroup[] = [
-  { items: [{ title: "Startseite", href: "/admin", icon: House }] },
-  {
-    label: "Verwaltung",
-    items: [
-      { title: "Bewerbungen", href: "/admin/bewerbungen", icon: FileCheck },
-      { title: "Nutzer", href: "/admin/nutzer", icon: Users },
-      { title: "Sessions", href: "/admin/sessions", icon: CalendarRange },
-      { title: "Förderkurse", href: "/admin/foerderkurse", icon: BookOpen },
-      { title: "Nicht erschienen", href: "/admin/nicht-erschienen", icon: UserX },
-      { title: "Absagen", href: "/admin/stornierungen", icon: CalendarX },
-      { title: "Datenanfragen", href: "/admin/datenanfragen", icon: ShieldCheck },
-      { title: "Finanzen", href: "/admin/finanzen", icon: Wallet },
-      { title: "Einstellungen", href: "/admin/einstellungen", icon: Settings },
-    ],
-  },
-  allgemein("/admin/nachrichten"),
-]
+/** Alle möglichen Menüpunkte je Bereich, in der Reihenfolge, in der sie im Menü stehen */
+export const alleTabs: Record<TabBereich, TabDef[]> = {
+  schueler: [
+    { title: "Startseite", href: "/", icon: House, standard: true, fest: true, info: "Einstieg: So geht's, Fächer, der Weg zu den Tutoren." },
+    { title: "Tutoren", href: "/tutoren", icon: Search, gruppe: "Nachhilfe", standard: true, info: "Übersicht: Wer gibt Nachhilfe, in welchem Fach, wann. Kontakt über Teams." },
+    {
+      title: "Tutor werden",
+      titelTutor: "Mein Tutor-Bereich",
+      href: "/tutor-werden",
+      icon: HandHeart,
+      gruppe: "Nachhilfe",
+      standard: true,
+      info: "Anmeldung als Tutorin oder Tutor: Fächer, Blatt für die Lehrperson, Hochladen, Senden.",
+    },
+    { title: "Meine Tutoren", href: "/meine-tutoren", icon: Users, gruppe: "Buchen über die App", standard: false, info: "Tutoren, bei denen man schon gebucht hat. Nur sinnvoll mit „Meine Buchungen“." },
+    { title: "Meine Buchungen", href: "/buchungen", icon: CalendarCheck, gruppe: "Buchen über die App", standard: false, info: "Termine direkt in der App anfragen und verwalten. Aus: Termine werden privat über Teams ausgemacht." },
+    { title: "Meine Schüler", href: "/meine-schueler", icon: GraduationCap, gruppe: "Buchen über die App", standard: false, wenn: "tutor", info: "Für Tutoren: wen sie in der App betreuen." },
+    { title: "Meine Sessions", href: "/sessions", icon: CalendarClock, gruppe: "Buchen über die App", standard: false, wenn: "tutor", info: "Für Tutoren: Anfragen und Termine in der App." },
+    { title: "Zertifikat", href: "/zertifikat", icon: Award, gruppe: "Buchen über die App", standard: false, wenn: "tutor", info: "Für Tutoren: gezählte Stunden. Braucht Termine in der App." },
+    { title: "Kalender", href: "/kalender", icon: CalendarDays, gruppe: "Buchen über die App", standard: false, info: "Alle eigenen Termine und Kurse in einer Woche." },
+    { title: "Kursangebote", href: "/kurse", icon: BookOpen, gruppe: "Weitere Funktionen", standard: false, info: "Förderkurse von Lehrpersonen mit Anmeldung." },
+    { title: "Nachrichten", href: "/nachrichten", icon: MessageCircle, gruppe: "Weitere Funktionen", standard: false, info: "Chat in der App. Aus: Geschrieben wird privat über Teams." },
+    { title: "Dein Look", href: "/look", icon: Palette, gruppe: "Weitere Funktionen", standard: false, info: "Eigene Figur gestalten." },
+    teamChat("Allgemein"),
+    profil("Allgemein"),
+    hilfe("Allgemein"),
+  ],
+  sv: [
+    { title: "Freigaben", href: "/sv", icon: ClipboardCheck, standard: true, fest: true, info: "Tutor-Anmeldungen ansehen, freigeben, ablehnen, pausieren." },
+    { title: "Tutoren", href: "/sv/tutoren", icon: Search, gruppe: "Schülervertretung", standard: true, info: "Übersicht aller Tutorinnen und Tutoren." },
+    teamChat("Allgemein"),
+    profil("Allgemein"),
+    hilfe("Allgemein"),
+  ],
+  lehrperson: [
+    { title: "Startseite", href: "/lehrer", icon: House, standard: true, fest: true, info: "Kurz erklärt, worum es geht, und wer die Lehrperson auf einem Blatt genannt hat." },
+    { title: "Tutoren", href: "/lehrer/tutoren", icon: Search, gruppe: "Nachhilfe", standard: true, info: "Übersicht aller Tutorinnen und Tutoren." },
+    { title: "Meine Förderkurse", href: "/lehrer/kurse", icon: BookOpen, gruppe: "Förderkurse", standard: false, info: "Eigene Förderkurse betreuen." },
+    { title: "Förderkurs erstellen", href: "/lehrer/kurs-erstellen", icon: CirclePlus, gruppe: "Förderkurse", standard: false, info: "Neuen Förderkurs anlegen." },
+    { title: "Nachrichten", href: "/lehrer/nachrichten", icon: MessageCircle, gruppe: "Allgemein", standard: false, info: "Chat in der App." },
+    teamChat("Allgemein"),
+    profil("Allgemein"),
+    hilfe("Allgemein"),
+  ],
+  schuladmin: [
+    { title: "Startseite", href: "/admin", icon: House, standard: true, fest: true, info: "Überblick über die Schule." },
+    { title: "Freigaben", href: "/admin/bewerbungen", icon: ClipboardCheck, gruppe: "Verwaltung", standard: true, wenn: "freigabe", info: "Tutor-Anmeldungen freigeben. Nur wenn Schuladmins freigeben dürfen (Regeln & Benachrichtigungen)." },
+    { title: "Nutzer", href: "/admin/nutzer", icon: Users, gruppe: "Verwaltung", standard: true, info: "Konten der Schule." },
+    { title: "Datenanfragen", href: "/admin/datenanfragen", icon: ShieldCheck, gruppe: "Verwaltung", standard: true, info: "Auskunft, Berichtigung, Löschung (DSGVO)." },
+    { title: "Einstellungen", href: "/admin/einstellungen", icon: Settings, gruppe: "Verwaltung", standard: true, info: "Fächer, Klassen, Erscheinungsbild, Datenschutz." },
+    { title: "Sessions", href: "/admin/sessions", icon: CalendarRange, gruppe: "Buchen über die App", standard: false, info: "Alle Termine. Braucht Buchungen in der App." },
+    { title: "Nicht erschienen", href: "/admin/nicht-erschienen", icon: UserX, gruppe: "Buchen über die App", standard: false, info: "Klärungsfälle. Braucht Buchungen in der App." },
+    { title: "Absagen", href: "/admin/stornierungen", icon: CalendarX, gruppe: "Buchen über die App", standard: false, info: "Abgesagte Termine. Braucht Buchungen in der App." },
+    { title: "Förderkurse", href: "/admin/foerderkurse", icon: BookOpen, gruppe: "Weitere Funktionen", standard: false, info: "Förderkurse der Schule." },
+    { title: "Finanzen", href: "/admin/finanzen", icon: Wallet, gruppe: "Weitere Funktionen", standard: false, info: "Lizenz und Rechnungen der Schule." },
+    { title: "Nachrichten", href: "/admin/nachrichten", icon: MessageCircle, gruppe: "Weitere Funktionen", standard: false, info: "Chat in der App und gemeldete Nachrichten." },
+    teamChat("Allgemein"),
+    profil("Allgemein"),
+    hilfe("Allgemein"),
+  ],
+  plattform: [
+    { title: "Übersicht", href: "/plattform", icon: Building2, standard: true, fest: true, info: "Alle Schulen und was gerade offen ist." },
+    { title: "Freigaben", href: "/plattform/freigaben", icon: ClipboardCheck, gruppe: "Verwalten", standard: true, info: "Tutor-Anmeldungen in allen Stufen." },
+    { title: "Personen & Rollen", href: "/plattform/personen", icon: UsersRound, gruppe: "Verwalten", standard: true, info: "Schüler, Tutoren, SV, Lehrpersonen, Schuladmins: Rollen geben, nehmen, pausieren." },
+    { title: "Nachrichten", href: "/plattform/nachrichten", icon: MessagesSquare, gruppe: "Verwalten", standard: true, info: "Dein Team-Chat: Mitglieder wählen, ein- und ausschalten, schreiben." },
+    { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
+    { title: "Regeln & Benachrichtigungen", href: "/plattform/regeln", icon: BellRing, gruppe: "Einstellen", standard: true, info: "Wer freigibt, wer wann Bescheid bekommt, Beispieldaten, Kontakt." },
+    { title: "QR-Code & Teilen", href: "/plattform/qr", icon: QrCode, gruppe: "Einstellen", standard: true, info: "QR-Code gestalten und Texte zum Weiterschicken." },
+    { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldCheck, gruppe: "Schulen", standard: true, info: "Schuladmins je Schule einladen." },
+    { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone, gruppe: "Schulen", standard: true, info: "Lizenzstufen der Schulen." },
+    { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet, gruppe: "Schulen", standard: true, info: "Einnahmen, Ausgaben, Rechnungen." },
+    profil("Allgemein"),
+    hilfe("Allgemein"),
+  ],
+}
 
-export const plattformNav: NavGroup[] = [
-  {
-    label: "Plattform",
-    items: [
-      { title: "Schulen", href: "/plattform", icon: Building2 },
-      { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone },
-      { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet },
-      { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldCheck },
-    ],
-  },
-  {
-    label: "Allgemein",
-    items: [
-      { title: "Profil & Privatsphäre", href: "/profil", icon: UserRoundCog },
-      { title: "Hilfe", href: "/hilfe", icon: CircleQuestionMark },
-    ],
-  },
-]
+/** Unter welcher Schule das Menü eines Bereichs gespeichert ist: das eigene Menü des Plattform-Admins unter „*“ */
+export const tabSchule = (bereich: TabBereich, schuleId: string) => (bereich === "plattform" ? "*" : schuleId)
+
+/** Ist dieser Menüpunkt für diese Schule eingeschaltet? (Bedingungen wie „nur Tutoren“ kommen erst im Menü dazu.) */
+export function tabAn(p: PlattformEinstellungen, schuleId: string, bereich: TabBereich, href: string) {
+  const def = alleTabs[bereich].find((t) => t.href === href)
+  if (!def) return false
+  if (def.fest) return true
+  return p.tabs[tabSchule(bereich, schuleId)]?.[bereich]?.[href] ?? def.standard
+}
+
+export type MenueLage = {
+  tutor: boolean
+  /** Team-Chat eingeschaltet und diese Person ist Mitglied */
+  teamChat: boolean
+  /** Diese Rolle darf Tutor-Anmeldungen freigeben */
+  freigabe: boolean
+  /** Adressen, die wegen eines ausgeschalteten Moduls der Schule wegfallen */
+  aus?: Set<string>
+}
+
+/** Das Menü eines Bereichs, so wie es der Plattform-Admin eingestellt hat */
+export function menueFuer(p: PlattformEinstellungen, schuleId: string, bereich: TabBereich, lage: MenueLage): NavGroup[] {
+  const gruppen: NavGroup[] = []
+  for (const t of alleTabs[bereich]) {
+    if (!tabAn(p, schuleId, bereich, t.href) || lage.aus?.has(t.href)) continue
+    if (t.wenn === "tutor" && !lage.tutor) continue
+    if (t.wenn === "keinTutor" && lage.tutor) continue
+    if (t.wenn === "teamChat" && !lage.teamChat) continue
+    if (t.wenn === "freigabe" && !lage.freigabe) continue
+    const eintrag: NavItem = { title: lage.tutor && t.titelTutor ? t.titelTutor : t.title, href: t.href, icon: t.icon }
+    const letzte = gruppen.at(-1)
+    if (letzte && letzte.label === t.gruppe) letzte.items.push(eintrag)
+    else gruppen.push({ label: t.gruppe, items: [eintrag] })
+  }
+  return gruppen
+}
 
 /** Seiten, die zu einem abschaltbaren Modul gehören (Verwaltung → Einstellungen → Module) */
 export const modulSeiten = {
-  foerderkurse: ["/kurse", "/lehrer", "/lehrer/kurs-erstellen", "/admin/foerderkurse", "/admin/foerderkurs-erstellen"],
+  foerderkurse: ["/kurse", "/lehrer/kurse", "/lehrer/kurs-erstellen", "/admin/foerderkurse", "/admin/foerderkurs-erstellen"],
   chat: ["/nachrichten", "/lehrer/nachrichten", "/admin/nachrichten"],
   zertifikat: ["/zertifikat"],
 } as const
@@ -155,10 +239,10 @@ export const footerLinks = [
   { title: "Impressum", href: "/impressum" },
 ]
 
-export type Bereich = "student" | "lehrperson" | "schuladmin" | "plattform"
+export type Bereich = "student" | "sv" | "lehrperson" | "schuladmin" | "plattform"
 
 /** Seiten, die allen Rollen gehören: Dort bleibt man in dem Bereich, aus dem man kommt */
-const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/hilfe", "/profil"]
+const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/hilfe", "/profil", "/team-chat", "/app-installieren"]
 
 /** Welche Rolle gehört zu einer Adresse? Schüler und Tutor teilen sich denselben Bereich. */
 export function bereichFuer(pathname: string): Bereich | "gemeinsam" {
@@ -166,6 +250,7 @@ export function bereichFuer(pathname: string): Bereich | "gemeinsam" {
   if (unter("/plattform")) return "plattform"
   if (unter("/admin")) return "schuladmin"
   if (unter("/lehrer")) return "lehrperson"
+  if (unter("/sv")) return "sv"
   if (gemeinsam.some(unter)) return "gemeinsam"
   return "student"
 }

@@ -17,7 +17,7 @@ export function AppFooter() {
       )}
     >
       <p>
-        Entwickelt von <span className="font-bold text-foreground">Basti Klaus</span> · SV der CHS Villach
+        Entwickelt von <span className="font-bold text-foreground">Bastian Klaus</span> · SV der CHS Villach
       </p>
       <nav aria-label="Rechtliches" className="-mx-2 flex">
         {footerLinks.map((link) => (

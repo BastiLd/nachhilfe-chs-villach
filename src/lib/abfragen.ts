@@ -87,7 +87,8 @@ export function elternOkOffen(d: Daten, personId: string) {
 
 /** Konto gesperrt (z. B. nach einer erledigten Löschung): Die Person kann nichts mehr tun und ist für andere nicht mehr da */
 export function kontoGesperrt(d: Daten, personId: string) {
-  return personVon(d, personId)?.status === "deaktiviert"
+  const status = personVon(d, personId)?.status
+  return status === "deaktiviert" || status === "pausiert"
 }
 
 /**
@@ -133,7 +134,8 @@ export function tutorenListe(d: Daten): TutorEintrag[] {
     liste = d.profile
       .map((profil) => ({ profil, person: personVon(d, profil.personId) }))
       // Unter 14 ohne Zustimmung der Eltern ist auch ein Tutor-Profil nicht öffentlich (wie pausiert)
-      .filter((e): e is { profil: TutorProfil & { id: string }; person: Person } => !!e.person && e.person.status === "aktiv" && e.person.rollen.includes("tutor") && !e.profil.pausiert && !elternOkOffen(d, e.person.id))
+      // Ein Profil ohne Fach (Rolle direkt vergeben, noch nicht ausgefüllt) steht noch nicht in der Übersicht
+      .filter((e): e is { profil: TutorProfil & { id: string }; person: Person } => !!e.person && e.person.status === "aktiv" && e.person.rollen.includes("tutor") && !e.profil.pausiert && e.profil.faecher.length > 0 && !elternOkOffen(d, e.person.id))
       .map((e) => ({ ...e, minuten: gegebeneMinuten(d, e.person.id) }))
     tutorenCache.set(d, liste)
   }
@@ -450,7 +452,7 @@ export function kalenderEintraege(d: Daten, personId: string): KalenderEintrag[]
         titel: k.titel,
         art: "kurs",
         ort: k.raum,
-        href: k.lehrpersonId === personId ? "/lehrer" : "/kurse",
+        href: k.lehrpersonId === personId ? "/lehrer/kurse" : "/kurse",
       })
     }
   }
@@ -489,6 +491,8 @@ export function benachrichtigungenVon(d: Daten, personId: string) {
 export function adminOffen(d: Daten) {
   return {
     bewerbungen: d.bewerbungen.filter((b) => b.status === "offen" || b.status === "rueckfrage").length,
+    /** Stufe 1: Blätter erstellt, aber noch nicht unterschrieben gesendet (nur zur Information) */
+    blaetter: d.bewerbungen.filter((b) => b.status === "blatt").length,
     faelle: d.faelle.filter((f) => f.status === "offen").length,
     datenAnfragen: d.datenAnfragen.filter((a) => a.status === "offen").length,
     meldungen: d.meldungen.filter((m) => m.status === "offen").length,
@@ -506,6 +510,8 @@ export function zaehler(d: Daten, personId: string): Record<string, number> {
     "/lehrer/nachrichten": ungelesen,
     "/admin/nachrichten": ungelesen + offen.meldungen,
     "/admin/bewerbungen": offen.bewerbungen,
+    "/sv": offen.bewerbungen,
+    "/plattform/freigaben": offen.bewerbungen,
     "/admin/nicht-erschienen": offen.faelle,
     "/admin/datenanfragen": offen.datenAnfragen,
     // Finanzen: bei der Schule ihre offenen Rechnungen, bei der Plattform überfällige Rechnungen und Anfragen
@@ -678,14 +684,17 @@ export function meineDaten(d: Daten, personId: string, fuer: "person" | "verwalt
     bewerbungen: d.bewerbungen
       .filter((b) => b.personId === personId)
       .map((b) => ({
-        eingereichtAm: b.eingereichtAm,
+        angelegtAm: b.angelegtAm,
+        eingereichtAm: b.eingereichtAm ?? null,
         status: b.status,
         faecher: b.faecher,
+        // Welche Lehrperson für welches Fach genannt ist und ob das unterschriebene Blatt schon hochgeladen wurde
+        blaetter: b.blaetter.map((x) => ({ lehrperson: x.lehrperson, faecher: x.faecher, hochgeladenAm: x.upload?.am ?? null, datei: x.upload?.name ?? null })),
         sprachen: b.sprachen,
         beschreibung: b.beschreibung,
         freieZeiten: b.freieZeiten.map((z) => `${z.tag} ${z.von}–${z.bis}`),
         // Wer geschrieben hat, in Worten statt als interne Kennung
-        verlauf: b.verlauf.map((v) => ({ von: v.von === personId ? "du" : "Verwaltung", text: v.text, zeit: v.zeit })),
+        verlauf: b.verlauf.map((v) => ({ von: v.von === personId ? "du" : "Schülervertretung oder Verwaltung", text: v.text, zeit: v.zeit })),
         begruendung: b.begruendung ?? null,
         entschiedenAm: b.entschiedenAm ?? null,
       })),

@@ -73,50 +73,50 @@ const SCHRITT_TITEL = schritte.map((s) => s.titel)
 /** Helle Farbwerte fest für diese Seite (gleich wie `:root` in globals.css), unabhängig vom Design */
 const HELL = {
   colorScheme: "light",
-  "--ds-tinte": "#1b1f3b",
-  "--ds-gedaempft": "#62667d",
-  "--ds-papier": "#faf7f2",
+  "--ds-tinte": "#22303f",
+  "--ds-gedaempft": "#56616e",
+  "--ds-papier": "#f3f4f6",
   "--ds-karte": "#ffffff",
-  "--ds-vertieft": "#f2eee7",
-  "--ds-linie": "#e9e3d9",
-  "--ds-primaer": "#5b5bf7",
-  "--ds-primaer-hell": "#e6e5ff",
-  "--ds-primaer-tief": "#3d3dc9",
-  "--ds-akzent": "#ff7a45",
-  "--ds-akzent-hell": "#ffe3d6",
-  "--ds-akzent-tief": "#c9501f",
-  "--ds-auf-akzent": "#1b1f3b",
+  "--ds-vertieft": "#e9ecef",
+  "--ds-linie": "#dce0e5",
+  "--ds-primaer": "#007987",
+  "--ds-primaer-hell": "#d5edef",
+  "--ds-primaer-tief": "#005b66",
+  "--ds-akzent": "#f59b15",
+  "--ds-akzent-hell": "#fdebcb",
+  "--ds-akzent-tief": "#935600",
+  "--ds-auf-akzent": "#22303f",
   "--ds-minze": "#c7eedd",
-  "--ds-pfirsich": "#ffdcc8",
-  "--ds-lila": "#dfd8ff",
-  "--ds-himmel": "#cfe6ff",
+  "--ds-pfirsich": "#fce3bd",
+  "--ds-lila": "#dcdcf8",
+  "--ds-himmel": "#d5ecf7",
   "--ds-butter": "#fff0b8",
-  "--ds-rosa": "#ffd3de",
+  "--ds-rosa": "#fad6d2",
   // Schriftfarben für Status (im dunklen Design sind sie hell und wären hier nicht lesbar)
   "--ds-gut-text": "#11704a",
   "--ds-achtung-text": "#8a5a00",
   "--ds-schlecht-text": "#b42339",
-  "--ds-schatten-weich": "0 8px 24px rgb(27 31 59 / 0.08)",
-  "--ds-schatten-knopf": "0 4px 0 rgb(27 31 59 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)",
-  "--ds-schatten-knopf-gedrueckt": "0 1px 0 rgb(27 31 59 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25)",
-  "--ds-schatten-schwebend": "0 20px 40px rgb(27 31 59 / 0.16)",
-  "--background": "#faf7f2",
-  "--foreground": "#1b1f3b",
+  "--ds-schatten-weich": "0 8px 24px rgb(34 48 63 / 0.08)",
+  "--ds-schatten-knopf": "0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)",
+  "--ds-schatten-knopf-gedrueckt": "0 1px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25)",
+  "--ds-schatten-schwebend": "0 20px 40px rgb(34 48 63 / 0.16)",
+  "--background": "#f3f4f6",
+  "--foreground": "#22303f",
   "--card": "#ffffff",
-  "--card-foreground": "#1b1f3b",
+  "--card-foreground": "#22303f",
   "--popover": "#ffffff",
-  "--popover-foreground": "#1b1f3b",
-  "--primary": "#5b5bf7",
+  "--popover-foreground": "#22303f",
+  "--primary": "#007987",
   "--primary-foreground": "#ffffff",
-  "--secondary": "#e6e5ff",
-  "--secondary-foreground": "#3d3dc9",
-  "--muted": "#f2eee7",
-  "--muted-foreground": "#62667d",
-  "--accent": "#f2eee7",
-  "--accent-foreground": "#1b1f3b",
-  "--border": "#e9e3d9",
-  "--input": "#e9e3d9",
-  "--ring": "#5b5bf7",
+  "--secondary": "#d5edef",
+  "--secondary-foreground": "#005b66",
+  "--muted": "#e9ecef",
+  "--muted-foreground": "#56616e",
+  "--accent": "#e9ecef",
+  "--accent-foreground": "#22303f",
+  "--border": "#dce0e5",
+  "--input": "#dce0e5",
+  "--ring": "#007987",
   "--highlight-foreground": "#7a4f00",
 } as React.CSSProperties
 
@@ -128,11 +128,11 @@ const HELL_SEITE: [string, string][] = [
   ...Object.entries(HELL)
     .filter(([name]) => name.startsWith("--"))
     .map(([name, wert]): [string, string] => [name, String(wert)]),
-  ["--ds-rundung", "12px"],
-  ["--ds-schrift-titel", "var(--font-bricolage)"],
+  ["--ds-rundung", "10px"],
+  ["--ds-schrift-titel", "var(--font-opensans)"],
 ]
 /** Gedämpfte Schrift des hellen Designs (5,9 : 1 auf Weiß) */
-const HELL_GEDAEMPFT = "#62667d"
+const HELL_GEDAEMPFT = "#56616e"
 
 // Schritte drehen sich in Laufrichtung weiter wie auf einer Walze: vorwärts kommt der neue Schritt von rechts
 // (leicht nach rechts gedreht), der alte geht nach links. Als Varianten mit `custom`, damit auch der Schritt,
@@ -712,7 +712,7 @@ function Begruessung({
                 <button
                   type="button"
                   onClick={onAnmelden}
-                  className="flex h-13 items-center justify-center gap-3 rounded-[14px] bg-white px-4 font-bold shadow-[0_3px_0_rgb(27_31_59/0.12),0_10px_24px_rgb(27_31_59/0.08)] outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[0_4px_0_rgb(27_31_59/0.12),0_14px_28px_rgb(27_31_59/0.1)] focus-visible:ring-3 focus-visible:ring-marke/60 active:translate-y-[2px] active:shadow-[0_1px_0_rgb(27_31_59/0.12),0_6px_14px_rgb(27_31_59/0.06)]"
+                  className="flex h-13 items-center justify-center gap-3 rounded-[14px] bg-white px-4 font-bold shadow-[0_3px_0_rgb(34_48_63/0.12),0_10px_24px_rgb(34_48_63/0.08)] outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[0_4px_0_rgb(34_48_63/0.12),0_14px_28px_rgb(34_48_63/0.1)] focus-visible:ring-3 focus-visible:ring-marke/60 active:translate-y-[2px] active:shadow-[0_1px_0_rgb(34_48_63/0.12),0_6px_14px_rgb(34_48_63/0.06)]"
                 >
                   <School className="size-5 text-marke" aria-hidden="true" />
                   Mit dem Schulkonto anmelden
@@ -822,7 +822,7 @@ function Kugel({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
     <motion.div variants={{ aus: reduce ? { opacity: 0 } : { scale: 0.3, opacity: 0 }, an: { scale: 1, opacity: 1 } }} transition={{ type: "spring", stiffness: 200, damping: 14 }}>
       <motion.div style={{ x, y, rotateX, rotateY, transformPerspective: 520, transformStyle: "preserve-3d" }}>
         <motion.div
-          className="relative flex size-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#e6e5ff_35%,#c9c3ff_60%,#ffb48f_100%)] shadow-[0_18px_40px_rgb(91_91_247/0.28),inset_0_-8px_18px_rgb(255_122_69/0.25),inset_0_6px_10px_rgb(255_255_255/0.9)]"
+          className="relative flex size-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#d5edef_35%,#c9c3ff_60%,#ffb48f_100%)] shadow-[0_18px_40px_rgb(91_91_247/0.28),inset_0_-8px_18px_rgb(255_122_69/0.25),inset_0_6px_10px_rgb(255_255_255/0.9)]"
           style={{ transformStyle: "preserve-3d" }}
           animate={reduce ? undefined : { y: [0, -6, 0], rotate: [0, 3, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -847,7 +847,7 @@ function BlasenInhalt({ blase, glanz }: { blase: Blase; glanz: Versatz }) {
   const Icon = fachSymbole[i]
   return (
     <span
-      className="relative flex size-full items-center justify-center rounded-full shadow-[0_8px_18px_rgb(27_31_59/0.14),inset_0_-4px_10px_rgb(27_31_59/0.12)]"
+      className="relative flex size-full items-center justify-center rounded-full shadow-[0_8px_18px_rgb(34_48_63/0.14),inset_0_-4px_10px_rgb(34_48_63/0.12)]"
       style={{ background: `radial-gradient(circle at 30% 25%, #fff 0%, ${fachFarben[i]} 55%, ${fachFarben[i]} 100%)` }}
     >
       <Icon className="size-[45%] text-tinte/70" />
@@ -862,11 +862,11 @@ function PersonBlase({ id, glanz }: { id: string; glanz: Versatz }) {
   const { foto, fehler } = useAnzeigeFoto(id)
   return (
     <span
-      className="relative block size-full overflow-hidden rounded-full shadow-[0_8px_18px_rgb(27_31_59/0.18)]"
+      className="relative block size-full overflow-hidden rounded-full shadow-[0_8px_18px_rgb(34_48_63/0.18)]"
       style={{ background: hintergrundFarbe[config.hintergrund] }}
     >
       {foto ? <FotoBild src={foto} onFehler={fehler} /> : <AvatarFigure config={config} crop="buste" className="size-full" />}
-      <span className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_-4px_10px_rgb(27_31_59/0.12)]" />
+      <span className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_-4px_10px_rgb(34_48_63/0.12)]" />
       <Glanz versatz={glanz} />
     </span>
   )
@@ -956,7 +956,7 @@ function Tagesplan({ reduce, fokus, zeiger }: { reduce: boolean; fokus: boolean;
               animate={{ y: 0, rotate: -2, opacity: 1 }}
               transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.1 }}
             >
-              <div className="flex h-full flex-col overflow-hidden rounded-[26px] bg-[#fbf9fb] px-3 pt-6 text-[#1b1f3b]">
+              <div className="flex h-full flex-col overflow-hidden rounded-[26px] bg-[#fbf9fb] px-3 pt-6 text-[#22303f]">
                 <p className="font-heading text-[0.95rem] font-extrabold text-[#b83d5a]">{kopf}</p>
                 <div className="mt-1 mb-3 flex gap-1">
                   {["Mo", "Di", "Mi", "Do", "Fr"].map((tag, i) => (
@@ -978,7 +978,7 @@ function Tagesplan({ reduce, fokus, zeiger }: { reduce: boolean; fokus: boolean;
                           <span className="text-[0.58rem] text-[#6f6979]">{p.zeit}</span>
                           <span className="relative w-fit max-w-full truncate text-[0.78rem] font-bold">
                             {p.fach}
-                            <motion.span className="absolute top-1/2 left-0 h-[1.5px] w-full origin-left bg-[#1b1f3b]/60" initial={false} animate={{ scaleX: fertig ? 1 : 0 }} transition={{ duration: reduce ? 0 : 0.3 }} />
+                            <motion.span className="absolute top-1/2 left-0 h-[1.5px] w-full origin-left bg-[#22303f]/60" initial={false} animate={{ scaleX: fertig ? 1 : 0 }} transition={{ duration: reduce ? 0 : 0.3 }} />
                           </span>
                           <span className="truncate text-[0.6rem] text-[#6f6979]">{p.mit}</span>
                         </span>
@@ -1139,9 +1139,9 @@ function Schreibtisch({ reduce }: { reduce: boolean }) {
 
 // Die Notizen gehören zum Thema des Schritts: wer den Look sieht, dass er freiwillig ist und wo man ihn ändert
 const notizFarben = [
-  { farbe: "#CFE6FF", dreh: -3 },
+  { farbe: "#D5ECF7", dreh: -3 },
   { farbe: "#C7EEDD", dreh: 2 },
-  { farbe: "#FFDCC8", dreh: -1.5 },
+  { farbe: "#FCE3BD", dreh: -1.5 },
 ] as const
 
 function notizenFuer(fotosErlaubt: boolean) {
@@ -1186,7 +1186,7 @@ function DeinLook({ reduce, bereit, fokus, foto: f }: { reduce: boolean; bereit:
               initial={reduce ? false : { opacity: 0, x: 40, rotate: n.dreh * 3 }}
               animate={{ opacity: 1, x: 0, rotate: n.dreh }}
               transition={{ type: "spring", stiffness: 160, damping: 16, delay: 0.5 + i * 0.18 }}
-              className="w-fit rounded-[6px] px-4 py-3 font-heading text-h3 shadow-[0_10px_18px_rgb(27_31_59/0.1),inset_0_-3px_0_rgb(27_31_59/0.06)] [@media(orientation:landscape)_and_(max-height:31rem)]:px-3 [@media(orientation:landscape)_and_(max-height:31rem)]:py-1.5 [@media(orientation:landscape)_and_(max-height:31rem)]:text-small"
+              className="w-fit rounded-[6px] px-4 py-3 font-heading text-h3 shadow-[0_10px_18px_rgb(34_48_63/0.1),inset_0_-3px_0_rgb(34_48_63/0.06)] [@media(orientation:landscape)_and_(max-height:31rem)]:px-3 [@media(orientation:landscape)_and_(max-height:31rem)]:py-1.5 [@media(orientation:landscape)_and_(max-height:31rem)]:text-small"
               style={{ background: n.farbe }}
             >
               {n.text}
@@ -1211,7 +1211,7 @@ function DeinLook({ reduce, bereit, fokus, foto: f }: { reduce: boolean; bereit:
             initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0, rotate: n.dreh }}
             transition={{ type: "spring", stiffness: 160, damping: 16, delay: 0.5 + i * 0.15 }}
-            className="rounded-[6px] px-3 py-2 text-small font-bold shadow-[0_6px_12px_rgb(27_31_59/0.1)] [@media(orientation:portrait)_and_(max-height:44rem)]:py-1.5"
+            className="rounded-[6px] px-3 py-2 text-small font-bold shadow-[0_6px_12px_rgb(34_48_63/0.1)] [@media(orientation:portrait)_and_(max-height:44rem)]:py-1.5"
             style={{ background: n.farbe }}
           >
             {n.text}
@@ -1249,7 +1249,7 @@ function FotoRahmen({ f, foto, onFehler, reduce }: { f: FotoVerwaltung; foto: st
         ) : null}
         {/* Mit Foto: kleine Kamera in der Ecke, damit man sieht, dass es sich ändern lässt */}
         {da && !f.laedt ? (
-          <span className="absolute right-1 bottom-1 flex size-6 items-center justify-center rounded-[7px] bg-white/90 text-tinte shadow-[0_2px_0_rgb(27_31_59/0.15)]">
+          <span className="absolute right-1 bottom-1 flex size-6 items-center justify-center rounded-[7px] bg-white/90 text-tinte shadow-[0_2px_0_rgb(34_48_63/0.15)]">
             <Camera className="size-3.5" />
           </span>
         ) : null}
@@ -1283,12 +1283,12 @@ function FotoRahmen({ f, foto, onFehler, reduce }: { f: FotoVerwaltung; foto: st
           whileHover={reduce ? undefined : { y: -4, rotate: 3, scale: 1.04 }}
           whileTap={reduce ? undefined : { y: 1, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 420, damping: 22 }}
-          className="relative block w-full rounded-[6px] bg-white p-1.5 pb-1 text-tinte shadow-[0_3px_0_rgb(27_31_59/0.1),0_12px_22px_rgb(27_31_59/0.14)] outline-none focus-visible:ring-3 focus-visible:ring-marke/60"
+          className="relative block w-full rounded-[6px] bg-white p-1.5 pb-1 text-tinte shadow-[0_3px_0_rgb(34_48_63/0.1),0_12px_22px_rgb(34_48_63/0.14)] outline-none focus-visible:ring-3 focus-visible:ring-marke/60"
         >
           {inhalt}
         </motion.button>
       ) : (
-        <div aria-hidden="true" className="relative rounded-[6px] bg-white p-1.5 pb-1 shadow-[0_12px_22px_rgb(27_31_59/0.14)]">
+        <div aria-hidden="true" className="relative rounded-[6px] bg-white p-1.5 pb-1 shadow-[0_12px_22px_rgb(34_48_63/0.14)]">
           {inhalt}
         </div>
       )}

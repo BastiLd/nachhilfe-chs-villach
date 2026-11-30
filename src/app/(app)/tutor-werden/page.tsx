@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Tutor werden" }
 export default function Page() {
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <PageHeader title="Tutor werden" description="Hilf anderen in deinen starken Fächern. Du bestimmst, wann und wie viel." />
+      <PageHeader title="Tutor werden" description="Hilf anderen in deinen starken Fächern. Ab der 3. Klasse, mit dem Okay deiner Lehrperson." />
       <TutorWerdenScreen />
     </div>
   )

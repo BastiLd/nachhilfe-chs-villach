@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils"
 
 // Jede Hauptfarbe trägt weiße Schrift mit mindestens 4,5 : 1 (so bleiben Knöpfe in jeder Wahl gut lesbar)
 const hauptfarben = [
-  { wert: "#5B5BF7", name: "Veilchen" },
+  { wert: "#007987", name: "Veilchen" },
   { wert: "#1B6FD1", name: "Seeblau" },
   { wert: "#17804D", name: "Tannengrün" },
   { wert: "#C8324A", name: "Mohnrot" },
@@ -52,7 +52,7 @@ const hauptfarben = [
 
 // Jede Akzentfarbe trägt dunkle Schrift (Tinte) mit mindestens 4,5 : 1
 const akzentfarben = [
-  { wert: "#FF7A45", name: "Marille" },
+  { wert: "#F59B15", name: "Marille" },
   { wert: "#F2B62B", name: "Honig" },
   { wert: "#4CC38A", name: "Minze" },
   { wert: "#F27BA0", name: "Himbeere" },

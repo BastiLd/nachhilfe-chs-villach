@@ -124,6 +124,7 @@ export function Aufklapp({ titel, zahl, children, className }: { titel: string; 
 export const rollenInfo: Record<Rolle, { label: string; klasse: string }> = {
   schueler: { label: "Schüler", klasse: "bg-himmel" },
   tutor: { label: "Tutor", klasse: "bg-minze" },
+  sv: { label: "SV", klasse: "bg-rosa" },
   lehrperson: { label: "Lehrperson", klasse: "bg-pfirsich" },
   schuladmin: { label: "Schuladmin", klasse: "bg-lila" },
   plattform: { label: "Plattform", klasse: "bg-butter" },

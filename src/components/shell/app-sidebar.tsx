@@ -26,6 +26,7 @@ import { useBereit } from "@/lib/prototype-store"
 
 const untertitel = {
   student: appConfig.schoolName,
+  sv: `Schülervertretung · ${appConfig.schoolName}`,
   lehrperson: `Lehrpersonen · ${appConfig.schoolName}`,
   schuladmin: `Verwaltung · ${appConfig.schoolName}`,
   plattform: "Plattform · alle Schulen",

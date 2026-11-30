@@ -166,7 +166,7 @@ export function DatenschutzText() {
       <Abschnitt {...ds("verantwortlich")}>
         <Heute>
           <p>
-            Heute verarbeitet niemand Daten von dir auf einem Server. Der Prototyp wurde von Basti Klaus für die Schülervertretung der CHS Villach entwickelt. Mehr dazu steht im{" "}
+            Heute verarbeitet niemand Daten von dir auf einem Server. Der Prototyp wurde von Bastian Klaus für die Schülervertretung der CHS Villach entwickelt. Mehr dazu steht im{" "}
             <Link href="/impressum">Impressum</Link>.
           </p>
         </Heute>
@@ -825,7 +825,7 @@ export function ImpressumText() {
           {[
             ["Projekt", "„Nachhilfe“: schulinterne Nachhilfe und Förderkurse"],
             ["Von wem", "Ein Projekt der Schülervertretung der CHS Villach"],
-            ["Entwickelt von", "Basti Klaus"],
+            ["Entwickelt von", "Bastian Klaus"],
             ["Stand", "Design-Prototyp, nicht öffentlich, keine echten Daten"],
           ].map(([name, wert]) => (
             <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
@@ -869,7 +869,7 @@ export function ImpressumText() {
       <Abschnitt {...im("daten")}>
         <p>
           Die Personen im Prototyp sind ausgedacht: Schülerinnen und Schüler, Lehrpersonen, Verwaltung, die anderen Schulen und die Werbepartner. Übereinstimmungen mit echten Menschen,
-          Schulen oder Firmen wären Zufall. Die einzige Ausnahme: Die Testperson „Plattform-Admin“ trägt den Namen des Entwicklers, Basti Klaus.
+          Schulen oder Firmen wären Zufall. Die einzige Ausnahme: Die Testperson „Plattform-Admin“ trägt den Namen des Entwicklers, Bastian Klaus.
         </p>
         <p>
           Die E-Mail-Adressen enden auf <code className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">.example</code>. Diese Endung ist für Beispiele reserviert: Solche

@@ -30,7 +30,7 @@ export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", child
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-3 rounded-tile bg-card p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(27_31_59/0.06)] ring-1 ring-linie transition-transform hover:-translate-y-0.5",
+        "grid grid-cols-1 gap-3 rounded-tile bg-card p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-transform hover:-translate-y-0.5",
         emphasis && "ring-2 ring-achtung/70",
         className
       )}

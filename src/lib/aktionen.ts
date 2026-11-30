@@ -8,6 +8,8 @@ import { darfHandeln, dauer, kursSichtbarAb, nameFuer, personVon, vollerName } f
 import { einstellungenStandard, personId as idAusName } from "@/lib/beispiel"
 import { isoTag, jetztZeit, stundenText, tageZwischen, datumKurz, datumZahlen, type ISODatum, type Uhrzeit } from "@/lib/dates"
 import { euro, lizenzErgebnis, lizenzWechselPlanen, summeCent, type LizenzErgebnis } from "@/lib/finanzen-daten"
+import { alleTabs, tabSchule } from "@/lib/nav"
+import { alleHochgeladen, blaetterAus, darfFreigeben, darfTutorWerden, freigabeEmpfaenger, istTeamMitglied, passtZuLehrperson, teamMitglieder } from "@/lib/tutor-anmeldung"
 import {
   DATENSCHUTZ_VERSION,
   datenAnfrageArten,
@@ -17,20 +19,25 @@ import {
   type AbsageGrund,
   type Benachrichtigung,
   type BenachrichtigungArt,
+  type Bewerbung,
   type Daten,
   type DatenAnfrageArt,
   type FreieZeit,
   type IdentitaetsPruefung,
   type Kurs,
   type LizenzStufe,
+  type MeldeEmpfaenger,
   type Nachricht,
   type Ort,
   type Person,
+  type PlattformEinstellungen,
   type Privatsphaere,
   type Rolle,
   type SchulEinstellungen,
   type Schule,
+  type TabBereich,
   type Termin,
+  type TutorEntwurf,
   type TutorProfil,
 } from "@/lib/modell"
 import { aendere, baueDaten, entferne, fuegeHinzu, gespeichert, lizenzStufen, schreibe, type Gespeichert } from "@/lib/prototype-store"
@@ -426,7 +433,7 @@ export function kursAnmelden(kursId: string, schuelerId: string) {
       kurs.lehrpersonId,
       "kurs",
       `${nameFuer(d, schuelerId, kurs.lehrpersonId)} hat sich für „${kurs.titel}“ ${status === "angemeldet" ? "angemeldet" : "auf die Warteliste gesetzt"}.`,
-      "/lehrer"
+      "/lehrer/kurse"
     )
   )
   return status
@@ -452,7 +459,7 @@ export function kursAbmelden(kursId: string, schuelerId: string) {
     // Die Lehrperson erfährt Abmeldungen genauso wie Anmeldungen (bei einem abgesagten Kurs nicht mehr nötig)
     if (kurs.status === "aktiv") {
       const text = eigene.status === "angemeldet" ? "hat sich abgemeldet" : "hat die Warteliste verlassen"
-      neu = melde(neu, kurs.lehrpersonId, "kurs", `${nameFuer(d, schuelerId, kurs.lehrpersonId)} ${text}: „${kurs.titel}“${nachruecker ? `. ${nameFuer(d, nachruecker.schuelerId, kurs.lehrpersonId)} ist nachgerückt` : ""}.`, "/lehrer")
+      neu = melde(neu, kurs.lehrpersonId, "kurs", `${nameFuer(d, schuelerId, kurs.lehrpersonId)} ${text}: „${kurs.titel}“${nachruecker ? `. ${nameFuer(d, nachruecker.schuelerId, kurs.lehrpersonId)} ist nachgerückt` : ""}.`, "/lehrer/kurse")
     }
     return neu
   })
@@ -481,7 +488,7 @@ export function kursNachruecken(kursId: string, ausgeloestVon?: string): string[
       return a.schuelerId === ausgeloestVon ? mitPlatz : melde(mitPlatz, a.schuelerId, "kurs", `Ein Platz ist frei geworden: Du bist jetzt bei „${kurs.titel}“ dabei.`, "/kurse")
     }, g)
     if (ausgeloestVon && dran.some((a) => a.schuelerId === ausgeloestVon)) {
-      neu = melde(neu, kurs.lehrpersonId, "kurs", `${nameFuer(d, ausgeloestVon, kurs.lehrpersonId)} hat einen freien Platz bei „${kurs.titel}“ genommen.`, "/lehrer")
+      neu = melde(neu, kurs.lehrpersonId, "kurs", `${nameFuer(d, ausgeloestVon, kurs.lehrpersonId)} hat einen freien Platz bei „${kurs.titel}“ genommen.`, "/lehrer/kurse")
     }
     return neu
   })
@@ -498,7 +505,7 @@ export function kursAnlegen(kurs: Omit<Kurs, "id" | "status">, vonId: string = k
   const klassenText = kurs.klassen.length ? kurs.klassen.join(", ") : "alle Klassen"
   schreibe((g) => {
     let neu = fuegeHinzu(g, "kurse", { ...kurs, id, status: "aktiv" })
-    if (vonId !== kurs.lehrpersonId) neu = melde(neu, kurs.lehrpersonId, "kurs", `Die Verwaltung hat für dich den Förderkurs „${kurs.titel}“ angelegt.`, "/lehrer")
+    if (vonId !== kurs.lehrpersonId) neu = melde(neu, kurs.lehrpersonId, "kurs", `Die Verwaltung hat für dich den Förderkurs „${kurs.titel}“ angelegt.`, "/lehrer/kurse")
     // Die Testschülerin bekommt Bescheid, wenn der Kurs für ihre Klasse ist und sie ihn schon sehen kann
     const lena = personVon(d, TESTPERSONEN.schueler)
     if (lena && kursSichtbarAb(d, kurs) <= d.heute && (kurs.klassen.length === 0 || (lena.klasse && kurs.klassen.includes(lena.klasse)))) {
@@ -571,39 +578,139 @@ export function kursTerminAbsagen(id: string, datum: ISODatum, vonId?: string) {
 // Tutor werden, Tutor-Profil
 // ---------------------------------------------------------------------------
 
-export type BewerbungEingabe = { faecher: string[]; sprachen: string[]; beschreibung: string; freieZeiten: FreieZeit[] }
+export type AnmeldungEingabe = { faecher: string[]; lehrpersonen: Record<string, string>; sprachen: string[]; beschreibung: string; freieZeiten: FreieZeit[] }
 
-export function bewerbungEinreichen(personId: string, b: BewerbungEingabe) {
-  const d = bestand()
-  if (!darfHandeln(d, personId)) return
-  schreibe((g) =>
-    meldeVerwaltung(
-      fuegeHinzu(g, "bewerbungen", { id: neueId("bw"), personId, ...b, beschreibung: b.beschreibung.trim(), eingereichtAm: jetztZeit(), status: "offen", verlauf: [] }),
-      "bewerbung",
-      `Neue Tutor-Bewerbung von ${vollerName(personVon(d, personId))}.`,
-      "/admin/bewerbungen"
-    )
-  )
+/** Angefangene Anmeldung festhalten (bei jeder Eingabe, ohne Benachrichtigung): Nach dem Schließen ist nichts verloren */
+export function entwurfSpeichern(personId: string, entwurf: Omit<TutorEntwurf, "geaendertAm">) {
+  schreibe((g) => ({ ...g, entwuerfe: { ...g.entwuerfe, [personId]: { ...entwurf, geaendertAm: jetztZeit() } } }))
+}
+
+export function entwurfLoeschen(personId: string) {
+  schreibe((g) => ohneEntwurf(g, personId))
+}
+
+function ohneEntwurf(g: Gespeichert, personId: string): Gespeichert {
+  if (!(personId in g.entwuerfe)) return g
+  const entwuerfe = { ...g.entwuerfe }
+  delete entwuerfe[personId]
+  return { ...g, entwuerfe }
+}
+
+/** Alle benachrichtigen, die der Plattform-Admin für diese Stufe eingestellt hat (jede Person einmal, mit ihrer Freigabe-Seite) */
+function meldeFreigabe(g: Gespeichert, d: Daten, liste: MeldeEmpfaenger[], text: string): Gespeichert {
+  return freigabeEmpfaenger(d, liste).reduce((acc, e) => melde(acc, e.id, "bewerbung", text, e.href), g)
+}
+
+/** Hinweise zu einer Anmeldung wieder entfernen (sonst bliebe bei SV und Verwaltung ein Name stehen, der ins Leere führt) */
+function ohneHinweise(g: Gespeichert, d: Daten, name: string): Gespeichert {
+  const hinweise = d.benachrichtigungen.filter((n) => n.art === "bewerbung" && n.text.startsWith(name) && n.href !== "/tutor-werden")
+  return hinweise.reduce((acc, n) => entferne(acc, "benachrichtigungen", n.id), g)
 }
 
 /**
- * Eigene Bewerbung zurückziehen: Sie verschwindet ganz, samt den Hinweisen an die Verwaltung dazu
- * (sonst bliebe dort ein Name stehen, der ins Leere führt). Eine freigegebene Bewerbung bleibt.
+ * Schritt „Speichern“: Angaben festhalten und je Lehrperson ein Blatt anlegen (Stufe „blatt“). Bescheid bekommt,
+ * wen der Plattform-Admin dafür eingestellt hat (Standard: nur er selbst), dazu die genannten Lehrpersonen.
+ */
+export function anmeldungSpeichern(personId: string, e: AnmeldungEingabe): string | null {
+  const d = bestand()
+  const p = personVon(d, personId)
+  if (!p || !darfHandeln(d, personId) || !darfTutorWerden(d, personId).ok || e.faecher.length === 0) return null
+  const id = neueId("bw")
+  const lehrpersonen = Object.fromEntries(e.faecher.map((f) => [f, (e.lehrpersonen[f] ?? "").trim().replace(/\s+/g, " ")]))
+  const bewerbung: Bewerbung = {
+    id,
+    personId,
+    faecher: e.faecher,
+    sprachen: e.sprachen,
+    beschreibung: e.beschreibung.trim(),
+    freieZeiten: e.freieZeiten,
+    lehrpersonen,
+    blaetter: blaetterAus(e.faecher, lehrpersonen, id),
+    angelegtAm: jetztZeit(),
+    status: "blatt",
+    verlauf: [],
+  }
+  const name = vollerName(p)
+  const blaetter = bewerbung.blaetter.length === 1 ? "das Blatt" : `${bewerbung.blaetter.length} Blätter`
+  schreibe((g) => {
+    // Eine ältere Anmeldung, die noch bei den Blättern stand, wird ersetzt
+    let neu = d.bewerbungen.filter((b) => b.personId === personId && b.status === "blatt").reduce((acc, b) => entferne(acc, "bewerbungen", b.id), ohneHinweise(g, d, name))
+    neu = ohneEntwurf(fuegeHinzu(neu, "bewerbungen", bewerbung), personId)
+    neu = meldeFreigabe(neu, d, d.plattform.melden.blatt, `${name} hat ${blaetter} für die Lehrperson erstellt (${e.faecher.join(", ")}). Jetzt fehlt noch die Unterschrift.`)
+    for (const blatt of bewerbung.blaetter) {
+      for (const l of d.personen.filter((x) => x.rollen.includes("lehrperson") && x.status === "aktiv" && passtZuLehrperson(blatt.lehrperson, x))) {
+        neu = melde(neu, l.id, "bewerbung", `${name} hat Sie auf dem Bestätigungsblatt für ${blatt.faecher.join(" und ")} genannt.`, "/lehrer")
+      }
+    }
+    return neu
+  })
+  return id
+}
+
+/** Zurück zum Ausfüllen: Die Blätter verfallen, die Angaben stehen wieder im Entwurf (nur solange noch nichts gesendet ist) */
+export function anmeldungAendern(id: string) {
+  const d = bestand()
+  const b = d.bewerbungen.find((x) => x.id === id)
+  if (!b || b.status !== "blatt") return
+  const name = vollerName(personVon(d, b.personId))
+  schreibe((g) => ({
+    ...entferne(ohneHinweise(g, d, name), "bewerbungen", id),
+    entwuerfe: {
+      ...g.entwuerfe,
+      [b.personId]: { schritt: 0, faecher: b.faecher, lehrpersonen: b.lehrpersonen, sprachen: b.sprachen, beschreibung: b.beschreibung, freieZeiten: b.freieZeiten, einverstanden: false, geaendertAm: jetztZeit() },
+    },
+  }))
+}
+
+/** Unterschriebenes Blatt hochladen oder ersetzen (Foto oder PDF als data:-Adresse; bleibt im Prototyp auf dem Gerät) */
+export function blattHochladen(bewerbungId: string, blattId: string, upload: { name: string; art: "bild" | "pdf"; daten: string }) {
+  const b = bestand().bewerbungen.find((x) => x.id === bewerbungId)
+  if (!b || (b.status !== "blatt" && b.status !== "rueckfrage")) return
+  schreibe((g) => aendere(g, "bewerbungen", bewerbungId, { blaetter: b.blaetter.map((x) => (x.id === blattId ? { ...x, upload: { ...upload, am: jetztZeit() } } : x)) }))
+}
+
+export function blattUploadEntfernen(bewerbungId: string, blattId: string) {
+  const b = bestand().bewerbungen.find((x) => x.id === bewerbungId)
+  if (!b || (b.status !== "blatt" && b.status !== "rueckfrage")) return
+  schreibe((g) =>
+    aendere(g, "bewerbungen", bewerbungId, {
+      blaetter: b.blaetter.map((x) => {
+        if (x.id !== blattId) return x
+        const ohne = { ...x }
+        delete ohne.upload
+        return ohne
+      }),
+    })
+  )
+}
+
+/** Schritt „Senden“: Erst wenn jedes Blatt hochgeladen ist. Jetzt bekommen alle Bescheid, die freigeben. */
+export function anmeldungSenden(id: string) {
+  const d = bestand()
+  const b = d.bewerbungen.find((x) => x.id === id)
+  if (!b || b.status !== "blatt" || !alleHochgeladen(b) || !darfHandeln(d, b.personId)) return false
+  const name = vollerName(personVon(d, b.personId))
+  const was = b.blaetter.length === 1 ? "das unterschriebene Blatt" : "die unterschriebenen Blätter"
+  schreibe((g) => meldeFreigabe(aendere(g, "bewerbungen", id, { status: "offen", eingereichtAm: jetztZeit() }), d, d.plattform.melden.eingereicht, `${name} hat ${was} gesendet. Bitte ansehen und freigeben.`))
+  return true
+}
+
+/**
+ * Eigene Anmeldung zurückziehen: Sie verschwindet ganz, samt Blättern und den Hinweisen dazu. Eine freigegebene bleibt.
  */
 export function bewerbungZurueckziehen(id: string) {
   const d = bestand()
   const b = d.bewerbungen.find((x) => x.id === id)
   if (!b || b.status === "freigegeben") return
   const name = vollerName(personVon(d, b.personId))
-  const hinweise = d.benachrichtigungen.filter((n) => n.art === "bewerbung" && n.href === "/admin/bewerbungen" && n.text.includes(name))
-  schreibe((g) => hinweise.reduce((acc, n) => entferne(acc, "benachrichtigungen", n.id), entferne(g, "bewerbungen", id)))
+  schreibe((g) => entferne(ohneHinweise(g, d, name), "bewerbungen", id))
 }
 
-export function bewerbungFreigeben(id: string, adminId: string) {
+export function bewerbungFreigeben(id: string, vonId: string) {
   const d = bestand()
   const b = d.bewerbungen.find((x) => x.id === id)
   const p = b && personVon(d, b.personId)
-  if (!b || !p) return
+  if (!b || !p || !darfFreigeben(d, vonId) || (b.status !== "offen" && b.status !== "rueckfrage")) return
   const profil: TutorProfil & { id: string } = {
     id: p.id,
     personId: p.id,
@@ -611,51 +718,81 @@ export function bewerbungFreigeben(id: string, adminId: string) {
     sprachen: b.sprachen,
     beschreibung: b.beschreibung,
     freieZeiten: b.freieZeiten,
+    lehrpersonen: b.lehrpersonen,
     online: true,
     vorOrt: true,
     pausiert: false,
     tutorSeit: isoTag(new Date()),
   }
   schreibe((g) => {
-    let neu = aendere(g, "bewerbungen", id, { status: "freigegeben", entschiedenAm: jetztZeit() })
+    let neu = aendere(g, "bewerbungen", id, { status: "freigegeben", entschiedenAm: jetztZeit(), entschiedenVon: vonId })
     neu = aendere(neu, "personen", p.id, { rollen: [...new Set<Rolle>([...p.rollen, "tutor"])] })
-    neu = d.profile.some((x) => x.personId === p.id) ? aendere(neu, "profile", p.id, { ...profil, pausiert: false }) : fuegeHinzu(neu, "profile", profil)
-    neu = melde(neu, p.id, "bewerbung", "Du bist jetzt Tutorin oder Tutor. Dein Profil ist sichtbar und buchbar.", "/profil")
+    neu = d.profile.some((x) => x.personId === p.id) ? aendere(neu, "profile", p.id, { ...profil, pausiert: false, sperre: undefined }) : fuegeHinzu(neu, "profile", profil)
+    neu = melde(neu, p.id, "bewerbung", "Du bist jetzt Tutorin oder Tutor. Du stehst ab sofort in der Tutoren-Übersicht.", "/tutor-werden")
     // Die Testschülerin sieht ab jetzt den Tutor-Bereich
     if (p.id === TESTPERSONEN.schueler) neu = { ...neu, nurSchueler: false }
-    return protokolliere(neu, adminId, `Tutor-Bewerbung von ${vollerName(p)} freigegeben`, [p.id])
+    return protokolliere(neu, vonId, `Tutor-Anmeldung von ${vollerName(p)} freigegeben`, [p.id])
   })
 }
 
-export function bewerbungAblehnen(id: string, begruendung: string, adminId: string) {
+export function bewerbungAblehnen(id: string, begruendung: string, vonId: string) {
   const d = bestand()
   const b = d.bewerbungen.find((x) => x.id === id)
-  if (!b) return
+  if (!b || !darfFreigeben(d, vonId) || !begruendung.trim()) return
   schreibe((g) => {
-    let neu = aendere(g, "bewerbungen", id, { status: "abgelehnt", begruendung: begruendung.trim(), entschiedenAm: jetztZeit() })
-    neu = melde(neu, b.personId, "bewerbung", "Deine Tutor-Bewerbung wurde diesmal nicht angenommen. Die Begründung findest du bei „Tutor werden“.", "/tutor-werden")
-    return protokolliere(neu, adminId, `Tutor-Bewerbung von ${vollerName(personVon(d, b.personId))} abgelehnt`, [b.personId])
+    let neu = aendere(g, "bewerbungen", id, { status: "abgelehnt", begruendung: begruendung.trim(), entschiedenAm: jetztZeit(), entschiedenVon: vonId })
+    neu = melde(neu, b.personId, "bewerbung", "Deine Tutor-Anmeldung wurde diesmal nicht angenommen. Die Begründung findest du bei „Tutor werden“.", "/tutor-werden")
+    return protokolliere(neu, vonId, `Tutor-Anmeldung von ${vollerName(personVon(d, b.personId))} abgelehnt`, [b.personId])
   })
 }
 
-/** Rückfrage der Verwaltung oder Antwort der Bewerberin/des Bewerbers */
+/** Rückfrage (von der SV, der Verwaltung oder dem Plattform-Admin) oder Antwort der Person, die sich angemeldet hat */
 export function bewerbungNachricht(id: string, von: string, text: string) {
   const d = bestand()
   const b = d.bewerbungen.find((x) => x.id === id)
   const inhalt = text.trim()
   if (!b || !inhalt) return
-  const vonVerwaltung = von !== b.personId
-  if (!vonVerwaltung && !darfHandeln(d, von)) return
+  const vonPruefung = von !== b.personId
+  if (vonPruefung ? !darfFreigeben(d, von) : !darfHandeln(d, von)) return
   schreibe((g) => {
-    const neu = aendere(g, "bewerbungen", id, { status: vonVerwaltung ? "rueckfrage" : "offen", verlauf: [...b.verlauf, { von, text: inhalt, zeit: jetztZeit() }] })
-    return vonVerwaltung
-      ? melde(neu, b.personId, "bewerbung", "Die Verwaltung hat eine Rückfrage zu deiner Tutor-Bewerbung.", "/tutor-werden")
-      : meldeVerwaltung(neu, "bewerbung", `${vollerName(personVon(d, b.personId))} hat auf die Rückfrage geantwortet.`, "/admin/bewerbungen")
+    const neu = aendere(g, "bewerbungen", id, { status: vonPruefung ? "rueckfrage" : "offen", verlauf: [...b.verlauf, { von, text: inhalt, zeit: jetztZeit() }] })
+    return vonPruefung
+      ? melde(neu, b.personId, "bewerbung", "Es gibt eine Rückfrage zu deiner Tutor-Anmeldung.", "/tutor-werden")
+      : meldeFreigabe(neu, d, d.plattform.melden.eingereicht, `${vollerName(personVon(d, b.personId))} hat auf die Rückfrage geantwortet.`)
+  })
+}
+
+/**
+ * Tutorin oder Tutor pausieren (SV, Verwaltung oder Plattform-Admin): nur mit Begründung. Die Person steht dann nicht
+ * mehr in der Übersicht und kann die Pause nicht selbst beenden. Sie liest die Begründung bei „Tutor werden“.
+ */
+export function tutorPausieren(personId: string, grund: string, vonId: string) {
+  const d = bestand()
+  const p = personVon(d, personId)
+  const text = grund.trim()
+  if (!p || !text || !darfFreigeben(d, vonId) || !d.profile.some((x) => x.personId === personId)) return
+  schreibe((g) => {
+    let neu = aendere(g, "profile", personId, { pausiert: true, sperre: { von: vonId, grund: text, am: jetztZeit() } })
+    neu = melde(neu, personId, "system", "Dein Tutor-Profil wurde pausiert. Den Grund findest du bei „Tutor werden“.", "/tutor-werden")
+    return protokolliere(neu, vonId, `Tutor-Profil von ${vollerName(p)} pausiert: ${text}`, [personId])
+  })
+}
+
+export function tutorFortsetzen(personId: string, vonId: string) {
+  const d = bestand()
+  const p = personVon(d, personId)
+  if (!p || !darfFreigeben(d, vonId)) return
+  schreibe((g) => {
+    let neu = aendere(g, "profile", personId, { pausiert: false, sperre: undefined })
+    neu = melde(neu, personId, "system", "Dein Tutor-Profil ist wieder sichtbar.", "/tutor-werden")
+    return protokolliere(neu, vonId, `Pause des Tutor-Profils von ${vollerName(p)} beendet`, [personId])
   })
 }
 
 export function profilSpeichern(personId: string, teil: Partial<TutorProfil>) {
-  schreibe((g) => aendere(g, "profile", personId, teil))
+  // Von der SV pausiert: Die Pause lässt sich nicht selbst beenden
+  const gesperrt = !!bestand().profile.find((x) => x.personId === personId)?.sperre
+  schreibe((g) => aendere(g, "profile", personId, gesperrt ? { ...teil, pausiert: true } : teil))
 }
 
 const laufend = (t: Termin) => t.status === "bestaetigt" || t.status === "angefragt" || t.status === "gegenvorschlag"
@@ -736,13 +873,19 @@ export function nutzerRollen(id: string, rollen: Rolle[], adminId: string) {
       neu = tutorRolleBeenden(neu, d, p)
       neu = melde(neu, p.id, "system", "Die Verwaltung hat deine Tutor-Rolle beendet. Deine gegebenen Stunden bleiben erhalten.", "/profil")
     }
+    // Tutor-Rolle direkt vergeben (ohne Anmeldung): Dann gibt es ein leeres Profil, das die Person selbst ausfüllt
+    if (rollen.includes("tutor") && !d.profile.some((x) => x.personId === id)) {
+      neu = fuegeHinzu(neu, "profile", { id, personId: id, faecher: [], sprachen: ["Deutsch"], beschreibung: "", freieZeiten: [], online: true, vorOrt: true, pausiert: false, tutorSeit: isoTag(new Date()) })
+      neu = melde(neu, id, "system", "Du bist jetzt Tutorin oder Tutor. Trag in deinem Profil noch Fächer und freie Zeiten ein.", "/profil")
+    }
+    if (id === TESTPERSONEN.schueler && rollen.includes("tutor")) neu = { ...neu, nurSchueler: false }
     return protokolliere(aendere(neu, "personen", id, { rollen }), adminId, `Rollen von ${vollerName(p)} geändert`, [id])
   })
 }
 
 export function nutzerStatus(id: string, status: Person["status"], adminId: string) {
   const d = bestand()
-  const text = status === "deaktiviert" ? "deaktiviert" : status === "aktiv" ? "aktiviert" : "erneut eingeladen"
+  const text = status === "deaktiviert" ? "deaktiviert" : status === "aktiv" ? "aktiviert" : status === "pausiert" ? "pausiert" : "erneut eingeladen"
   schreibe((g) => protokolliere(aendere(g, "personen", id, { status }), adminId, `Konto von ${vollerName(personVon(d, id))} ${text}`, [id]))
 }
 
@@ -1001,3 +1144,112 @@ export function datenAnfrageErledigen(id: string, status: "erledigt" | "abgelehn
 
 /** SCHULE_ID wird von Screens gebraucht, die die eigene Schule bearbeiten */
 export { SCHULE_ID }
+
+// ---------------------------------------------------------------------------
+// Plattform-Admin: Menüs, Regeln, Personen, Team-Chat
+// ---------------------------------------------------------------------------
+
+/** Einstellungen des Plattform-Admins speichern (immer ganze Unter-Bereiche übergeben, z. B. das ganze `melden`) */
+export function plattformSpeichern(teil: Partial<PlattformEinstellungen>) {
+  schreibe((g) => ({ ...g, plattform: { ...g.plattform, ...teil } }))
+}
+
+/** Einen Menüpunkt für eine Schule und einen Bereich ein- oder ausblenden. Gespeichert wird nur, was vom Standard abweicht. */
+export function tabSetzen(schuleId: string, bereich: TabBereich, href: string, an: boolean) {
+  const def = alleTabs[bereich].find((t) => t.href === href)
+  if (!def || def.fest) return
+  const schule = tabSchule(bereich, schuleId)
+  schreibe((g) => {
+    const alle = { ...(g.plattform.tabs ?? {}) }
+    const jeBereich = { ...(alle[schule] ?? {}) }
+    const eintraege = { ...(jeBereich[bereich] ?? {}) }
+    if (an === def.standard) delete eintraege[href]
+    else eintraege[href] = an
+    if (Object.keys(eintraege).length) jeBereich[bereich] = eintraege
+    else delete jeBereich[bereich]
+    if (Object.keys(jeBereich).length) alle[schule] = jeBereich
+    else delete alle[schule]
+    return { ...g, plattform: { ...g.plattform, tabs: alle } }
+  })
+}
+
+/** Menü zurück auf den Standard: für einen Bereich einer Schule oder (ohne Bereich) für die ganze Schule */
+export function tabsZuruecksetzen(schuleId: string, bereich?: TabBereich) {
+  schreibe((g) => {
+    const alle = { ...(g.plattform.tabs ?? {}) }
+    for (const schule of bereich ? [tabSchule(bereich, schuleId)] : [schuleId, ...(schuleId === SCHULE_ID ? ["*"] : [])]) {
+      if (!alle[schule]) continue
+      if (!bereich) delete alle[schule]
+      else {
+        const jeBereich = { ...alle[schule] }
+        delete jeBereich[bereich]
+        if (Object.keys(jeBereich).length) alle[schule] = jeBereich
+        else delete alle[schule]
+      }
+    }
+    return { ...g, plattform: { ...g.plattform, tabs: alle } }
+  })
+}
+
+/** Das Menü einer Schule auf eine andere übertragen (alle Bereiche außer dem des Plattform-Admins) */
+export function tabsUebernehmen(vonSchule: string, nachSchule: string) {
+  schreibe((g) => {
+    const alle = { ...(g.plattform.tabs ?? {}) }
+    if (alle[vonSchule]) alle[nachSchule] = JSON.parse(JSON.stringify(alle[vonSchule]))
+    else delete alle[nachSchule]
+    return { ...g, plattform: { ...g.plattform, tabs: alle } }
+  })
+}
+
+/**
+ * Beispieldaten der eigenen Schule ein- oder ausschalten. Dabei wird alles verworfen, was im Prototyp an einzelnen
+ * Einträgen geändert oder neu angelegt wurde (es bezöge sich sonst auf Personen, die es dann nicht mehr gibt).
+ * Einstellungen, Menüs und der Stand der Begrüßung bleiben.
+ */
+export function beispieldatenSetzen(an: boolean) {
+  schreibe((g) => ({ ...g, aenderungen: {}, neu: {}, geloescht: {}, entwuerfe: {}, nurSchueler: false, plattform: { ...g.plattform, beispieldaten: an } }))
+}
+
+/**
+ * Konto pausieren (nur Plattform-Admin): immer mit Begründung. Die Person kann nichts mehr tun und ist für andere
+ * nicht zu sehen, bis die Pause endet. Sie liest die Begründung auf dem Sperr-Bildschirm.
+ */
+export function personPausieren(id: string, grund: string, vonId: string) {
+  const d = bestand()
+  const p = personVon(d, id)
+  const text = grund.trim()
+  if (!p || !text || p.rollen.includes("plattform")) return
+  schreibe((g) => protokolliere(aendere(g, "personen", id, { status: "pausiert", pause: { von: vonId, grund: text, am: jetztZeit() } }), vonId, `Konto von ${vollerName(p)} pausiert: ${text}`, [id]))
+}
+
+export function personFortsetzen(id: string, vonId: string) {
+  const d = bestand()
+  const p = personVon(d, id)
+  if (!p || p.status !== "pausiert") return
+  schreibe((g) => {
+    const neu = melde(aendere(g, "personen", id, { status: "aktiv", pause: undefined }), id, "system", "Dein Konto ist wieder freigeschaltet.", "/profil")
+    return protokolliere(neu, vonId, `Pause des Kontos von ${vollerName(p)} beendet`, [id])
+  })
+}
+
+/** Nachricht in den Team-Chat. Die anderen Mitglieder bekommen (höchstens) einen ungelesenen Hinweis. */
+export function teamNachrichtSenden(von: string, text: string) {
+  const d = bestand()
+  const inhalt = text.trim()
+  if (!inhalt || !istTeamMitglied(d, von)) return
+  const zeit = stempelNach(neueste(d.teamNachrichten.map((n) => n.zeit)))
+  schreibe((g) => {
+    let neu = fuegeHinzu(g, "teamNachrichten", { id: neueId("tn"), von, zeit, text: inhalt })
+    for (const m of teamMitglieder(d)) {
+      if (m.id === von) continue
+      const href = m.rollen.includes("plattform") ? "/plattform/nachrichten" : "/team-chat"
+      if (d.benachrichtigungen.some((b) => b.an === m.id && b.art === "team" && !b.gelesen)) continue
+      neu = melde(neu, m.id, "team", `Neue Nachricht im Team-Chat „${d.plattform.teamChat.name}“.`, href)
+    }
+    return neu
+  })
+}
+
+export function teamNachrichtLoeschen(id: string) {
+  schreibe((g) => entferne(g, "teamNachrichten", id))
+}

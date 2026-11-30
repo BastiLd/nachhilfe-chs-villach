@@ -11,10 +11,14 @@
 //
 // Die Leiste gibt es nur am Handy im Schüler-Bereich. Alle anderen Seiten (und alle anderen Rollen)
 // erreicht man über den Menü-Knopf oben links; der fünfte Platz „Mehr“ öffnet dasselbe Menü.
+//
+// Was in der Leiste steht, richtet sich nach dem Menü der Schule (Plattform → Menüs & Tabs). Standard an der CHS:
+// Start · Tutor werden · [Tutor finden] · Hilfe · Mehr. Ist das Buchen in der App eingeschaltet, heißt der
+// Hauptknopf „Session buchen“, und rechts stehen Chats oder der Kalender.
 
 import Link from "next/link"
 import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react"
-import { CalendarDays, CalendarPlus, House, Menu, MessageCircle, Search, type LucideIcon } from "lucide-react"
+import { CalendarDays, CalendarPlus, CircleQuestionMark, HandHeart, House, Menu, MessageCircle, Search, UserRoundCog, type LucideIcon } from "lucide-react"
 
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { useSidebar } from "@/components/ui/sidebar"
@@ -36,10 +40,7 @@ const AUSSCHLAG = 2.6
 
 type Tab = { title: string; href: string; icon: LucideIcon }
 
-const links: Tab[] = [
-  { title: "Start", href: "/", icon: House },
-  { title: "Tutoren", href: "/tutoren", icon: Search },
-]
+const START: Tab = { title: "Start", href: "/", icon: House }
 
 /** Mittelstück: Oberkante wölbt sich als Kreis um den Knopf; das Loch ist die Lücke */
 function mittelstueck(cy: number) {
@@ -70,10 +71,25 @@ export function MobileTabBar() {
 }
 
 function Leiste() {
-  const { pathname, ich, daten } = useAnsicht()
+  const { pathname, ich, daten, tab, istTutor } = useAnsicht()
   const { setOpenMobile } = useSidebar()
+  const buchen = tab("/buchungen")
+  // Links neben „Start“: mit Buchen die Tutoren-Suche (der Hauptknopf führt dann auch dorthin), sonst „Tutor werden“
+  const zweiter: Tab = buchen
+    ? { title: "Tutoren", href: "/tutoren", icon: Search }
+    : tab("/tutor-werden")
+      ? { title: istTutor ? "Mein Profil" : "Tutor werden", href: "/tutor-werden", icon: HandHeart }
+      : { title: "Profil", href: "/profil", icon: UserRoundCog }
+  // Rechts: Chats, sonst Kalender, sonst Hilfe (je nachdem, was die Schule eingeschaltet hat)
+  const dritter: Tab & { zahl?: number } =
+    tab("/nachrichten") && daten.einstellungen.module.chat
+      ? { title: "Chats", href: "/nachrichten", icon: MessageCircle, zahl: ungelesenGesamt(daten, ich) }
+      : tab("/kalender")
+        ? { title: "Kalender", href: "/kalender", icon: CalendarDays }
+        : { title: "Hilfe", href: "/hilfe", icon: CircleQuestionMark }
+  const hauptText = buchen ? "Session buchen" : "Tutor finden"
+  const HauptSymbol = buchen ? CalendarPlus : Search
   const ruhig = useWenigerBewegung()
-  const ungelesen = ungelesenGesamt(daten, ich)
 
   const welle = useMotionValue(0)
   const neigung = useMotionValue(0)
@@ -91,12 +107,11 @@ function Leiste() {
   const d = useTransform(ringY, (cy) => mittelstueck(cy))
 
   return (
-    <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ filter: "drop-shadow(0 -4px 14px rgb(27 31 59 / 0.18))" }}>
+    <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ filter: "drop-shadow(0 -4px 14px rgb(34 48 63 / 0.18))" }}>
       <div className="relative grid grid-cols-[1fr_auto_1fr] items-end">
         <div className="grid grid-cols-2 rounded-tl-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
-          {links.map((tab) => (
-            <TabLink key={tab.href} tab={tab} active={tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href)} />
-          ))}
+          <TabLink tab={START} active={pathname === "/"} />
+          <TabLink tab={zweiter} active={pathname.startsWith(zweiter.href)} />
         </div>
         <svg width={BREITE} height={HUB + LEISTE} viewBox={`0 0 ${BREITE} ${HUB + LEISTE}`} className="-mx-px mb-[env(safe-area-inset-bottom)] block overflow-visible" aria-hidden="true">
           {/* Rille zwischen Fassung und Knopf: gefüllt, nicht durchsichtig (etwas größer als das Loch, damit kein Haarspalt bleibt) */}
@@ -104,12 +119,7 @@ function Leiste() {
           <motion.path d={d} fillRule="evenodd" className="fill-(--ds-leiste)" />
         </svg>
         <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
-          {/* Ohne Chat-Modul (Einstellung der Schule) steht hier der Kalender */}
-          {daten.einstellungen.module.chat ? (
-            <TabLink tab={{ title: "Chats", href: "/nachrichten", icon: MessageCircle }} active={pathname.startsWith("/nachrichten")} zahl={ungelesen} />
-          ) : (
-            <TabLink tab={{ title: "Kalender", href: "/kalender", icon: CalendarDays }} active={pathname.startsWith("/kalender")} />
-          )}
+          <TabLink tab={dritter} active={pathname.startsWith(dritter.href)} zahl={dritter.zahl} />
           <button type="button" onClick={() => setOpenMobile(true)} className="relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold text-white/70 transition-colors hover:text-white" style={{ height: LEISTE }}>
             <span className="relative flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden="true" />
@@ -135,14 +145,14 @@ function Leiste() {
         >
           <Link
             href="/tutoren"
-            aria-label="Session buchen"
+            aria-label={hauptText}
             className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
           >
-            <CalendarPlus className="size-6" aria-hidden="true" />
+            <HauptSymbol className="size-6" aria-hidden="true" />
           </Link>
         </motion.div>
         <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(7px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
-          Session buchen
+          {hauptText}
         </span>
       </div>
     </nav>

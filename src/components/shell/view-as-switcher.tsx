@@ -19,7 +19,7 @@ import { ansichten, type Ansicht } from "@/lib/nav"
 import { useNurSchueler } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
-const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
+const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", sv: "SV", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
 
 /**
  * „Ansicht als …“: Wechselt zwischen den Rollen. Im Prototyp steht hinter jeder Rolle eine erfundene

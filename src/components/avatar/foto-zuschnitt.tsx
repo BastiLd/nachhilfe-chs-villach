@@ -306,8 +306,8 @@ const reglerKlasse = cn(
   "h-10 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-50",
   "[&::-webkit-slider-runnable-track]:h-2.5 [&::-webkit-slider-runnable-track]:rounded-[6px] [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--ds-primaer)_var(--fuellung),var(--ds-vertieft)_var(--fuellung))]",
   "[&::-moz-range-track]:h-2.5 [&::-moz-range-track]:rounded-[6px] [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--ds-primaer)_var(--fuellung),var(--ds-vertieft)_var(--fuellung))]",
-  "[&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-[8px] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-linie [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_3px_0_rgb(27_31_59/0.25)]",
-  "[&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-[8px] [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-linie [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_3px_0_rgb(27_31_59/0.25)]",
+  "[&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-[8px] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-linie [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_3px_0_rgb(34_48_63/0.25)]",
+  "[&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-[8px] [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-linie [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_3px_0_rgb(34_48_63/0.25)]",
   "focus-visible:[&::-webkit-slider-thumb]:ring-3 focus-visible:[&::-webkit-slider-thumb]:ring-ring/50 focus-visible:[&::-moz-range-thumb]:ring-3 focus-visible:[&::-moz-range-thumb]:ring-ring/50"
 )
 
@@ -551,7 +551,7 @@ function Vorschau({ quelle, lage, px, rund, name }: { quelle: FotoQuelle; lage: 
   }, [quelle, lage, px])
   return (
     <figure className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
-      <canvas ref={ref} aria-hidden="true" className="shrink-0 shadow-[0_2px_0_rgb(27_31_59/0.1)] ring-1 ring-linie" style={{ width: px, height: px, borderRadius: rund }} />
+      <canvas ref={ref} aria-hidden="true" className="shrink-0 shadow-[0_2px_0_rgb(34_48_63/0.1)] ring-1 ring-linie" style={{ width: px, height: px, borderRadius: rund }} />
       <figcaption className="text-center text-xs font-bold text-muted-foreground sm:text-left">{name}</figcaption>
     </figure>
   )

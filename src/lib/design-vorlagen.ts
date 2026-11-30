@@ -18,7 +18,7 @@ export const farbRollen = ["tinte", "gedaempft", "papier", "karte", "vertieft", 
 export type FarbRolle = (typeof farbRollen)[number]
 export type Farben = Partial<Record<FarbRolle, string>>
 
-export const titelSchriften = ["bricolage", "jakarta", "serif", "rund", "mono"] as const
+export const titelSchriften = ["opensans", "bricolage", "jakarta", "serif", "rund", "mono"] as const
 export type TitelSchrift = (typeof titelSchriften)[number]
 export const schattenArten = ["weich", "flach", "kraeftig"] as const
 export type SchattenArt = (typeof schattenArten)[number]
@@ -26,7 +26,7 @@ export const knopfArten = ["3d", "flach"] as const
 export type KnopfArt = (typeof knopfArten)[number]
 export const dekoArten = ["keine", "halloween", "winter", "fruehling", "sommer", "herbst"] as const
 export type DekoArt = (typeof dekoArten)[number]
-export const vorlagenIds = ["standard", "halloween", "winter", "fruehling", "sommer", "herbst", "kontrast"] as const
+export const vorlagenIds = ["standard", "klassik", "halloween", "winter", "fruehling", "sommer", "herbst", "kontrast"] as const
 export type VorlageId = (typeof vorlagenIds)[number]
 
 /** Zusätzliche Einstellungen aus dem Experten-Menü. Alles freiwillig: Was fehlt, bleibt beim Standard. */
@@ -213,14 +213,14 @@ export function kontrastText(v: number) {
 
 /** Schrift auf Knöpfen in der Hauptfarbe (weiß) und auf dem Akzent (Tinte), wie in globals.css */
 export const SCHRIFT_AUF_HAUPT = "#FFFFFF"
-export const SCHRIFT_AUF_AKZENT = "#1B1F3B"
+export const SCHRIFT_AUF_AKZENT = "#22303F"
 /** Dunkler Modus: dunkle Schrift auf hellen Knöpfen (--primary-foreground) */
-const SCHRIFT_DUNKEL_KNOPF = "#12142A"
+const SCHRIFT_DUNKEL_KNOPF = "#0F1820"
 /** Pastell „Lila“ (Hintergrund von Kacheln mit text-marke-tief) */
-const LILA = "#DFD8FF"
+const LILA = "#DCDCF8"
 /** Pastell „Pfirsich“ hell und dunkel (Kacheln mit Symbolen in text-cta-tief, im Dunkeln auch Chips mit Schrift) */
-const PFIRSICH = "#FFDCC8"
-const PFIRSICH_DUNKEL = "#4D3326"
+const PFIRSICH = "#FCE3BD"
+const PFIRSICH_DUNKEL = "#4A3820"
 /** Schwächste Schrift in der Seitenleiste: Weiß mit 55 % (Gruppen-Überschriften) */
 export const SEITENLEISTE_SCHRIFT = 0.55
 
@@ -253,49 +253,49 @@ export type Werte = {
 
 // Muss zu globals.css passen (:root und .dark)
 export const STANDARD_HELL: Werte = {
-  tinte: "#1B1F3B",
-  gedaempft: "#62667D",
-  papier: "#FAF7F2",
+  tinte: "#22303F",
+  gedaempft: "#56616E",
+  papier: "#F3F4F6",
   karte: "#FFFFFF",
-  vertieft: "#F2EEE7",
-  linie: "#E9E3D9",
-  seitenleiste: "#1B1F3B",
-  seitenleisteRand: "#1B1F3B",
-  seitenleisteAkzent: "#FF7A45",
-  seitenleisteRing: "#8B8BFF",
-  primaer: "#5B5BF7",
-  primaerHell: "#E6E5FF",
-  primaerTief: "#3D3DC9",
-  akzent: "#FF7A45",
-  akzentHell: "#FFE3D6",
-  akzentTief: "#C9501F",
-  leiste: "#1B1F3B",
-  leisteRille: "#0E1128",
-  leisteAkzent: "#FFB08A",
-  leisteSymbol: "#FFFFFF",
+  vertieft: "#E9ECEF",
+  linie: "#DCE0E5",
+  seitenleiste: "#2B3C54",
+  seitenleisteRand: "#2B3C54",
+  seitenleisteAkzent: "#F59B15",
+  seitenleisteRing: "#5CC4D0",
+  primaer: "#007987",
+  primaerHell: "#D5EDEF",
+  primaerTief: "#005B66",
+  akzent: "#F59B15",
+  akzentHell: "#FDEBCB",
+  akzentTief: "#935600",
+  leiste: "#2B3C54",
+  leisteRille: "#111B28",
+  leisteAkzent: "#FFD08A",
+  leisteSymbol: "#22303F",
 }
 
 export const STANDARD_DUNKEL: Werte = {
-  tinte: "#F3F1FF",
-  gedaempft: "#A4A7C2",
-  papier: "#12142A",
-  karte: "#1B1E3A",
-  vertieft: "#23274A",
-  linie: "#2E3258",
-  seitenleiste: "#0D0F22",
-  seitenleisteRand: "#23274A",
-  seitenleisteAkzent: "#FF8A5B",
-  seitenleisteRing: "#8B8BFF",
-  primaer: "#7D7DFF",
-  primaerHell: "#2C2C66",
-  primaerTief: "#C9C8FF",
-  akzent: "#FF8A5B",
-  akzentHell: "#4A2A1F",
-  akzentTief: "#FFC2A8",
-  leiste: "#272B52",
-  leisteRille: "#15183A",
-  leisteAkzent: "#FFB08A",
-  leisteSymbol: "#FFFFFF",
+  tinte: "#EEF2F6",
+  gedaempft: "#A3AEBB",
+  papier: "#121A24",
+  karte: "#1A2431",
+  vertieft: "#222E3D",
+  linie: "#2E3C4E",
+  seitenleiste: "#0C131B",
+  seitenleisteRand: "#222E3D",
+  seitenleisteAkzent: "#FFB347",
+  seitenleisteRing: "#5CC4D0",
+  primaer: "#3EC0CE",
+  primaerHell: "#12414A",
+  primaerTief: "#A9E6EC",
+  akzent: "#FFB347",
+  akzentHell: "#4A3312",
+  akzentTief: "#FFD79A",
+  leiste: "#25354A",
+  leisteRille: "#0D1520",
+  leisteAkzent: "#FFD08A",
+  leisteSymbol: "#0F1820",
 }
 
 const gleich = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase()
@@ -426,8 +426,9 @@ export function effektiveWerte(a: Aussehen, basis: AussehenBasis): { hell: Werte
 
 /** Nur Schriften, die schon bei der App liegen oder am Gerät sind: Es wird nie eine Schrift von einem fremden Server geladen */
 export const titelSchriftInfo: Record<TitelSchrift, { name: string; text: string; stapel: string }> = {
-  bricolage: { name: "Bricolage", text: "Standard, verspielt", stapel: "var(--font-bricolage)" },
-  jakarta: { name: "Jakarta", text: "Wie der Text, ruhig", stapel: "var(--font-jakarta)" },
+  opensans: { name: "Open Sans", text: "Standard, wie die Seite der Schule", stapel: "var(--font-opensans)" },
+  bricolage: { name: "Bricolage", text: "Verspielt, mit Charakter", stapel: "var(--font-bricolage)" },
+  jakarta: { name: "Jakarta", text: "Rund und ruhig", stapel: "var(--font-jakarta)" },
   serif: { name: "Serif", text: "Georgia, wie ein Buch", stapel: 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif' },
   rund: { name: "Rund", text: "Systemschrift, weich", stapel: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Varela Round", var(--font-jakarta)' },
   mono: { name: "Mono", text: "Wie Schreibmaschine", stapel: 'ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace' },
@@ -436,11 +437,11 @@ export const titelSchriftInfo: Record<TitelSchrift, { name: string; text: string
 const schattenWerte: Record<Exclude<SchattenArt, "weich">, { hell: [string, string]; dunkel: [string, string] }> = {
   // [weich, schwebend]
   flach: {
-    hell: ["0 0 #0000", "0 6px 16px rgb(27 31 59 / 0.1)"],
+    hell: ["0 0 #0000", "0 6px 16px rgb(34 48 63 / 0.1)"],
     dunkel: ["0 0 #0000", "0 6px 16px rgb(0 0 0 / 0.4)"],
   },
   kraeftig: {
-    hell: ["0 12px 28px rgb(27 31 59 / 0.13), 0 2px 6px rgb(27 31 59 / 0.06)", "0 26px 52px rgb(27 31 59 / 0.24)"],
+    hell: ["0 12px 28px rgb(34 48 63 / 0.13), 0 2px 6px rgb(34 48 63 / 0.06)", "0 26px 52px rgb(34 48 63 / 0.24)"],
     dunkel: ["0 12px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3)", "0 26px 52px rgb(0 0 0 / 0.62)"],
   },
 }
@@ -449,7 +450,7 @@ const schattenWerte: Record<Exclude<SchattenArt, "weich">, { hell: [string, stri
 export function schattenFuer(art: SchattenArt | undefined, knoepfe: KnopfArt | undefined, modus: "hell" | "dunkel") {
   const standard =
     modus === "hell"
-      ? { weich: "0 8px 24px rgb(27 31 59 / 0.08)", schwebend: "0 20px 40px rgb(27 31 59 / 0.16)", knopf: "0 4px 0 rgb(27 31 59 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)" }
+      ? { weich: "0 8px 24px rgb(34 48 63 / 0.08)", schwebend: "0 20px 40px rgb(34 48 63 / 0.16)", knopf: "0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)" }
       : { weich: "0 8px 24px rgb(0 0 0 / 0.3)", schwebend: "0 20px 40px rgb(0 0 0 / 0.45)", knopf: "0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2)" }
   const s = art && art !== "weich" ? schattenWerte[art][modus] : null
   return { weich: s ? s[0] : standard.weich, schwebend: s ? s[1] : standard.schwebend, knopf: knoepfe === "flach" ? "0 0 #0000" : standard.knopf }
@@ -567,7 +568,7 @@ export function vorschauVariablen(a: Aussehen, basis: AussehenBasis, modus: "hel
     "--ds-schatten-weich": schatten.weich,
     "--ds-schatten-schwebend": schatten.schwebend,
     "--ds-schatten-knopf": schatten.knopf,
-    "--ds-schrift-titel": titelSchriftInfo[s.experte?.titelSchrift ?? "bricolage"].stapel,
+    "--ds-schrift-titel": titelSchriftInfo[s.experte?.titelSchrift ?? "opensans"].stapel,
     "--ds-r-ctl": `${s.radius}px`,
     "--ds-r-tile": `${s.radius + 4}px`,
     "--ds-r-card": `${s.radius + 8}px`,
@@ -826,15 +827,30 @@ export type Vorlage = {
 export const vorlagen: Vorlage[] = [
   {
     id: "standard",
-    name: "Standard",
-    text: "Veilchen und Marille, wie die App gedacht ist",
+    name: "CHS Villach",
+    text: "Türkis, Orange und Dunkelblau aus dem Logo der Schule",
+    hauptfarbe: "#007987",
+    akzentfarbe: "#F59B15",
+    hauptName: "CHS-Türkis",
+    akzentName: "CHS-Orange",
+    radius: 10,
+    hell: {},
+    dunkel: {},
+  },
+  {
+    // Das ursprüngliche Aussehen der App (vor dem Umstieg auf die Farben der Schule), siehe Styleguide
+    id: "klassik",
+    name: "Klassik",
+    text: "Veilchen und Marille, das erste Design der App",
     hauptfarbe: "#5B5BF7",
     akzentfarbe: "#FF7A45",
     hauptName: "Veilchen",
     akzentName: "Marille",
     radius: 12,
-    hell: {},
-    dunkel: {},
+    hell: { papier: "#FAF7F2", karte: "#FFFFFF", vertieft: "#F2EEE7", linie: "#E9E3D9", seitenleiste: "#1B1F3B", seitenleisteAkzent: "#FF7A45" },
+    dunkel: { papier: "#12142A", karte: "#1B1E3A", vertieft: "#23274A", linie: "#2E3258", seitenleiste: "#0D0F22" },
+    schrift: { hell: { tinte: "#1B1F3B", gedaempft: "#62667D" }, dunkel: { tinte: "#F3F1FF", gedaempft: "#A4A7C2" } },
+    titelSchrift: "bricolage",
   },
   {
     id: "halloween",

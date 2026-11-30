@@ -3,7 +3,8 @@
 // ===== KI START: Flip-Karte (ganze Datei) =====
 // Vorne: Profilfoto (sonst die Figur) auf Pastell-Fläche, Name, Klasse, Fach-Tags, nächste freie Stunde.
 // Hinten: Beschreibung, Sprachen, freie Zeiten, Ort.
-// „Termin buchen“ und Nachricht gibt es auf beiden Seiten.
+// Der Hauptknopf steht auf beiden Seiten: Standard „In Teams schreiben“ (Termine und Nachrichten laufen privat über
+// Teams). Hat der Plattform-Admin das Buchen in der App eingeschaltet, heißt er „Termin buchen“, daneben die Nachricht.
 //
 // Bedienung:
 //  - Computer: Darüberfahren dreht die Karte, ein Klick hält sie umgedreht.
@@ -27,10 +28,11 @@ import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { FachTags } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
+import { TeamsKnopf } from "@/components/teams-knopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BookingDialog } from "@/components/tutors/booking-dialog"
-import { darfNachricht, freieTage, orteVon, ortText, slotText, stundenGegeben, zeigtOnline, zeigtStunden } from "@/components/tutors/tutor-daten"
+import { darfNachricht, freieTage, freieZeitenText, orteVon, ortText, slotText, stundenGegeben, zeigtOnline, zeigtStunden } from "@/components/tutors/tutor-daten"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { klasseFuer, nameFuer, type TutorEintrag } from "@/lib/abfragen"
@@ -74,7 +76,7 @@ function KartenFoto({ src, onFehler }: { src: string; onFehler: () => void }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center pt-[7%]">
       <span aria-hidden="true" className="absolute size-[72%] rounded-full bg-white/40 blur-2xl dark:bg-white/10" />
-      <span className="relative aspect-square h-[64%] -rotate-3 overflow-hidden rounded-[26px] bg-card shadow-[0_16px_30px_rgb(27_31_59/0.22),0_3px_0_rgb(27_31_59/0.14)] ring-[5px] ring-white dark:shadow-[0_16px_30px_rgb(0_0_0/0.45)] dark:ring-white/85">
+      <span className="relative aspect-square h-[64%] -rotate-3 overflow-hidden rounded-[26px] bg-card shadow-[0_16px_30px_rgb(34_48_63/0.22),0_3px_0_rgb(34_48_63/0.14)] ring-[5px] ring-white dark:shadow-[0_16px_30px_rgb(0_0_0/0.45)] dark:ring-white/85">
         <FotoBild src={src} onFehler={onFehler} />
       </span>
     </div>
@@ -87,7 +89,10 @@ const KleinerAvatar = memo(PersonAvatar)
 export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuchen }: Props) {
   // Auf Server und Browser beim ersten Zeichnen gleich (anders als useReducedMotion von Motion)
   const reduce = useWenigerBewegung()
-  const { ich, daten: d } = useAnsicht()
+  const { ich, daten: d, tab } = useAnsicht()
+  // Buchen und Chat in der App nur, wenn der Plattform-Admin die Menüpunkte für diese Schule eingeschaltet hat
+  const buchen = tab("/buchungen")
+  const chat = tab("/nachrichten")
   const [pinned, setPinned] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [bookingOpen, setBookingOpen] = useState(false)
@@ -107,9 +112,10 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
   const binIch = tutorId === ich
   const online = zeigtOnline(d, tutorId)
   const orte = orteVon(d, profil)
-  const naechster = binIch ? undefined : freieTage(d, tutorId, ich)[0]?.slots[0]
+  const naechster = binIch || !buchen ? undefined : freieTage(d, tutorId, ich)[0]?.slots[0]
   const gesperrt = elternOkOffen(d, ich)
-  const schreiben = !binIch && darfNachricht(d, ich, tutorId)
+  const schreiben = chat && !binIch && darfNachricht(d, ich, tutorId)
+  const zeiten = freieZeitenText(profil)
   // Zeile unter dem Namen: Stunden nur mit Freigabe, dazu wo die Nachhilfe stattfindet
   const kurz = [zeigtStunden(d, tutorId, ich) ? stundenGegeben(tutor.minuten) : null, ...orte.map((o) => ortText[o])].filter(Boolean).join(" · ")
 
@@ -192,6 +198,10 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
           </Link>
         </Button>
       </div>
+    ) : !buchen ? (
+      <div className="mt-auto pt-1">
+        <TeamsKnopf email={tutor.person.email} name={name} text={`Hallo ${tutor.person.vorname}, ich habe dich auf der Nachhilfe-Seite gefunden. Hast du Zeit für Nachhilfe?`} className="w-full" />
+      </div>
     ) : (
       <div className="mt-auto flex items-center gap-2 pt-1">
         <Button type="button" className="min-w-0 flex-1 px-3" disabled={gesperrt} onClick={() => openBooking(fromBack)}>
@@ -251,7 +261,16 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
                 <FachTags faecher={profil.faecher} />
                 {hinweis ? <p className="text-small font-semibold">{hinweis}</p> : null}
                 {binIch ? (
-                  <p className="text-small text-muted-foreground">So sehen dich andere in der Suche.</p>
+                  <p className="text-small text-muted-foreground">So sehen dich andere in der Übersicht.</p>
+                ) : !buchen ? (
+                  <p className="flex items-start gap-1.5 text-small text-muted-foreground">
+                    <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      <span className="sr-only">Hat Zeit: </span>
+                      <span className="font-bold text-foreground">{zeiten.slice(0, 2).join(" · ") || "Zeiten auf Anfrage"}</span>
+                      {zeiten.length > 2 ? ` · +${zeiten.length - 2}` : ""}
+                    </span>
+                  </p>
                 ) : (
                   <p className="flex items-center gap-1.5 text-small text-muted-foreground">
                     <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
@@ -347,7 +366,7 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
         </motion.div>
       </div>
 
-      {binIch || onBuchen ? null : <BookingDialog tutorId={tutorId} open={bookingOpen} onOpenChange={setBookingOpen} />}
+      {binIch || onBuchen || !buchen ? null : <BookingDialog tutorId={tutorId} open={bookingOpen} onOpenChange={setBookingOpen} />}
     </>
   )
 })
@@ -368,7 +387,7 @@ function DrehKnopf({ ref, label, onClick, children }: { ref?: React.Ref<HTMLButt
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="absolute top-2.5 right-2.5 flex size-10 items-center justify-center rounded-[12px] bg-card/90 text-foreground shadow-[0_2px_0_rgb(27_31_59/0.12)] ring-1 ring-linie/70 transition-transform outline-none hover:rotate-12 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px [&_svg]:size-[18px]"
+      className="absolute top-2.5 right-2.5 flex size-10 items-center justify-center rounded-[12px] bg-card/90 text-foreground shadow-[0_2px_0_rgb(34_48_63/0.12)] ring-1 ring-linie/70 transition-transform outline-none hover:rotate-12 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px [&_svg]:size-[18px]"
     >
       {children}
     </button>

@@ -173,7 +173,7 @@ export const outfits: { id: string; name: string; teile: Partial<AvatarConfig> }
 const feste: Record<string, Partial<AvatarConfig>> = {
   // Angemeldete Testpersonen
   "lena-moser": { haut: 0, kopf: "oval", koerper: "mittel", gesicht: "froh", augen: 3, frisur: "lang", haarfarbe: 2, brille: "keine", detail: "sommersprossen", hut: "keine", oberteil: "hoodie", oberteilfarbe: 0, hose: "jeans", hosenfarbe: 0, schuhe: "sneaker", schuhfarbe: 0, hintergrund: "pfirsich" },
-  "basti-klaus": { haut: 1, kopf: "eckig", koerper: "mittel", gesicht: "verschmitzt", augen: 2, frisur: "scheitel", haarfarbe: 1, brille: "eckig", detail: "keine", hut: "keine", oberteil: "hemd", oberteilfarbe: 6, hose: "jeans", hosenfarbe: 5, schuhe: "sneaker", schuhfarbe: 3, hintergrund: "himmel" },
+  "bastian-klaus": { haut: 1, kopf: "eckig", koerper: "mittel", gesicht: "verschmitzt", augen: 2, frisur: "scheitel", haarfarbe: 1, brille: "eckig", detail: "keine", hut: "keine", oberteil: "hemd", oberteilfarbe: 6, hose: "jeans", hosenfarbe: 5, schuhe: "sneaker", schuhfarbe: 3, hintergrund: "himmel" },
   "andrea-kofler": { haut: 1, kopf: "oval", koerper: "schmal", gesicht: "neugierig", augen: 1, frisur: "dutt", haarfarbe: 3, brille: "halbrand", detail: "keine", hut: "keine", oberteil: "hemd", oberteilfarbe: 7, hose: "jeans", hosenfarbe: 2, schuhe: "slipper", schuhfarbe: 1, hintergrund: "minze" },
   "petra-url": { haut: 2, kopf: "rund", koerper: "mittel", gesicht: "froh", augen: 0, frisur: "bob", haarfarbe: 5, brille: "rund", detail: "keine", hut: "keine", oberteil: "pulli", oberteilfarbe: 2, hose: "rock", hosenfarbe: 1, schuhe: "stiefel", schuhfarbe: 1, hintergrund: "butter" },
   // Tutoren

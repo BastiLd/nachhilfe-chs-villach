@@ -105,7 +105,7 @@ export function SubjectChains({ subjects }: { subjects: ChainSubject[] }) {
       {/* Stange */}
       <div
         aria-hidden="true"
-        className="relative mx-2 h-3.5 rounded-full bg-linear-to-b from-[#e6e1f0] via-[#bdb6d0] to-[#9d95b5] shadow-[0_4px_0_rgb(27_31_59/0.14)] dark:from-[#5a5785] dark:to-[#38365e]"
+        className="relative mx-2 h-3.5 rounded-full bg-linear-to-b from-[#e6e1f0] via-[#bdb6d0] to-[#9d95b5] shadow-[0_4px_0_rgb(34_48_63/0.14)] dark:from-[#5a5785] dark:to-[#38365e]"
       >
         <span className="absolute inset-x-3 top-[3px] h-[3px] rounded-full bg-white/60" />
       </div>
@@ -230,7 +230,7 @@ function Anhaenger({
             style={{
               background: farbe.kante,
               transform: `translateZ(${-(i + 1) * 1.5}px)`,
-              boxShadow: i === DICKE - 1 ? "0 14px 22px rgb(27 31 59 / 0.22)" : undefined,
+              boxShadow: i === DICKE - 1 ? "0 14px 22px rgb(34 48 63 / 0.22)" : undefined,
             }}
           />
         ))}
@@ -245,7 +245,7 @@ function Anhaenger({
           }}
           className={cn(
             "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[18px] text-center outline-none",
-            "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(27_31_59/0.08)]",
+            "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(34_48_63/0.08)]",
             "ring-0 transition-[box-shadow] hover:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_3px_var(--ds-primaer)] focus-visible:shadow-[0_0_0_3px_var(--ds-primaer)]",
             "w-[104px] px-2 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-3 @[51rem]:pt-7 @[51rem]:pb-4"
           )}
@@ -254,7 +254,7 @@ function Anhaenger({
           {/* Loch für den Ring */}
           <span
             aria-hidden="true"
-            className="absolute top-2 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-papier shadow-[inset_0_2px_3px_rgb(27_31_59/0.45),0_1px_0_rgb(255_255_255/0.8)]"
+            className="absolute top-2 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-papier shadow-[inset_0_2px_3px_rgb(34_48_63/0.45),0_1px_0_rgb(255_255_255/0.8)]"
           />
           {/* Glanzlicht, wandert beim Drehen */}
           <motion.span
@@ -264,7 +264,7 @@ function Anhaenger({
           />
           <span
             aria-hidden="true"
-            className="relative flex size-9 items-center justify-center rounded-full bg-white/75 shadow-[inset_0_-2px_0_rgb(27_31_59/0.1),0_2px_0_rgb(255_255_255/0.5)] @[51rem]:size-11"
+            className="relative flex size-9 items-center justify-center rounded-full bg-white/75 shadow-[inset_0_-2px_0_rgb(34_48_63/0.1),0_2px_0_rgb(255_255_255/0.5)] @[51rem]:size-11"
           >
             <Icon className="size-5 @[51rem]:size-6" />
           </span>

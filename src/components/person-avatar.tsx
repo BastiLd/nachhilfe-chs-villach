@@ -40,7 +40,7 @@ export function PersonAvatar({ id, size = "default", crop, lebendig, online, cla
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
       <span
-        className={cn("relative inline-flex overflow-hidden shadow-[inset_0_-2px_0_rgb(27_31_59/0.06)]", sizes[size])}
+        className={cn("relative inline-flex overflow-hidden shadow-[inset_0_-2px_0_rgb(34_48_63/0.06)]", sizes[size])}
         style={{ background: `radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.55), transparent 62%), ${hintergrundFarbe[config.hintergrund]}` }}
       >
         {foto ? (
@@ -49,7 +49,7 @@ export function PersonAvatar({ id, size = "default", crop, lebendig, online, cla
             {/* Feine Kante innen und unten der 3D-Rand wie bei der Figur: hält helle Fotos auf weißen Karten zusammen */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(27_31_59/0.08),inset_0_-2px_0_rgb(27_31_59/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),inset_0_-2px_0_rgb(0_0_0/0.3)]"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(34_48_63/0.08),inset_0_-2px_0_rgb(34_48_63/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),inset_0_-2px_0_rgb(0_0_0/0.3)]"
             />
           </>
         ) : (

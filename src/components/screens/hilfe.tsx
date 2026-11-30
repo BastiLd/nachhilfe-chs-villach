@@ -247,7 +247,7 @@ function lehrerFragen(d: Daten): Gruppe[] {
             "Unter „Meine Förderkurse“ klappst du den Kurs auf. Bei jedem Termin steht „Absagen“: Der Termin ist danach als „entfällt“ markiert. Ganz unten kannst du den ganzen Kurs absagen.",
             "Alle angemeldeten Schülerinnen und Schüler werden in der App automatisch verständigt. Du musst niemandem einzeln schreiben.",
           ],
-          link: { href: "/lehrer", text: "Meine Förderkurse" },
+          link: { href: "/lehrer/kurse", text: "Meine Förderkurse" },
         },
         {
           id: "warteliste",
@@ -256,13 +256,13 @@ function lehrerFragen(d: Daten): Gruppe[] {
             "Weitere Anmeldungen kommen auf die Warteliste. Meldet sich jemand ab, rückt die erste Person der Warteliste automatisch nach und wird verständigt.",
             "Hast du mehr Platz, erhöhst du die Zahl der Plätze im Kurs und lässt die Wartenden nachrücken.",
           ],
-          link: { href: "/lehrer", text: "Anmeldungen ansehen" },
+          link: { href: "/lehrer/kurse", text: "Anmeldungen ansehen" },
         },
         {
           id: "kurs-aendern",
           frage: "Kann ich Raum, Beschreibung oder Plätze nachträglich ändern?",
           antwort: ["Ja. Klapp den Kurs unter „Meine Förderkurse“ auf und ändere die Angaben. Die Änderung gilt sofort für alle, die den Kurs sehen."],
-          link: { href: "/lehrer", text: "Meine Förderkurse" },
+          link: { href: "/lehrer/kurse", text: "Meine Förderkurse" },
         },
       ],
     },
@@ -520,6 +520,7 @@ function gruppenFuer(ansicht: Ansicht, d: Daten): Gruppe[] {
 
 const ansichtText: Record<Ansicht, string> = {
   schueler: "Schülerinnen und Schüler",
+  sv: "Mitglied der Schülervertretung",
   tutor: "Tutorinnen und Tutoren",
   lehrperson: "Lehrpersonen",
   schuladmin: "die Verwaltung",
