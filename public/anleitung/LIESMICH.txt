@@ -1,0 +1,19 @@
+Bilder für die Anleitung „Als App installieren“
+
+Hierher kommen die echten Handy-Screenshots (PNG, hochkant, am besten unbearbeitet).
+Solange ein Bild fehlt, zeichnet die App ein Platzhalter-Bild.
+
+Dateinamen:
+  ios-1-teilen.png         Safari mit der Nachhilfe-Seite, unten der Teilen-Knopf
+  ios-2-liste.png          Teilen-Menü offen, „Zum Home-Bildschirm“ ist zu sehen
+  ios-3-hinzufuegen.png    Fenster „Zum Home-Bildschirm“ mit „Hinzufügen“ oben rechts
+  ios-4-fertig.png         Home-Bildschirm mit dem Symbol der App
+  android-1-menue.png      Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
+  android-2-installieren.png  Menü offen, „App installieren“ (oder „Zum Startbildschirm hinzufügen“)
+  android-3-bestaetigen.png   Fenster „App installieren“ mit „Installieren“
+  android-4-fertig.png     Startbildschirm mit dem Symbol der App
+  computer-1-leiste.png    Chrome oder Edge am Computer, Adresszeile mit dem Installieren-Symbol
+  computer-2-dialog.png    Fenster „App installieren“
+
+Danach den Namen (ohne .png) in src/components/installieren/anleitung.tsx bei ECHTE_BILDER eintragen
+und dort bei `zeiger` angeben, wohin der Pfeil zeigen soll (Prozent von links und von oben).

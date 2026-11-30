@@ -7,7 +7,8 @@
 
 import { useId, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, ChevronDown, LifeBuoy, Mail, Phone, Search, SearchX, X } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowRight, ChevronDown, LifeBuoy, Mail, Phone, Route, Search, SearchX, Smartphone, Sparkles, X } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { HilfeBot } from "@/components/hilfe/hilfe-bot"
@@ -18,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TESTPERSONEN, type Daten } from "@/lib/modell"
 import type { Ansicht } from "@/lib/nav"
-import { lizenzStufen } from "@/lib/prototype-store"
+import { lizenzStufen, setTourGesehen } from "@/lib/prototype-store"
 import { passtZu } from "@/lib/suche"
 
 type Frage = { id: string; frage: string; antwort: string[]; link: { href: string; text: string } }
@@ -708,6 +709,7 @@ export function HilfeScreen() {
         <HilfeBot />
       </section>
     ) : null}
+    <NochmalAnsehen />
     <div className="grid grid-cols-1 gap-gross @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:items-start">
       <div className="grid min-w-0 grid-cols-1 gap-klein">
         <h2 className="font-heading text-h2">Häufige Fragen</h2>
@@ -790,6 +792,51 @@ export function HilfeScreen() {
 // ---------------------------------------------------------------------------
 // Kontakt
 // ---------------------------------------------------------------------------
+
+/** Einführung, kurze Führung und die Anleitung zum Installieren: jederzeit noch einmal */
+function NochmalAnsehen() {
+  const router = useRouter()
+  const { bereich } = useAnsicht()
+  const karten = [
+    { icon: Sparkles, titel: "Einführung", text: "Die Begrüßung in fünf Schritten, zum Durchblättern.", knopf: "Noch einmal ansehen", href: "/willkommen" },
+    ...(bereich === "student" ? [{ icon: Route, titel: "Kurze Führung", text: "Zeigt dir die wichtigsten Stellen direkt in der App.", knopf: "Führung starten", href: null }] : []),
+    { icon: Smartphone, titel: "Als App", text: "Die Seite auf den Startbildschirm legen, mit Bildern.", knopf: "Anleitung öffnen", href: "/app-installieren" },
+  ]
+  return (
+    <section aria-label="Einführung und Anleitungen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 lg:grid-cols-3">
+      {karten.map((k) => (
+        <div key={k.titel} className="flex items-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marke-hell text-marke-tief">
+            <k.icon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-2">
+            <div>
+              <h2 className="font-heading text-h3">{k.titel}</h2>
+              <p className="text-small text-muted-foreground">{k.text}</p>
+            </div>
+            {k.href ? (
+              <Button asChild variant="outline" size="sm" className="justify-self-start">
+                <Link href={k.href}>{k.knopf}</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="justify-self-start"
+                onClick={() => {
+                  setTourGesehen(false)
+                  router.push("/")
+                }}
+              >
+                {k.knopf}
+              </Button>
+            )}
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
 
 /** Ganz oben: An wen man sich bei Problemen wendet (Plattform-Admin, über Teams) */
 function ProblemeKarte() {

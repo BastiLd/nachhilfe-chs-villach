@@ -10,6 +10,7 @@ import { KontoSperre } from "@/components/shell/konto-sperre"
 import { Erscheinungsbild } from "@/components/shell/erscheinungsbild"
 import { MobileTabBar } from "@/components/shell/mobile-tab-bar"
 import { PrototypBand } from "@/components/shell/prototyp-band"
+import { Tour } from "@/components/shell/tour"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 
 /**
@@ -51,6 +52,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <ErstBesuch />
         <Erscheinungsbild />
         <BotKnopf />
+        <Tour />
       </Suspense>
     </SidebarProvider>
   )

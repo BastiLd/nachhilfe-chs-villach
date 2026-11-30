@@ -426,7 +426,7 @@ const TEXT_STANDARD = "SCAN MICH · NACHHILFE"
 const handgemacht: QrDesign[] = [
   { id: "chs-klassik", name: "CHS Klassik", kategorie: "CHS", vorne: CHS.blau, hinten: "#ffffff", auge: CHS.tuerkisTief, form: "abgerundet", augenForm: "abgerundet", logo: "chs", rahmen: "keiner", rahmenText: TEXT_STANDARD, beliebt: 100 },
   { id: "chs-plakat", name: "CHS Plakat", kategorie: "CHS", vorne: CHS.tinte, hinten: "#ffffff", auge: [CHS.tuerkisTief, CHS.rotTief, "#d97f00"], form: "fluessig", augenForm: "abgerundet", logo: "chs", rahmen: "unten", rahmenText: "NACHHILFE · SCAN MICH", beliebt: 99 },
-  { id: "chs-punkte", name: "CHS Punkte", kategorie: "CHS", vorne: CHS.tuerkisTief, hinten: "#ffffff", auge: CHS.blau, form: "punkt", augenForm: "rund", logo: "signet", rahmen: "keiner", rahmenText: TEXT_STANDARD, beliebt: 98 },
+  { id: "chs-punkte-zeichen", name: "CHS Punkte", kategorie: "CHS", vorne: CHS.tuerkisTief, hinten: "#ffffff", auge: CHS.blau, form: "punkt", augenForm: "rund", logo: "signet", rahmen: "keiner", rahmenText: TEXT_STANDARD, beliebt: 98 },
   { id: "chs-verlauf-rund", name: "CHS Verlauf", kategorie: "CHS", vorne: CHS.tuerkisTief, vorne2: CHS.blau, hinten: "#ffffff", auge: CHS.blau, form: "rund", augenForm: "blatt", logo: "chs", rahmen: "keiner", rahmenText: TEXT_STANDARD, beliebt: 97 },
   { id: "sv-etikett", name: "SV Etikett", kategorie: "CHS", vorne: CHS.blau, hinten: "#ffffff", auge: CHS.rotTief, form: "abgerundet", augenForm: "abgerundet", logo: "keins", rahmen: "etikett", rahmenText: "DEINE SV HILFT", beliebt: 96 },
 ]
@@ -463,7 +463,7 @@ export function alleDesigns(): QrDesign[] {
 }
 
 /** Die fünf empfohlenen Designs (stehen klein unter dem Code) */
-export const TOP5 = ["chs-klassik", "chs-plakat", "chs-punkte", "chs-verlauf-rund", "sv-etikett"]
+export const TOP5 = ["chs-klassik", "chs-plakat", "chs-punkte-zeichen", "chs-verlauf-rund", "sv-etikett"]
 
 export function designVon(id: string): QrDesign {
   const liste = alleDesigns()

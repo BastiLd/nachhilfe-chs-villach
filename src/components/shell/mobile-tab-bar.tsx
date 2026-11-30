@@ -145,6 +145,7 @@ function Leiste() {
         >
           <Link
             href="/tutoren"
+            data-tour-nav="/tutoren"
             aria-label={hauptText}
             className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
           >
@@ -163,6 +164,7 @@ function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: 
   return (
     <Link
       href={tab.href}
+      data-tour-nav={tab.href}
       aria-current={active ? "page" : undefined}
       className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold transition-colors", active ? "text-white" : "text-white/70 hover:text-white")}
       style={{ height: LEISTE }}

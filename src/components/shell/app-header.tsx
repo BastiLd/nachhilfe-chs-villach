@@ -72,7 +72,7 @@ function NotificationMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={neu ? `Benachrichtigungen, ${neu} neu` : "Benachrichtigungen"}>
+        <Button variant="ghost" size="icon" className="relative" data-tour="glocke" aria-label={neu ? `Benachrichtigungen, ${neu} neu` : "Benachrichtigungen"}>
           <Bell className="size-5" />
           <AnimatePresence>
             {neu ? (

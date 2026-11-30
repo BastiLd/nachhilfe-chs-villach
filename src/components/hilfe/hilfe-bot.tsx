@@ -291,6 +291,7 @@ export function BotKnopf() {
             exit={{ scale: 0.6, opacity: 0 }}
             onClick={() => setOffen(true)}
             aria-label="Hilfe-Bot öffnen"
+            data-tour="bot"
             className={cn(
               "nicht-drucken fixed right-4 z-40 flex size-13 items-center justify-center rounded-full bg-marke text-primary-foreground shadow-schwebend outline-none ring-4 ring-background transition-transform hover:scale-105 focus-visible:ring-ring/60 md:right-6",
               unten

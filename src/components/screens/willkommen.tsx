@@ -1,22 +1,21 @@
 "use client"
 
 // ===== KI START: Begrüßung (ganze Datei) =====
-// Vier Schritte auf einer eigenen Seite ohne App-Hülle (/willkommen):
+// Fünf Schritte auf einer eigenen Seite ohne App-Hülle (/willkommen). Jeder lässt sich überspringen, und die ganze
+// Einführung kann man später jederzeit noch einmal ansehen (Konto-Menü oben rechts, Hilfe-Seite).
 //  1. Begrüßung: Erst steht nur ein Satz da (einmal pro Besuch; Tippen, Enter oder „Weiter“ überspringen ihn).
 //     Dann erscheint eine glänzende Kugel mit dem Logo, um die Blasen mit Mitschülern und Fächern aufsteigen und
 //     schweben (Idee aus „Wabi“). Die Kugel neigt sich in 3D zur Maus, die Blasen folgen je nach Tiefe.
 //     Hier steht die Anmeldung („Mit dem Schulkonto anmelden“); „Weiter“ unten startet die kurze Tour.
-//  2. Dein Tag: Ein Handy mit dem Tagesplan auf einem Schreibtisch mit Heft, Bleistift, Geodreieck
-//     und Radiergummi. Im Handy hakt sich ein Termin nach dem anderen ab (Idee aus „Structured“).
-//     Das Schaubild wird als Ganzes in den freien Platz eingepasst, damit das Handy nie abgeschnitten ist.
-//  3. Dein Look: Die eigene Figur läuft herein und winkt, daneben ein Fotorahmen und Haftnotizen zum Look.
-//     Standard ist das Profilfoto: Der Rahmen ist ein Knopf, darüber lädt man gleich hier ein Foto hoch
-//     (Auswahl und Zuschneiden wie in „Dein Look“). Die Figur zeigt die App, solange jemand kein Foto hat.
-//  4. Deine Daten: die Datenschutz-Info mit Kenntnisnahme. „Überspringen“ führt immer HIERHER,
-//     nie daran vorbei. Erst danach geht es in die App (mit einem kurzen Konfetti-Wurf).
+//  2. So geht's: Tutor finden, in Teams schreiben, gemeinsam lernen (willkommen/neue-schritte.tsx).
+//  3. Selbst helfen: Tutor werden mit dem Blatt für die Lehrperson und der Freigabe durch die SV.
+//  4. Als App: die Seite auf den Startbildschirm legen, mit Anleitung für genau dieses Gerät (freiwillig).
+//  5. Deine Daten: die Datenschutz-Info mit Kenntnisnahme. „Überspringen“ führt immer HIERHER,
+//     nie daran vorbei. Erst danach geht es in die App (mit einem kurzen Konfetti-Wurf), wo beim ersten Mal
+//     eine kurze Führung die wichtigsten Stellen zeigt (shell/tour.tsx).
 // Oben Schritt-Punkte (echte Knöpfe, die Markierung gleitet) und „Überspringen“. Unten „Zurück“ und „Weiter“
 // (auf Schritt 1 statt „Zurück“ ein kurzer Hinweis direkt neben „Weiter“), darunter die Rechts-Links. Auf den
-// Schritten 1 bis 3 klebt dieser ganze Fuß unten am Bildschirm: „Weiter“ steht damit immer an derselben Stelle,
+// Schritten 1 bis 4 klebt dieser ganze Fuß unten am Bildschirm: „Weiter“ steht damit immer an derselben Stelle,
 // egal wie hoch ein Schritt ist (auch während des Einstiegssatzes). Am quer gehaltenen Handy stehen die
 // Rechts-Links oben im Kopf, damit unten mehr Platz bleibt.
 // Bedienung: Pfeiltasten links/rechts, Enter, am Handy wischen. Nach jedem Wechsel liegt der Fokus auf der
@@ -27,43 +26,41 @@
 // Die Seite ist bewusst ein HELLES Bühnenbild, auch im dunklen Design: Alle Farb-Variablen werden hier
 // auf die hellen Werte festgelegt (siehe `HELL`), damit Hintergrund UND Schrift zusammenpassen. Solange die
 // Begrüßung zu sehen ist, gilt das auch für die ganze Seite (Scrollleiste, Rand beim Überscrollen, Dialoge
-// wie „Foto zuschneiden“ und Meldungen), siehe `useHelleSeite`.
-// „Weniger Bewegung“: nur Einblenden, nichts schwebt oder neigt sich, kein Konfetti, der Tagesplan steht still.
+// und Meldungen), siehe `useHelleSeite`.
+// „Weniger Bewegung“: nur Einblenden, nichts schwebt oder neigt sich, kein Konfetti, nichts schreibt oder stempelt.
 
 import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion, useDragControls, useTransform, type MotionValue, type PanInfo, type Variants } from "motion/react"
-import { ArrowLeft, ArrowRight, Camera, CameraOff, Check, Globe, ImagePlus, Landmark, LoaderCircle, Palette, PenLine, School, Sigma, Sun } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Globe, Landmark, Palette, PenLine, School, Sigma, Sun } from "lucide-react"
 
 import { AppLogo } from "@/components/app-logo"
-import { useHeute } from "@/components/heute-provider"
 import { AvatarFigure } from "@/components/avatar/avatar-figure"
-import { useFotoVerwaltung, type FotoVerwaltung } from "@/components/avatar/foto-bereich"
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
-import { HereinLaufen } from "@/components/avatar/herein-laufen"
 import { Hinweis } from "@/components/bausteine"
-import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen, kenntnisAktuell, KenntnisFormular } from "@/components/shell/datenschutz-wache"
 import { Button } from "@/components/ui/button"
 import { konfetti } from "@/components/willkommen/konfetti"
+import { AlsApp, SelbstHelfen, SoGehts } from "@/components/willkommen/neue-schritte"
 import { SchrittPunkte } from "@/components/willkommen/schritt-punkte"
+import { spalten, Titel } from "@/components/willkommen/teile"
 import { useZeiger, type Zeiger } from "@/components/willkommen/use-zeiger"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { personVon } from "@/lib/abfragen"
 import { begruessungGesehen } from "@/lib/aktionen"
 import { hintergrundFarbe } from "@/lib/avatar"
 import { appConfig } from "@/lib/config"
-import { schulBasis, wochentagNr } from "@/lib/dates"
-import { DATENSCHUTZ_VERSION, TESTPERSONEN } from "@/lib/modell"
-import { footerLinks } from "@/lib/nav"
-import { useAvatar, useBereit, useDaten } from "@/lib/prototype-store"
+import { DATENSCHUTZ_VERSION, SCHULE_ID, TESTPERSONEN } from "@/lib/modell"
+import { footerLinks, tabAn } from "@/lib/nav"
+import { setTourGesehen, useAvatar, useBereit, useDaten } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 const schritte = [
-  { titel: "Willkommen", farbe: "#F4F1F3" },
-  { titel: "Dein Tag", farbe: "#FAD4DA" },
-  { titel: "Dein Look", farbe: "#FFF1C2" },
+  { titel: "Willkommen", farbe: "#EEF2F5" },
+  { titel: "So geht's", farbe: "#D5ECF7" },
+  { titel: "Selbst helfen", farbe: "#FCE3BD" },
+  { titel: "Als App", farbe: "#DCDCF8" },
   { titel: "Deine Daten", farbe: "#DDF3E8" },
 ] as const
 
@@ -161,8 +158,6 @@ const einblenden: Variants = {
 const WISCH_WEG = 72
 const WISCH_TEMPO = 500
 
-const titelId = (i: number) => `willkommen-titel-${i + 1}`
-
 /**
  * Nach „Los geht’s“ hält Next die Begrüßung unsichtbar bereit (für die Zurück-Taste oder nach dem Abmelden).
  * Darum beginnt dann ein neuer Durchlauf: Kommt man wieder her, ist alles frisch wie beim ersten Öffnen
@@ -180,9 +175,6 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   const bereit = useBereit()
   const d = useDaten()
   const ich = TESTPERSONEN.schueler
-  // Foto hochladen gleich in Schritt 3 (Auswahl, Zuschneiden, Meldungen wie in „Dein Look“). Die Dialoge hängen
-  // hier oben und nicht in der Bühne: Ziehen im Zuschnitt soll nicht die Bühne wischen.
-  const foto = useFotoVerwaltung(ich)
   const anfang = Number.isInteger(start) && start >= 0 && start <= LETZTER ? start : 0
   const [schritt, setSchritt] = useState(anfang)
   const [richtung, setRichtung] = useState(1)
@@ -194,7 +186,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   const [glanzFertig, setGlanzFertig] = useState(false)
   const bestaetigt = kenntnisAktuell(d, ich)
   // Maus-Neigung nur dort, wo sie etwas bewegt (Blasen und Kugel, Handy auf dem Schreibtisch)
-  const zeiger = useZeiger(!reduce && schritt <= 1)
+  const zeiger = useZeiger(!reduce && schritt === 0)
   const introLaeuft = schritt === 0 && bereit && !reduce && !introFertig
   const mitWeiter = schritt < LETZTER
   const farbe = schritte[schritt].farbe
@@ -263,6 +255,8 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
 
   /** Begrüßung abschließen. Die Seite bleibt im Hintergrund erhalten, darum zugleich einen neuen Durchlauf starten. */
   function fertig(ziel: "/" | "/look", knopf?: Element) {
+    // Die kurze Führung in der App beginnt nach jeder Einführung neu
+    setTourGesehen(false)
     begruessungGesehen()
     // Kleiner Abschluss: Konfetti aus dem Knopf, es fliegt über der Startseite zu Ende
     if (knopf) konfetti(knopf)
@@ -321,33 +315,26 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                 onAnmelden={() => (bestaetigt ? fertig("/") : gehe(LETZTER))}
               />
             ) : null}
-            {/* Eigene AnimatePresence: So spielen die Auftritte im Schritt auch beim direkten Aufruf (?schritt=2) */}
-            {schritt === 1 ? (
-              <AnimatePresence>
-                <Tagesplan key="tag" reduce={reduce} fokus={fokusSchritt === 1} zeiger={zeiger} />
-              </AnimatePresence>
-            ) : null}
-            {schritt === 2 ? (
-              <AnimatePresence>
-                <DeinLook key="look" reduce={reduce} bereit={bereit} fokus={fokusSchritt === 2} foto={foto} />
-              </AnimatePresence>
-            ) : null}
-            {schritt === 3 ? (
+            {schritt === 1 ? <SoGehts reduce={reduce} fokus={fokusSchritt === 1} /> : null}
+            {schritt === 2 ? <SelbstHelfen reduce={reduce} fokus={fokusSchritt === 2} abStufe={d.plattform.tutorAbStufe} /> : null}
+            {schritt === 3 ? <AlsApp fokus={fokusSchritt === 3} /> : null}
+            {schritt === 4 ? (
               <DeineDaten
                 bereit={bereit}
                 bestaetigt={bestaetigt}
                 elternOffen={elternOkOffen(d, ich)}
                 vorname={personVon(d, ich)?.vorname ?? ""}
-                fokus={fokusSchritt === 3}
+                fokus={fokusSchritt === 4}
                 onLos={(knopf) => fertig("/", knopf)}
-                onLook={(knopf) => fertig("/look", knopf)}
+                // „Dein Look“ gibt es nur, wenn der Plattform-Admin den Menüpunkt eingeschaltet hat
+                onLook={tabAn(d.plattform, SCHULE_ID, "schueler", "/look") ? (knopf) => fertig("/look", knopf) : undefined}
               />
             ) : null}
           </Buehne>
         </AnimatePresence>
       </main>
 
-      {/* Fuß: Zurück und Weiter, darunter die Rechts-Links. Auf den Schritten 1 bis 3 klebt er unten: Ist der
+      {/* Fuß: Zurück und Weiter, darunter die Rechts-Links. Auf den Schritten 1 bis 4 klebt er unten: Ist der
           Inhalt kürzer, steht er dort ohnehin, ist er länger, läuft der Inhalt darunter durch. Die Leiste ist auf
           jedem Schritt gleich hoch, „Weiter“ steht also immer an derselben Stelle. */}
       <div className={cn("relative z-20", mitWeiter && "sticky bottom-0")} style={schleier ? { backgroundColor: "inherit" } : undefined}>
@@ -394,7 +381,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                     className="min-w-0 text-right text-small leading-snug font-semibold text-pretty max-[23rem]:text-[0.8125rem]"
                   >
                     <span className="block text-tinte/70">Neu hier?</span>
-                    <span className="block">Noch drei kurze Schritte.</span>
+                    <span className="block">Noch vier kurze Schritte.</span>
                   </motion.p>
                 ) : null}
               </AnimatePresence>
@@ -415,9 +402,6 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
       </div>
       {/* Merker für „klebt der Fuß?“ (siehe oben); nimmt keinen Platz ein */}
       <div ref={endeRef} aria-hidden="true" className="-mt-px h-px" />
-
-      {/* Dateiauswahl und Dialoge zum Profilfoto (Schritt 3) */}
-      {foto.elemente}
     </div>
   )
 }
@@ -554,56 +538,6 @@ function WeiterKnopf({ onClick, glanz, onGlanzFertig }: { onClick: () => void; g
       </AnimatePresence>
     </motion.button>
   )
-}
-
-/** Überschrift eines Schritts. Bekommt nach einem Wechsel den Fokus, damit Screenreader dort weiterlesen. */
-function Titel({ schritt, fokus, className, children }: { schritt: number; fokus: boolean; className?: string; children: React.ReactNode }) {
-  const ref = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    if (fokus) ref.current?.focus({ preventScroll: true })
-  }, [fokus])
-  return (
-    <h1 ref={ref} id={titelId(schritt)} tabIndex={-1} className={cn(titelKlasse, "outline-none", className)}>
-      {children}
-    </h1>
-  )
-}
-
-// Größe wächst mit der Breite, bleibt aber auf niedrigen Bildschirmen (Handy quer) kleiner
-const titelKlasse = "font-heading text-[length:min(max(2.25rem,5.4vw),8.5dvh,3.5rem)] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance"
-
-/**
- * Schritte 2 bis 4: am Handy und Tablet untereinander (Tablet: mittige Spalte), ab lg Text und Bild nebeneinander.
- * Am quer gehaltenen Handy (niedrig und breit) auch nebeneinander und so breit wie Kopf und Fuß.
- */
-const spalten =
-  "mx-auto flex w-full max-w-xl flex-1 flex-col px-6 lg:max-w-5xl lg:flex-row lg:items-center lg:px-10 [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-none [@media(orientation:landscape)_and_(max-height:31rem)]:flex-row [@media(orientation:landscape)_and_(max-height:31rem)]:items-center [@media(orientation:landscape)_and_(max-height:31rem)]:gap-8"
-
-/**
- * Schaubild mit fester Entwurfsgröße in seinen Platz einpassen: `platz` gibt den Raum vor (Breite und Höhe aus
- * dem Layout), `bild` hat die Entwurfsgröße und wird als Ganzes skaliert (`scale` ändert das Layout nicht, darum
- * misst sich nichts im Kreis). So passt das Handy samt Inhalt auf jeden Bildschirm, statt abgeschnitten zu werden.
- */
-function useEinpassen(hoechstens: number) {
-  const platz = useRef<HTMLDivElement>(null)
-  const bild = useRef<HTMLDivElement>(null)
-  const [mass, setMass] = useState(1)
-  useLayoutEffect(() => {
-    const p = platz.current
-    const b = bild.current
-    if (!p || !b) return
-    const rechnen = () => {
-      if (!p.clientWidth || !p.clientHeight || !b.offsetWidth || !b.offsetHeight) return
-      const m = Math.min(hoechstens, p.clientWidth / b.offsetWidth, p.clientHeight / b.offsetHeight)
-      setMass(Math.round(m * 1000) / 1000)
-    }
-    rechnen()
-    const beobachter = new ResizeObserver(rechnen)
-    beobachter.observe(p)
-    beobachter.observe(b)
-    return () => beobachter.disconnect()
-  }, [hoechstens])
-  return { platz, bild, mass }
 }
 
 // ---------------------------------------------------------------------------
@@ -886,418 +820,7 @@ function Glanz({ versatz }: { versatz: Versatz }) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Tagesplan auf dem Schreibtisch
-// ---------------------------------------------------------------------------
-
-const plan = [
-  { zeit: "13:30 – 14:30", fach: "Englisch", mit: "mit Sophie", id: "sophie-gruber", farbe: "#BDECCF" },
-  { zeit: "14:45 – 15:45", fach: "Mathematik", mit: "mit Jakob · online", id: "jakob-wieser", farbe: "#BCDCFF" },
-  { zeit: "16:00 – 16:30", fach: "Italienisch", mit: "mit Marie", id: "marie-ogris", farbe: "#FFD2B9" },
-]
-
-const WOCHENTAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"]
-
-function Tagesplan({ reduce, fokus, zeiger }: { reduce: boolean; fokus: boolean; zeiger: Zeiger }) {
-  // Das Handy zeigt den heutigen Schultag; am Wochenende und in den Ferien den nächsten (dann mit Namen statt „Heute“)
-  const heute = useHeute()
-  const planTag = schulBasis(heute)
-  const tagNr = wochentagNr(planTag) - 1
-  const kopf = planTag === heute ? "Heute" : WOCHENTAGE[tagNr]
-  // Ein Termin nach dem anderen wird abgehakt; bei „weniger Bewegung“ steht das Bild still
-  const [takt, setTakt] = useState(0)
-  useEffect(() => {
-    if (reduce) return
-    const t = window.setInterval(() => setTakt((n) => (n >= plan.length ? 0 : n + 1)), 1300)
-    return () => window.clearInterval(t)
-  }, [reduce])
-  const erledigt = reduce ? 2 : takt
-  // Das Handy kippt leicht zur Maus, der Schreibtisch darunter verschiebt sich dagegen: wirkt räumlich
-  const kippY = useTransform(zeiger.x, (v) => v * 9)
-  const kippX = useTransform(zeiger.y, (v) => v * -7)
-  const tischX = useTransform(zeiger.x, (v) => v * -10)
-  const tischY = useTransform(zeiger.y, (v) => v * -6)
-  // Hochkant und quer füllt das Schaubild den freien Platz (am Tablet etwas größer, nie abgeschnitten);
-  // ab lg hat es feste Maße wie bisher (dort ist das Bild so groß wie sein Platz)
-  const { platz, bild, mass } = useEinpassen(1.2)
-
-  return (
-    // Nebeneinander erst ab lg: Am Tablet hochkant bliebe für den Text neben dem Handy nur ein schmaler Streifen
-    <div className={cn(spalten, "lg:gap-16")}>
-      <div className="pt-4 lg:max-w-sm lg:pt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:pt-0">
-        <Titel schritt={1} fokus={fokus} className="text-[#3f5a88]">
-          Dein Tag, <span className="text-[#b83d5a]">geplant</span>.
-        </Titel>
-        <p className="mt-3 text-body text-pretty text-[#34496f] lg:max-w-xs">
-          Tutorinnen und Tutoren aus deiner Schule, Termine und Förderkurse an einem Ort. Nach der Stunde hakst du ab, ob sie stattgefunden hat.
-        </p>
-      </div>
-
-      {/* Reines Schaubild: für Screenreader steht alles im Text daneben.
-          Platz: hochkant der Rest unter dem Text, quer die rechte Seite, ab lg höher als breit (sonst würde das
-          Handy auf breiten, niedrigen Bildschirmen zum Tablet). Darin das Bild in Entwurfsgröße, eingepasst. */}
-      <div
-        ref={platz}
-        aria-hidden="true"
-        className="relative mt-5 min-h-56 w-full flex-1 lg:mx-auto lg:mt-0 lg:h-[clamp(420px,64dvh,600px)] lg:min-h-0 lg:w-[380px] lg:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:mt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:min-h-0 [@media(orientation:landscape)_and_(max-height:31rem)]:self-stretch"
-      >
-        <div
-          ref={bild}
-          className="absolute top-1/2 left-1/2 h-[440px] w-[340px] -translate-x-1/2 -translate-y-1/2 perspective-[1100px] lg:size-full"
-          style={{ scale: mass }}
-        >
-          <motion.div className="absolute inset-0" style={{ x: tischX, y: tischY }}>
-            <Schreibtisch reduce={reduce} />
-          </motion.div>
-          <motion.div className="absolute inset-0" style={{ rotateX: kippX, rotateY: kippY }}>
-            {/* Handy */}
-            <motion.div
-              className="absolute top-[6%] left-1/2 h-[88%] w-[62%] -translate-x-1/2 rounded-[34px] bg-[#2b2a33] p-2.5 shadow-[0_30px_50px_rgb(120_40_60/0.25)]"
-              initial={reduce ? false : { y: 60, rotate: -4, opacity: 0 }}
-              animate={{ y: 0, rotate: -2, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.1 }}
-            >
-              <div className="flex h-full flex-col overflow-hidden rounded-[26px] bg-[#fbf9fb] px-3 pt-6 text-[#22303f]">
-                <p className="font-heading text-[0.95rem] font-extrabold text-[#b83d5a]">{kopf}</p>
-                <div className="mt-1 mb-3 flex gap-1">
-                  {["Mo", "Di", "Mi", "Do", "Fr"].map((tag, i) => (
-                    <span key={tag} className={cn("flex-1 rounded-[7px] py-1 text-center text-[0.6rem] font-bold", i === tagNr ? "bg-[#e0728a] text-white" : "bg-[#f3eef2] text-[#6f6979]")}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                {/* Die Linie hinter den Bildern hängt an der Liste selbst (in einer Liste dürfen nur Einträge stehen) */}
-                <ul className="relative grid grid-cols-1 gap-3 before:absolute before:top-3 before:bottom-3 before:left-[15px] before:w-[3px] before:rounded-full before:bg-[#f3d6dd] before:content-['']">
-                  {plan.map((p, i) => {
-                    const fertig = erledigt > i
-                    return (
-                      <li key={p.fach} className="relative flex items-center gap-2.5">
-                        <span className="relative z-10 flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-white" style={{ background: p.farbe }}>
-                          <PersonAvatar id={p.id} size="sm" className="scale-110" />
-                        </span>
-                        <span className="grid min-w-0 flex-1 grid-cols-1">
-                          <span className="text-[0.58rem] text-[#6f6979]">{p.zeit}</span>
-                          <span className="relative w-fit max-w-full truncate text-[0.78rem] font-bold">
-                            {p.fach}
-                            <motion.span className="absolute top-1/2 left-0 h-[1.5px] w-full origin-left bg-[#22303f]/60" initial={false} animate={{ scaleX: fertig ? 1 : 0 }} transition={{ duration: reduce ? 0 : 0.3 }} />
-                          </span>
-                          <span className="truncate text-[0.6rem] text-[#6f6979]">{p.mit}</span>
-                        </span>
-                        <motion.span
-                          className={cn("flex size-5 shrink-0 items-center justify-center rounded-full ring-2", fertig ? "bg-[#b83d5a] ring-[#b83d5a]" : "ring-[#e5dbe1]")}
-                          initial={false}
-                          animate={fertig && !reduce ? { scale: [0.6, 1.25, 1] } : { scale: 1 }}
-                          transition={{ duration: 0.35 }}
-                        >
-                          {fertig ? <Check className="size-3 text-white" strokeWidth={3.5} /> : null}
-                        </motion.span>
-                      </li>
-                    )
-                  })}
-                </ul>
-                <span className="mt-auto mb-3 ml-auto flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[#e0728a] text-lg font-bold text-white">+</span>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Ein Teil auf dem Schreibtisch: fliegt einmal mit einer Feder herein (außen) und schwebt danach ruhig auf und ab
- * (innen). Getrennt, weil eine Wiederholung sonst auch das Hereinfliegen samt Einblenden immer wieder von vorn
- * abspielen würde (das Teil verschwand alle paar Sekunden und flog neu herein).
- */
-function TischTeil({
-  viewBox,
-  className,
-  von,
-  lage,
-  feder,
-  dauer,
-  hub,
-  reduce,
-  children,
-}: {
-  viewBox: string
-  className: string
-  von: { x?: number; y?: number; rotate: number }
-  lage: number
-  feder: { stiffness: number; damping: number; delay?: number }
-  dauer: number
-  hub: number
-  reduce: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <motion.div
-      className={cn("absolute", className)}
-      initial={reduce ? false : { opacity: 0, x: von.x ?? 0, y: von.y ?? 0, rotate: von.rotate }}
-      animate={{ opacity: 1, x: 0, y: 0, rotate: lage }}
-      transition={{ type: "spring", ...feder }}
-    >
-      <motion.svg
-        viewBox={viewBox}
-        className="block h-auto w-full overflow-visible"
-        animate={reduce ? undefined : { y: [0, hub, 0] }}
-        transition={{ duration: dauer, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {children}
-      </motion.svg>
-    </motion.div>
-  )
-}
-
-function Schreibtisch({ reduce }: { reduce: boolean }) {
-  return (
-    <div className="pointer-events-none absolute inset-0">
-      {/* Heft: am Handy weniger weit hinaus, sonst schneidet der Bildschirmrand die Schrift mitten im Wort ab */}
-      <TischTeil
-        viewBox="0 0 140 170"
-        className="-top-[2%] -left-[13%] w-[48%] lg:-left-[22%] [@media(orientation:landscape)_and_(max-height:31rem)]:-left-[22%]"
-        von={{ x: -60, rotate: -30 }}
-        lage={-18}
-        feder={{ stiffness: 90, damping: 14 }}
-        dauer={6}
-        hub={-6}
-        reduce={reduce}
-      >
-        <rect x="6" y="6" width="128" height="158" rx="8" fill="#fff" />
-        <rect x="6" y="6" width="128" height="158" rx="8" fill="none" stroke="#e9d6dc" strokeWidth="2" />
-        {Array.from({ length: 9 }, (_, i) => (
-          <circle key={i} cx="16" cy={22 + i * 16} r="3.2" fill="#e9d6dc" />
-        ))}
-        {Array.from({ length: 8 }, (_, i) => (
-          <path key={i} d={`M28 ${34 + i * 16} H124`} stroke="#f3e6ea" strokeWidth="1.5" />
-        ))}
-        <text x="34" y="56" fontFamily="var(--font-bricolage)" fontWeight="800" fontSize="17" fill="#c8506a" transform="rotate(-8 70 60)">
-          Schularbeit
-        </text>
-        <text x="40" y="80" fontFamily="var(--font-bricolage)" fontWeight="800" fontSize="17" fill="#c8506a" transform="rotate(-8 70 80)">
-          lernen ♥
-        </text>
-      </TischTeil>
-      {/* Bleistift */}
-      <TischTeil
-        viewBox="0 0 30 200"
-        className="top-[42%] -left-[8%] w-[9%] lg:-left-[14%] [@media(orientation:landscape)_and_(max-height:31rem)]:-left-[14%]"
-        von={{ y: 80, rotate: 50 }}
-        lage={38}
-        feder={{ stiffness: 80, damping: 12, delay: 0.1 }}
-        dauer={5}
-        hub={8}
-        reduce={reduce}
-      >
-        <rect x="5" y="20" width="20" height="150" fill="#F6C945" />
-        <rect x="5" y="20" width="6" height="150" fill="#fff" opacity="0.35" />
-        <rect x="5" y="4" width="20" height="18" rx="4" fill="#F27BA0" />
-        <rect x="5" y="18" width="20" height="6" fill="#c9c3d6" />
-        <path d="M5 170 L15 198 L25 170 Z" fill="#F2CFA0" />
-        <path d="M12 189 L15 198 L18 189 Z" fill="#3A3550" />
-      </TischTeil>
-      {/* Geodreieck */}
-      <TischTeil
-        viewBox="0 0 200 110"
-        className="top-[18%] -right-[30%] w-[62%]"
-        von={{ x: 80, rotate: 40 }}
-        lage={62}
-        feder={{ stiffness: 70, damping: 14, delay: 0.15 }}
-        dauer={7}
-        hub={6}
-        reduce={reduce}
-      >
-        <path d="M4 104 L196 104 L100 8 Z" fill="#f08aa0" opacity="0.75" />
-        <path d="M50 92 L150 92 L100 42 Z" fill={schritte[1].farbe} />
-        {Array.from({ length: 18 }, (_, i) => (
-          <path key={i} d={`M${14 + i * 10} 104 V${i % 5 === 0 ? 92 : 97}`} stroke="#fff" strokeWidth="1.5" />
-        ))}
-      </TischTeil>
-      {/* Radiergummi */}
-      <TischTeil
-        viewBox="0 0 90 50"
-        className="-right-[16%] bottom-[2%] w-[30%]"
-        von={{ y: 60, rotate: -40 }}
-        lage={-22}
-        feder={{ stiffness: 90, damping: 13, delay: 0.25 }}
-        dauer={5.5}
-        hub={-7}
-        reduce={reduce}
-      >
-        <rect x="4" y="6" width="82" height="38" rx="14" fill="#fff" />
-        <rect x="46" y="6" width="40" height="38" rx="0" fill="#8fb7f0" />
-        <rect x="70" y="6" width="16" height="38" rx="10" fill="#8fb7f0" />
-        <rect x="4" y="6" width="82" height="10" rx="5" fill="#fff" opacity="0.5" />
-      </TischTeil>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 3. Dein Look: Figur läuft herein, Fotorahmen, Haftnotizen
-// ---------------------------------------------------------------------------
-
-// Die Notizen gehören zum Thema des Schritts: wer den Look sieht, dass er freiwillig ist und wo man ihn ändert
-const notizFarben = [
-  { farbe: "#D5ECF7", dreh: -3 },
-  { farbe: "#C7EEDD", dreh: 2 },
-  { farbe: "#FCE3BD", dreh: -1.5 },
-] as const
-
-function notizenFuer(fotosErlaubt: boolean) {
-  const texte = [
-    fotosErlaubt ? "Foto oder Figur – du entscheidest" : "Frisur, Brille, Outfit – du entscheidest",
-    "Sehen nur Leute aus deiner Schule",
-    "Jederzeit änderbar unter „Dein Look“",
-  ]
-  return texte.map((text, i) => ({ text, ...notizFarben[i] }))
-}
-
-function DeinLook({ reduce, bereit, fokus, foto: f }: { reduce: boolean; bereit: boolean; fokus: boolean; foto: FotoVerwaltung }) {
-  const { foto, fehler } = useAnzeigeFoto(TESTPERSONEN.schueler)
-  const fotosErlaubt = f.zustand !== "aus"
-  const notizen = notizenFuer(fotosErlaubt)
-  // Standard ist das Profilfoto; die Figur steht für alle, die (noch) keins haben. Hat die Schule Fotos
-  // ausgeschaltet, sagt der Text das ehrlich, statt ein Foto anzubieten.
-  const text =
-    f.zustand === "aus"
-      ? "An deiner Schule zeigen sich alle mit ihrer Figur. So muss niemand ein Foto von sich hochladen."
-      : f.zustand === "da"
-        ? "Andere sehen dein Profilfoto. Ohne Foto zeigt die App deine Figur. Beides kannst du jederzeit ändern."
-        : f.zustand === "eltern"
-          ? "Ein Profilfoto geht, sobald deine Eltern zugestimmt haben. Bis dahin sehen andere deine Figur."
-          : f.zustand === "leer"
-            ? "Ein Profilfoto ist freiwillig: Lade es gleich hier im Rahmen hoch. Ohne Foto sehen andere deine Figur."
-            : "Andere sehen deine Figur."
-
-  return (
-    // Hochkant: Text, Figur, Notizen untereinander. Ab lg und quer: Figur links, Text und Notizen rechts.
-    // Der Text steht im Code vorne: So kommt man mit der Tastatur von der Überschrift gleich zum Foto-Rahmen.
-    <div className={cn(spalten, "lg:gap-14")}>
-      <div className="order-1 pt-4 lg:order-2 lg:max-w-md lg:pt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:order-2 [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-md [@media(orientation:landscape)_and_(max-height:31rem)]:pt-0">
-        <Titel schritt={2} fokus={fokus}>
-          Das bist <span className="text-cta-tief">du</span>.
-        </Titel>
-        <p className="mt-2 max-w-xl text-body text-pretty text-tinte/80">{text}</p>
-        <ul className="mt-5 hidden grid-cols-1 gap-3 lg:grid [@media(orientation:landscape)_and_(max-height:31rem)]:mt-3 [@media(orientation:landscape)_and_(max-height:31rem)]:grid [@media(orientation:landscape)_and_(max-height:31rem)]:gap-1.5">
-          {notizen.map((n, i) => (
-            <motion.li
-              key={n.text}
-              initial={reduce ? false : { opacity: 0, x: 40, rotate: n.dreh * 3 }}
-              animate={{ opacity: 1, x: 0, rotate: n.dreh }}
-              transition={{ type: "spring", stiffness: 160, damping: 16, delay: 0.5 + i * 0.18 }}
-              className="w-fit rounded-[6px] px-4 py-3 font-heading text-h3 shadow-[0_10px_18px_rgb(34_48_63/0.1),inset_0_-3px_0_rgb(34_48_63/0.06)] [@media(orientation:landscape)_and_(max-height:31rem)]:px-3 [@media(orientation:landscape)_and_(max-height:31rem)]:py-1.5 [@media(orientation:landscape)_and_(max-height:31rem)]:text-small"
-              style={{ background: n.farbe }}
-            >
-              {n.text}
-            </motion.li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Bühne mit der Figur: hochkant so hoch wie der freie Platz (mindestens 200 px), ab lg und quer fest */}
-      <div className="relative order-2 mx-auto mt-2 max-h-[420px] min-h-[200px] w-full max-w-sm flex-1 md:max-h-[480px] [@media(orientation:portrait)_and_(max-height:44rem)]:min-h-[176px] lg:order-1 lg:h-[clamp(320px,60dvh,620px)] lg:max-h-none lg:min-h-0 lg:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:order-1 [@media(orientation:landscape)_and_(max-height:31rem)]:mx-0 [@media(orientation:landscape)_and_(max-height:31rem)]:mt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:max-h-none [@media(orientation:landscape)_and_(max-height:31rem)]:min-h-0 [@media(orientation:landscape)_and_(max-height:31rem)]:w-[36%] [@media(orientation:landscape)_and_(max-height:31rem)]:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:self-stretch">
-        <div aria-hidden="true" className="absolute inset-x-[8%] bottom-[2%] h-[14%] rounded-[50%] bg-[#f2d98a]/60" />
-        {/* Erst im Browser zeichnen: Dann ist es gleich die gespeicherte Figur, nicht erst das Beispiel */}
-        {bereit ? <LaufendeFigur reduce={reduce} /> : null}
-        {bereit && fotosErlaubt ? <FotoRahmen f={f} foto={foto} onFehler={fehler} reduce={reduce} /> : null}
-      </div>
-
-      {/* Am Handy und Tablet: Notizen kompakt unter der Figur (auf niedrigen Handys noch etwas enger) */}
-      <ul className="order-3 mt-3 flex flex-wrap justify-center gap-2 lg:hidden [@media(orientation:landscape)_and_(max-height:31rem)]:hidden [@media(orientation:portrait)_and_(max-height:44rem)]:mt-2 [@media(orientation:portrait)_and_(max-height:44rem)]:gap-1.5">
-        {notizen.map((n, i) => (
-          <motion.li
-            key={n.text}
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0, rotate: n.dreh }}
-            transition={{ type: "spring", stiffness: 160, damping: 16, delay: 0.5 + i * 0.15 }}
-            className="rounded-[6px] px-3 py-2 text-small font-bold shadow-[0_6px_12px_rgb(34_48_63/0.1)] [@media(orientation:portrait)_and_(max-height:44rem)]:py-1.5"
-            style={{ background: n.farbe }}
-          >
-            {n.text}
-          </motion.li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function LaufendeFigur({ reduce }: { reduce: boolean }) {
-  const config = useAvatar(TESTPERSONEN.schueler)
-  // Laufbewegung und Timing stehen in herein-laufen.tsx (gleich wie auf der Bühne in „Dein Look“)
-  return <HereinLaufen config={config} reduce={reduce} von="-90%" verzug={0.2} dauer={1.6} title="Deine Figur" className="absolute inset-0 flex justify-center" />
-}
-
-/**
- * Sofortbild-Rahmen mit Klebestreifen neben der Figur: Ein Profilfoto ist der Standard. Der Rahmen ist ein echter
- * Knopf: Er öffnet die Fotoauswahl und danach das Zuschneiden (wie in „Dein Look“), dann steckt das Foto im Rahmen.
- * Geht gerade kein Foto (unter 14 ohne Okay der Eltern), ist er nur ein Bild; der Text daneben sagt, warum.
- * Dreht sich nach dem Hereinlaufen der Figur in 3D herein, hebt sich beim Zeigen leicht an und sinkt beim Drücken ein.
- */
-function FotoRahmen({ f, foto, onFehler, reduce }: { f: FotoVerwaltung; foto: string | null; onFehler: () => void; reduce: boolean }) {
-  const da = f.zustand === "da"
-  const beschriftung = f.aenderbar ? (da ? "Dein Foto" : "Foto hochladen") : "Mit Okay der Eltern"
-  const inhalt = (
-    <>
-      <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-10 -translate-x-1/2 rotate-[4deg] rounded-[2px] bg-[#f6c945]/70" />
-      <span aria-hidden="true" className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[3px] bg-[#e8ecf4]">
-        {foto ? <FotoBild src={foto} onFehler={onFehler} /> : f.aenderbar ? <ImagePlus className="size-[40%] text-marke" strokeWidth={2} /> : <CameraOff className="size-[36%] text-tinte/40" strokeWidth={2} />}
-        {f.laedt ? (
-          <span className="absolute inset-0 flex items-center justify-center bg-white/70">
-            <LoaderCircle className="size-[36%] animate-spin text-marke motion-reduce:animate-none" />
-          </span>
-        ) : null}
-        {/* Mit Foto: kleine Kamera in der Ecke, damit man sieht, dass es sich ändern lässt */}
-        {da && !f.laedt ? (
-          <span className="absolute right-1 bottom-1 flex size-6 items-center justify-center rounded-[7px] bg-white/90 text-tinte shadow-[0_2px_0_rgb(34_48_63/0.15)]">
-            <Camera className="size-3.5" />
-          </span>
-        ) : null}
-      </span>
-      <span className="block px-0.5 pt-1.5 pb-0.5 text-center font-heading text-[0.75rem] leading-tight font-bold text-tinte/80">{beschriftung}</span>
-    </>
-  )
-
-  return (
-    <motion.div
-      className="absolute top-[3%] left-[2%] z-10 w-[clamp(84px,25%,108px)]"
-      initial={reduce ? { opacity: 0 } : { opacity: 0, rotateY: -85, rotate: -18, y: 12 }}
-      animate={{ opacity: 1, rotateY: 0, rotate: -7, y: 0 }}
-      transition={reduce ? { duration: 0.3 } : { type: "spring", stiffness: 130, damping: 13, delay: 1.9 }}
-      style={{ transformPerspective: 600 }}
-    >
-      {f.aenderbar ? (
-        <motion.button
-          type="button"
-          onClick={(e) => {
-            // Fokus bewusst auf den Rahmen (Safari fokussiert Knöpfe beim Klicken nicht): Nach dem Zuschneiden
-            // kehrt er hierher zurück statt an den Seitenanfang
-            e.currentTarget.focus({ preventScroll: true })
-            f.waehlen()
-          }}
-          // Kein `disabled` beim Einlesen: Ein gesperrter Knopf verliert den Fokus. waehlen() ignoriert Klicks dann ohnehin.
-          aria-disabled={f.laedt || undefined}
-          aria-busy={f.laedt || undefined}
-          // Der Name enthält die sichtbare Beschriftung (wichtig für Sprachsteuerung)
-          aria-label={da ? "Dein Foto ändern" : "Foto hochladen"}
-          whileHover={reduce ? undefined : { y: -4, rotate: 3, scale: 1.04 }}
-          whileTap={reduce ? undefined : { y: 1, scale: 0.96 }}
-          transition={{ type: "spring", stiffness: 420, damping: 22 }}
-          className="relative block w-full rounded-[6px] bg-white p-1.5 pb-1 text-tinte shadow-[0_3px_0_rgb(34_48_63/0.1),0_12px_22px_rgb(34_48_63/0.14)] outline-none focus-visible:ring-3 focus-visible:ring-marke/60"
-        >
-          {inhalt}
-        </motion.button>
-      ) : (
-        <div aria-hidden="true" className="relative rounded-[6px] bg-white p-1.5 pb-1 shadow-[0_12px_22px_rgb(34_48_63/0.14)]">
-          {inhalt}
-        </div>
-      )}
-    </motion.div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 4. Deine Daten: Datenschutz-Info mit Kenntnisnahme, dann in die App
+// 5. Deine Daten: Datenschutz-Info mit Kenntnisnahme, dann in die App
 // ---------------------------------------------------------------------------
 
 function DeineDaten({
@@ -1315,7 +838,7 @@ function DeineDaten({
   vorname: string
   fokus: boolean
   onLos: (knopf: Element) => void
-  onLook: (knopf: Element) => void
+  onLook?: (knopf: Element) => void
 }) {
   // Nach „Verstanden, weiter“ verschwindet das Formular samt Knopf: Der Fokus springt zur Bestätigung,
   // statt im Nichts zu landen. Beim Laden mit schon bestätigter Info passiert das nicht.
@@ -1331,7 +854,7 @@ function DeineDaten({
     // Am quer gehaltenen Handy: Text links oben, die (lange) Karte rechts daneben
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:items-start [@media(orientation:landscape)_and_(max-height:31rem)]:pt-2")}>
       <div className="lg:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-xs [@media(orientation:landscape)_and_(max-height:31rem)]:shrink-0">
-        <Titel schritt={3} fokus={fokus}>
+        <Titel schritt={4} fokus={fokus}>
           Deine Daten, <span className="text-gut-text">deine Regeln</span>.
         </Titel>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">
@@ -1366,19 +889,22 @@ function DeineDaten({
             </div>
             {elternOffen ? (
               <Hinweis art="achtung" titel="Das Okay deiner Eltern fehlt noch">
-                <p>Du kannst dich schon umsehen. Buchen und Schreiben geht, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
+                <p>Du kannst dich schon umsehen. Tutor werden geht, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
               </Hinweis>
             ) : null}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className={cn("grid grid-cols-1 gap-2", onLook && "sm:grid-cols-2")}>
               <Button size="lg" onClick={(e) => onLos(e.currentTarget)}>
                 Los geht’s
                 <ArrowRight />
               </Button>
-              <Button size="lg" variant="outline" onClick={(e) => onLook(e.currentTarget)}>
-                <Palette />
-                Look einrichten
-              </Button>
+              {onLook ? (
+                <Button size="lg" variant="outline" onClick={(e) => onLook(e.currentTarget)}>
+                  <Palette />
+                  Look einrichten
+                </Button>
+              ) : null}
             </div>
+            <p className="text-xs text-tinte/60">Gleich zeigt dir eine kurze Führung die wichtigsten Stellen. Die kannst du auch überspringen.</p>
           </motion.div>
         ) : (
           <KenntnisFormular personId={TESTPERSONEN.schueler} mitAlter hell />

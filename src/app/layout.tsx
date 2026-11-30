@@ -38,6 +38,8 @@ export const metadata: Metadata = {
     template: `%s · ${appConfig.appName} ${appConfig.schoolName}`,
   },
   description: "Schulinterne Nachhilfe: Schüler finden Tutoren aus der eigenen Schule (Design-Prototyp mit erfundenen Daten).",
+  // Am iPhone öffnet sich die Seite vom Home-Bildschirm wie eine App (ohne Adresszeile)
+  appleWebApp: { capable: true, title: appConfig.appName, statusBarStyle: "default" },
   // Schulinterne App: Suchmaschinen sollen nichts davon aufnehmen
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
