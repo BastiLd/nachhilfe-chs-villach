@@ -114,6 +114,12 @@ export function RegelnScreen() {
               an={p.verwaltung.datenanfragenSv}
               onChange={(datenanfragenSv) => plattformSpeichern({ verwaltung: { ...p.verwaltung, datenanfragenSv } })}
             />
+            <SchalterZeile
+              titel="Mir selbst Werbung zeigen"
+              text="Als Plattform-Admin siehst du nie Werbung. Ein: Du siehst sie so, wie Schülerinnen und Schüler sie sehen. Standard: nein"
+              an={p.eigeneWerbung}
+              onChange={(eigeneWerbung) => plattformSpeichern({ eigeneWerbung })}
+            />
             {p.verwaltung.datenanfragenSv ? (
               <Hinweis art="achtung" titel="Bitte mit der Direktion abklären">
                 <p>In Datenanfragen stehen persönliche Angaben von Mitschülerinnen und Mitschülern. Rechtlich verantwortlich bleibt die Schule: Sie muss zustimmen, dass Schülerinnen und Schüler das übernehmen.</p>

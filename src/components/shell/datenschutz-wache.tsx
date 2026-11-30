@@ -185,8 +185,8 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
           <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
           <span className="text-small">
-            <span className="font-bold">Mein Profilbild zeigen</span> <span className={cn("text-xs", leise)}>freiwillig</span>
-            <span className={cn("block", leise)}>Nur wenn du selbst eins hochlädst. Sonst sieht man deine gezeichnete Figur.</span>
+            <span className="font-bold">Mein Profilbild zeigen</span> <span className={cn("text-xs", leise)}>empfohlen</span>
+            <span className={cn("block", leise)}>Ein echtes Foto von dir, das du selbst hochlädst. Für Tutorinnen und Tutoren ist es Pflicht, für alle anderen empfohlen. Ohne Foto sieht man deine gezeichnete Figur.</span>
           </span>
         </label>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
@@ -227,15 +227,22 @@ export function Einwilligungen({ personId }: { personId: string }) {
   const { daten } = useAnsicht()
   const k = daten.kenntnisnahme[personId]
   const e = { foto: true, statistik: false, ...k?.einwilligung }
+  const tutor = daten.profile.some((x) => x.personId === personId)
   return (
     <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70">
       <div className="grid grid-cols-1 gap-0.5">
         <h3 className="font-bold">Deine Einwilligungen</h3>
         <p className="text-small text-muted-foreground">
-          Name und Klasse zu zeigen ist nötig, damit die App funktioniert. Das Folgende ist freiwillig. Eine Änderung gilt sofort.
+          Name und Klasse zu zeigen ist nötig, damit die App funktioniert. Das Folgende kannst du wählen. Eine Änderung gilt sofort.
         </p>
       </div>
-      <SchalterZeile titel="Mein Profilbild zeigen" text="Aus: Alle sehen deine gezeichnete Figur, auch wenn ein Foto gespeichert ist." an={e.foto} disabled={!k} onChange={(foto) => einwilligungSetzen(personId, { foto })} />
+      <SchalterZeile
+        titel="Mein Profilbild zeigen"
+        text={tutor ? "Für Tutorinnen und Tutoren Pflicht: Wer Nachhilfe gibt, zeigt ein echtes Foto. Gibst du dein Tutor-Profil zurück, kannst du es wieder ausschalten." : "Empfohlen. Aus: Alle sehen deine gezeichnete Figur, auch wenn ein Foto gespeichert ist."}
+        an={tutor || e.foto}
+        disabled={!k || tutor}
+        onChange={(foto) => einwilligungSetzen(personId, { foto })}
+      />
       <SchalterZeile titel="Anonyme Statistik" text="Zählt, welche Seiten und Knöpfe genutzt werden. Ohne Namen, ohne Verlauf." an={e.statistik} disabled={!k} onChange={(statistik) => einwilligungSetzen(personId, { statistik })} />
     </div>
   )

@@ -873,11 +873,19 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
         description={alle ? "Alles da. Mit „Senden“ geht deine Anmeldung an die Schülervertretung." : `${hochgeladen} von ${b.blaetter.length} ${mehrere ? "Blättern" : "Blatt"} hochgeladen. Senden geht, sobald ${mehrere ? "alle Blätter" : "das Blatt"} da ${mehrere ? "sind" : "ist"}.`}
         contentClassName="grid grid-cols-1 gap-4"
       >
+        {!personVon(d, b.personId)?.foto ? (
+          <Hinweis art="achtung" titel="Dein Profilbild fehlt noch">
+            <p>
+              Wer Nachhilfe gibt, zeigt ein echtes Foto von sich, damit andere wissen, wen sie treffen. Die Schülervertretung sieht es sich bei der Freigabe an. Lade es unter{" "}
+              <Link href="/profil">Profil &amp; Privatsphäre</Link> hoch, dann kannst du senden.
+            </p>
+          </Hinweis>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <Button
             size="xl"
             variant="cta"
-            disabled={!alle || gesperrt}
+            disabled={!alle || gesperrt || !personVon(d, b.personId)?.foto}
             onClick={() => {
               if (anmeldungSenden(b.id)) {
                 toast.success("Gesendet!", { description: "Die Schülervertretung sieht sich deine Anmeldung an. Du bekommst hier und bei der Glocke Bescheid." })

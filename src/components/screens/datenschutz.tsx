@@ -213,8 +213,8 @@ export function DatenschutzText() {
               "Alle angemeldeten Personen deiner Schule.",
             ],
             [
-              "Profilfoto (freiwillig)",
-              "Damit man dich leichter wiedererkennt. Lädst du eins hoch, erscheint es überall statt deiner Figur. Du kannst es jederzeit ändern oder entfernen.",
+              "Profilfoto (für Tutorinnen und Tutoren Pflicht, sonst empfohlen)",
+              "Damit man dich wiedererkennt und weiß, wen man zur Nachhilfe trifft. Lädst du eins hoch, erscheint es überall statt deiner Figur. Wer Nachhilfe gibt, braucht ein echtes Foto von sich: Die Schülervertretung sieht es sich bei der Freigabe an und kann ein Tutor-Profil pausieren, bis eines da ist. Alle anderen können es jederzeit entfernen oder ausblenden.",
               "Alle angemeldeten Personen deiner Schule, überall, wo dein Name steht.",
             ],
             ["Avatar (gezeichnete Figur)", "Damit man dich auch ohne Foto wiedererkennt. Sie erscheint, solange du kein Foto hast oder die Schule Fotos ausschaltet.", "Alle angemeldeten Personen deiner Schule."],
@@ -975,7 +975,7 @@ export function CookiesText() {
           zeilen={[
             ["Farbschema und deine Eingaben im Prototyp", "Nein, technisch nötig"],
             ["Name und Klasse in der App zeigen", "Die App fragt beim Start danach. Ohne das kann sie nicht funktionieren."],
-            ["Profilbild zeigen", "Ja, freiwillig. Beim Start wählbar, später jederzeit änderbar."],
+            ["Profilbild zeigen", "Ja. Beim Start wählbar, später jederzeit änderbar. Nur wer Nachhilfe geben will, muss ein echtes Foto zeigen."],
             ["Anonyme Statistik", "Ja, freiwillig. Beim Start wählbar (nicht vorangekreuzt), später jederzeit änderbar."],
           ]}
         />
@@ -1057,7 +1057,7 @@ export function ImpressumText() {
         <p>Angaben nach § 25 Mediengesetz für diese kleine Website:</p>
         <dl className="grid grid-cols-1 gap-2.5">
           {[
-            ["Medieninhaber und Herausgeber", "Bastian Klaus, Schüler der CHS Villach, für die Schülervertretung der CHS Villach"],
+            ["Medieninhaber und Herausgeber", "Bastian Klaus, Arnoldstein, Schüler der CHS Villach, für die Schülervertretung der CHS Villach"],
             ["Grundlegende Richtung", "Information über das kostenlose Nachhilfe-Angebot von Schülerinnen und Schülern für Schülerinnen und Schüler der CHS Villach"],
             ["Die Schule", "Die App ist ein Projekt der Schülervertretung und kein offizielles Angebot der Schule, solange die Direktion sie nicht übernimmt"],
           ].map(([name, wert]) => (
@@ -1067,16 +1067,7 @@ export function ImpressumText() {
             </div>
           ))}
         </dl>
-        <Offen art="klaeren" titel="Fehlt noch" wer="Bastian Klaus mit seinen Eltern und der Direktion">
-          <Punkte>
-            <li>
-              <b>Wohnort oder Sitz des Medieninhabers</b> (der Ort genügt, keine Straße). Übernimmt die Schule die App, steht hier stattdessen die Schule mit ihrer Anschrift.
-            </li>
-            <li>
-              <b>Zustimmung der Eltern,</b> solange der Medieninhaber minderjährig ist.
-            </li>
-          </Punkte>
-        </Offen>
+<p>Der Medieninhaber ist minderjährig. Seine Erziehungsberechtigten haben zugestimmt. Übernimmt die Schule die App, steht hier stattdessen die Schule mit ihrer Anschrift.</p>
       </Abschnitt>
 
       <Abschnitt {...im("fehlt")}>

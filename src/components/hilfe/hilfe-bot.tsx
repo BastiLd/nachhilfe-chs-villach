@@ -269,15 +269,15 @@ export function HilfeBot() {
 
 /** Runder Knopf unten rechts auf jeder Seite (außer der Hilfe-Seite, dort ist der Bot schon da) */
 export function BotKnopf() {
-  const { daten: d, pathname, bereich } = useAnsicht()
+  const { daten: d, pathname } = useAnsicht()
   const bereit = useBereit()
   const mobil = useIsMobile()
   const ruhig = useWenigerBewegung()
   const [offen, setOffen] = useState(false)
   const bot = d.plattform.bot
   if (!bereit || !bot.an || !bot.ueberall || pathname === "/hilfe") return null
-  // Am Handy liegt im Schüler-Bereich unten die Leiste: Der Knopf sitzt darüber
-  const unten = mobil && bereich === "student" ? "bottom-[calc(7.5rem+env(safe-area-inset-bottom))]" : "bottom-4 md:bottom-6"
+  // Am Handy liegt unten die Leiste: Der Knopf sitzt darüber
+  const unten = mobil ? "bottom-[calc(7.5rem+env(safe-area-inset-bottom))]" : "bottom-4 md:bottom-6"
 
   return (
     <>

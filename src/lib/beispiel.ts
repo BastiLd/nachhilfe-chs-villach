@@ -702,6 +702,7 @@ export const plattformStandard: PlattformEinstellungen = {
   bot: { an: true, ueberall: true },
   qr: { link: "https://bastild.github.io/nachhilfe-chs-villach/", design: "chs-klassik", anpassung: {}, favoriten: [] },
   verwaltung: { schuladmin: true, datenanfragenSv: false },
+  eigeneWerbung: false,
   statistik: { aus: [], eigene: [] },
 }
 

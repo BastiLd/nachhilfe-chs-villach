@@ -8,8 +8,8 @@
 // Der Knopf schwingt ganz leicht wie eine Welle; die Fassung atmet mit, aber weniger,
 // dadurch lebt auch die Lücke. „Weniger Bewegung“: alles steht still.
 //
-// Die Leiste gibt es nur am Handy im Schüler-Bereich. Alle anderen Seiten (und alle anderen Rollen)
-// erreicht man über den Menü-Knopf oben links. Der fünfte Platz „Mehr“ öffnet ein Blatt von unten (dort, wo der
+// Die Leiste gibt es am Handy auf JEDER Seite und für jede Rolle (auch auf Datenanfragen, Nachrichten …):
+// Start · eigener Bereich · [Hauptknopf] · Hilfe · Mehr. Weitere Seiten erreicht man über „Mehr“ oder den Menü-Knopf oben links. Der fünfte Platz „Mehr“ öffnet ein Blatt von unten (dort, wo der
 // Daumen ist) mit allen Menüpunkten als große Kacheln und den Rechts-Links.
 //
 // Was in der Leiste steht, richtet sich nach dem Menü der Schule (Plattform → Menüs & Tabs). Standard an der CHS:
@@ -19,7 +19,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react"
-import { CalendarDays, CalendarPlus, CircleQuestionMark, HandHeart, House, Menu, MessageCircle, Search, UserRoundCog, type LucideIcon } from "lucide-react"
+import { Building2, CalendarDays, CalendarPlus, CircleQuestionMark, ClipboardCheck, HandHeart, House, IdCard, Menu, MessageCircle, Search, UserRoundCog, Users, type LucideIcon } from "lucide-react"
 
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -65,24 +65,34 @@ function mittelstueck(cy: number) {
 }
 
 export function MobileTabBar() {
-  const { bereich } = useAnsicht()
   const mobil = useIsMobile()
-  // Nur am Handy im Schüler-Bereich zeichnen: Sonst liefe die Wellen-Rechnung unsichtbar mit
-  if (bereich !== "student" || !mobil) return null
+  // Nur am Handy zeichnen: Sonst liefe die Wellen-Rechnung unsichtbar mit
+  if (!mobil) return null
   return <Leiste />
 }
 
 function Leiste() {
-  const { pathname, ich, daten, tab, istTutor, nav, persona } = useAnsicht()
+  const { pathname, ich, daten, tab, istTutor, nav, persona, wer } = useAnsicht()
   const [mehr, setMehr] = useState(false)
   const offen = zaehler(daten, ich)
   const buchen = tab("/buchungen")
   // Links neben „Start“: mit Buchen die Tutoren-Suche (der Hauptknopf führt dann auch dorthin), sonst „Tutor werden“
-  const zweiter: Tab = buchen
-    ? { title: "Tutoren", href: "/tutoren", icon: Search }
-    : tab("/tutor-werden")
-      ? { title: istTutor ? "Mein Profil" : "Tutor werden", href: "/tutor-werden", icon: HandHeart }
-      : { title: "Profil", href: "/profil", icon: UserRoundCog }
+  const profilTab: Tab = { title: "Profil", href: "/profil", icon: UserRoundCog }
+  // Wer eine eigene Aufgabe hat (SV, Plattform), hat sie hier immer griffbereit
+  const zweiter: Tab & { zahl?: number } =
+    wer === "sv"
+      ? { title: "Freigaben", href: "/sv", icon: ClipboardCheck, zahl: offen["/sv"] }
+      : wer === "plattform"
+        ? { title: "Plattform", href: "/plattform", icon: Building2 }
+        : wer === "lehrperson" || wer === "schuladmin"
+          ? profilTab
+          : buchen
+            ? { title: "Tutoren", href: "/tutoren", icon: Search }
+            : tab("/tutor-werden")
+              ? { title: istTutor ? "Tutor-Profil" : "Tutor werden", href: "/tutor-werden", icon: istTutor ? IdCard : HandHeart }
+              : profilTab
+  const start: Tab = wer === "lehrperson" ? { ...START, href: "/lehrer" } : wer === "schuladmin" ? { ...START, href: "/admin" } : START
+  const haupt = wer === "lehrperson" ? { text: "Tutoren", href: "/lehrer/tutoren", icon: Search } : wer === "schuladmin" ? { text: "Nutzer", href: "/admin/nutzer", icon: Users } : null
   // Rechts: Chats, sonst Kalender, sonst Hilfe (je nachdem, was die Schule eingeschaltet hat)
   const dritter: Tab & { zahl?: number } =
     tab("/nachrichten") && daten.einstellungen.module.chat
@@ -90,8 +100,9 @@ function Leiste() {
       : tab("/kalender")
         ? { title: "Kalender", href: "/kalender", icon: CalendarDays }
         : { title: "Hilfe", href: "/hilfe", icon: CircleQuestionMark }
-  const hauptText = buchen ? "Session buchen" : "Tutor finden"
-  const HauptSymbol = buchen ? CalendarPlus : Search
+  const hauptText = haupt ? haupt.text : buchen ? "Session buchen" : "Tutor finden"
+  const HauptSymbol = haupt ? haupt.icon : buchen ? CalendarPlus : Search
+  const hauptHref = haupt ? haupt.href : "/tutoren"
   const ruhig = useWenigerBewegung()
 
   const welle = useMotionValue(0)
@@ -113,8 +124,8 @@ function Leiste() {
     <nav aria-label="Schnellzugriff" className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ filter: "drop-shadow(0 -4px 14px rgb(34 48 63 / 0.18))" }}>
       <div className="relative grid grid-cols-[1fr_auto_1fr] items-end">
         <div className="grid grid-cols-2 rounded-tl-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
-          <TabLink tab={START} active={pathname === "/"} />
-          <TabLink tab={zweiter} active={pathname.startsWith(zweiter.href)} />
+          <TabLink tab={start} active={pathname === start.href} />
+          <TabLink tab={zweiter} active={pathname.startsWith(zweiter.href)} zahl={zweiter.zahl} />
         </div>
         <svg width={BREITE} height={HUB + LEISTE} viewBox={`0 0 ${BREITE} ${HUB + LEISTE}`} className="-mx-px mb-[env(safe-area-inset-bottom)] block overflow-visible" aria-hidden="true">
           {/* Rille zwischen Fassung und Knopf: gefüllt, nicht durchsichtig (etwas größer als das Loch, damit kein Haarspalt bleibt) */}
@@ -147,8 +158,8 @@ function Leiste() {
           }}
         >
           <Link
-            href="/tutoren"
-            data-tour-nav="/tutoren"
+            href={hauptHref}
+            data-tour-nav={hauptHref}
             data-statistik="tutor-finden"
             aria-label={hauptText}
             className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"

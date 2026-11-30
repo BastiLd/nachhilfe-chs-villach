@@ -2,18 +2,16 @@
 
 import Link from "next/link"
 
-import { useAnsicht } from "@/components/shell/use-ansicht"
 import { footerLinks } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
-/** Fußzeile unter jeder Seite. Am Handy im Schüler-Bereich bleibt unten Platz für die Leiste. */
+/** Fußzeile unter jeder Seite. Am Handy bleibt unten Platz für die Leiste. */
 export function AppFooter() {
-  const { bereich } = useAnsicht()
   return (
     <footer
       className={cn(
         "mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 pt-4 pb-8 text-small text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-rand",
-        bereich === "student" && "max-md:pb-[calc(8rem+env(safe-area-inset-bottom))]"
+        "max-md:pb-[calc(8rem+env(safe-area-inset-bottom))]"
       )}
     >
       <p>

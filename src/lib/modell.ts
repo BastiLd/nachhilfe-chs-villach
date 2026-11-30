@@ -377,6 +377,8 @@ export type PlattformEinstellungen = {
    * gewünscht, die Schülervertretung deren Aufgaben. Datenanfragen darf der Plattform-Admin immer beantworten.
    */
   verwaltung: { schuladmin: boolean; datenanfragenSv: boolean }
+  /** Der Plattform-Admin sieht selbst nie Werbung, außer er schaltet sie hier zum Ansehen ein */
+  eigeneWerbung: boolean
   /** Statistik-Seite: ausgeblendete Standard-Kacheln und selbst angelegte Auswertungen */
   statistik: { aus: string[]; eigene: { id: string; titel: string; art: "seite" | "klick"; filter?: string; gruppe: "tag" | "name" | "bereich" | "geraet"; form: "linie" | "balken" | "zahl"; tage: 7 | 30 | 90 }[] }
 }

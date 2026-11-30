@@ -704,6 +704,8 @@ export function anmeldungSenden(id: string) {
   const d = bestand()
   const b = d.bewerbungen.find((x) => x.id === id)
   if (!b || b.status !== "blatt" || !alleHochgeladen(b) || !darfHandeln(d, b.personId)) return false
+  // Wer Nachhilfe geben will, braucht ein echtes Profilbild (die Schülervertretung sieht es sich bei der Freigabe an)
+  if (!personVon(d, b.personId)?.foto) return false
   const name = vollerName(personVon(d, b.personId))
   const was = b.blaetter.length === 1 ? "das unterschriebene Blatt" : "die unterschriebenen Blätter"
   schreibe((g) => meldeFreigabe(aendere(g, "bewerbungen", id, { status: "offen", eingereichtAm: jetztZeit() }), d, d.plattform.melden.eingereicht, `${name} hat ${was} gesendet. Bitte ansehen und freigeben.`))

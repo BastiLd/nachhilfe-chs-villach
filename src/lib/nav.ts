@@ -15,6 +15,7 @@ import {
   GraduationCap,
   HandHeart,
   House,
+  IdCard,
   Megaphone,
   MessageCircle,
   MessagesSquare,
@@ -82,6 +83,8 @@ export type TabDef = NavItem & {
   wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe" | "datenanfragen"
   /** Anderer Titel für Tutorinnen und Tutoren */
   titelTutor?: string
+  /** Anderes Symbol für Tutorinnen und Tutoren */
+  iconTutor?: LucideIcon
   /** Kurze Erklärung in der Menü-Verwaltung */
   info: string
 }
@@ -121,6 +124,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     {
       title: "Tutor werden",
       titelTutor: "Mein Tutor-Bereich",
+      iconTutor: IdCard,
       href: "/tutor-werden",
       icon: HandHeart,
       gruppe: "Nachhilfe",
@@ -225,7 +229,7 @@ export function menueFuer(p: PlattformEinstellungen, schuleId: string, bereich: 
     if (t.wenn === "teamChat" && !lage.teamChat) continue
     if (t.wenn === "freigabe" && !lage.freigabe) continue
     if (t.wenn === "datenanfragen" && !lage.datenanfragen) continue
-    const eintrag: NavItem = { title: lage.tutor && t.titelTutor ? t.titelTutor : t.title, href: t.href, icon: t.icon }
+    const eintrag: NavItem = { title: lage.tutor && t.titelTutor ? t.titelTutor : t.title, href: t.href, icon: lage.tutor && t.iconTutor ? t.iconTutor : t.icon }
     const letzte = gruppen.at(-1)
     if (letzte && letzte.label === t.gruppe) letzte.items.push(eintrag)
     else gruppen.push({ label: t.gruppe, items: [eintrag] })
