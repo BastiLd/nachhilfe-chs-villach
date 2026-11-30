@@ -69,8 +69,10 @@ function FristBadge({ frist }: { frist: Frist }) {
 // ---------------------------------------------------------------------------
 
 export function DatenanfragenScreen() {
-  const { bereich } = useAnsicht()
-  if (bereich !== "schuladmin") {
+  const { bereich, daten } = useAnsicht()
+  // Die Verwaltung der Schule, der Plattform-Admin und (nur wenn er es erlaubt hat) die Schülervertretung
+  const darf = bereich === "schuladmin" || bereich === "plattform" || (bereich === "sv" && daten.plattform.verwaltung.datenanfragenSv)
+  if (!darf) {
     return (
       <Leer icon={ShieldCheck} titel="Nur für die Verwaltung" text="Datenanfragen beantwortet die Verwaltung der Schule. Deine eigenen Anfragen findest du unter „Profil & Privatsphäre“.">
         <Button asChild>

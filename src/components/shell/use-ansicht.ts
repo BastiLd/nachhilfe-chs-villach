@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation"
 
 import { personVon, vollerName } from "@/lib/abfragen"
 import { SCHULE_ID, TESTPERSONEN, type Daten, type Person } from "@/lib/modell"
-import { bereichFuer, menueFuer, modulSeiten, tabAn, tabBereichVon, type Ansicht, type Bereich } from "@/lib/nav"
-import { merkeBereich, useDaten, useZuletztBereich } from "@/lib/prototype-store"
+import { alleTabs, bereichFuer, menueFuer, modulSeiten, tabAn, tabBereichVon, type Ansicht, type Bereich } from "@/lib/nav"
+import { merkeBereich, useBereit, useDaten, useZuletztBereich } from "@/lib/prototype-store"
 import { darfFreigeben, istTeamMitglied } from "@/lib/tutor-anmeldung"
 
 export type Persona = {
@@ -71,16 +71,30 @@ export function useAnsicht() {
   const d = useDaten()
   const ausAdresse = bereichFuer(pathname)
   const gemerkt = useZuletztBereich()
+  // SV-Mitglieder und der Plattform-Admin sind selbst Schülerinnen und Schüler: Öffnen sie eine Schüler-Seite
+  // (Startseite, Tutoren, Tutor werden), bleiben sie dieselbe Person und nutzen die App ganz normal.
+  // Lehrpersonen und Schuladmins sind Erwachsene der Schule; dort führt eine Schüler-Seite zur Test-Schülerin.
+  const auchSchueler = gemerkt === "sv" || gemerkt === "plattform"
+  // Erst wenn der Browser den gespeicherten Stand eingelesen hat: Vorher ist „gemerkt“ noch der Standard,
+  // und eine Schüler-Seite würde die gemerkte Rolle (SV, Plattform) überschreiben.
+  const bereit = useBereit()
   useEffect(() => {
-    if (ausAdresse !== "gemeinsam") merkeBereich(ausAdresse)
-  }, [ausAdresse])
+    if (!bereit || ausAdresse === "gemeinsam") return
+    if (ausAdresse === "student" && auchSchueler) return
+    merkeBereich(ausAdresse)
+  }, [bereit, ausAdresse, auchSchueler])
+  /** Wer man ist (Rolle der Testperson) */
+  const wer: Bereich = ausAdresse === "gemeinsam" || (ausAdresse === "student" && auchSchueler) ? gemerkt : ausAdresse
+  /** Welche Art Seite offen ist: Auf Schüler-Seiten gilt die Schüler-Oberfläche (untere Leiste, Führung …) */
   const bereich: Bereich = ausAdresse === "gemeinsam" ? gemerkt : ausAdresse
 
-  const lena = personVon(d, TESTPERSONEN.schueler)
-  const istTutor = !!lena?.rollen.includes("tutor") && !d.nurSchueler
-  const ansicht: Ansicht = bereich === "student" ? (istTutor ? "tutor" : "schueler") : bereich
+  const ichId = wer === "student" ? TESTPERSONEN.schueler : testperson[wer]
+  const ichPerson = personVon(d, ichId)
+  const istTutor = !!ichPerson?.rollen.includes("tutor") && !(wer === "student" && d.nurSchueler)
+  const ansicht: Ansicht = wer === "student" ? (istTutor ? "tutor" : "schueler") : wer
   const persona = personaFuer(d, ansicht)
   const tabBereich = tabBereichVon[ansicht]
+  const mitSchuelerMenue = wer === "sv" || wer === "plattform"
 
   // Schaltet die Schule ein Modul aus, verschwinden auch seine Menüpunkte (die Seiten zeigen dann einen Hinweis)
   const moduleAn = d.einstellungen.module
@@ -89,8 +103,27 @@ export function useAnsicht() {
     ...(moduleAn.chat ? [] : modulSeiten.chat),
     ...(moduleAn.zertifikat ? [] : modulSeiten.zertifikat),
   ])
-  const nav = menueFuer(d.plattform, SCHULE_ID, tabBereich, { tutor: istTutor, teamChat: istTeamMitglied(d, persona.id), freigabe: darfFreigeben(d, persona.id), aus })
-  const tab = (href: string) => tabAn(d.plattform, SCHULE_ID, tabBereich, href) && !aus.has(href)
+  const lage = { tutor: istTutor, teamChat: istTeamMitglied(d, persona.id), freigabe: darfFreigeben(d, persona.id), datenanfragen: d.plattform.verwaltung.datenanfragenSv, aus }
+  const eigenes = menueFuer(d.plattform, SCHULE_ID, tabBereich, lage)
+  let nav = eigenes
+  if (mitSchuelerMenue) {
+    // Zuerst das normale Schüler-Menü (ohne „Allgemein“, das steht schon im eigenen Menü), dann die eigene Aufgabe
+    const schueler = menueFuer(d.plattform, SCHULE_ID, "schueler", lage).filter((g) => g.label !== "Allgemein")
+    const titel = wer === "sv" ? "Schülervertretung" : "Plattform"
+    // Gleich benannte Gruppen hintereinander werden eine („Schülervertretung“: Freigaben und Tutoren verwalten)
+    nav = [...schueler, ...eigenes.map((g, i) => (i === 0 && !g.label ? { ...g, label: titel } : g))].reduce<typeof eigenes>((liste, g) => {
+      const letzte = liste.at(-1)
+      if (letzte && letzte.label === g.label) liste[liste.length - 1] = { ...letzte, items: [...letzte.items, ...g.items] }
+      else liste.push(g)
+      return liste
+    }, [])
+  }
+  const istSchuelerTab = (href: string) => alleTabs.schueler.some((t) => t.href === href)
+  const tab = (href: string) => {
+    if (aus.has(href)) return false
+    if (mitSchuelerMenue && istSchuelerTab(href) && tabAn(d.plattform, SCHULE_ID, "schueler", href)) return true
+    return tabAn(d.plattform, SCHULE_ID, tabBereich, href)
+  }
 
-  return { ansicht, bereich, tabBereich, persona, ich: persona.id, istTutor, nav, tab, pathname, daten: d }
+  return { ansicht, bereich, wer, tabBereich, persona, ich: persona.id, istTutor, nav, tab, pathname, daten: d }
 }

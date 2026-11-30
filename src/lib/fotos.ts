@@ -33,6 +33,8 @@ export function anzeigeFoto(d: Daten, personId: string): string | null {
   if (!d.einstellungen.datenschutz.fotosErlaubt) return null
   const p = personVon(d, personId)
   if (!p?.foto || p.status === "deaktiviert" || elternOkOffen(d, personId)) return null
+  // Wer beim Start (oder später im Profil) „Profilbild zeigen“ ausgeschaltet hat, erscheint mit der Figur
+  if (d.kenntnisnahme[personId]?.einwilligung?.foto === false) return null
   return fotoUrl(p.foto)
 }
 

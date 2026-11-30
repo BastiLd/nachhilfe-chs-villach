@@ -61,6 +61,7 @@ const dsKapitel = nummeriere(
     ["wer-sieht-was", "Wer sieht was"],
     ["teams", "Kontakt über Microsoft Teams"],
     ["tutor-blatt", "Tutor werden und das Blatt der Lehrperson"],
+    ["statistik", "Anonyme Statistik"],
     ["session-raum", "Session-Raum (nur wenn eingeschaltet)"],
     ["nachrichten", "Nachrichten in der App (nur wenn eingeschaltet)"],
     ["werbung", "Werbung"],
@@ -100,7 +101,7 @@ const fuenfPunkte = [
     icon: Megaphone,
     farbe: "bg-pfirsich text-cta-tief",
     titel: "Kein Tracking",
-    text: "Keine Statistik-Programme, keine Cookies, keine Profile für Werbung, keine Weitergabe deiner Daten.",
+    text: "Keine Cookies, keine fremden Statistik-Programme, keine Profile für Werbung. Gezählt wird nur anonym und nur, wenn du zustimmst.",
   },
   {
     icon: Download,
@@ -246,6 +247,16 @@ export function DatenschutzText() {
               "Du, und wer pausieren darf (Schülervertretung, Verwaltung, Plattform-Admin).",
             ],
             ["Deine Privatsphäre-Einstellungen", "Damit deine Wahl auf jedem Gerät gilt.", "Nur du. Auch bei einer Auskunft sieht die Verwaltung sie nicht."],
+            [
+              "Deine Einwilligungen: Name und Klasse zeigen (nötig), Profilbild zeigen, anonyme Statistik (beide freiwillig), mit Datum",
+              "Damit die App nur tut, was du erlaubt hast, und die Schule das nachweisen kann.",
+              "Du und die Verwaltung.",
+            ],
+            [
+              "Anonyme Zähler (nur mit deiner Zustimmung): je Tag, wie oft eine Seite geöffnet oder ein Knopf gedrückt wurde",
+              "Damit die Schülervertretung sieht, was gebraucht wird und wo Tutoren fehlen.",
+              "Der Plattform-Admin, als Summen. Es steht nicht dabei, von wem ein Klick kam.",
+            ],
             [
               "Zeiten im Session-Raum (betreten, verlassen)",
               "Nur um einen Streit zu klären, ob ein Online-Termin stattgefunden hat.",
@@ -471,6 +482,50 @@ export function DatenschutzText() {
             <li>Wie lange das unterschriebene Blatt aufbewahrt wird (Vorschlag: nach der Freigabe löschen, es bleibt nur „bestätigt von … am …“).</li>
             <li>Ob Mitglieder der Schülervertretung die Blätter sehen dürfen oder nur das Ergebnis.</li>
             <li>Ob die Unterschrift auch digital gegeben werden kann (zum Beispiel durch die Lehrperson direkt in der App).</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("statistik")}>
+        <p>
+          Die Schülervertretung möchte wissen, ob die App hilft: Welche Seiten werden gebraucht, welche Fächer sind gefragt, wo fehlen Tutorinnen und Tutoren? Dafür gibt es eine
+          eigene, sehr sparsame Zählung. Sie läuft <b>nur, wenn du beim Start „Anonyme Statistik“ angehakt hast</b>, und du kannst sie jederzeit unter „Profil &amp; Privatsphäre“
+          ausschalten.
+        </p>
+        <Tabelle
+          titel="Was gezählt wird und was nie"
+          kopf={["Gezählt wird", "Nie erfasst wird"]}
+          zeilen={[
+            ["Der Tag (kein Zeitpunkt)", "Wer du bist: kein Name, keine Klasse, keine Kennung, keine IP-Adresse"],
+            ["Die geöffnete Seite, nur die Adresse ohne Anhang (zum Beispiel „/tutoren“)", "Suchbegriffe, Eingaben, Texte und alles, was du in Teams schreibst"],
+            ["Bestimmte Knöpfe mit festem Namen: „In Teams schreiben“, ein angetipptes Fach, „Hilfe-Bot geöffnet“", "Welche Person du angeschrieben oder angesehen hast"],
+            ["Ob Handy oder Computer, und in welchem Bereich (Schüler, SV, Lehrperson …)", "Die Reihenfolge deiner Klicks oder wie lange du bleibst"],
+          ]}
+        />
+        <Punkte>
+          <li>
+            <b>Nur Summen:</b> Gespeichert wird je Tag eine Zahl, zum Beispiel „Mathematik: 12-mal angetippt“. Aus einer Summe lässt sich nicht zurückrechnen, wer geklickt hat.
+          </li>
+          <li>
+            <b>Kein fremder Dienst:</b> Es läuft kein Programm einer anderen Firma mit, und es wird kein Cookie gesetzt.
+          </li>
+          <li>
+            <b>Höchstens 120 Tage:</b> Ältere Tage werden gelöscht.
+          </li>
+          <li>
+            <b>Rechtsgrundlage:</b> deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Nimmst du sie zurück, wird ab dann nichts mehr gezählt.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>
+            Im Prototyp liegen die Zähler nur im Browser deines Geräts (eigener Eintrag, siehe <Link href="/cookies">Cookies und Speicher</Link>). Die Zahlen auf der Statistik-Seite des
+            Plattform-Admins sind erfundene Beispielzahlen.
+          </p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Ob die Schule diese Zählung will. Sie lässt sich ganz weglassen, die App funktioniert ohne sie.</li>
+            <li>Ob bei sehr kleinen Zahlen (zum Beispiel ein einziger Klick an einem Tag) erst ab einer Mindestzahl angezeigt wird.</li>
           </Punkte>
         </Offen>
       </Abschnitt>
@@ -772,10 +827,11 @@ export function DatenschutzText() {
 
 const cookieKapitel = nummeriere("ck", [
   ["kurz", "Kurz gesagt: keine Cookies"],
+  ["einfach", "Einfach erklärt"],
   ["speicher", "Was im Browser-Speicher liegt"],
   ["jetzt", "Was gerade auf diesem Gerät liegt"],
   ["nicht", "Was es hier nicht gibt"],
-  ["banner", "Warum es kein Cookie-Banner gibt"],
+  ["banner", "Wonach die App dich fragt, und wonach nicht"],
   ["spaeter", "Was sich mit der echten App ändert"],
 ])
 
@@ -787,13 +843,37 @@ export function CookiesText() {
       <Stand />
       <Abschnitt {...ck("kurz")}>
         <p>
-          Diese App setzt <b>kein einziges Cookie</b>. Sie merkt sich zwei Dinge im Speicher deines Browsers (das nennt sich „Local Storage“): dein Farbschema und, weil es noch keinen
-          Server gibt, deine Änderungen im Prototyp. Beides bleibt auf deinem Gerät und wird nirgendwohin geschickt.
+          Diese App setzt <b>kein einziges Cookie</b>. Sie merkt sich ein paar Dinge im Speicher deines Browsers (das nennt sich „Local Storage“): dein Farbschema, weil es noch keinen
+          Server gibt, deine Änderungen im Prototyp, und nur wenn du zugestimmt hast, anonyme Zähler. Alles bleibt auf deinem Gerät und wird nirgendwohin geschickt.
         </p>
       </Abschnitt>
 
+      <Abschnitt {...ck("einfach")}>
+        <Punkte>
+          <li>
+            <b>Was ist ein Cookie?</b> Ein kleiner Zettel, den eine Website in deinem Browser ablegt und den dein Browser bei jedem Aufruf automatisch wieder mitschickt. Viele Seiten
+            erkennen dich damit wieder, auch für Werbung.
+          </li>
+          <li>
+            <b>Was macht diese App stattdessen?</b> Sie legt Notizen in einer Schublade deines Browsers ab („Local Storage“). Der Unterschied: Diese Notizen werden <b>nicht</b>{" "}
+            automatisch mitgeschickt. Sie bleiben auf deinem Gerät, nur die App selbst liest sie.
+          </li>
+          <li>
+            <b>Wozu?</b> Damit die App so aussieht, wie du sie eingestellt hast, und damit im Prototyp deine Eingaben nach dem Neuladen noch da sind (zum Beispiel deine angefangene
+            Tutor-Anmeldung).
+          </li>
+          <li>
+            <b>Wie werde ich es los?</b> Im Konto-Menü oben rechts über „Abmelden“, oder weiter unten auf dieser Seite mit „Alles auf diesem Gerät löschen“. Danach ist alles wie beim
+            ersten Öffnen.
+          </li>
+          <li>
+            <b>Erkennt mich jemand wieder?</b> Nein. Es gibt keine Werbe-Cookies, keine fremden Dienste und keine Kennung, mit der man dir über mehrere Seiten folgen könnte.
+          </li>
+        </Punkte>
+      </Abschnitt>
+
       <Abschnitt {...ck("speicher")}>
-        <p>Es gibt genau zwei Einträge:</p>
+        <p>Es gibt zwei Einträge, und einen dritten nur mit deiner Zustimmung:</p>
         <Tabelle
           titel="Einträge im Browser-Speicher"
           kopf={["Eintrag", "Was drinsteht", "Wozu"]}
@@ -809,6 +889,13 @@ export function CookiesText() {
               <SpeicherName key="s" />,
               "Alles, was du im Prototyp änderst. Die Teile stehen in der Liste darunter.",
               "Ersetzt im Prototyp den Server: Ohne diesen Eintrag wäre nach jedem Neuladen alles wieder weg.",
+            ],
+            [
+              <code key="st" className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">
+                nachhilfe-statistik-v1
+              </code>,
+              "Anonyme Zähler: je Tag, wie oft eine Seite geöffnet oder ein bestimmter Knopf gedrückt wurde. Kein Name, keine Kennung.",
+              "Nur wenn du „Anonyme Statistik“ erlaubt hast. Entsteht erst mit dem ersten gezählten Klick, reicht höchstens 120 Tage zurück.",
             ],
           ]}
         />
@@ -829,7 +916,7 @@ export function CookiesText() {
             auch hier weg.
           </li>
           <li>
-            <b>Kenntnisnahme der Datenschutz-Info:</b> welche Fassung du wann bestätigt hast, und „14 oder älter: ja oder nein“.
+            <b>Deine Einwilligung:</b> welche Fassung der Datenschutz-Info du wann bestätigt hast, „14 oder älter: ja oder nein“, und ob du Profilbild und anonyme Statistik erlaubt hast.
           </li>
           <li>
             <b>Privatsphäre-Einstellungen:</b> was du unter „Profil & Privatsphäre“ umgestellt hast.
@@ -861,7 +948,8 @@ export function CookiesText() {
       <Abschnitt {...ck("nicht")}>
         <Punkte>
           <li>
-            <b>Keine Statistik:</b> Niemand zählt, welche Seiten du öffnest oder wie lange du bleibst.
+            <b>Kein Tracking:</b> Niemand folgt dir durch die App. Die anonyme Zählung (nur mit deiner Zustimmung) kennt keine Personen, siehe{" "}
+            <Link href="/datenschutz#ds-statistik">Anonyme Statistik</Link>.
           </li>
           <li>
             <b>Keine Werbe-Cookies:</b> Anzeigen (falls es sie gibt) erkennen dich nicht wieder.
@@ -878,21 +966,31 @@ export function CookiesText() {
 
       <Abschnitt {...ck("banner")}>
         <p>
-          Eine Zustimmung braucht es nur für Dinge, die technisch nicht nötig sind, zum Beispiel Statistik oder Werbe-Cookies. Was unbedingt nötig ist, damit ein Dienst funktioniert, den du
-          selbst aufrufst, darf ohne Zustimmung auf deinem Gerät gespeichert werden (§ 165 Abs. 3 Telekommunikationsgesetz 2021). Erklärt werden muss es trotzdem. Das tut diese Seite.
+          Eine Zustimmung braucht es für alles, was technisch nicht nötig ist. Was unbedingt nötig ist, damit ein Dienst funktioniert, den du selbst aufrufst, darf ohne Zustimmung auf
+          deinem Gerät gespeichert werden (§ 165 Abs. 3 Telekommunikationsgesetz 2021). Erklärt werden muss es trotzdem. Das tut diese Seite.
         </p>
-        <p>Die zwei Einträge hier sind genau solche nötigen Dinge. Deshalb gibt es kein Banner.</p>
-        <Hinweis art="info" titel="Was das ändern würde">
-          <p>
-            Käme jemals Statistik, ein eingebettetes Video von einer fremden Seite oder Werbung mit Wiedererkennung dazu, bräuchte es vorher deine Zustimmung, mit einem ehrlichen „Nein“
-            als gleich großem Knopf. Geplant ist nichts davon.
-          </p>
+        <Tabelle
+          titel="Nötig oder freiwillig"
+          kopf={["Was", "Braucht es deine Zustimmung?"]}
+          zeilen={[
+            ["Farbschema und deine Eingaben im Prototyp", "Nein, technisch nötig"],
+            ["Name und Klasse in der App zeigen", "Die App fragt beim Start danach. Ohne das kann sie nicht funktionieren."],
+            ["Profilbild zeigen", "Ja, freiwillig. Beim Start wählbar, später jederzeit änderbar."],
+            ["Anonyme Statistik", "Ja, freiwillig. Beim Start wählbar (nicht vorangekreuzt), später jederzeit änderbar."],
+          ]}
+        />
+        <p>
+          Beim ersten Start fragt die App deshalb einmal nach, mit „Nur das Nötige“ und „Alle akzeptieren“ als gleich großen Knöpfen. Ändern kannst du deine Wahl unter{" "}
+          <Link href="/profil">Profil &amp; Privatsphäre</Link>.
+        </p>
+        <Hinweis art="info" titel="Was es weiterhin nicht gibt">
+          <p>Werbung mit Wiedererkennung, eingebettete Videos fremder Seiten oder Statistik-Programme anderer Firmen. Käme so etwas dazu, bräuchte es vorher eine eigene Zustimmung.</p>
         </Hinweis>
       </Abschnitt>
 
       <Abschnitt {...ck("spaeter")}>
         <HeuteSpaeter
-          heute={<p>Kein Cookie, zwei Einträge im Browser-Speicher, keine Anmeldung.</p>}
+          heute={<p>Kein Cookie, zwei Einträge im Browser-Speicher (ein dritter nur mit Zustimmung), keine Anmeldung.</p>}
           spaeter={
             <>
               <p>
@@ -921,6 +1019,7 @@ export function CookiesText() {
 
 const impressumKapitel = nummeriere("im", [
   ["projekt", "Was das hier ist"],
+  ["offenlegung", "Offenlegung"],
   ["fehlt", "Was vor dem Start ergänzt wird"],
   ["daten", "Erfundene Namen und Adressen"],
   ["inhalte", "Inhalte und Urheberrecht"],
@@ -938,7 +1037,9 @@ export function ImpressumText() {
             ["Projekt", "„Nachhilfe“: schulinterne Nachhilfe und Förderkurse"],
             ["Von wem", "Ein Projekt der Schülervertretung der CHS Villach"],
             ["Entwickelt von", "Bastian Klaus"],
-            ["Stand", "Design-Prototyp, nicht öffentlich, keine echten Daten"],
+            ["Stand", "Design-Prototyp zum Ansehen, keine Anmeldung, keine echten Daten"],
+            ["Kontakt", "Bastian Klaus, 2BKMD, über Microsoft Teams (Adresse auf der Hilfe-Seite)"],
+            ["Kosten", "Kostenlos, ohne Gewinnabsicht"],
           ].map(([name, wert]) => (
             <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
               <dt className="text-label text-muted-foreground uppercase">{name}</dt>
@@ -947,9 +1048,35 @@ export function ImpressumText() {
           ))}
         </dl>
         <p>
-          Der Prototyp zeigt, wie die App aussehen und sich anfühlen soll. Er ist nicht für die Öffentlichkeit gedacht, es gibt keine Anmeldung, und es werden keine Daten echter Personen
+          Der Prototyp zeigt, wie die App aussehen und sich anfühlen soll. Man kann ihn im Internet ansehen, es gibt aber keine Anmeldung, und es werden keine Daten echter Personen
           verarbeitet.
         </p>
+      </Abschnitt>
+
+      <Abschnitt {...im("offenlegung")}>
+        <p>Angaben nach § 25 Mediengesetz für diese kleine Website:</p>
+        <dl className="grid grid-cols-1 gap-2.5">
+          {[
+            ["Medieninhaber und Herausgeber", "Bastian Klaus, Schüler der CHS Villach, für die Schülervertretung der CHS Villach"],
+            ["Grundlegende Richtung", "Information über das kostenlose Nachhilfe-Angebot von Schülerinnen und Schülern für Schülerinnen und Schüler der CHS Villach"],
+            ["Die Schule", "Die App ist ein Projekt der Schülervertretung und kein offizielles Angebot der Schule, solange die Direktion sie nicht übernimmt"],
+          ].map(([name, wert]) => (
+            <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
+              <dt className="text-label text-muted-foreground uppercase">{name}</dt>
+              <dd className="font-bold">{wert}</dd>
+            </div>
+          ))}
+        </dl>
+        <Offen art="klaeren" titel="Fehlt noch" wer="Bastian Klaus mit seinen Eltern und der Direktion">
+          <Punkte>
+            <li>
+              <b>Wohnort oder Sitz des Medieninhabers</b> (der Ort genügt, keine Straße). Übernimmt die Schule die App, steht hier stattdessen die Schule mit ihrer Anschrift.
+            </li>
+            <li>
+              <b>Zustimmung der Eltern,</b> solange der Medieninhaber minderjährig ist.
+            </li>
+          </Punkte>
+        </Offen>
       </Abschnitt>
 
       <Abschnitt {...im("fehlt")}>
@@ -992,7 +1119,8 @@ export function ImpressumText() {
       <Abschnitt {...im("inhalte")}>
         <p>
           Die Figuren und Texte wurden für dieses Projekt gemacht. Die Figuren stammen aus keinem Spiel, keinem Film und von keiner Marke. Die Symbole kommen aus der freien Sammlung „Lucide“.
-          Die beiden Schriften (Bricolage Grotesque und Plus Jakarta Sans) sind frei lizenziert und liegen auf dem eigenen Server.
+          Die Schriften (Open Sans, Plus Jakarta Sans und Bricolage Grotesque) sind frei lizenziert und liegen auf dem eigenen Server. Das Logo der CHS Villach gehört der Schule; es
+          erscheint nur in den QR-Codes, die auf dieses Schulprojekt hinweisen.
         </p>
         <p>
           Wie mit Daten umgegangen wird, steht unter <Link href="/datenschutz">Datenschutz</Link> und <Link href="/cookies">Cookies und Speicher</Link>.

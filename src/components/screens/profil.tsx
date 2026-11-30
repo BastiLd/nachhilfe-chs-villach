@@ -44,7 +44,7 @@ import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile }
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { AllesLoeschenKnopf } from "@/components/screens/rechtstext"
-import { elternOkOffen } from "@/components/shell/datenschutz-wache"
+import { Einwilligungen, elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -1614,14 +1614,16 @@ function MeineDatenKarte({ d, ich }: Teil) {
                         kenntnis.version !== DATENSCHUTZ_VERSION ? " Es gibt eine neuere Fassung." : ""
                       }`
                     : "Noch nicht bestätigt."}{" "}
-                Das ist eine Kenntnisnahme, keine Einwilligung.
+                Nimmst du sie zurück, fragt die App beim nächsten Seitenwechsel neu.
               </p>
             </div>
             <Button type="button" variant="outline" disabled={!kenntnis} onClick={() => setFrage("kenntnis")}>
               <Undo2 />
-              Kenntnisnahme zurücknehmen
+              Einwilligung zurücknehmen
             </Button>
           </div>
+
+          <Einwilligungen personId={persona.id} />
 
           <div className="grid grid-cols-1 gap-3 rounded-tile border-2 border-dashed border-linie p-4 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-center">
             <div className="grid grid-cols-1 gap-0.5">

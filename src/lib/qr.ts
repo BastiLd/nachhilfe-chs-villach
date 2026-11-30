@@ -59,7 +59,7 @@ export const formName: Record<ModulForm, string> = {
   horizontal: "Waagrechte Linien",
 }
 export const augenName: Record<AugenForm, string> = { quadrat: "Eckig", abgerundet: "Abgerundet", rund: "Rund", blatt: "Blatt", punkt: "Punkt" }
-export const logoName: Record<Logo, string> = { keins: "Kein Zeichen", chs: "CHS-Rauten", signet: "Nachhilfe-Zeichen", herz: "Herz" }
+export const logoName: Record<Logo, string> = { keins: "Kein Zeichen", chs: "CHS-Logo", signet: "Nachhilfe-Zeichen", herz: "Herz" }
 export const rahmenName: Record<Rahmen, string> = { keiner: "Kein Rahmen", unten: "Rahmen mit Text unten", rund: "Runder Rahmen mit Text", etikett: "Etikett oben" }
 
 // ---------------------------------------------------------------------------
@@ -256,11 +256,30 @@ function logoSvg(logo: Logo, cx: number, cy: number, g: number, hinten: string, 
   const s = g * 0.78
   switch (logo) {
     case "chs": {
-      // Die vier Rauten der CHS (Orange, Rot, Türkis, Dunkelblau)
-      const k = s * 0.3
-      const raute = (x: number, y: number, f: string) => `<rect x="${zahl(x - k / 2)}" y="${zahl(y - k / 2)}" width="${zahl(k)}" height="${zahl(k)}" fill="${f}" transform="rotate(45 ${zahl(x)} ${zahl(y)})"/>`
-      const d = k * 0.72
-      return feld + raute(cx - d, cy - d * 0.55, "#f59d15") + raute(cx + d * 0.25, cy - d * 0.55 - d * 0.35, "#e64132") + raute(cx - d * 0.25, cy + d * 0.55, "#31445e") + raute(cx + d, cy + d * 0.15, "#008c9b")
+      // Das Logo der CHS: vier Quadrate als ein Block, gemeinsam gedreht (Rot oben, Orange links, Türkis rechts,
+      // Dunkelblau unten), darunter der Schriftzug „CHS“ in Grau. Nachgezeichnet nach dem Logo auf chs-villach.at.
+      const q = s * 0.2
+      const luecke = s * 0.028
+      const mx = cx
+      const my = cy - s * 0.15
+      const v = (q + luecke) / 2
+      const feldchen = (dx: number, dy: number, f: string) => `<rect x="${zahl(mx + dx * v - q / 2)}" y="${zahl(my + dy * v - q / 2)}" width="${zahl(q)}" height="${zahl(q)}" rx="${zahl(q * 0.05)}" fill="${f}"/>`
+      const zeichen = `<g transform="rotate(52 ${zahl(mx)} ${zahl(my)})">${feldchen(-1, -1, "#e64132")}${feldchen(1, -1, "#008c9b")}${feldchen(1, 1, "#31445e")}${feldchen(-1, 1, "#f59d15")}</g>`
+      // Schriftzug aus Linien (eckig mit runden Ecken, wie im Logo), damit er ohne Schriftdatei überall gleich aussieht
+      const h = s * 0.19
+      const w = s * 0.17
+      const ab = s * 0.055
+      const r = w * 0.22
+      const x0 = cx - (3 * w + 2 * ab) / 2
+      const y0 = cy + s * 0.25
+      const p = (x: number, y: number) => `${zahl(x)} ${zahl(y)}`
+      const c = `M${p(x0 + w, y0)} H${zahl(x0 + r)} Q${p(x0, y0)} ${p(x0, y0 + r)} V${zahl(y0 + h - r)} Q${p(x0, y0 + h)} ${p(x0 + r, y0 + h)} H${zahl(x0 + w)}`
+      const xh = x0 + w + ab
+      const hh = `M${p(xh, y0)} V${zahl(y0 + h)} M${p(xh + w, y0)} V${zahl(y0 + h)} M${p(xh, y0 + h / 2)} H${zahl(xh + w)}`
+      const xs = xh + w + ab
+      const ss = `M${p(xs + w, y0)} H${zahl(xs + r)} Q${p(xs, y0)} ${p(xs, y0 + r)} V${zahl(y0 + h / 2 - r)} Q${p(xs, y0 + h / 2)} ${p(xs + r, y0 + h / 2)} H${zahl(xs + w - r)} Q${p(xs + w, y0 + h / 2)} ${p(xs + w, y0 + h / 2 + r)} V${zahl(y0 + h - r)} Q${p(xs + w, y0 + h)} ${p(xs + w - r, y0 + h)} H${zahl(xs)}`
+      const schrift = `<path d="${c} ${hh} ${ss}" fill="none" stroke="#4d4d4d" stroke-width="${zahl(s * 0.04)}" stroke-linecap="square" stroke-linejoin="round"/>`
+      return feld + zeichen + schrift
     }
     case "signet": {
       // Zwei Sprechblasen wie im Zeichen der App

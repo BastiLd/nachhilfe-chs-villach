@@ -122,7 +122,7 @@ export function darfFreigeben(d: Daten, personId: string) {
   if (!p || !aktiv(p)) return false
   if (p.rollen.includes("plattform")) return true
   const regel = d.plattform.freigabeDurch
-  return (regel.sv && p.rollen.includes("sv")) || (regel.schuladmin && p.rollen.includes("schuladmin"))
+  return (regel.sv && p.rollen.includes("sv")) || (regel.schuladmin && d.plattform.verwaltung.schuladmin && p.rollen.includes("schuladmin"))
 }
 
 /** Seite, auf der diese Person Anmeldungen bearbeitet */
@@ -137,7 +137,7 @@ export function freigabeSeite(p: Pick<Person, "rollen">) {
 export function freigabeEmpfaenger(d: Daten, liste: MeldeEmpfaenger[]): { id: string; href: string }[] {
   const gewuenscht = new Set(liste)
   return d.personen
-    .filter((p) => aktiv(p) && ((gewuenscht.has("plattform") && p.rollen.includes("plattform")) || (gewuenscht.has("sv") && p.rollen.includes("sv")) || (gewuenscht.has("schuladmin") && p.rollen.includes("schuladmin"))))
+    .filter((p) => aktiv(p) && ((gewuenscht.has("plattform") && p.rollen.includes("plattform")) || (gewuenscht.has("sv") && p.rollen.includes("sv")) || (gewuenscht.has("schuladmin") && d.plattform.verwaltung.schuladmin && p.rollen.includes("schuladmin"))))
     .map((p) => ({ id: p.id, href: freigabeSeite(p) }))
 }
 

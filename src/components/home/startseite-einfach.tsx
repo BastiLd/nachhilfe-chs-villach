@@ -84,7 +84,7 @@ export function StartseiteEinfach() {
               Wobei brauchst du Hilfe?
             </h2>
             <p className="text-small text-muted-foreground">
-              <span className="hidden md:inline">Fahr über ein Fach und gib ihm einen Schubs. Ein Klick zeigt dir, wer dir dabei hilft.</span>
+              <span className="hidden md:inline">Klick ein Fach an und sieh, wer dir dabei hilft.</span>
               <span className="md:hidden">Tipp ein Fach an und sieh, wer dir dabei hilft.</span>
             </p>
           </div>

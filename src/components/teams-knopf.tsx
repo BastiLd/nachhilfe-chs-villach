@@ -32,6 +32,7 @@ export function TeamsKnopf({ email, name, text, label = "In Teams schreiben", va
       <a
         href={teamsChatLink(email, text)}
         target="_blank"
+        data-statistik="teams"
         rel="noopener noreferrer"
         onClick={(e) => {
           if (!beispiel && email) return

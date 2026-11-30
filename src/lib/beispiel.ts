@@ -701,6 +701,8 @@ export const plattformStandard: PlattformEinstellungen = {
   teamChat: { an: false, name: "SV-Team", mitglieder: [], ganzeSv: true, alleSchuladmins: false },
   bot: { an: true, ueberall: true },
   qr: { link: "https://bastild.github.io/nachhilfe-chs-villach/", design: "chs-klassik", anpassung: {}, favoriten: [] },
+  verwaltung: { schuladmin: true, datenanfragenSv: false },
+  statistik: { aus: [], eigene: [] },
 }
 
 /** Frühere Schuljahre: Es bleibt nur die Summe (einzelne Termine werden am Ende des Schuljahres gelöscht) */

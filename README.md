@@ -42,10 +42,10 @@ Das Ergebnis liegt in `out/`. Ohne `PAGES_BASIS` baut `next build` wie gewohnt. 
 | Begrüßung | `/willkommen` (5 Schritte: Willkommen, So geht's, Selbst helfen, Als App, Deine Daten; jeder überspringbar, `?schritt=2` springt direkt). Danach zeigt eine kurze Führung die wichtigsten Stellen in der App |
 | Schüler (Standard) | `/` (Startseite), `/tutoren` (`?fach=…`), `/tutor-werden`, `/profil`, `/hilfe`, `/app-installieren` |
 | Schüler (einschaltbar) | `/meine-tutoren`, `/buchungen`, `/kurse`, `/kalender`, `/nachrichten`, `/session-raum`, `/look`; für Tutoren `/meine-schueler`, `/sessions`, `/zertifikat` |
-| Schülervertretung | `/sv` (Tutor-Anmeldungen freigeben), `/sv/tutoren` (Tutoren pausieren und fortsetzen), `/team-chat` (wenn eingeschaltet) |
+| Schülervertretung | Alle Schüler-Seiten (SV-Mitglieder und der Plattform-Admin nutzen die App auch ganz normal als Schüler), dazu `/sv` (Tutor-Anmeldungen freigeben), `/sv/tutoren` (Tutoren pausieren und fortsetzen), `/sv/datenanfragen` (nur wenn erlaubt), `/team-chat` (wenn eingeschaltet) |
 | Lehrperson | `/lehrer` (nur das Nötigste: Blätter auf den eigenen Namen, Tutoren der eigenen Fächer), `/lehrer/tutoren`; einschaltbar `/lehrer/kurse`, `/lehrer/kurs-erstellen`, `/lehrer/nachrichten` |
 | Schuladmin | `/admin`, `/admin/bewerbungen`, `/admin/nutzer`, `/admin/datenanfragen`, `/admin/einstellungen`; einschaltbar `/admin/sessions`, `/admin/foerderkurse`, `/admin/nicht-erschienen`, `/admin/stornierungen`, `/admin/finanzen`, `/admin/nachrichten` |
-| Plattform-Admin | `/plattform` (Übersicht), `/plattform/freigaben`, `/plattform/personen` (Rollen geben und nehmen, pausieren), `/plattform/tabs` (Menüpunkte je Rolle), `/plattform/regeln` (ab welcher Klasse, wer freigibt, wer benachrichtigt wird, Beispieldaten), `/plattform/nachrichten`, `/plattform/qr` (QR-Codes), `/plattform/schuladmins`, `/plattform/werbung`, `/plattform/finanzen` |
+| Plattform-Admin | `/plattform` (Übersicht), `/plattform/freigaben`, `/plattform/personen` (Rollen geben und nehmen, pausieren), `/plattform/tabs` (Menüpunkte je Rolle), `/plattform/regeln` (ab welcher Klasse, wer freigibt, wer benachrichtigt wird, Beispieldaten), `/plattform/nachrichten`, `/plattform/datenanfragen`, `/plattform/statistik` (anonyme Zahlen, eigene Auswertungen), `/plattform/qr` (QR-Codes), `/plattform/schuladmins`, `/plattform/werbung`, `/plattform/finanzen` |
 | Alle Rollen | `/profil` (Profil & Privatsphäre), `/hilfe`, `/datenschutz`, `/cookies`, `/impressum` |
 | Nur zum Prüfen | `/figuren` (alle Figuren-Teile nebeneinander, dazu Hereinlaufen, Gang und Winken live; nicht verlinkt) |
 
@@ -70,7 +70,9 @@ Datenschutz ist in die App eingebaut, nicht nur beschrieben:
 
 | Was | Wo |
 |---|---|
-| Kurze Info mit Kenntnisnahme beim ersten Start, Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 5, sonst Dialog „Kurz zu deinen Daten“ |
+| Einwilligung beim ersten Start wie ein ehrliches Cookie-Banner: Name und Klasse zeigen (nötig), Profilbild und anonyme Statistik (freiwillig, später änderbar); „Nur das Nötige“ und „Alle akzeptieren“ gleich groß | Begrüßung Schritt 5, `/profil` |
+| Anonyme Statistik nur mit Zustimmung: Summen je Tag, keine Personen, keine Cookies, höchstens 120 Tage | `src/lib/statistik.ts`, `/datenschutz` → „Anonyme Statistik“ |
+| Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 5, sonst Dialog „Kurz zu deinen Daten“ |
 | Unter 14: Umsehen geht, Tutor werden (und, falls eingeschaltet, Buchen und Schreiben) erst nach dem Okay der Eltern (Verwaltung schaltet frei) | `/admin/datenanfragen` |
 | Kontakt über Teams: Die App öffnet nur einen Link, sie liest und speichert nichts von dem, was in Teams geschrieben wird | `/datenschutz` → „Kontakt über Microsoft Teams“ |
 | Unterschriebenes Blatt: sehen nur die Person selbst, wer freigibt, und die Lehrperson für ihre eigenen Blätter; Fotos werden vor dem Speichern verkleinert | `/tutor-werden`, `/sv`, `/lehrer` |

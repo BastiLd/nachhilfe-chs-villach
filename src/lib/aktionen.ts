@@ -12,6 +12,7 @@ import { alleTabs, tabSchule } from "@/lib/nav"
 import { alleHochgeladen, blaetterAus, darfFreigeben, darfTutorWerden, freigabeEmpfaenger, istTeamMitglied, passtZuLehrperson, teamMitglieder } from "@/lib/tutor-anmeldung"
 import {
   DATENSCHUTZ_VERSION,
+  type Einwilligung,
   datenAnfrageArten,
   identitaetsPruefungen,
   SCHULE_ID,
@@ -76,10 +77,24 @@ export function protokolliere(g: Gespeichert, wer: string, was: string, betrifft
   return fuegeHinzu(g, "protokoll", { id: neueId("p"), wer, was, zeit: jetztZeit(), ...(betrifft?.length ? { betrifft } : {}) })
 }
 
-/** Alle Schuladmins benachrichtigen */
+/**
+ * Die Verwaltung benachrichtigen: die Schuladmins, solange die Schule welche hat. Hat der Plattform-Admin die
+ * Schuladmins für die Schule ausgeschaltet, übernimmt er selbst (und bei Datenanfragen die SV, wenn sie das darf).
+ */
 function meldeVerwaltung(g: Gespeichert, art: BenachrichtigungArt, text: string, href: string): Gespeichert {
-  const admins = bestand().personen.filter((p) => p.rollen.includes("schuladmin") && p.status === "aktiv")
-  return admins.reduce((acc, a) => melde(acc, a.id, art, text, href), g)
+  const d = bestand()
+  const v = d.plattform.verwaltung
+  const aktiv = d.personen.filter((p) => p.status === "aktiv")
+  const admins = v.schuladmin ? aktiv.filter((p) => p.rollen.includes("schuladmin")) : []
+  let neu = admins.reduce((acc, a) => melde(acc, a.id, art, text, href), g)
+  const daten = href.startsWith("/admin/datenanfragen")
+  if (!admins.length) {
+    for (const p of aktiv.filter((x) => x.rollen.includes("plattform"))) neu = melde(neu, p.id, art, text, daten ? "/plattform/datenanfragen" : "/plattform/personen")
+  }
+  if (daten && v.datenanfragenSv) {
+    for (const p of aktiv.filter((x) => x.rollen.includes("sv") && !x.rollen.includes("plattform"))) neu = melde(neu, p.id, art, text, "/sv/datenanfragen")
+  }
+  return neu
 }
 
 // ---------------------------------------------------------------------------
@@ -1006,10 +1021,10 @@ export function privatsphaereSpeichern(personId: string, teil: Partial<Privatsph
   schreibe((g) => ({ ...g, privatsphaere: { ...g.privatsphaere, [personId]: { ...g.privatsphaere[personId], ...teil } } }))
 }
 
-/** Kenntnisnahme der Datenschutz-Info (keine Einwilligung) samt Angabe „schon 14?“ */
-export function kenntnisnahmeSetzen(personId: string, ab14: boolean) {
+/** Datenschutz-Info gelesen und eingewilligt (Name und Klasse zeigen; freiwillig: Profilbild, anonyme Statistik), samt Angabe „schon 14?“ */
+export function kenntnisnahmeSetzen(personId: string, ab14: boolean, einwilligung: Einwilligung = { foto: false, statistik: false }) {
   schreibe((g) => {
-    let neu: Gespeichert = { ...g, kenntnisnahme: { ...g.kenntnisnahme, [personId]: { version: DATENSCHUTZ_VERSION, am: jetztZeit(), ab14 } } }
+    let neu: Gespeichert = { ...g, kenntnisnahme: { ...g.kenntnisnahme, [personId]: { version: DATENSCHUTZ_VERSION, am: jetztZeit(), ab14, einwilligung } } }
     // Unter 14: Die Zustimmung der Erziehungsberechtigten wird über die Verwaltung eingeholt
     const offen = bestand().datenAnfragen.some((a) => a.personId === personId && a.art === "eltern" && a.status === "offen")
     if (!ab14 && !offen) {
@@ -1017,6 +1032,15 @@ export function kenntnisnahmeSetzen(personId: string, ab14: boolean) {
       neu = meldeVerwaltung(neu, "daten", "Zustimmung der Erziehungsberechtigten offen.", "/admin/datenanfragen")
     }
     return neu
+  })
+}
+
+/** Eine freiwillige Einwilligung später ändern (Profil & Privatsphäre) */
+export function einwilligungSetzen(personId: string, teil: Partial<Einwilligung>) {
+  schreibe((g) => {
+    const k = g.kenntnisnahme[personId]
+    if (!k) return g
+    return { ...g, kenntnisnahme: { ...g.kenntnisnahme, [personId]: { ...k, einwilligung: { foto: false, statistik: false, ...k.einwilligung, ...teil } } } }
   })
 }
 

@@ -514,6 +514,8 @@ export function zaehler(d: Daten, personId: string): Record<string, number> {
     "/plattform/freigaben": offen.bewerbungen,
     "/admin/nicht-erschienen": offen.faelle,
     "/admin/datenanfragen": offen.datenAnfragen,
+    "/sv/datenanfragen": offen.datenAnfragen,
+    "/plattform/datenanfragen": offen.datenAnfragen,
     // Finanzen: bei der Schule ihre offenen Rechnungen, bei der Plattform überfällige Rechnungen und Anfragen
     "/admin/finanzen": d.rechnungen.filter((r) => r.schuleId === SCHULE_ID && r.status === "offen").length,
     "/plattform/finanzen": d.rechnungen.filter((r) => r.status === "angefragt" || istUeberfaellig(r, d.heute)).length,

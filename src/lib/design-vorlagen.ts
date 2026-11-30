@@ -270,7 +270,7 @@ export const STANDARD_HELL: Werte = {
   akzentHell: "#FDEBCB",
   akzentTief: "#935600",
   leiste: "#2B3C54",
-  leisteRille: "#111B28",
+  leisteRille: "#2B3C54",
   leisteAkzent: "#FFD08A",
   leisteSymbol: "#22303F",
 }
@@ -278,22 +278,22 @@ export const STANDARD_HELL: Werte = {
 export const STANDARD_DUNKEL: Werte = {
   tinte: "#EEF2F6",
   gedaempft: "#A3AEBB",
-  papier: "#121A24",
-  karte: "#1A2431",
-  vertieft: "#222E3D",
-  linie: "#2E3C4E",
-  seitenleiste: "#0C131B",
-  seitenleisteRand: "#222E3D",
+  papier: "#162130",
+  karte: "#1F2D40",
+  vertieft: "#283A52",
+  linie: "#364A64",
+  seitenleiste: "#101A27",
+  seitenleisteRand: "#283A52",
   seitenleisteAkzent: "#FFB347",
   seitenleisteRing: "#5CC4D0",
-  primaer: "#3EC0CE",
-  primaerHell: "#12414A",
+  primaer: "#1FB6C6",
+  primaerHell: "#0E4650",
   primaerTief: "#A9E6EC",
-  akzent: "#FFB347",
-  akzentHell: "#4A3312",
+  akzent: "#F59D15",
+  akzentHell: "#4F3508",
   akzentTief: "#FFD79A",
-  leiste: "#25354A",
-  leisteRille: "#0D1520",
+  leiste: "#31445E",
+  leisteRille: "#31445E",
   leisteAkzent: "#FFD08A",
   leisteSymbol: "#0F1820",
 }
@@ -400,7 +400,8 @@ export function effektiveWerte(a: Aussehen, basis: AussehenBasis): { hell: Werte
   if (hellAnders("seitenleiste")) {
     hell.seitenleisteRand = hell.seitenleiste
     hell.leiste = hell.seitenleiste
-    hell.leisteRille = mische(hell.leiste, "#000000", 0.62)
+    // Die Fassung um den Hauptknopf hat dieselbe Farbe wie die Leiste (kein dunkler Ring)
+    hell.leisteRille = hell.leiste
   }
   if (!gleich(dunkel.seitenleiste, STANDARD_DUNKEL.seitenleiste)) {
     dunkel.seitenleisteRand = mische(dunkel.seitenleiste, "#FFFFFF", 0.86)
@@ -409,7 +410,7 @@ export function effektiveWerte(a: Aussehen, basis: AussehenBasis): { hell: Werte
     // bleibt farblos: Er hat keinen Farbton, mit etwas Buntheit würde er rötlich.
     const bunt = s.c < 0.004 ? 0 : Math.max(s.c, 0.02)
     dunkel.leiste = naechsteFarbe(ausOklch({ l: Math.max(s.l + 0.12, 0.3), c: bunt, h: s.h }), (f) => kontrast(ueber("#FFFFFF", 0.7, f), f) >= 4.5, "dunkler")
-    dunkel.leisteRille = mische(dunkel.leiste, "#000000", 0.6)
+    dunkel.leisteRille = dunkel.leiste
   }
   // Markierung: Eine eigene, die genau der Akzentfarbe entspricht, ist keine Abweichung (dann folgt das Dunkle dem dunklen Akzent)
   const markierung = eigene(x?.hell, "seitenleisteAkzent")

@@ -3,28 +3,30 @@
 // ===== KI START: Handy-Leiste mit Ring-Knopf (ganze Datei) =====
 // Dunkle Leiste am Handy (Farben aus dem Erscheinungsbild der Schule: --ds-leiste …, folgen ihrer Seitenleiste
 // und Akzentfarbe; Standard Dunkelblau). „Session buchen“ sitzt nicht IN der Leiste: Die Leiste wölbt sich nach oben
-// und legt sich wie eine Fassung ganz um den Knopf, oben UND unten. Zwischen Fassung und Knopf bleibt
-// eine schmale Rille. Sie ist blickdicht und etwas dunkler als die Fassung, damit beim Scrollen
-// kein Inhalt durch den Ring scheint und der Knopf trotzdem frei in seiner Fassung sitzt.
+// und legt sich wie eine Fassung ganz um den Knopf, oben UND unten. Die Fläche hinter dem Knopf ist
+// blickdicht und hat dieselbe Farbe wie die Leiste (kein dunkler Ring), damit beim Scrollen kein Inhalt durchscheint.
 // Der Knopf schwingt ganz leicht wie eine Welle; die Fassung atmet mit, aber weniger,
 // dadurch lebt auch die Lücke. „Weniger Bewegung“: alles steht still.
 //
 // Die Leiste gibt es nur am Handy im Schüler-Bereich. Alle anderen Seiten (und alle anderen Rollen)
-// erreicht man über den Menü-Knopf oben links; der fünfte Platz „Mehr“ öffnet dasselbe Menü.
+// erreicht man über den Menü-Knopf oben links. Der fünfte Platz „Mehr“ öffnet ein Blatt von unten (dort, wo der
+// Daumen ist) mit allen Menüpunkten als große Kacheln und den Rechts-Links.
 //
 // Was in der Leiste steht, richtet sich nach dem Menü der Schule (Plattform → Menüs & Tabs). Standard an der CHS:
 // Start · Tutor werden · [Tutor finden] · Hilfe · Mehr. Ist das Buchen in der App eingeschaltet, heißt der
 // Hauptknopf „Session buchen“, und rechts stehen Chats oder der Kalender.
 
+import { useState } from "react"
 import Link from "next/link"
 import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react"
 import { CalendarDays, CalendarPlus, CircleQuestionMark, HandHeart, House, Menu, MessageCircle, Search, UserRoundCog, type LucideIcon } from "lucide-react"
 
 import { useAnsicht } from "@/components/shell/use-ansicht"
-import { useSidebar } from "@/components/ui/sidebar"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
-import { ungelesenGesamt } from "@/lib/abfragen"
+import { ungelesenGesamt, zaehler } from "@/lib/abfragen"
+import { footerLinks } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 const BREITE = 136 // Breite des Mittelstücks
@@ -71,8 +73,9 @@ export function MobileTabBar() {
 }
 
 function Leiste() {
-  const { pathname, ich, daten, tab, istTutor } = useAnsicht()
-  const { setOpenMobile } = useSidebar()
+  const { pathname, ich, daten, tab, istTutor, nav, persona } = useAnsicht()
+  const [mehr, setMehr] = useState(false)
+  const offen = zaehler(daten, ich)
   const buchen = tab("/buchungen")
   // Links neben „Start“: mit Buchen die Tutoren-Suche (der Hauptknopf führt dann auch dorthin), sonst „Tutor werden“
   const zweiter: Tab = buchen
@@ -120,7 +123,7 @@ function Leiste() {
         </svg>
         <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           <TabLink tab={dritter} active={pathname.startsWith(dritter.href)} zahl={dritter.zahl} />
-          <button type="button" onClick={() => setOpenMobile(true)} className="relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold text-white/70 transition-colors hover:text-white" style={{ height: LEISTE }}>
+          <button type="button" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className="relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold text-white/70 transition-colors hover:text-white" style={{ height: LEISTE }}>
             <span className="relative flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden="true" />
             </span>
@@ -146,6 +149,7 @@ function Leiste() {
           <Link
             href="/tutoren"
             data-tour-nav="/tutoren"
+            data-statistik="tutor-finden"
             aria-label={hauptText}
             className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
           >
@@ -156,6 +160,61 @@ function Leiste() {
           {hauptText}
         </span>
       </div>
+
+      <Sheet open={mehr} onOpenChange={setMehr}>
+        <SheetContent side="bottom" style={{ backgroundColor: "var(--ds-karte)" }} className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-[22px] border-0 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] text-card-foreground">
+          <span aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-linie" />
+          <SheetHeader className="px-1 pt-1 pb-3 text-left">
+            <SheetTitle className="font-heading text-h2">Mehr</SheetTitle>
+            <SheetDescription>
+              {persona.name}
+              {persona.klasse ? ` · ${persona.klasse}` : ""} · {persona.rolleLabel}
+            </SheetDescription>
+          </SheetHeader>
+          <nav aria-label="Alle Seiten" className="grid grid-cols-1 gap-4">
+            {nav.map((gruppe, i) => (
+              <div key={gruppe.label ?? i} className="grid grid-cols-1 gap-2">
+                {gruppe.label ? <p className="px-1 text-label tracking-[0.08em] text-muted-foreground uppercase">{gruppe.label}</p> : null}
+                <ul className="grid grid-cols-2 gap-2">
+                  {gruppe.items.map((item) => {
+                    const aktiv = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+                    const zahl = offen[item.href] ?? 0
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setMehr(false)}
+                          aria-current={aktiv ? "page" : undefined}
+                          className={cn(
+                            "relative flex min-h-14 items-center gap-2.5 rounded-tile px-3 py-2.5 text-small leading-tight font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                            aktiv ? "bg-marke-hell text-marke-tief ring-1 ring-marke/30" : "bg-vertieft/70 active:bg-vertieft"
+                          )}
+                        >
+                          <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                          <span className="min-w-0 text-pretty">{item.title}</span>
+                          {zahl ? (
+                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-gefahr px-1 text-xs text-white">
+                              {zahl}
+                              <span className="sr-only"> offen</span>
+                            </span>
+                          ) : null}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <nav aria-label="Rechtliches" className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-linie pt-3 text-small text-muted-foreground">
+            {footerLinks.map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setMehr(false)} className="inline-flex min-h-10 items-center underline-offset-2 hover:underline">
+                {l.title}
+              </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
     </nav>
   )
 }
@@ -166,7 +225,7 @@ function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: 
       href={tab.href}
       data-tour-nav={tab.href}
       aria-current={active ? "page" : undefined}
-      className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold transition-colors", active ? "text-white" : "text-white/70 hover:text-white")}
+      className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold whitespace-nowrap transition-colors", active ? "text-white" : "text-white/70 hover:text-white")}
       style={{ height: LEISTE }}
     >
       <span className="relative flex h-8 w-12 items-center justify-center">

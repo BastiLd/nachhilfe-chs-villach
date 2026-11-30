@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CalendarRange,
   CalendarX,
+  ChartNoAxesCombined,
   CircleQuestionMark,
   CirclePlus,
   ClipboardCheck,
@@ -78,7 +79,7 @@ export type TabDef = NavItem & {
   /** Lässt sich nicht ausblenden (Startseite, Hilfe, die Menü-Verwaltung selbst) */
   fest?: boolean
   /** Erscheint nur unter dieser Bedingung, auch wenn der Tab eingeschaltet ist */
-  wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe"
+  wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe" | "datenanfragen"
   /** Anderer Titel für Tutorinnen und Tutoren */
   titelTutor?: string
   /** Kurze Erklärung in der Menü-Verwaltung */
@@ -141,7 +142,8 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
   ],
   sv: [
     { title: "Freigaben", href: "/sv", icon: ClipboardCheck, standard: true, fest: true, info: "Tutor-Anmeldungen ansehen, freigeben, ablehnen, pausieren." },
-    { title: "Tutoren", href: "/sv/tutoren", icon: Search, gruppe: "Schülervertretung", standard: true, info: "Übersicht aller Tutorinnen und Tutoren." },
+    { title: "Tutoren verwalten", href: "/sv/tutoren", icon: UsersRound, gruppe: "Schülervertretung", standard: true, info: "Übersicht aller Tutorinnen und Tutoren, pausieren und fortsetzen." },
+    { title: "Datenanfragen", href: "/sv/datenanfragen", icon: ShieldCheck, gruppe: "Schülervertretung", standard: true, wenn: "datenanfragen", info: "Nur wenn du der SV das erlaubst (Regeln → Verwaltung der Schule)." },
     teamChat("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
@@ -176,7 +178,9 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Übersicht", href: "/plattform", icon: Building2, standard: true, fest: true, info: "Alle Schulen und was gerade offen ist." },
     { title: "Freigaben", href: "/plattform/freigaben", icon: ClipboardCheck, gruppe: "Verwalten", standard: true, info: "Tutor-Anmeldungen in allen Stufen." },
     { title: "Personen & Rollen", href: "/plattform/personen", icon: UsersRound, gruppe: "Verwalten", standard: true, info: "Schüler, Tutoren, SV, Lehrpersonen, Schuladmins: Rollen geben, nehmen, pausieren." },
+    { title: "Datenanfragen", href: "/plattform/datenanfragen", icon: ShieldCheck, gruppe: "Verwalten", standard: true, info: "Auskunft, Berichtigung, Löschung (DSGVO), falls die Schule keinen Schuladmin dafür hat." },
     { title: "Nachrichten", href: "/plattform/nachrichten", icon: MessagesSquare, gruppe: "Verwalten", standard: true, info: "Dein Team-Chat: Mitglieder wählen, ein- und ausschalten, schreiben." },
+    { title: "Statistik", href: "/plattform/statistik", icon: ChartNoAxesCombined, gruppe: "Verwalten", standard: true, info: "Anonyme Zahlen: Was wird genutzt, welche Fächer sind gefragt, wie läuft die Tutor-Anmeldung." },
     { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
     { title: "Regeln & Benachrichtigungen", href: "/plattform/regeln", icon: BellRing, gruppe: "Einstellen", standard: true, info: "Wer freigibt, wer wann Bescheid bekommt, Beispieldaten, Kontakt." },
     { title: "QR-Code & Teilen", href: "/plattform/qr", icon: QrCode, gruppe: "Einstellen", standard: true, info: "QR-Code gestalten und Texte zum Weiterschicken." },
@@ -205,6 +209,8 @@ export type MenueLage = {
   teamChat: boolean
   /** Diese Rolle darf Tutor-Anmeldungen freigeben */
   freigabe: boolean
+  /** Die Schülervertretung darf Datenanfragen beantworten */
+  datenanfragen?: boolean
   /** Adressen, die wegen eines ausgeschalteten Moduls der Schule wegfallen */
   aus?: Set<string>
 }
@@ -218,6 +224,7 @@ export function menueFuer(p: PlattformEinstellungen, schuleId: string, bereich: 
     if (t.wenn === "keinTutor" && lage.tutor) continue
     if (t.wenn === "teamChat" && !lage.teamChat) continue
     if (t.wenn === "freigabe" && !lage.freigabe) continue
+    if (t.wenn === "datenanfragen" && !lage.datenanfragen) continue
     const eintrag: NavItem = { title: lage.tutor && t.titelTutor ? t.titelTutor : t.title, href: t.href, icon: t.icon }
     const letzte = gruppen.at(-1)
     if (letzte && letzte.label === t.gruppe) letzte.items.push(eintrag)

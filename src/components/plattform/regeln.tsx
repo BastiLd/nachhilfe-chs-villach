@@ -12,7 +12,7 @@
 // Jede Karte speichert für sich, sofort beim Umschalten (Schalter) oder mit „Speichern“ (Textfelder).
 
 import { useState } from "react"
-import { BellRing, Bot, Database, GraduationCap, Mail, ShieldCheck } from "lucide-react"
+import { BellRing, Bot, Building2, Database, GraduationCap, Mail, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Rueckfrage, SchalterZeile } from "@/components/bausteine"
@@ -99,6 +99,31 @@ export function RegelnScreen() {
         </Panel>
 
         <HilfeBotKarte />
+
+        <Panel title="Verwaltung der Schule" description="Wer erledigt, was sonst ein Schuladmin macht? Praktisch, wenn an der Schule niemand dafür Zeit hat." action={<Symbol icon={Building2} />}>
+          <div className="grid grid-cols-1 gap-4">
+            <SchalterZeile
+              titel="Diese Schule hat Schuladmins"
+              text="Aus: Die Rolle ruht. Freigaben, Nutzer und Meldungen landen bei dir (und bei der SV, soweit oben erlaubt). Standard: ja"
+              an={p.verwaltung.schuladmin}
+              onChange={(schuladmin) => plattformSpeichern({ verwaltung: { ...p.verwaltung, schuladmin } })}
+            />
+            <SchalterZeile
+              titel="Schülervertretung beantwortet Datenanfragen"
+              text="Auskunft, Löschung und Zustimmungen der Eltern. Du selbst kannst das immer (Plattform → Datenanfragen). Standard: nein"
+              an={p.verwaltung.datenanfragenSv}
+              onChange={(datenanfragenSv) => plattformSpeichern({ verwaltung: { ...p.verwaltung, datenanfragenSv } })}
+            />
+            {p.verwaltung.datenanfragenSv ? (
+              <Hinweis art="achtung" titel="Bitte mit der Direktion abklären">
+                <p>In Datenanfragen stehen persönliche Angaben von Mitschülerinnen und Mitschülern. Rechtlich verantwortlich bleibt die Schule: Sie muss zustimmen, dass Schülerinnen und Schüler das übernehmen.</p>
+              </Hinweis>
+            ) : null}
+            <p className="text-small text-muted-foreground">
+              Einzelne Seiten der Schuladmins (zum Beispiel nur „Datenanfragen“) blendest du unter „Menüs &amp; Tabs“ aus.
+            </p>
+          </div>
+        </Panel>
       </div>
 
       <KontaktKarte />

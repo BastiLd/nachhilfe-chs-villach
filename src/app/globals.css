@@ -198,7 +198,7 @@
   /* Untere Leiste am Handy: Fläche, Rille um den Hauptknopf, Schrift unter dem Hauptknopf (folgen der Seitenleiste der Schule),
      Symbol auf dem Hauptknopf (dunkel, weil das Orange hell ist) und seine 3D-Kante (flache Knöpfe: keine) */
   --ds-leiste: #2b3c54;
-  --ds-leiste-rille: #111b28;
+  --ds-leiste-rille: #2b3c54;
   --ds-leiste-akzent: #ffd08a;
   --ds-leiste-symbol: #22303f;
   --ds-schatten-hauptknopf: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.35);
@@ -290,15 +290,15 @@
 .dark {
   --ds-tinte: #eef2f6;
   --ds-gedaempft: #a3aebb;
-  --ds-papier: #121a24;
-  --ds-karte: #1a2431;
-  --ds-vertieft: #222e3d;
-  --ds-linie: #2e3c4e;
-  --ds-primaer: #3ec0ce;
-  --ds-primaer-hell: #12414a;
+  --ds-papier: #162130;
+  --ds-karte: #1f2d40;
+  --ds-vertieft: #283a52;
+  --ds-linie: #364a64;
+  --ds-primaer: #1fb6c6;
+  --ds-primaer-hell: #0e4650;
   --ds-primaer-tief: #a9e6ec;
-  --ds-akzent: #ffb347;
-  --ds-akzent-hell: #4a3312;
+  --ds-akzent: #f59d15;
+  --ds-akzent-hell: #4f3508;
   --ds-akzent-tief: #ffd79a;
   --ds-minze: #1f4a3b;
   --ds-pfirsich: #4a3820;
@@ -316,13 +316,13 @@
   --primary-foreground: #0f1820;
   --ds-auf-akzent: #0f1820;
   --highlight-foreground: #ffd27a;
-  --sidebar: #0c131b;
-  --sidebar-border: #222e3d;
-  --ds-leiste: #25354a;
-  --ds-leiste-rille: #0d1520;
+  --sidebar: #101a27;
+  --sidebar-border: #283a52;
+  --ds-leiste: #31445e;
+  --ds-leiste-rille: #31445e;
   --ds-leiste-symbol: #0f1820;
-  --chart-1: #3ec0ce;
-  --chart-2: #ffb347;
+  --chart-1: #1fb6c6;
+  --chart-2: #f59d15;
   --chart-4: #ff8a7a;
   --chart-5: #8fa0e0;
 }

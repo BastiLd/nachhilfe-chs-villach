@@ -213,6 +213,7 @@ export function allesLoeschen() {
   try {
     window.localStorage.removeItem(SPEICHER_NAME)
     window.localStorage.removeItem("theme")
+    window.localStorage.removeItem("nachhilfe-statistik-v1")
     letzterText = null
   } catch {
     // nichts zu tun
@@ -295,6 +296,8 @@ export function plattformMitStandard(p: Partial<PlattformEinstellungen>): Plattf
     teamChat: { ...s.teamChat, ...p.teamChat },
     bot: { ...s.bot, ...p.bot },
     qr: { ...s.qr, ...p.qr, anpassung: { ...s.qr.anpassung, ...p.qr?.anpassung } },
+    verwaltung: { ...s.verwaltung, ...p.verwaltung },
+    statistik: { ...s.statistik, ...p.statistik },
   }
 }
 

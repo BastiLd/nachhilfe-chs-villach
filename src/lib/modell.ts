@@ -372,6 +372,13 @@ export type PlattformEinstellungen = {
   bot: { an: boolean; ueberall: boolean }
   /** QR-Code: Link, gewähltes Design, eigene Anpassung und gemerkte Designs */
   qr: { link: string; design: string; anpassung: QrAnpassung; favoriten: string[] }
+  /**
+   * Verwaltung der Schule: Hat die Schule (noch) keine Schuladmins, übernehmen der Plattform-Admin und, wenn
+   * gewünscht, die Schülervertretung deren Aufgaben. Datenanfragen darf der Plattform-Admin immer beantworten.
+   */
+  verwaltung: { schuladmin: boolean; datenanfragenSv: boolean }
+  /** Statistik-Seite: ausgeblendete Standard-Kacheln und selbst angelegte Auswertungen */
+  statistik: { aus: string[]; eigene: { id: string; titel: string; art: "seite" | "klick"; filter?: string; gruppe: "tag" | "name" | "bereich" | "geraet"; form: "linie" | "balken" | "zahl"; tage: 7 | 30 | 90 }[] }
 }
 
 // ---------------------------------------------------------------------------
@@ -415,7 +422,13 @@ export const privatsphaereStandard: Privatsphaere = {
 /** Version des Datenschutz-Textes: ändert sie sich, wird die Kenntnisnahme neu erfragt */
 export const DATENSCHUTZ_VERSION = "2026-11"
 
-export type Kenntnisnahme = { version: string; am: Zeit; ab14: boolean }
+/**
+ * Einwilligung beim ersten Start (wie ein Cookie-Banner, nur ehrlich): Name und Klasse zeigen ist nötig, damit die
+ * App funktioniert. Profilbild und anonyme Statistik sind freiwillig und jederzeit unter „Profil & Privatsphäre“ änderbar.
+ */
+export type Einwilligung = { foto: boolean; statistik: boolean }
+
+export type Kenntnisnahme = { version: string; am: Zeit; ab14: boolean; einwilligung?: Einwilligung }
 
 /**
  * Was jemand zu den eigenen Daten verlangen kann: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
