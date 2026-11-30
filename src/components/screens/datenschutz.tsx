@@ -59,8 +59,11 @@ const dsKapitel = nummeriere(
     ["daten", "Welche Daten wir verarbeiten"],
     ["grundlage", "Wozu und auf welcher Grundlage"],
     ["wer-sieht-was", "Wer sieht was"],
-    ["session-raum", "Session-Raum"],
-    ["nachrichten", "Nachrichten"],
+    ["teams", "Kontakt über Microsoft Teams"],
+    ["tutor-blatt", "Tutor werden und das Blatt der Lehrperson"],
+    ["statistik", "Anonyme Statistik"],
+    ["session-raum", "Session-Raum (nur wenn eingeschaltet)"],
+    ["nachrichten", "Nachrichten in der App (nur wenn eingeschaltet)"],
     ["werbung", "Werbung"],
     ["dauer", "Wie lange wir speichern"],
     ["unter-14", "Wenn du noch nicht 14 bist"],
@@ -92,13 +95,13 @@ const fuenfPunkte = [
     icon: EyeOff,
     farbe: "bg-minze text-gut-text",
     titel: "Niemand liest mit",
-    text: "Verwaltung und Lehrpersonen sehen keine Chats. Geprüft wird nur eine einzelne Nachricht, die jemand meldet.",
+    text: "Ihr schreibt euch über Microsoft Teams, die App speichert davon nichts. Schaltet die Schule den eigenen Chat ein, sieht die Verwaltung nur eine einzeln gemeldete Nachricht.",
   },
   {
     icon: Megaphone,
     farbe: "bg-pfirsich text-cta-tief",
     titel: "Kein Tracking",
-    text: "Keine Statistik-Programme, keine Cookies, keine Profile für Werbung, keine Weitergabe deiner Daten.",
+    text: "Keine Cookies, keine fremden Statistik-Programme, keine Profile für Werbung. Gezählt wird nur anonym und nur, wenn du zustimmst.",
   },
   {
     icon: Download,
@@ -166,7 +169,7 @@ export function DatenschutzText() {
       <Abschnitt {...ds("verantwortlich")}>
         <Heute>
           <p>
-            Heute verarbeitet niemand Daten von dir auf einem Server. Der Prototyp wurde von Basti Klaus für die Schülervertretung der CHS Villach entwickelt. Mehr dazu steht im{" "}
+            Heute verarbeitet niemand Daten von dir auf einem Server. Der Prototyp wurde von Bastian Klaus für die Schülervertretung der CHS Villach entwickelt. Mehr dazu steht im{" "}
             <Link href="/impressum">Impressum</Link>.
           </p>
         </Heute>
@@ -198,6 +201,11 @@ export function DatenschutzText() {
               "Mitschülerinnen und Mitschüler sehen dich als „Lena M.“ (einstellbar) und deine Klasse (abschaltbar). Tutorinnen und Tutoren stehen mit vollem Namen in der Suche. Lehrpersonen und Verwaltung sehen den vollen Namen.",
             ],
             ["Rolle (Schüler, Tutor, Lehrperson, Verwaltung)", "Damit du die richtigen Seiten siehst.", "Die Verwaltung. Im Chat sehen andere, ob du Schülerin, Tutorin, Lehrperson oder Verwaltung bist, damit klar ist, mit wem sie schreiben."],
+            [
+              "E-Mail-Adresse des Schulkontos",
+              "Damit „In Teams schreiben“ den Chat mit der richtigen Person öffnet. Sie kommt vom Schulkonto, du tippst sie nicht ein.",
+              "Bei Tutorinnen und Tutoren alle, die auf „In Teams schreiben“ tippen (die Adresse steckt im Link zu Teams). Sonst nur Verwaltung, Schülervertretung und Plattform-Admin.",
+            ],
             ["„14 oder älter: ja oder nein“", "Damit klar ist, ob deine Eltern zustimmen müssen. Kein Geburtsdatum.", "Die Verwaltung."],
             [
               "Tutor-Profil: Fächer, Sprachen, Beschreibung, freie Zeiten",
@@ -205,8 +213,8 @@ export function DatenschutzText() {
               "Alle angemeldeten Personen deiner Schule.",
             ],
             [
-              "Profilfoto (freiwillig)",
-              "Damit man dich leichter wiedererkennt. Lädst du eins hoch, erscheint es überall statt deiner Figur. Du kannst es jederzeit ändern oder entfernen.",
+              "Profilfoto (für Tutorinnen und Tutoren Pflicht, sonst empfohlen)",
+              "Damit man dich wiedererkennt und weiß, wen man zur Nachhilfe trifft. Lädst du eins hoch, erscheint es überall statt deiner Figur. Wer Nachhilfe gibt, braucht ein echtes Foto von sich: Die Schülervertretung sieht es sich bei der Freigabe an und kann ein Tutor-Profil pausieren, bis eines da ist. Alle anderen können es jederzeit entfernen oder ausblenden.",
               "Alle angemeldeten Personen deiner Schule, überall, wo dein Name steht.",
             ],
             ["Avatar (gezeichnete Figur)", "Damit man dich auch ohne Foto wiedererkennt. Sie erscheint, solange du kein Foto hast oder die Schule Fotos ausschaltet.", "Alle angemeldeten Personen deiner Schule."],
@@ -223,8 +231,32 @@ export function DatenschutzText() {
             ["Rückmeldung „Hat es stattgefunden?“", "Damit nur echte Stunden gezählt werden.", "Du und die andere Person. Die Verwaltung nur, wenn sich eure Antworten widersprechen."],
             ["Nachrichten", "Damit ihr euch absprechen könnt.", "Nur die zwei Personen der Unterhaltung. Eine gemeldete Nachricht zusätzlich die Verwaltung (nur diese eine)."],
             ["Anmeldungen zu Förderkursen", "Plätze vergeben und die Warteliste führen.", "Die Lehrperson des Kurses und die Verwaltung."],
-            ["Bewerbung als Tutorin oder Tutor", "Damit die Verwaltung dich freischalten kann.", "Die Verwaltung."],
+            [
+              "Anmeldung als Tutorin oder Tutor: Fächer, dein Text über dich, die Lehrperson je Fach",
+              "Damit du freigegeben werden kannst.",
+              "Solange das Blatt noch fehlt: nur du und der Plattform-Admin. Nach dem Senden: wer freigibt (Schülervertretung und Verwaltung, die Schule kann das ändern).",
+            ],
+            [
+              "Unterschriebenes Blatt der Lehrperson (Foto oder PDF)",
+              "Als Nachweis, dass deine Lehrperson einverstanden ist.",
+              "Du, und wer freigibt. Die Lehrperson sieht nur die Blätter, die auf ihren Namen ausgestellt sind.",
+            ],
+            [
+              "Pause mit Begründung (Tutor-Profil oder Konto)",
+              "Damit du weißt, warum etwas pausiert ist und an wen du dich wenden kannst.",
+              "Du, und wer pausieren darf (Schülervertretung, Verwaltung, Plattform-Admin).",
+            ],
             ["Deine Privatsphäre-Einstellungen", "Damit deine Wahl auf jedem Gerät gilt.", "Nur du. Auch bei einer Auskunft sieht die Verwaltung sie nicht."],
+            [
+              "Deine Einwilligungen: Name und Klasse zeigen (nötig), Profilbild zeigen, anonyme Statistik (beide freiwillig), mit Datum",
+              "Damit die App nur tut, was du erlaubt hast, und die Schule das nachweisen kann.",
+              "Du und die Verwaltung.",
+            ],
+            [
+              "Anonyme Zähler (nur mit deiner Zustimmung): je Tag, wie oft eine Seite geöffnet oder ein Knopf gedrückt wurde",
+              "Damit die Schülervertretung sieht, was gebraucht wird und wo Tutoren fehlen.",
+              "Der Plattform-Admin, als Summen. Es steht nicht dabei, von wem ein Klick kam.",
+            ],
             [
               "Zeiten im Session-Raum (betreten, verlassen)",
               "Nur um einen Streit zu klären, ob ein Online-Termin stattgefunden hat.",
@@ -348,8 +380,13 @@ export function DatenschutzText() {
             ],
             [
               "Lehrpersonen",
-              "Ihre eigenen Förderkurse mit Anmeldungen und Warteliste (Name und Klasse) und ihre eigenen Nachrichten.",
+              "Die Blätter, die auf ihren Namen ausgestellt sind (Name, Klasse, Fach). Sind Förderkurse eingeschaltet: ihre eigenen Kurse mit Anmeldungen und Warteliste.",
               "Nachhilfe-Termine, Nachrichten anderer, und wer überhaupt Nachhilfe nimmt.",
+            ],
+            [
+              "Schülervertretung (SV-Mitglieder)",
+              "Anmeldungen als Tutorin oder Tutor samt unterschriebenem Blatt, die Tutor-Profile der Schule, und den Team-Chat der Schülervertretung (wenn eingeschaltet). Jede Freigabe, Ablehnung und Pause steht mit Namen im Verlauf.",
+              "Termine und Nachrichten anderer, Datenanfragen, und wer bei wem Nachhilfe nimmt.",
             ],
             [
               "Schuladmin (Verwaltung)",
@@ -358,8 +395,8 @@ export function DatenschutzText() {
             ],
             [
               "Plattform-Admin",
-              "Je Schule nur Zahlen (Nutzer, Tutoren, Termine im Monat), die Lizenz und die Schuladmins mit Namen und Schul-E-Mail-Adresse.",
-              "Einzelne Schülerinnen und Schüler anderer Schulen, Termine, Nachrichten. „Ansicht als …“ zeigt nur erfundene Testpersonen, nie ein echtes Konto.",
+              "An der eigenen Schule (CHS Villach): die Konten mit Name, Klasse, Rolle und Schul-Adresse, die Tutor-Anmeldungen samt Blatt und alle Pausen. Der Plattform-Admin ist dort selbst Schüler und Mitglied der Schülervertretung. Von anderen Schulen nur Zahlen (Nutzer, Tutoren), die Lizenz und die Schuladmins mit Namen und Schul-E-Mail-Adresse.",
+              "Einzelne Schülerinnen und Schüler anderer Schulen. Unterhaltungen, auch an der eigenen Schule. „Ansicht als …“ zeigt nur erfundene Testpersonen, nie ein echtes Konto.",
             ],
             ["Werbepartner", "Nichts.", "Alles: keine Namen, keine Klassen, keine Zahlen über einzelne Personen, kein Klick-Verlauf."],
           ]}
@@ -372,7 +409,131 @@ export function DatenschutzText() {
         </Hinweis>
       </Abschnitt>
 
+      <Abschnitt {...ds("teams")}>
+        <p>
+          Absprachen, Termine und das Lernen selbst laufen an der CHS über <b>Microsoft Teams</b>, das ihr von der Schule ohnehin habt. Die App zeigt nur, wer in welchem Fach hilft, und
+          öffnet mit „In Teams schreiben“ den Chat mit der richtigen Person.
+        </p>
+        <Punkte>
+          <li>
+            <b>Die App liest nichts mit:</b> Was ihr in Teams schreibt, kommt nie in der App an. Sie weiß auch nicht, ob du geschrieben hast oder ob jemand geantwortet hat.
+          </li>
+          <li>
+            <b>Was beim Antippen passiert:</b> Dein Gerät öffnet einen Link zu Teams. Darin stehen die Schul-Adresse der anderen Person und ein kurzer Vorschlag für die erste Nachricht
+            (zum Beispiel das Fach). Abgeschickt wird erst, wenn du in Teams selbst auf Senden tippst.
+          </li>
+          <li>
+            <b>Für Teams gilt nicht dieser Text,</b> sondern die Regeln der Schule für Microsoft 365. Dort entscheidet die Schule, was gespeichert wird und wie lange.
+          </li>
+          <li>
+            <b>Melden:</b> Benimmt sich jemand in Teams daneben, sag es einer Lehrperson, der Schülervertretung oder der Direktion. Die App kann einen Teams-Chat nicht prüfen.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>
+            Die Beispielpersonen im Prototyp haben erfundene Adressen. Tippst du bei ihnen auf „In Teams schreiben“, öffnet sich Teams deshalb nicht, sondern nur ein Hinweis. Bei echten
+            Schul-Adressen öffnet sich Teams.
+          </p>
+        </Heute>
+        <Offen wer="Direktion und Schul-IT">
+          <Punkte>
+            <li>Darf die App die Schul-Adresse aus dem Schulkonto übernehmen, und wer darf sie in der App sehen?</li>
+            <li>Sollen Schülerinnen und Schüler einander in Teams überhaupt direkt anschreiben können (Einstellung im Schul-Teams)?</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("tutor-blatt")}>
+        <p>Wer Tutorin oder Tutor werden will, braucht das Einverständnis der Lehrperson im jeweiligen Fach. So läuft das, und das wird dabei gespeichert:</p>
+        <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
+          <li>
+            <b>Ausfüllen:</b> Du wählst Fächer, schreibst etwas über dich und nennst je Fach deine Lehrperson. Dein Entwurf wird laufend gespeichert, damit nichts verloren geht.
+          </li>
+          <li>
+            <b>Blatt:</b> Die App erzeugt je Lehrperson ein Blatt (PDF) mit deinem Namen, deiner Klasse und den Fächern. Das PDF entsteht auf deinem Gerät.
+          </li>
+          <li>
+            <b>Unterschrift:</b> Du druckst das Blatt aus und lässt es unterschreiben. Auf dem Blatt stehen keine Noten, die Lehrperson kreuzt nur an, ob sie einverstanden ist.
+          </li>
+          <li>
+            <b>Hochladen und senden:</b> Du lädst ein Foto oder PDF des unterschriebenen Blatts hoch. Erst mit „Senden“ sehen es die Personen, die freigeben.
+          </li>
+          <li>
+            <b>Freigabe:</b> Die Schülervertretung oder die Verwaltung gibt dich frei, fragt nach oder lehnt ab. Eine Ablehnung geht nur mit Begründung, und die liest du bei „Tutor
+            werden“. Wer entschieden hat, steht im Verlauf der Schülervertretung und im Protokoll der Verwaltung.
+          </li>
+        </ol>
+        <Punkte>
+          <li>
+            <b>Fotos werden verkleinert,</b> bevor sie gespeichert werden. Achte darauf, dass nur das Blatt im Bild ist.
+          </li>
+          <li>
+            <b>Zurückziehen</b> kannst du deine Anmeldung jederzeit. Dann sind auch die Blätter weg.
+          </li>
+          <li>
+            <b>Pausen:</b> Wird dein Tutor-Profil pausiert, steht eine Begründung dabei. Ohne Begründung lässt die App keine Pause zu.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>Im Prototyp bleiben Entwurf, Blätter und hochgeladene Bilder nur in deinem Browser. Niemand bekommt sie wirklich.</p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Wie lange das unterschriebene Blatt aufbewahrt wird (Vorschlag: nach der Freigabe löschen, es bleibt nur „bestätigt von … am …“).</li>
+            <li>Ob Mitglieder der Schülervertretung die Blätter sehen dürfen oder nur das Ergebnis.</li>
+            <li>Ob die Unterschrift auch digital gegeben werden kann (zum Beispiel durch die Lehrperson direkt in der App).</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("statistik")}>
+        <p>
+          Die Schülervertretung möchte wissen, ob die App hilft: Welche Seiten werden gebraucht, welche Fächer sind gefragt, wo fehlen Tutorinnen und Tutoren? Dafür gibt es eine
+          eigene, sehr sparsame Zählung. Sie läuft <b>nur, wenn du beim Start „Anonyme Statistik“ angehakt hast</b>, und du kannst sie jederzeit unter „Profil &amp; Privatsphäre“
+          ausschalten.
+        </p>
+        <Tabelle
+          titel="Was gezählt wird und was nie"
+          kopf={["Gezählt wird", "Nie erfasst wird"]}
+          zeilen={[
+            ["Der Tag (kein Zeitpunkt)", "Wer du bist: kein Name, keine Klasse, keine Kennung, keine IP-Adresse"],
+            ["Die geöffnete Seite, nur die Adresse ohne Anhang (zum Beispiel „/tutoren“)", "Suchbegriffe, Eingaben, Texte und alles, was du in Teams schreibst"],
+            ["Bestimmte Knöpfe mit festem Namen: „In Teams schreiben“, ein angetipptes Fach, „Hilfe-Bot geöffnet“", "Welche Person du angeschrieben oder angesehen hast"],
+            ["Ob Handy oder Computer, und in welchem Bereich (Schüler, SV, Lehrperson …)", "Die Reihenfolge deiner Klicks oder wie lange du bleibst"],
+          ]}
+        />
+        <Punkte>
+          <li>
+            <b>Nur Summen:</b> Gespeichert wird je Tag eine Zahl, zum Beispiel „Mathematik: 12-mal angetippt“. Aus einer Summe lässt sich nicht zurückrechnen, wer geklickt hat.
+          </li>
+          <li>
+            <b>Kein fremder Dienst:</b> Es läuft kein Programm einer anderen Firma mit, und es wird kein Cookie gesetzt.
+          </li>
+          <li>
+            <b>Höchstens 120 Tage:</b> Ältere Tage werden gelöscht.
+          </li>
+          <li>
+            <b>Rechtsgrundlage:</b> deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Nimmst du sie zurück, wird ab dann nichts mehr gezählt.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>
+            Im Prototyp liegen die Zähler nur im Browser deines Geräts (eigener Eintrag, siehe <Link href="/cookies">Cookies und Speicher</Link>). Die Zahlen auf der Statistik-Seite des
+            Plattform-Admins sind erfundene Beispielzahlen.
+          </p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Ob die Schule diese Zählung will. Sie lässt sich ganz weglassen, die App funktioniert ohne sie.</li>
+            <li>Ob bei sehr kleinen Zahlen (zum Beispiel ein einziger Klick an einem Tag) erst ab einer Mindestzahl angezeigt wird.</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
       <Abschnitt {...ds("session-raum")}>
+        <Hinweis art="info" titel="An der CHS derzeit ausgeschaltet">
+          <p>Termine und Online-Stunden laufen über Teams. Dieses Kapitel gilt nur, wenn die Schule Buchungen und den Session-Raum einschaltet.</p>
+        </Hinweis>
         <p>Online-Termine finden im Session-Raum statt: Video, ein Chat für die Stunde, ein Whiteboard und Dateien, die ihr euch zeigt.</p>
         <Punkte>
           <li>
@@ -412,6 +573,9 @@ export function DatenschutzText() {
       </Abschnitt>
 
       <Abschnitt {...ds("nachrichten")}>
+        <Hinweis art="info" titel="An der CHS derzeit ausgeschaltet">
+          <p>Ihr schreibt euch über Teams (siehe „Kontakt über Microsoft Teams“). Dieses Kapitel gilt nur, wenn die Schule den Chat in der App einschaltet.</p>
+        </Hinweis>
         <Punkte>
           <li>
             <b>Wer mitlesen kann:</b> nur die zwei Personen der Unterhaltung.
@@ -489,7 +653,10 @@ export function DatenschutzText() {
             ["Einzelne Termine", "Bis zum Ende des Schuljahres. Danach bleibt nur die Summe der Stunden für das Zertifikat."],
             ["Abgelehnte und abgesagte Anfragen", "30 Tage"],
             ["Klärungsfälle", "30 Tage nach der Entscheidung"],
-            ["Abgelehnte Tutor-Bewerbungen", "30 Tage"],
+            ["Abgelehnte Tutor-Anmeldungen", "30 Tage"],
+            ["Unterschriebenes Blatt der Lehrperson", "Bis zur Entscheidung über die Freigabe, danach gelöscht. Es bleibt nur „bestätigt von … am …“."],
+            ["Entwurf deiner Tutor-Anmeldung", "Bis du sendest oder den Entwurf verwirfst, längstens bis zum Ende des Schuljahres"],
+            ["Begründung einer Pause", "Bis die Pause endet, danach 30 Tage"],
             ["Profilfoto", "Bis du es entfernst, die Verwaltung es als unpassend entfernt oder dein Konto gelöscht wird"],
             ["Dein Konto, wenn du die Schule verlässt", "Sofort gesperrt, nach 30 Tagen gelöscht"],
           ]}
@@ -517,7 +684,7 @@ export function DatenschutzText() {
         </p>
         <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
           <li>Beim ersten Start fragt die App: „Bist du schon 14 Jahre alt?“ Gespeichert wird nur ja oder nein, kein Geburtsdatum.</li>
-          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor bewerben geht noch nicht.</li>
+          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor anmelden geht noch nicht.</li>
           <li>Die Verwaltung bekommt Bescheid und gibt dir ein Formular für deine Eltern mit.</li>
           <li>Liegt das unterschriebene Formular im Sekretariat, schaltet die Verwaltung dich frei.</li>
         </ol>
@@ -660,10 +827,11 @@ export function DatenschutzText() {
 
 const cookieKapitel = nummeriere("ck", [
   ["kurz", "Kurz gesagt: keine Cookies"],
+  ["einfach", "Einfach erklärt"],
   ["speicher", "Was im Browser-Speicher liegt"],
   ["jetzt", "Was gerade auf diesem Gerät liegt"],
   ["nicht", "Was es hier nicht gibt"],
-  ["banner", "Warum es kein Cookie-Banner gibt"],
+  ["banner", "Wonach die App dich fragt, und wonach nicht"],
   ["spaeter", "Was sich mit der echten App ändert"],
 ])
 
@@ -675,13 +843,37 @@ export function CookiesText() {
       <Stand />
       <Abschnitt {...ck("kurz")}>
         <p>
-          Diese App setzt <b>kein einziges Cookie</b>. Sie merkt sich zwei Dinge im Speicher deines Browsers (das nennt sich „Local Storage“): dein Farbschema und, weil es noch keinen
-          Server gibt, deine Änderungen im Prototyp. Beides bleibt auf deinem Gerät und wird nirgendwohin geschickt.
+          Diese App setzt <b>kein einziges Cookie</b>. Sie merkt sich ein paar Dinge im Speicher deines Browsers (das nennt sich „Local Storage“): dein Farbschema, weil es noch keinen
+          Server gibt, deine Änderungen im Prototyp, und nur wenn du zugestimmt hast, anonyme Zähler. Alles bleibt auf deinem Gerät und wird nirgendwohin geschickt.
         </p>
       </Abschnitt>
 
+      <Abschnitt {...ck("einfach")}>
+        <Punkte>
+          <li>
+            <b>Was ist ein Cookie?</b> Ein kleiner Zettel, den eine Website in deinem Browser ablegt und den dein Browser bei jedem Aufruf automatisch wieder mitschickt. Viele Seiten
+            erkennen dich damit wieder, auch für Werbung.
+          </li>
+          <li>
+            <b>Was macht diese App stattdessen?</b> Sie legt Notizen in einer Schublade deines Browsers ab („Local Storage“). Der Unterschied: Diese Notizen werden <b>nicht</b>{" "}
+            automatisch mitgeschickt. Sie bleiben auf deinem Gerät, nur die App selbst liest sie.
+          </li>
+          <li>
+            <b>Wozu?</b> Damit die App so aussieht, wie du sie eingestellt hast, und damit im Prototyp deine Eingaben nach dem Neuladen noch da sind (zum Beispiel deine angefangene
+            Tutor-Anmeldung).
+          </li>
+          <li>
+            <b>Wie werde ich es los?</b> Im Konto-Menü oben rechts über „Abmelden“, oder weiter unten auf dieser Seite mit „Alles auf diesem Gerät löschen“. Danach ist alles wie beim
+            ersten Öffnen.
+          </li>
+          <li>
+            <b>Erkennt mich jemand wieder?</b> Nein. Es gibt keine Werbe-Cookies, keine fremden Dienste und keine Kennung, mit der man dir über mehrere Seiten folgen könnte.
+          </li>
+        </Punkte>
+      </Abschnitt>
+
       <Abschnitt {...ck("speicher")}>
-        <p>Es gibt genau zwei Einträge:</p>
+        <p>Es gibt zwei Einträge, und einen dritten nur mit deiner Zustimmung:</p>
         <Tabelle
           titel="Einträge im Browser-Speicher"
           kopf={["Eintrag", "Was drinsteht", "Wozu"]}
@@ -697,6 +889,13 @@ export function CookiesText() {
               <SpeicherName key="s" />,
               "Alles, was du im Prototyp änderst. Die Teile stehen in der Liste darunter.",
               "Ersetzt im Prototyp den Server: Ohne diesen Eintrag wäre nach jedem Neuladen alles wieder weg.",
+            ],
+            [
+              <code key="st" className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">
+                nachhilfe-statistik-v1
+              </code>,
+              "Anonyme Zähler: je Tag, wie oft eine Seite geöffnet oder ein bestimmter Knopf gedrückt wurde. Kein Name, keine Kennung.",
+              "Nur wenn du „Anonyme Statistik“ erlaubt hast. Entsteht erst mit dem ersten gezählten Klick, reicht höchstens 120 Tage zurück.",
             ],
           ]}
         />
@@ -717,7 +916,7 @@ export function CookiesText() {
             auch hier weg.
           </li>
           <li>
-            <b>Kenntnisnahme der Datenschutz-Info:</b> welche Fassung du wann bestätigt hast, und „14 oder älter: ja oder nein“.
+            <b>Deine Einwilligung:</b> welche Fassung der Datenschutz-Info du wann bestätigt hast, „14 oder älter: ja oder nein“, und ob du Profilbild und anonyme Statistik erlaubt hast.
           </li>
           <li>
             <b>Privatsphäre-Einstellungen:</b> was du unter „Profil & Privatsphäre“ umgestellt hast.
@@ -749,7 +948,8 @@ export function CookiesText() {
       <Abschnitt {...ck("nicht")}>
         <Punkte>
           <li>
-            <b>Keine Statistik:</b> Niemand zählt, welche Seiten du öffnest oder wie lange du bleibst.
+            <b>Kein Tracking:</b> Niemand folgt dir durch die App. Die anonyme Zählung (nur mit deiner Zustimmung) kennt keine Personen, siehe{" "}
+            <Link href="/datenschutz#ds-statistik">Anonyme Statistik</Link>.
           </li>
           <li>
             <b>Keine Werbe-Cookies:</b> Anzeigen (falls es sie gibt) erkennen dich nicht wieder.
@@ -766,21 +966,31 @@ export function CookiesText() {
 
       <Abschnitt {...ck("banner")}>
         <p>
-          Eine Zustimmung braucht es nur für Dinge, die technisch nicht nötig sind, zum Beispiel Statistik oder Werbe-Cookies. Was unbedingt nötig ist, damit ein Dienst funktioniert, den du
-          selbst aufrufst, darf ohne Zustimmung auf deinem Gerät gespeichert werden (§ 165 Abs. 3 Telekommunikationsgesetz 2021). Erklärt werden muss es trotzdem. Das tut diese Seite.
+          Eine Zustimmung braucht es für alles, was technisch nicht nötig ist. Was unbedingt nötig ist, damit ein Dienst funktioniert, den du selbst aufrufst, darf ohne Zustimmung auf
+          deinem Gerät gespeichert werden (§ 165 Abs. 3 Telekommunikationsgesetz 2021). Erklärt werden muss es trotzdem. Das tut diese Seite.
         </p>
-        <p>Die zwei Einträge hier sind genau solche nötigen Dinge. Deshalb gibt es kein Banner.</p>
-        <Hinweis art="info" titel="Was das ändern würde">
-          <p>
-            Käme jemals Statistik, ein eingebettetes Video von einer fremden Seite oder Werbung mit Wiedererkennung dazu, bräuchte es vorher deine Zustimmung, mit einem ehrlichen „Nein“
-            als gleich großem Knopf. Geplant ist nichts davon.
-          </p>
+        <Tabelle
+          titel="Nötig oder freiwillig"
+          kopf={["Was", "Braucht es deine Zustimmung?"]}
+          zeilen={[
+            ["Farbschema und deine Eingaben im Prototyp", "Nein, technisch nötig"],
+            ["Name und Klasse in der App zeigen", "Die App fragt beim Start danach. Ohne das kann sie nicht funktionieren."],
+            ["Profilbild zeigen", "Ja. Beim Start wählbar, später jederzeit änderbar. Nur wer Nachhilfe geben will, muss ein echtes Foto zeigen."],
+            ["Anonyme Statistik", "Ja, freiwillig. Beim Start wählbar (nicht vorangekreuzt), später jederzeit änderbar."],
+          ]}
+        />
+        <p>
+          Beim ersten Start fragt die App deshalb einmal nach, mit „Nur das Nötige“ und „Alle akzeptieren“ als gleich großen Knöpfen. Ändern kannst du deine Wahl unter{" "}
+          <Link href="/profil">Profil &amp; Privatsphäre</Link>.
+        </p>
+        <Hinweis art="info" titel="Was es weiterhin nicht gibt">
+          <p>Werbung mit Wiedererkennung, eingebettete Videos fremder Seiten oder Statistik-Programme anderer Firmen. Käme so etwas dazu, bräuchte es vorher eine eigene Zustimmung.</p>
         </Hinweis>
       </Abschnitt>
 
       <Abschnitt {...ck("spaeter")}>
         <HeuteSpaeter
-          heute={<p>Kein Cookie, zwei Einträge im Browser-Speicher, keine Anmeldung.</p>}
+          heute={<p>Kein Cookie, zwei Einträge im Browser-Speicher (ein dritter nur mit Zustimmung), keine Anmeldung.</p>}
           spaeter={
             <>
               <p>
@@ -809,6 +1019,7 @@ export function CookiesText() {
 
 const impressumKapitel = nummeriere("im", [
   ["projekt", "Was das hier ist"],
+  ["offenlegung", "Offenlegung"],
   ["fehlt", "Was vor dem Start ergänzt wird"],
   ["daten", "Erfundene Namen und Adressen"],
   ["inhalte", "Inhalte und Urheberrecht"],
@@ -825,8 +1036,10 @@ export function ImpressumText() {
           {[
             ["Projekt", "„Nachhilfe“: schulinterne Nachhilfe und Förderkurse"],
             ["Von wem", "Ein Projekt der Schülervertretung der CHS Villach"],
-            ["Entwickelt von", "Basti Klaus"],
-            ["Stand", "Design-Prototyp, nicht öffentlich, keine echten Daten"],
+            ["Entwickelt von", "Bastian Klaus"],
+            ["Stand", "Design-Prototyp zum Ansehen, keine Anmeldung, keine echten Daten"],
+            ["Kontakt", "Bastian Klaus, 2BKMD, über Microsoft Teams (Adresse auf der Hilfe-Seite)"],
+            ["Kosten", "Kostenlos, ohne Gewinnabsicht"],
           ].map(([name, wert]) => (
             <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
               <dt className="text-label text-muted-foreground uppercase">{name}</dt>
@@ -835,9 +1048,26 @@ export function ImpressumText() {
           ))}
         </dl>
         <p>
-          Der Prototyp zeigt, wie die App aussehen und sich anfühlen soll. Er ist nicht für die Öffentlichkeit gedacht, es gibt keine Anmeldung, und es werden keine Daten echter Personen
+          Der Prototyp zeigt, wie die App aussehen und sich anfühlen soll. Man kann ihn im Internet ansehen, es gibt aber keine Anmeldung, und es werden keine Daten echter Personen
           verarbeitet.
         </p>
+      </Abschnitt>
+
+      <Abschnitt {...im("offenlegung")}>
+        <p>Angaben nach § 25 Mediengesetz für diese kleine Website:</p>
+        <dl className="grid grid-cols-1 gap-2.5">
+          {[
+            ["Medieninhaber und Herausgeber", "Bastian Klaus, Arnoldstein, Schüler der CHS Villach, für die Schülervertretung der CHS Villach"],
+            ["Grundlegende Richtung", "Information über das kostenlose Nachhilfe-Angebot von Schülerinnen und Schülern für Schülerinnen und Schüler der CHS Villach"],
+            ["Die Schule", "Die App ist ein Projekt der Schülervertretung und kein offizielles Angebot der Schule, solange die Direktion sie nicht übernimmt"],
+          ].map(([name, wert]) => (
+            <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
+              <dt className="text-label text-muted-foreground uppercase">{name}</dt>
+              <dd className="font-bold">{wert}</dd>
+            </div>
+          ))}
+        </dl>
+<p>Der Medieninhaber ist minderjährig. Seine Erziehungsberechtigten haben zugestimmt. Übernimmt die Schule die App, steht hier stattdessen die Schule mit ihrer Anschrift.</p>
       </Abschnitt>
 
       <Abschnitt {...im("fehlt")}>
@@ -869,7 +1099,7 @@ export function ImpressumText() {
       <Abschnitt {...im("daten")}>
         <p>
           Die Personen im Prototyp sind ausgedacht: Schülerinnen und Schüler, Lehrpersonen, Verwaltung, die anderen Schulen und die Werbepartner. Übereinstimmungen mit echten Menschen,
-          Schulen oder Firmen wären Zufall. Die einzige Ausnahme: Die Testperson „Plattform-Admin“ trägt den Namen des Entwicklers, Basti Klaus.
+          Schulen oder Firmen wären Zufall. Die einzige Ausnahme: Die Testperson „Plattform-Admin“ trägt den Namen des Entwicklers, Bastian Klaus.
         </p>
         <p>
           Die E-Mail-Adressen enden auf <code className="rounded-[6px] bg-vertieft px-1.5 py-0.5 font-mono text-[0.8125rem]">.example</code>. Diese Endung ist für Beispiele reserviert: Solche
@@ -880,7 +1110,8 @@ export function ImpressumText() {
       <Abschnitt {...im("inhalte")}>
         <p>
           Die Figuren und Texte wurden für dieses Projekt gemacht. Die Figuren stammen aus keinem Spiel, keinem Film und von keiner Marke. Die Symbole kommen aus der freien Sammlung „Lucide“.
-          Die beiden Schriften (Bricolage Grotesque und Plus Jakarta Sans) sind frei lizenziert und liegen auf dem eigenen Server.
+          Die Schriften (Open Sans, Plus Jakarta Sans und Bricolage Grotesque) sind frei lizenziert und liegen auf dem eigenen Server. Das Logo der CHS Villach gehört der Schule; es
+          erscheint nur in den QR-Codes, die auf dieses Schulprojekt hinweisen.
         </p>
         <p>
           Wie mit Daten umgegangen wird, steht unter <Link href="/datenschutz">Datenschutz</Link> und <Link href="/cookies">Cookies und Speicher</Link>.

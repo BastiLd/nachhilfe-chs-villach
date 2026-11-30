@@ -26,6 +26,7 @@ import { useBereit } from "@/lib/prototype-store"
 
 const untertitel = {
   student: appConfig.schoolName,
+  sv: `Schülervertretung · ${appConfig.schoolName}`,
   lehrperson: `Lehrpersonen · ${appConfig.schoolName}`,
   schuladmin: `Verwaltung · ${appConfig.schoolName}`,
   plattform: "Plattform · alle Schulen",
@@ -80,7 +81,7 @@ export function AppSidebar() {
                         tooltip={item.title}
                         className="relative h-11 rounded-none rounded-r-[8px] pl-5 font-semibold text-white/75 hover:bg-white/6 hover:text-white data-[active=true]:bg-transparent data-[active=true]:font-bold data-[active=true]:text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-[8px] group-data-[collapsible=icon]:p-0!"
                       >
-                        <Link href={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
+                        <Link href={item.href} data-tour-nav={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
                           {/* ===== KI START: gleitende Markierung ===== */}
                           {active ? (
                             <motion.span

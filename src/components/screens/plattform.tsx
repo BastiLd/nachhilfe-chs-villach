@@ -475,7 +475,7 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
               )}
             >
               <input type="radio" name="schulfarbe" className="sr-only" checked={farbe === f} onChange={() => setFarbe(f)} />
-              <span className={cn("flex h-10 w-full items-center justify-center rounded-[10px] text-tinte shadow-[inset_0_-3px_0_rgb(27_31_59/0.1)]", fachFarbKlasse[f])}>
+              <span className={cn("flex h-10 w-full items-center justify-center rounded-[10px] text-tinte shadow-[inset_0_-3px_0_rgb(34_48_63/0.1)]", fachFarbKlasse[f])}>
                 {farbe === f ? <Check className="size-4" strokeWidth={3} aria-hidden="true" /> : null}
               </span>
               {hintergrundName[f]}

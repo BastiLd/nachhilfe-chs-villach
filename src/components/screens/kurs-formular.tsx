@@ -273,7 +273,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
   const [versucht, setVersucht] = useState(false)
 
   const setze = (teil: Partial<Eingabe>) => setE((alt) => ({ ...alt, ...teil }))
-  const uebersicht = variante === "admin" ? "/admin/foerderkurse" : "/lehrer"
+  const uebersicht = variante === "admin" ? "/admin/foerderkurse" : "/lehrer/kurse"
 
   const p = pruefe(e, d, variante)
   // Nach Nachnamen im deutschen Alphabet („Öhler“ steht bei O, nicht am Ende)

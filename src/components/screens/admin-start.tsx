@@ -48,7 +48,7 @@ function aufgabenAus(d: Daten): Aufgabe[] {
       id: b.id,
       art: "bewerbung",
       titel: `${nameVon(d, b.personId)} möchte Nachhilfe geben`,
-      detail: b.status === "rueckfrage" ? `${b.faecher.join(", ")} · Rückfrage gestellt, Antwort steht aus` : `${b.faecher.join(", ")} · eingereicht ${relativeZeit(b.eingereichtAm, d.heute)}`,
+      detail: b.status === "rueckfrage" ? `${b.faecher.join(", ")} · Rückfrage gestellt, Antwort steht aus` : `${b.faecher.join(", ")} · Blätter gesendet ${relativeZeit(b.eingereichtAm ?? b.angelegtAm, d.heute)}`,
       href: "/admin/bewerbungen",
       aktion: "Prüfen",
     })

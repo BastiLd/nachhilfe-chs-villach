@@ -5,7 +5,8 @@
 //
 // Keine Werbung gibt es:
 //  - an werbefreien Schulen (Lizenz) und an Schulen mit Kindern unter 14,
-//  - für alle, die unter 14 sind oder deren Alter wir (noch) nicht kennen.
+//  - für alle, die unter 14 sind oder deren Alter wir (noch) nicht kennen,
+//  - für den Plattform-Admin (außer er schaltet sie unter Plattform → Regeln für sich zum Ansehen ein).
 
 import { useState } from "react"
 import { motion } from "motion/react"
@@ -37,6 +38,7 @@ export function AdSlot() {
   // Im Zweifel keine Werbung: Nur wer bestätigt hat, 14 oder älter zu sein, sieht Anzeigen
   const ab14 = d.kenntnisnahme[ich]?.ab14 === true && person?.unter14 !== true && !elternOkOffen(d, ich)
   if (!stufe.mitWerbung || schule.unter14 || !ab14) return null
+  if (person?.rollen.includes("plattform") && !d.plattform.eigeneWerbung) return null
 
   // Nur Partner mit gebuchtem Platz wechseln sich ab, genau die, die unter „Finanzen“ verrechnet werden
   // (passend zu den Werbe-Bereichen der Schule, höchstens PARTNER_JE_FLAECHE je Anzeigenfläche)

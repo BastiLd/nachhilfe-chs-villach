@@ -166,7 +166,7 @@ export function ExpertenBereich({ a, basis, aendern, geaendert, mitSchrift, onMi
           </span>
           <div role="group" aria-labelledby={schriftId} className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @3xl:grid-cols-5">
             {titelSchriften.map((s) => {
-              const an = (x?.titelSchrift ?? "bricolage") === s
+              const an = (x?.titelSchrift ?? "opensans") === s
               const info = titelSchriftInfo[s]
               return (
                 <button
@@ -184,7 +184,7 @@ export function ExpertenBereich({ a, basis, aendern, geaendert, mitSchrift, onMi
                   </span>
                   <span className="flex items-center gap-1 text-small font-bold">
                     {info.name}
-                    {s === "bricolage" ? <span className="font-medium text-muted-foreground">(Standard)</span> : null}
+                    {s === "opensans" ? <span className="font-medium text-muted-foreground">(Standard)</span> : null}
                   </span>
                   <span className="text-xs text-muted-foreground">{s === "rund" && !rundDa ? "Fehlt auf diesem Gerät, hier erscheint Jakarta" : info.text}</span>
                 </button>
@@ -303,7 +303,7 @@ function VorlagenKarte({ vorlage, basis, mitSchrift, aktiv, angepasst, onWaehlen
       whileTap={ruhig ? undefined : { scale: 0.96 }}
       style={{ rotateX: kippX, rotateY: kippY, transformPerspective: 700 }}
       className={cn(
-        "relative grid content-start gap-2 rounded-tile bg-card p-2.5 text-left shadow-[0_3px_0_var(--ds-linie)] ring-1 ring-linie transition-shadow outline-none hover:shadow-[0_4px_0_var(--ds-linie),0_14px_26px_rgb(27_31_59/0.1)] focus-visible:ring-3 focus-visible:ring-ring/50",
+        "relative grid content-start gap-2 rounded-tile bg-card p-2.5 text-left shadow-[0_3px_0_var(--ds-linie)] ring-1 ring-linie transition-shadow outline-none hover:shadow-[0_4px_0_var(--ds-linie),0_14px_26px_rgb(34_48_63/0.1)] focus-visible:ring-3 focus-visible:ring-ring/50",
         aktiv && "ring-2 ring-marke"
       )}
     >

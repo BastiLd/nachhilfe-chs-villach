@@ -10,10 +10,13 @@
 //  - Ein neuer Stoß unterbricht das Pendeln und nimmt die aktuelle Geschwindigkeit mit.
 //  - Klick oder Tippen: Suche mit diesem Fach als Filter.
 //  - „Weniger Bewegung“: kein Pendeln.
+//  - Die Klickfläche pendelt NICHT mit: Über jedem Anhänger liegt eine unsichtbare, feste Fläche (die Ruhelage).
+//    So trifft man das Fach immer, auch wenn der Anhänger gerade wegschwingt, mit Maus und mit dem Finger.
 //  - Die Leiste ist nur einmal eingebaut. Ist der Platz zu schmal für alle Anhänger nebeneinander (Handy,
-//    aber auch Tablet oder kleiner Laptop neben dem Menü), wird sie per CSS kleiner: kürzere Ketten,
-//    schmalere Anhänger, seitlich wischbar. Gemessen wird der Kasten selbst (Container-Abfrage), nicht das
-//    Fenster; so wird nie ein Anhänger abgeschnitten, es gibt keinen Sprung beim Laden und nichts läuft doppelt.
+//    aber auch Tablet oder kleiner Laptop neben dem Menü), wird sie per CSS kleiner (kürzere Ketten, schmalere
+//    Anhänger) und zeigt nur so viele Fächer, wie nebeneinander passen: am Handy drei. Nichts muss seitlich
+//    gewischt werden; alle weiteren Fächer stehen hinter dem Link darunter. Gemessen wird der Kasten selbst
+//    (Container-Abfrage), nicht das Fenster.
 
 import { useCallback, useEffect, useId, useRef } from "react"
 import Link from "next/link"
@@ -105,17 +108,15 @@ export function SubjectChains({ subjects }: { subjects: ChainSubject[] }) {
       {/* Stange */}
       <div
         aria-hidden="true"
-        className="relative mx-2 h-3.5 rounded-full bg-linear-to-b from-[#e6e1f0] via-[#bdb6d0] to-[#9d95b5] shadow-[0_4px_0_rgb(27_31_59/0.14)] dark:from-[#5a5785] dark:to-[#38365e]"
+        className="relative mx-2 h-3.5 rounded-full bg-linear-to-b from-[#e6e1f0] via-[#bdb6d0] to-[#9d95b5] shadow-[0_4px_0_rgb(34_48_63/0.14)] dark:from-[#5a5785] dark:to-[#38365e]"
       >
         <span className="absolute inset-x-3 top-[3px] h-[3px] rounded-full bg-white/60" />
       </div>
 
-      {/* Klein: seitlich wischbar; passt doch alles hinein, steht die Reihe in der Mitte („safe“: nie links abgeschnitten).
-          Die Reihe reicht bis an den Rand des Bandes (Innenabstand dort: 1rem, ab md 2rem) und blendet an beiden
-          Seiten weich aus: So sieht man, dass es weitergeht, und kein Anhänger endet mit einer harten Kante. */}
-      <ul className="-mt-1.5 flex justify-around gap-2 pb-6 [perspective:700px] @max-[51rem]:-mx-4 @max-[51rem]:snap-x @max-[51rem]:justify-center-safe @max-[51rem]:gap-3 @max-[51rem]:overflow-x-auto @max-[51rem]:px-6 @max-[51rem]:[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] @max-[51rem]:[scrollbar-width:none] md:@max-[51rem]:-mx-8 md:@max-[51rem]:px-10 @max-[51rem]:[&::-webkit-scrollbar]:hidden">
+      {/* Es stehen immer nur so viele Anhänger da, wie nebeneinander passen (3, 4, 5 oder alle 6): kein Wischen */}
+      <ul className="-mt-1.5 flex justify-around gap-2 pb-6 [perspective:700px]">
         {subjects.map((s, i) => (
-          <li key={s.fach} className="shrink-0 [transform-style:preserve-3d] @max-[51rem]:snap-center">
+          <li key={s.fach} className={cn("shrink-0 [transform-style:preserve-3d]", i === 3 && "@max-[30rem]:hidden", i === 4 && "@max-[38rem]:hidden", i >= 5 && "@max-[51rem]:hidden")}>
             <Anhaenger
               subject={s}
               laenge={LAENGEN[i % LAENGEN.length]}
@@ -168,7 +169,7 @@ function Anhaenger({
   const rz = useMotionValue(0)
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
-  const ref = useRef<HTMLAnchorElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const Icon = symbole[subject.fach] ?? Sigma
   const farbe = tagFarben[fachFarbe(subject.fach)]
 
@@ -213,14 +214,32 @@ function Anhaenger({
   }, [reduce, rz, rx, ry, laenge, laengeHandy, index, anmelden, istKlein])
 
   return (
+    <div className="group relative [transform-style:preserve-3d]">
+      {/* Feste Klickfläche in der Ruhelage: Sie schwingt nicht mit, deshalb trifft man das Fach immer */}
+      <Link
+        href={`/tutoren?fach=${encodeURIComponent(subject.fach)}`}
+        data-statistik={`fach:${subject.fach}`}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse" && ref.current) onStoss(e, ref.current.getBoundingClientRect())
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" && ref.current) onStoss(e, ref.current.getBoundingClientRect())
+        }}
+        className="absolute -inset-x-1 inset-y-0 z-10 rounded-[18px] outline-none [transform:translateZ(60px)] focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        <span className="sr-only">
+          {subject.fach}: {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"} ansehen
+        </span>
+      </Link>
     <motion.div
-      className="flex flex-col items-center [transform-style:preserve-3d]"
+      aria-hidden="true"
+      className="pointer-events-none flex flex-col items-center [transform-style:preserve-3d]"
       style={{ rotateZ: rz, rotateX: rx, rotateY: ry, originX: 0.5, originY: 0 }}
     >
       <Kette laenge={laengeHandy} className="@[51rem]:hidden" />
       <Kette laenge={laenge} className="@max-[51rem]:hidden" />
       <Ring />
-      <motion.div whileTap={{ scale: 0.95 }} className="relative -mt-2 [transform-style:preserve-3d]">
+      <div className="relative -mt-2 transition-transform [transform-style:preserve-3d] group-active:scale-95">
         {/* Dicke: gestapelte, dunklere Rückseiten */}
         {Array.from({ length: DICKE }, (_, i) => (
           <span
@@ -230,31 +249,24 @@ function Anhaenger({
             style={{
               background: farbe.kante,
               transform: `translateZ(${-(i + 1) * 1.5}px)`,
-              boxShadow: i === DICKE - 1 ? "0 14px 22px rgb(27 31 59 / 0.22)" : undefined,
+              boxShadow: i === DICKE - 1 ? "0 14px 22px rgb(34 48 63 / 0.22)" : undefined,
             }}
           />
         ))}
-        <Link
+        <div
           ref={ref}
-          href={`/tutoren?fach=${encodeURIComponent(subject.fach)}`}
-          onPointerEnter={(e) => {
-            if (e.pointerType === "mouse" && ref.current) onStoss(e, ref.current.getBoundingClientRect())
-          }}
-          onPointerDown={(e) => {
-            if (e.pointerType !== "mouse" && ref.current) onStoss(e, ref.current.getBoundingClientRect())
-          }}
           className={cn(
-            "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[18px] text-center outline-none",
-            "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(27_31_59/0.08)]",
-            "ring-0 transition-[box-shadow] hover:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_3px_var(--ds-primaer)] focus-visible:shadow-[0_0_0_3px_var(--ds-primaer)]",
-            "w-[104px] px-2 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-3 @[51rem]:pt-7 @[51rem]:pb-4"
+            "relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[18px] text-center",
+            "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(34_48_63/0.08)]",
+            "transition-[box-shadow] group-hover:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_3px_var(--ds-primaer)]",
+            "w-[min(104px,29cqw)] px-1.5 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-3 @[51rem]:pt-7 @[51rem]:pb-4"
           )}
           style={{ background: farbe.vorne, color: farbe.text }}
         >
           {/* Loch für den Ring */}
           <span
             aria-hidden="true"
-            className="absolute top-2 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-papier shadow-[inset_0_2px_3px_rgb(27_31_59/0.45),0_1px_0_rgb(255_255_255/0.8)]"
+            className="absolute top-2 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-papier shadow-[inset_0_2px_3px_rgb(34_48_63/0.45),0_1px_0_rgb(255_255_255/0.8)]"
           />
           {/* Glanzlicht, wandert beim Drehen */}
           <motion.span
@@ -264,17 +276,18 @@ function Anhaenger({
           />
           <span
             aria-hidden="true"
-            className="relative flex size-9 items-center justify-center rounded-full bg-white/75 shadow-[inset_0_-2px_0_rgb(27_31_59/0.1),0_2px_0_rgb(255_255_255/0.5)] @[51rem]:size-11"
+            className="relative flex size-9 items-center justify-center rounded-full bg-white/75 shadow-[inset_0_-2px_0_rgb(34_48_63/0.1),0_2px_0_rgb(255_255_255/0.5)] @[51rem]:size-11"
           >
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
-          <span className="relative font-heading text-[0.95rem] leading-tight font-extrabold @[51rem]:text-h3 @[51rem]:leading-tight">{subject.fach}</span>
+          <span className="relative max-w-full font-heading text-[0.76rem] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:tracking-normal @[51rem]:text-h3 @[51rem]:leading-tight">{subject.fach}</span>
           <span className="relative text-xs font-bold opacity-70">
             {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"}
           </span>
-        </Link>
-      </motion.div>
+        </div>
+      </div>
     </motion.div>
+    </div>
   )
 }
 

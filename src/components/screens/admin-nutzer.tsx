@@ -41,6 +41,7 @@ const statusText: Record<StatusFilter, string> = {
   alle: "Alle Status",
   aktiv: "Aktiv",
   eingeladen: "Eingeladen",
+  pausiert: "Pausiert",
   deaktiviert: "Deaktiviert",
   eltern: "Zustimmung der Eltern offen",
 }
@@ -330,7 +331,7 @@ function FotoVorschau({ foto, vorname }: { foto: string | null; vorname: string 
   return (
     <div className="flex items-center gap-3.5 rounded-tile bg-vertieft/70 p-3 ring-1 ring-linie/70">
       {foto ? (
-        <span className="relative size-16 shrink-0 overflow-hidden rounded-[16px] bg-card shadow-[0_2px_0_rgb(27_31_59/0.1)] ring-1 ring-linie">
+        <span className="relative size-16 shrink-0 overflow-hidden rounded-[16px] bg-card shadow-[0_2px_0_rgb(34_48_63/0.1)] ring-1 ring-linie">
           <FotoBild src={foto} onFehler={() => undefined} />
         </span>
       ) : (

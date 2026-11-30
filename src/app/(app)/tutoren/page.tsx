@@ -5,12 +5,12 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { TutorFinder } from "@/components/tutors/tutor-finder"
 import { Skeleton } from "@/components/ui/skeleton"
 
-export const metadata: Metadata = { title: "Finde Tutoren" }
+export const metadata: Metadata = { title: "Tutoren" }
 
 export default function TutorenPage() {
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <PageHeader title="Finde Tutoren" description="Schülerinnen und Schüler deiner Schule, die dir in ihren Fächern weiterhelfen." />
+      <PageHeader title="Tutoren" description="Wer gibt Nachhilfe, in welchem Fach und wann? Schreib die Person einfach in Teams an, den Termin macht ihr euch selbst aus." />
       {/* Die Suche liest ?fach=… und ?buchen=… aus der Adresse, deshalb steht sie in Suspense */}
       <Suspense fallback={<Platzhalter />}>
         <TutorFinder />

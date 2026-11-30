@@ -48,7 +48,7 @@ export const tutoren: Tutor[] = [
     id: "jakob-wieser",
     vorname: "Jakob",
     nachname: "Wieser",
-    klasse: "5AK",
+    klasse: "5AHW",
     faecher: ["Mathematik", "Wirtschaftsinformatik"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -64,7 +64,7 @@ export const tutoren: Tutor[] = [
     id: "sophie-gruber",
     vorname: "Sophie",
     nachname: "Gruber",
-    klasse: "4BK",
+    klasse: "4BKMD",
     faecher: ["Englisch", "Spanisch"],
     sprachen: ["Deutsch", "Englisch", "Spanisch"],
     beschreibung:
@@ -80,7 +80,7 @@ export const tutoren: Tutor[] = [
     id: "elias-kogler",
     vorname: "Elias",
     nachname: "Kogler",
-    klasse: "5BK",
+    klasse: "5AKMD",
     faecher: ["Rechnungswesen", "Betriebswirtschaft"],
     sprachen: ["Deutsch"],
     beschreibung:
@@ -96,7 +96,7 @@ export const tutoren: Tutor[] = [
     id: "hannah-pichler",
     vorname: "Hannah",
     nachname: "Pichler",
-    klasse: "3AK",
+    klasse: "3AHW",
     faecher: ["Deutsch", "Englisch"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -109,7 +109,7 @@ export const tutoren: Tutor[] = [
     id: "noah-steiner",
     vorname: "Noah",
     nachname: "Steiner",
-    klasse: "4AK",
+    klasse: "4AHK",
     faecher: ["Mathematik", "Naturwissenschaften"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -125,7 +125,7 @@ export const tutoren: Tutor[] = [
     id: "marie-ogris",
     vorname: "Marie",
     nachname: "Ogris",
-    klasse: "5AK",
+    klasse: "5AHW",
     faecher: ["Italienisch", "Deutsch"],
     sprachen: ["Deutsch", "Italienisch", "Slowenisch"],
     beschreibung:
@@ -141,7 +141,7 @@ export const tutoren: Tutor[] = [
     id: "luca-wernig",
     vorname: "Luca",
     nachname: "Wernig",
-    klasse: "3BK",
+    klasse: "3BKMD",
     faecher: ["Wirtschaftsinformatik", "Mathematik"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -154,7 +154,7 @@ export const tutoren: Tutor[] = [
     id: "emma-sternig",
     vorname: "Emma",
     nachname: "Sternig",
-    klasse: "4BK",
+    klasse: "4BKMD",
     faecher: ["Englisch", "Recht"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -170,7 +170,7 @@ export const tutoren: Tutor[] = [
     id: "david-petschnig",
     vorname: "David",
     nachname: "Petschnig",
-    klasse: "5BK",
+    klasse: "5AKMD",
     faecher: ["Volkswirtschaft", "Betriebswirtschaft", "Recht"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -183,7 +183,7 @@ export const tutoren: Tutor[] = [
     id: "laura-tschernitz",
     vorname: "Laura",
     nachname: "Tschernitz",
-    klasse: "2AS",
+    klasse: "3AHK",
     faecher: ["Rechnungswesen", "Deutsch"],
     sprachen: ["Deutsch"],
     beschreibung:
@@ -199,7 +199,7 @@ export const tutoren: Tutor[] = [
     id: "felix-hribernig",
     vorname: "Felix",
     nachname: "Hribernig",
-    klasse: "4AK",
+    klasse: "4AHK",
     faecher: ["Italienisch", "Spanisch"],
     sprachen: ["Deutsch", "Italienisch", "Spanisch"],
     beschreibung:
@@ -212,7 +212,7 @@ export const tutoren: Tutor[] = [
     id: "anna-sabitzer",
     vorname: "Anna",
     nachname: "Sabitzer",
-    klasse: "3AK",
+    klasse: "3AHW",
     faecher: ["Mathematik", "Englisch"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -228,7 +228,7 @@ export const tutoren: Tutor[] = [
     id: "tobias-url",
     vorname: "Tobias",
     nachname: "Url",
-    klasse: "5AK",
+    klasse: "5AHW",
     faecher: ["Rechnungswesen", "Wirtschaftsinformatik"],
     sprachen: ["Deutsch", "Englisch"],
     beschreibung:
@@ -241,7 +241,7 @@ export const tutoren: Tutor[] = [
     id: "valentina-kropfitsch",
     vorname: "Valentina",
     nachname: "Kropfitsch",
-    klasse: "4BK",
+    klasse: "4BKMD",
     faecher: ["Slowenisch", "Deutsch"],
     sprachen: ["Deutsch", "Slowenisch"],
     beschreibung:

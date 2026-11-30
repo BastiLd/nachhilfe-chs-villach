@@ -56,7 +56,7 @@ const { AvatarFigure } = require(path.join(projekt, "src", "components", "avatar
 const hg = { minze: "#C7EEDD", pfirsich: "#FFDCC8", lila: "#DFD8FF", himmel: "#CFE6FF", butter: "#FFF0B8", rosa: "#FFD3DE" }
 const basis = { ...A.standardAvatar, frisur: "kurz", haarfarbe: 1, oberteil: "shirt", hintergrund: "himmel" }
 const mit = (t) => ({ ...basis, ...t })
-const ids = ["lena-moser", "basti-klaus", "andrea-kofler", "petra-url", "paul-hafner", "selina-wutte", "jakob-wieser", "sophie-gruber", "elias-kogler", "hannah-pichler", "noah-steiner", "marie-ogris", "luca-wernig", "emma-sternig", "david-petschnig", "laura-tschernitz", "felix-hribernig", "anna-sabitzer", "tobias-url", "valentina-kropfitsch", "nina-ressmann", "timo-krassnig", "mia-lassnig", "jonas-mikl"]
+const ids = ["lena-moser", "bastian-klaus", "andrea-kofler", "petra-url", "paul-hafner", "selina-wutte", "jakob-wieser", "sophie-gruber", "elias-kogler", "hannah-pichler", "noah-steiner", "marie-ogris", "luca-wernig", "emma-sternig", "david-petschnig", "laura-tschernitz", "felix-hribernig", "anna-sabitzer", "tobias-url", "valentina-kropfitsch", "nina-ressmann", "timo-krassnig", "mia-lassnig", "jonas-mikl"]
 const L = A.labels
 
 const saetze = {

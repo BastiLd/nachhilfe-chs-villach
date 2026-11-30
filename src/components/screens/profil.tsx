@@ -44,7 +44,7 @@ import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile }
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { AllesLoeschenKnopf } from "@/components/screens/rechtstext"
-import { elternOkOffen } from "@/components/shell/datenschutz-wache"
+import { Einwilligungen, elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -139,8 +139,8 @@ export function alsDateiSpeichern(inhalt: unknown, dateiname: string) {
   window.setTimeout(() => URL.revokeObjectURL(adresse), 1000)
 }
 
-const rollenText: Record<Rolle, string> = { schueler: "Schüler", tutor: "Tutor", lehrperson: "Lehrperson", schuladmin: "Schuladmin", plattform: "Plattform-Admin" }
-const kontoStatusText = { aktiv: "aktiv", eingeladen: "eingeladen", deaktiviert: "deaktiviert" } as const
+const rollenText: Record<Rolle, string> = { schueler: "Schüler", tutor: "Tutor", sv: "Schülervertretung", lehrperson: "Lehrperson", schuladmin: "Schuladmin", plattform: "Plattform-Admin" }
+const kontoStatusText = { aktiv: "aktiv", eingeladen: "eingeladen", pausiert: "pausiert", deaktiviert: "deaktiviert" } as const
 const terminStatusText: Record<TerminStatus, string> = {
   angefragt: "angefragt",
   gegenvorschlag: "andere Zeit vorgeschlagen",
@@ -150,7 +150,7 @@ const terminStatusText: Record<TerminStatus, string> = {
   abgeschlossen: "abgeschlossen",
   ausgefallen: "nicht stattgefunden",
 }
-const bewerbungStatusText: Record<Bewerbung["status"], string> = { offen: "offen", rueckfrage: "Rückfrage", freigegeben: "freigegeben", abgelehnt: "abgelehnt" }
+const bewerbungStatusText: Record<Bewerbung["status"], string> = { blatt: "Blätter erstellt, noch nicht gesendet", offen: "gesendet, wartet auf Freigabe", rueckfrage: "Rückfrage", freigegeben: "freigegeben", abgelehnt: "abgelehnt" }
 
 /** Ergebnis einer Datenanfrage in Worten. Bei der Zustimmung der Eltern passt „abgelehnt“ nicht: Es wurde eine Zustimmung eingetragen oder eben keine. */
 function anfrageErgebnis(a: Pick<DatenAnfrage, "art" | "status">) {
@@ -562,7 +562,7 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
         </Gruppe>
       ) : null}
 
-      <Gruppe titel="Tutor-Bewerbungen" zahl={paket.bewerbungen.length}>
+      <Gruppe titel="Tutor-Anmeldungen" zahl={paket.bewerbungen.length}>
         {paket.bewerbungen.length === 0 ? (
           nichtsDa
         ) : (
@@ -570,14 +570,14 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
             {paket.bewerbungen.map((b, i) => (
               <li key={i} className="grid grid-cols-1 gap-0.5 rounded-[10px] bg-card p-2.5 ring-1 ring-linie/70">
                 <span className="font-bold">
-                  Eingereicht am {datumOhneTag(b.eingereichtAm.slice(0, 10))} · {bewerbungStatusText[b.status]}
+                  Angelegt am {datumOhneTag(b.angelegtAm.slice(0, 10))} · {bewerbungStatusText[b.status]}
                 </span>
                 <span className="text-muted-foreground">
                   Fächer: {b.faecher.join(", ")} · Sprachen: {b.sprachen.join(", ")}
                   {b.freieZeiten.length > 0 ? ` · Zeiten: ${b.freieZeiten.join(", ")}` : ""}
                 </span>
                 <span className="break-words">{b.beschreibung}</span>
-                {b.begruendung ? <span className="break-words">Begründung der Verwaltung: {b.begruendung}</span> : null}
+                {b.begruendung ? <span className="break-words">Begründung: {b.begruendung}</span> : null}
                 {b.verlauf.length > 0 ? (
                   <ul className="mt-1 grid grid-cols-1 gap-1 border-l-2 border-linie pl-2.5">
                     {b.verlauf.map((v, j) => (
@@ -1211,7 +1211,7 @@ function TutorVorschau({ d, ich, wert, onlineErlaubt }: Teil & { wert: Entwurf; 
 function TutorWerdenKarte({ d, ich }: Teil) {
   const { persona, istTutor } = useAnsicht()
   const [, setNurSchueler] = useNurSchueler()
-  const bewerbung = d.bewerbungen.find((b) => b.personId === ich && (b.status === "offen" || b.status === "rueckfrage"))
+  const bewerbung = d.bewerbungen.find((b) => b.personId === ich && (b.status === "blatt" || b.status === "offen" || b.status === "rueckfrage"))
   // Wer schon Tutorin oder Tutor ist und sich gerade nur den Schüler-Bereich ansieht, soll nicht „Tutor werden“ lesen
   if (persona.person.rollen.includes("tutor") && !istTutor) {
     return (
@@ -1614,14 +1614,16 @@ function MeineDatenKarte({ d, ich }: Teil) {
                         kenntnis.version !== DATENSCHUTZ_VERSION ? " Es gibt eine neuere Fassung." : ""
                       }`
                     : "Noch nicht bestätigt."}{" "}
-                Das ist eine Kenntnisnahme, keine Einwilligung.
+                Nimmst du sie zurück, fragt die App beim nächsten Seitenwechsel neu.
               </p>
             </div>
             <Button type="button" variant="outline" disabled={!kenntnis} onClick={() => setFrage("kenntnis")}>
               <Undo2 />
-              Kenntnisnahme zurücknehmen
+              Einwilligung zurücknehmen
             </Button>
           </div>
+
+          <Einwilligungen personId={persona.id} />
 
           <div className="grid grid-cols-1 gap-3 rounded-tile border-2 border-dashed border-linie p-4 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-center">
             <div className="grid grid-cols-1 gap-0.5">

@@ -98,7 +98,7 @@ export function ZertifikatScreen() {
 }
 
 // Feste Farben des Blatts (heller Bogen, auch im dunklen Design)
-const tinte = "text-[#1b1f3b]"
+const tinte = "text-[#22303f]"
 const leise = "text-[#5f637a]"
 
 function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; name: string; klasse?: string; schule: string; ort: string; heute: ISODatum }) {
@@ -113,11 +113,11 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
     >
       <div className="relative grid grid-cols-1 gap-5 overflow-hidden rounded-[14px] border-2 border-[#e6dcc6] px-4 py-8 text-center sm:gap-6 sm:px-12 sm:py-10 print:gap-7 print:px-12 print:py-12">
         {/* Schmuck: zwei Pastell-Kreise in den Ecken */}
-        <div aria-hidden="true" className="absolute -top-16 -right-16 size-44 rounded-full bg-[#dfd8ff]/70" />
-        <div aria-hidden="true" className="absolute -bottom-20 -left-14 size-52 rounded-full bg-[#ffdcc8]/70" />
+        <div aria-hidden="true" className="absolute -top-16 -right-16 size-44 rounded-full bg-[#dcdcf8]/70" />
+        <div aria-hidden="true" className="absolute -bottom-20 -left-14 size-52 rounded-full bg-[#fce3bd]/70" />
 
         <div className="relative flex items-center justify-center gap-3">
-          <AppLogo className="size-10 text-[#5b5bf7]" />
+          <AppLogo className="size-10 text-[#007987]" />
           <span className="text-left leading-tight">
             <span className="block font-heading text-h3">Nachhilfe</span>
             <span className={`text-small ${leise}`}>{schule} · Schülervertretung</span>
@@ -151,7 +151,7 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
 
         <dl className="relative mx-auto grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2 print:grid-cols-2">
           <div className="rounded-tile bg-[#e3ddff] px-3 py-4">
-            <dt className="text-label text-[#3d3dc9] uppercase">Stunden</dt>
+            <dt className="text-label text-[#005b66] uppercase">Stunden</dt>
             <dd className="font-heading text-[1.75rem] leading-tight font-extrabold tabular-nums sm:text-h1">{dauerText(z.minuten)}</dd>
           </div>
           <div className="rounded-tile bg-[#cdefdf] px-3 py-4">
@@ -173,16 +173,16 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
             <p className={leise}>Ausstellungsdatum</p>
           </div>
           <div>
-            <div className="mb-1 h-10 border-b-2 border-[#1b1f3b]/50" />
+            <div className="mb-1 h-10 border-b-2 border-[#22303f]/50" />
             <p className={leise}>Schulverwaltung</p>
           </div>
         </div>
 
-        <p className="relative mx-auto rounded-[8px] border-2 border-dashed border-[#1b1f3b]/35 bg-white/70 px-3 py-1.5 text-xs font-bold">Design-Prototyp, kein gültiges Dokument</p>
+        <p className="relative mx-auto rounded-[8px] border-2 border-dashed border-[#22303f]/35 bg-white/70 px-3 py-1.5 text-xs font-bold">Design-Prototyp, kein gültiges Dokument</p>
 
         {/* Wasserzeichen quer über alles (liegt zuletzt, damit es auch über den Kacheln zu sehen ist): ein Muster, kein Schuldokument */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none">
-          <span className="rotate-[-24deg] font-heading text-[4.75rem] leading-none font-extrabold tracking-[0.12em] whitespace-nowrap text-[#1b1f3b]/10 sm:text-[8.5rem] print:text-[9rem]">
+          <span className="rotate-[-24deg] font-heading text-[4.75rem] leading-none font-extrabold tracking-[0.12em] whitespace-nowrap text-[#22303f]/10 sm:text-[8.5rem] print:text-[9rem]">
             MUSTER
           </span>
         </div>

@@ -527,7 +527,7 @@ function RaumKnopf({ icon: Icon, label, an, onClick }: { icon: LucideIcon; label
 function Kachel({ id, name, kamera, mikro, hand = false }: { id: string; name: string; kamera: boolean; mikro: boolean; hand?: boolean }) {
   const { foto, fehler } = useAnzeigeFoto(id)
   return (
-    <div className="relative flex h-36 items-center justify-center overflow-hidden rounded-tile bg-[#1b1f3b] text-white ring-1 ring-linie/70">
+    <div className="relative flex h-36 items-center justify-center overflow-hidden rounded-tile bg-[#22303f] text-white ring-1 ring-linie/70">
       {kamera && foto ? (
         <KachelFoto src={foto} onFehler={fehler} />
       ) : kamera ? (
@@ -574,8 +574,8 @@ function KachelFoto({ src, onFehler }: { src: string; onFehler: () => void }) {
       <span aria-hidden="true" className="absolute inset-0 scale-125 opacity-55 blur-2xl">
         <FotoBild src={src} onFehler={onFehler} />
       </span>
-      <span aria-hidden="true" className="absolute inset-0 bg-[#1b1f3b]/30" />
-      <span className="relative aspect-square h-[70%] -translate-y-1.5 overflow-hidden rounded-[20px] bg-[#1b1f3b] shadow-[0_10px_24px_rgb(0_0_0/0.4)] ring-2 ring-white/85">
+      <span aria-hidden="true" className="absolute inset-0 bg-[#22303f]/30" />
+      <span className="relative aspect-square h-[70%] -translate-y-1.5 overflow-hidden rounded-[20px] bg-[#22303f] shadow-[0_10px_24px_rgb(0_0_0/0.4)] ring-2 ring-white/85">
         <FotoBild src={src} onFehler={onFehler} />
       </span>
     </>
@@ -593,8 +593,8 @@ function KachelFoto({ src, onFehler }: { src: string; onFehler: () => void }) {
 // ---------------------------------------------------------------------------
 
 const STIFTE = [
-  { wert: "#1b1f3b", name: "Dunkelblau" },
-  { wert: "#5b5bf7", name: "Violett" },
+  { wert: "#22303f", name: "Dunkelblau" },
+  { wert: "#007987", name: "Violett" },
   { wert: "#e8590c", name: "Orange" },
   { wert: "#17804d", name: "Grün" },
 ] as const

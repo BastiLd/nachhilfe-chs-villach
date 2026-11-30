@@ -16,10 +16,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ansichten, type Ansicht } from "@/lib/nav"
-import { useNurSchueler } from "@/lib/prototype-store"
+import { merkeBereich, useNurSchueler } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
-const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
+const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", sv: "SV", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
 
 /**
  * „Ansicht als …“: Wechselt zwischen den Rollen. Im Prototyp steht hinter jeder Rolle eine erfundene
@@ -28,7 +28,9 @@ const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", le
  */
 export function ViewAsSwitcher() {
   const router = useRouter()
-  const { ansicht, istTutor } = useAnsicht()
+  const { ansicht, istTutor, daten } = useAnsicht()
+  // Hat die Schule keine Schuladmins (Plattform → Regeln), fällt diese Ansicht weg
+  const zurWahl = (Object.keys(ansichten) as Ansicht[]).filter((a) => a !== "schuladmin" || daten.plattform.verwaltung.schuladmin || ansicht === "schuladmin")
   const [, setNurSchueler] = useNurSchueler()
   const istTest = ansicht !== "plattform"
 
@@ -36,6 +38,8 @@ export function ViewAsSwitcher() {
     const ziel = value as Ansicht
     if (ziel === "schueler") setNurSchueler(true)
     if (ziel === "tutor") setNurSchueler(false)
+    // SV und Plattform-Admin bleiben auf Schüler-Seiten sie selbst. Wer hier „Schüler“ wählt, will die Test-Schülerin.
+    if (ziel === "schueler" || ziel === "tutor") merkeBereich("student")
     router.push(ansichten[ziel].home)
   }
 
@@ -77,7 +81,7 @@ export function ViewAsSwitcher() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup value={ansicht} onValueChange={wechseln}>
-          {(Object.keys(ansichten) as Ansicht[]).map((key) => (
+          {zurWahl.map((key) => (
             <DropdownMenuRadioItem key={key} value={key} className="items-start rounded-lg py-2">
               <span className="grid grid-cols-1 leading-tight">
                 <span className="font-semibold">{ansichten[key].label}</span>

@@ -1,6 +1,9 @@
 "use client"
 
-// Tutorensuche: Name, Fach, Klasse, Sortierung; als Karten (zum Umdrehen) oder als Liste.
+// Tutoren-Übersicht: wer Nachhilfe gibt, in welchem Fach und wann. Suche nach Name, Fach, Klasse; als Karten
+// (zum Umdrehen) oder als Liste. Kontakt läuft über Teams; Buchen in der App nur, wenn der Plattform-Admin es
+// für die Schule eingeschaltet hat (dann kommen „Bald frei zuerst“ und der Buchungsdialog dazu).
+// Dieselbe Übersicht sehen auch SV (/sv/tutoren) und Lehrpersonen (/lehrer/tutoren).
 // Das Fach steht in der Adresse (?fach=…), damit ein Klick auf einen Fach-Anhänger der Startseite
 // immer das richtige Fach zeigt. ?buchen=<id> öffnet gleich den Buchungsdialog (z. B. „Nochmal buchen“).
 
@@ -13,6 +16,7 @@ import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, List, MapPin
 import { Hinweis, Leer } from "@/components/bausteine"
 import { FachTags } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
+import { TeamsKnopf } from "@/components/teams-knopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BookingDialog } from "@/components/tutors/booking-dialog"
@@ -44,7 +48,7 @@ const ALLE = "alle"
 /** Alles, was Karte und Listenzeile über eine Tutorin oder einen Tutor zeigen */
 type Zeile = { tutor: TutorEintrag; id: string; name: string; klasse?: string; naechster?: Slot; binIch: boolean }
 
-function zeilenVon(d: Daten, ich: string, istTutor: boolean): Zeile[] {
+function zeilenVon(d: Daten, ich: string, istTutor: boolean, buchen: boolean): Zeile[] {
   return (
     tutorenListe(d)
       // Die eigene Karte („Das bist du“) gibt es nur, solange man den Tutor-Bereich hat
@@ -52,7 +56,7 @@ function zeilenVon(d: Daten, ich: string, istTutor: boolean): Zeile[] {
       .map((tutor) => {
         const id = tutor.person.id
         const binIch = id === ich
-        return { tutor, id, name: nameFuer(d, id, ich), klasse: klasseFuer(d, id, ich), naechster: binIch ? undefined : freieTage(d, id, ich)[0]?.slots[0], binIch }
+        return { tutor, id, name: nameFuer(d, id, ich), klasse: klasseFuer(d, id, ich), naechster: binIch || !buchen ? undefined : freieTage(d, id, ich)[0]?.slots[0], binIch }
       })
   )
 }
@@ -64,11 +68,15 @@ export function TutorFinder() {
   const params = useSearchParams()
   const mobil = useIsMobile()
   const bereit = useBereit()
-  const { ich, daten: d, istTutor } = useAnsicht()
+  const { ich, daten: d, istTutor, tab } = useAnsicht()
+  const buchenAn = tab("/buchungen")
 
   const [query, setQuery] = useState("")
   const [klasse, setKlasse] = useState<string>(ALLE)
-  const [sort, setSort] = useState<SortKey>("frei")
+  const [gewaehlteSortierung, setSort] = useState<SortKey | null>(null)
+  // Ohne Buchen in der App gibt es keine „nächste freie Stunde“: Dann ist der Name die Standard-Reihenfolge
+  const standardSort: SortKey = buchenAn ? "frei" : "name"
+  const sort: SortKey = gewaehlteSortierung && (buchenAn || gewaehlteSortierung !== "frei") ? gewaehlteSortierung : standardSort
   // Ohne eigene Wahl: am Handy die Liste, sonst die Karten (erst nach dem Laden bekannt, daher kein fester Startwert)
   const [gewaehlteAnsicht, setGewaehlteAnsicht] = useState<"raster" | "liste" | null>(null)
   const ansicht = gewaehlteAnsicht ?? (mobil ? "liste" : "raster")
@@ -81,11 +89,11 @@ export function TutorFinder() {
   const faecher = d.einstellungen.faecher
   const fachParam = params.get("fach")
   const fach = fachParam && faecher.includes(fachParam) ? fachParam : ALLE
-  const buchenParam = pathname === "/tutoren" ? params.get("buchen") : null
+  const buchenParam = buchenAn && pathname === "/tutoren" ? params.get("buchen") : null
   const buchen = buchenListe ?? buchenParam
 
   // Nur neu rechnen, wenn sich am Bestand etwas ändert: So bleiben die Karten beim Filtern unberührt (sie sind aufwendig)
-  const alle = useMemo(() => zeilenVon(d, ich, istTutor), [d, ich, istTutor])
+  const alle = useMemo(() => zeilenVon(d, ich, istTutor, buchenAn), [d, ich, istTutor, buchenAn])
   const klassen = [...new Set(alle.map((z) => z.klasse).filter((k): k is string => !!k))].sort((a, b) => a.localeCompare(b, "de"))
   const gewaehlteKlasse = klasse === ALLE || klassen.includes(klasse) ? klasse : ALLE
 
@@ -106,7 +114,7 @@ export function TutorFinder() {
       }
     })
 
-  const hasFilters = query !== "" || fach !== ALLE || gewaehlteKlasse !== ALLE || sort !== "frei"
+  const hasFilters = query !== "" || fach !== ALLE || gewaehlteKlasse !== ALLE || sort !== standardSort
   const gesperrt = elternOkOffen(d, ich)
 
   /**
@@ -119,13 +127,15 @@ export function TutorFinder() {
     if (wert) neu.set(name, wert)
     else neu.delete(name)
     const text = neu.toString()
-    window.history.replaceState(null, "", text ? `/tutoren?${text}` : "/tutoren")
+    // Der Pfad kommt vom Browser: So stimmt er auch unter einer Unteradresse (GitHub Pages) und für /sv/tutoren
+    const pfad = window.location.pathname
+    window.history.replaceState(null, "", text ? `${pfad}?${text}` : pfad)
   }
 
   function reset() {
     setQuery("")
     setKlasse(ALLE)
-    setSort("frei")
+    setSort(null)
     if (fach !== ALLE) setzeParam("fach", null)
   }
 
@@ -139,7 +149,7 @@ export function TutorFinder() {
     <div className="grid grid-cols-1 gap-klein">
       {gesperrt ? (
         <Hinweis art="achtung" titel="Du kannst dich schon umsehen">
-          <p>Buchen und Schreiben geht, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
+          <p>{buchenAn ? "Buchen und Schreiben geht" : "Tutor werden geht"}, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
         </Hinweis>
       ) : null}
 
@@ -169,7 +179,9 @@ export function TutorFinder() {
                 <SelectValue>{sortOptions[sort]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(sortOptions).map(([key, label]) => (
+                {Object.entries(sortOptions)
+                  .filter(([key]) => buchenAn || key !== "frei")
+                  .map(([key, label]) => (
                   <SelectItem key={key} value={key}>
                     {label}
                   </SelectItem>
@@ -286,7 +298,7 @@ export function TutorFinder() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 320, damping: 30 }}
                 >
-                  <ListenZeile z={z} gesperrt={gesperrt} onBuchen={setBuchenListe} />
+                  <ListenZeile z={z} gesperrt={gesperrt} onBuchen={setBuchenListe} buchen={buchenAn} />
                 </motion.li>
               ))}
             </AnimatePresence>
@@ -301,17 +313,17 @@ export function TutorFinder() {
         </Leer>
       )}
 
-      {buchen ? <BookingDialog tutorId={buchen} fach={fach === ALLE ? undefined : fach} open onOpenChange={(open) => !open && dialogZu()} /> : null}
+      {buchen && buchenAn ? <BookingDialog tutorId={buchen} fach={fach === ALLE ? undefined : fach} open onOpenChange={(open) => !open && dialogZu()} /> : null}
     </div>
   )
 }
 
 /** Eine Tutorin oder ein Tutor als Zeile: dieselben Angaben wie auf der Karte, nur nebeneinander */
-const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen }: { z: Zeile; gesperrt: boolean; onBuchen: (tutorId: string) => void }) {
-  const { ich, daten: d } = useAnsicht()
+const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }: { z: Zeile; gesperrt: boolean; onBuchen: (tutorId: string) => void; buchen: boolean }) {
+  const { ich, daten: d, tab } = useAnsicht()
   const profil = z.tutor.profil
   const orte = orteVon(d, profil)
-  const schreiben = !z.binIch && darfNachricht(d, ich, z.id)
+  const schreiben = tab("/nachrichten") && !z.binIch && darfNachricht(d, ich, z.id)
   return (
     <article className="grid grid-cols-1 gap-4 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 md:p-5 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-6">
       <div className="flex min-w-0 gap-4">
@@ -325,7 +337,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen }: { z: Ze
           <FachTags faecher={profil.faecher} />
           <p className="max-w-prose text-small leading-relaxed">{profil.beschreibung}</p>
           <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-small text-muted-foreground">
-            {z.binIch ? null : (
+            {z.binIch || !buchen ? null : (
               <li className="flex items-center gap-1.5">
                 <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
                 {z.naechster ? (
@@ -373,6 +385,8 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen }: { z: Ze
               Mein Profil ansehen
             </Link>
           </Button>
+        ) : !buchen ? (
+          <TeamsKnopf email={z.tutor.person.email} name={z.name} text={`Hallo ${z.tutor.person.vorname}, ich habe dich auf der Nachhilfe-Seite gefunden. Hast du Zeit für Nachhilfe?`} className="flex-1 lg:flex-none" />
         ) : (
           <>
             <Button className="flex-1 lg:flex-none" disabled={gesperrt} onClick={() => onBuchen(z.id)}>

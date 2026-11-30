@@ -8,7 +8,9 @@ import { BEISPIEL_SEIT, beispielBezahltBis, rechnungenBeispiel } from "@/lib/fin
 import { BEISPIEL_FOTOS } from "@/lib/fotos-beispiel"
 import {
   SCHULE_ID,
+  TESTPERSONEN,
   type Benachrichtigung,
+  type Bestaetigungsblatt,
   type Bewerbung,
   type DatenAnfrage,
   type Klaerungsfall,
@@ -18,6 +20,7 @@ import {
   type Meldung,
   type Nachricht,
   type Person,
+  type PlattformEinstellungen,
   type ProtokollEintrag,
   type Sammlungen,
   type SchulEinstellungen,
@@ -52,7 +55,13 @@ export function personId(name: string) {
     .replace(/^-|-$/g, "")
 }
 
-const klassenListe = ["1AK", "1BK", "2AK", "2BK", "2AS", "3AK", "3BK", "4AK", "4BK", "5AK", "5BK"]
+// Klassen, wie sie an der CHS heißen: Jahrgang, Buchstabe, Schulzweig (HW Wirtschaft, KMD Medien, HK Kunst).
+// Die Liste lässt sich unter Verwaltung → Einstellungen → Klassen ändern.
+const klassenListe = [
+  "1AHW", "1BHW", "2AHW", "2BHW", "3AHW", "3BHW", "4AHW", "4BHW", "5AHW", "5BHW", "5CHW",
+  "1AKMD", "1BKMD", "2AKMD", "2BKMD", "3AKMD", "3BKMD", "4AKMD", "4BKMD", "5AKMD", "5BKMD",
+  "1AHK", "2AHK", "3AHK", "4AHK", "5AHK",
+]
 
 // Weitere Schülerinnen und Schüler, damit Listen und Kurse nicht leer wirken
 const weitere = [
@@ -98,9 +107,16 @@ const weitere = [
   "Ida Lang",
 ]
 
+/**
+ * Endung der erfundenen Schul-Adressen. Bewusst keine echte Endung: Ein Knopf „In Teams schreiben“ darf bei einer
+ * erfundenen Person nie bei einem echten Menschen landen. Das Muster ist wie an der CHS: nachname.vorname@…
+ */
+export const BEISPIEL_DOMAIN = "edu.chs.example"
+
 function schueler(name: string, klasse: string, mehr: Partial<Person> = {}): Person {
   const [vorname, ...rest] = name.split(" ")
-  return { id: personId(name), vorname, nachname: rest.join(" "), klasse, rollen: ["schueler"], status: "aktiv", ...mehr }
+  const nachname = rest.join(" ")
+  return { id: personId(name), vorname, nachname, klasse, email: `${personId(nachname)}.${personId(vorname)}@${BEISPIEL_DOMAIN}`, rollen: ["schueler"], status: "aktiv", ...mehr }
 }
 
 function lehrperson(titel: string, name: string, mehr: Partial<Person> = {}): Person {
@@ -125,21 +141,25 @@ function personen(): Person[] {
 
 function personenOhneFoto(): Person[] {
   return [
-    schueler("Lena Moser", "4AK", { rollen: ["schueler", "tutor"] }),
+    schueler("Lena Moser", "4AHK", { rollen: ["schueler", "tutor"] }),
     ...tutorVorlagen.map((t) => schueler(`${t.vorname} ${t.nachname}`, t.klasse, { rollen: ["schueler", "tutor"] })),
-    schueler("Paul Hafner", "2AK"),
-    schueler("Selina Wutte", "1BK"),
-    schueler("Nina Ressmann", "1AK"),
-    schueler("Timo Kraßnig", "1AK"),
-    schueler("Mia Lassnig", "2BK"),
-    schueler("Jonas Mikl", "3AK"),
-    schueler("Lara Pirker", "2BK"),
-    schueler("Ben Moritz", "3BK"),
-    schueler("Clara Gasser", "2AK"),
-    schueler("Max Ebner", "1AK"),
-    schueler("Emil Winkler", "1AK", { unter14: true, elternOk: false }),
-    schueler("Moritz Egger", "1BK", { status: "eingeladen" }),
-    schueler("Basti Klaus", "3AK", { rollen: ["schueler", "plattform"] }),
+    schueler("Paul Hafner", "2AHW"),
+    schueler("Selina Wutte", "1BKMD"),
+    schueler("Nina Ressmann", "1AHW"),
+    schueler("Timo Kraßnig", "1AHW"),
+    schueler("Mia Lassnig", "3BKMD"),
+    schueler("Jonas Mikl", "3AHW"),
+    schueler("Lara Pirker", "2BKMD"),
+    schueler("Ben Moritz", "3BKMD"),
+    schueler("Clara Gasser", "2AHW"),
+    schueler("Max Ebner", "1AHW"),
+    schueler("Emil Winkler", "1AHW", { unter14: true, elternOk: false }),
+    schueler("Moritz Egger", "1BKMD", { status: "eingeladen" }),
+    // Der einzige echte Mensch hier: der Entwickler und Plattform-Admin (3. Stellvertreter in der SV)
+    schueler("Bastian Klaus", "2BKMD", { rollen: ["schueler", "sv", "plattform"], email: "klaus.bastian@edu.chs-villach.at" }),
+    // Erfundene SV-Mitglieder (die echten trägt der Plattform-Admin selbst ein)
+    schueler("Marlene Hauser", "4AHW", { rollen: ["schueler", "sv"] }),
+    schueler("Elif Kaya", "3AKMD", { rollen: ["schueler", "sv"] }),
     ...weitere.map((name, i) => schueler(name, klassenListe[i % klassenListe.length])),
     lehrperson("Mag.", "Petra Url"),
     lehrperson("Mag.", "Dieter Lackner"),
@@ -330,7 +350,7 @@ function kurse(heute: ISODatum): { kurse: Kurs[]; anmeldungen: KursAnmeldung[] }
       beschreibung: "Wir rechnen typische Schularbeitsaufgaben der 4. Klassen. Bring Taschenrechner und Formelheft mit.",
       raum: "Raum 3.02",
       plaetze: 12,
-      klassen: ["4AK", "4BK"],
+      klassen: ["4AHK", "4BKMD"],
       rhythmus: "woechentlich",
       termine: wochentage(heute, 2, 4, "14:00", "15:30", 1),
       status: "aktiv",
@@ -343,7 +363,7 @@ function kurse(heute: ISODatum): { kurse: Kurs[]; anmeldungen: KursAnmeldung[] }
       beschreibung: "Bruchrechnen, Prozente, Gleichungen: in kleinen Gruppen und ohne Zeitdruck.",
       raum: "Raum 3.02",
       plaetze: 10,
-      klassen: ["1AK", "1BK", "2AK", "2BK", "2AS"],
+      klassen: ["1AHW", "1BKMD", "2AHW", "2BKMD", "2AHK"],
       rhythmus: "woechentlich",
       termine: wochentage(heute, 4, 5, "14:00", "15:00", 1),
       status: "aktiv",
@@ -356,7 +376,7 @@ function kurse(heute: ISODatum): { kurse: Kurs[]; anmeldungen: KursAnmeldung[] }
       beschreibung: "Vom Beleg zum Buchungssatz. Vier Termine, die aufeinander aufbauen.",
       raum: "Raum 1.08",
       plaetze: 8,
-      klassen: ["2AK", "3AK", "4AK"],
+      klassen: ["2AHW", "3AHW", "4AHK"],
       rhythmus: "mehrere",
       termine: wochentage(heute, 4, 4, "13:30", "15:00"),
       status: "aktiv",
@@ -382,7 +402,7 @@ function kurse(heute: ISODatum): { kurse: Kurs[]; anmeldungen: KursAnmeldung[] }
       beschreibung: "Mündliche Prüfung üben: Monolog, Dialog, typische Themen.",
       raum: "Raum 2.11",
       plaetze: 8,
-      klassen: ["4AK", "5AK"],
+      klassen: ["4AHK", "5AHW"],
       rhythmus: "mehrere",
       termine: wochentage(heute, 1, 6, "15:00", "16:30"),
       status: "aktiv",
@@ -421,24 +441,67 @@ function kurse(heute: ISODatum): { kurse: Kurs[]; anmeldungen: KursAnmeldung[] }
   return { kurse: liste, anmeldungen }
 }
 
+/**
+ * Bild eines „unterschriebenen Blatts“ für die Beispiele (gezeichnet, kein echtes Dokument): So sieht man in der
+ * Freigabe, wie ein hochgeladenes Blatt erscheint, ohne dass irgendwo eine echte Unterschrift liegt.
+ */
+export function beispielBlattBild(name: string, klasse: string, faecher: string[], lehrperson: string) {
+  const sicher = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  const zeilen = faecher
+    .map(
+      (f, i) =>
+        `<rect x="60" y="${232 + i * 34}" width="18" height="18" fill="none" stroke="#31445e" stroke-width="2"/>` +
+        `<path d="M63 ${241 + i * 34}l5 6 9-12" fill="none" stroke="#008c9b" stroke-width="3"/>` +
+        `<text x="92" y="${247 + i * 34}" font-size="18">${sicher(f)}</text>`
+    )
+    .join("")
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 848" font-family="Arial, sans-serif" fill="#26323f">` +
+    `<rect width="600" height="848" fill="#fdfdfb"/>` +
+    `<g transform="translate(60 52)"><rect width="16" height="16" fill="#f59d15" transform="rotate(45 8 8)"/><rect x="24" width="16" height="16" fill="#e64132" transform="rotate(45 32 8)"/>` +
+    `<rect x="12" y="12" width="16" height="16" fill="#31445e" transform="rotate(45 20 20)"/><rect x="36" y="12" width="16" height="16" fill="#008c9b" transform="rotate(45 44 20)"/></g>` +
+    `<text x="130" y="72" font-size="22" font-weight="700">Nachhilfe CHS Villach</text>` +
+    `<text x="60" y="128" font-size="26" font-weight="700">Bestätigung der Lehrperson</text>` +
+    `<text x="60" y="170" font-size="17">${sicher(name)} · Klasse ${sicher(klasse)}</text>` +
+    `<text x="60" y="210" font-size="15" fill="#5e6875">möchte Nachhilfe geben in:</text>${zeilen}` +
+    `<text x="60" y="${290 + faecher.length * 34}" font-size="15" fill="#5e6875">Ich bestätige, dass die Leistungen dafür ausreichen.</text>` +
+    `<line x1="60" y1="640" x2="320" y2="640" stroke="#26323f" stroke-width="1.5"/>` +
+    `<text x="60" y="662" font-size="13" fill="#5e6875">Unterschrift ${sicher(lehrperson)}</text>` +
+    `<path d="M72 628c18-30 30-34 34-12s12 20 26-6 22-20 26 2 14 16 30-8 30-10 40 10 28 6 56-8" fill="none" stroke="#1d3f8f" stroke-width="2.5" stroke-linecap="round"/>` +
+    `<text x="380" y="640" font-size="15">Villach, im November</text>` +
+    `<rect x="60" y="730" width="480" height="58" rx="8" fill="#fce3bd"/>` +
+    `<text x="76" y="764" font-size="14">Beispiel-Blatt im Prototyp: keine echte Unterschrift</text></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 function bewerbungen(heute: ISODatum): Bewerbung[] {
   const zeit = (n: number, uhr: Uhrzeit) => `${geschehen(heute, n)}T${uhr}`
+  const blatt = (id: string, wer: [name: string, klasse: string], lehrperson: string, faecher: string[], hochgeladenAm?: string): Bestaetigungsblatt => ({
+    id,
+    lehrperson,
+    faecher,
+    ...(hochgeladenAm ? { upload: { name: `blatt-${id}.jpg`, art: "bild" as const, daten: beispielBlattBild(wer[0], wer[1], faecher, lehrperson), am: hochgeladenAm } } : {}),
+  })
   return [
     {
+      // Stufe 1: Blatt erstellt, noch nichts hochgeladen. Davon erfährt standardmäßig nur der Plattform-Admin.
       id: "bw-mia",
       personId: "mia-lassnig",
-      faecher: ["Englisch", "Deutsch"],
+      faecher: ["Deutsch", "Englisch"],
       sprachen: ["Deutsch", "Englisch"],
       beschreibung: "Ich lese viel auf Englisch und helfe meiner Schwester schon lange bei Aufsätzen. Ich erkläre gern geduldig.",
       freieZeiten: [
         { tag: "Mo", von: "13:30", bis: "15:00" },
         { tag: "Do", von: "14:00", bis: "15:30" },
       ],
-      eingereichtAm: zeit(-1, "13:40"),
-      status: "offen",
+      lehrpersonen: { Deutsch: "Prof. Sarah Moritz", Englisch: "Prof. Sarah Moritz" },
+      blaetter: [blatt("bw-mia-1", ["Mia Lassnig", "3BKMD"], "Prof. Sarah Moritz", ["Deutsch", "Englisch"])],
+      angelegtAm: zeit(-1, "13:40"),
+      status: "blatt",
       verlauf: [],
     },
     {
+      // Stufe 2: zwei Lehrpersonen, also zwei Blätter, beide unterschrieben hochgeladen. Wartet auf die SV.
       id: "bw-jonas",
       personId: "jonas-mikl",
       faecher: ["Mathematik", "Wirtschaftsinformatik"],
@@ -448,7 +511,27 @@ function bewerbungen(heute: ISODatum): Bewerbung[] {
         { tag: "Di", von: "14:00", bis: "16:00" },
         { tag: "Fr", von: "12:30", bis: "13:30" },
       ],
-      eingereichtAm: zeit(-3, "10:05"),
+      lehrpersonen: { Mathematik: "Mag. Petra Url", Wirtschaftsinformatik: "Mag. Dieter Lackner" },
+      blaetter: [
+        blatt("bw-jonas-1", ["Jonas Mikl", "3AHW"], "Mag. Petra Url", ["Mathematik"], zeit(-1, "15:05")),
+        blatt("bw-jonas-2", ["Jonas Mikl", "3AHW"], "Mag. Dieter Lackner", ["Wirtschaftsinformatik"], zeit(-1, "15:06")),
+      ],
+      angelegtAm: zeit(-4, "10:05"),
+      eingereichtAm: zeit(-1, "15:10"),
+      status: "offen",
+      verlauf: [],
+    },
+    {
+      id: "bw-ben",
+      personId: "ben-moritz",
+      faecher: ["Mathematik"],
+      sprachen: ["Deutsch"],
+      beschreibung: "Ich habe in Mathe seit zwei Jahren einen Einser und erkläre meinen Sitznachbarn oft die Hausübung.",
+      freieZeiten: [{ tag: "Mi", von: "14:00", bis: "15:30" }],
+      lehrpersonen: { Mathematik: "Mag. Petra Url" },
+      blaetter: [blatt("bw-ben-1", ["Ben Moritz", "3BKMD"], "Mag. Petra Url", ["Mathematik"], zeit(-2, "12:20"))],
+      angelegtAm: zeit(-5, "09:30"),
+      eingereichtAm: zeit(-2, "12:25"),
       status: "offen",
       verlauf: [],
     },
@@ -466,15 +549,21 @@ function benachrichtigungen(heute: ISODatum): Benachrichtigung[] {
     { id: "be-5", an: L, art: "storniert", text: "Elias Kogler hat euren Termin abgesagt.", href: "/buchungen", zeit: zeit(-2, "08:05"), gelesen: true },
     { id: "be-6", an: L, art: "kurs", text: "Neuer Förderkurs für deine Klasse: Mathe-Fit vor der Schularbeit.", href: "/kurse", zeit: zeit(-4, "12:00"), gelesen: true },
     { id: "be-7", an: L, art: "abgeschlossen", text: "Termin mit Selina W. abgeschlossen, 1,5 Stunden gutgeschrieben.", href: "/zertifikat", zeit: zeit(-5, "16:05"), gelesen: true },
-    { id: "be-p1", an: "petra-url", art: "kurs", text: "Nora Fleiß hat sich für „Mathe-Fit vor der Schularbeit“ angemeldet.", href: "/lehrer", zeit: zeit(-1, "12:35"), gelesen: false },
+    { id: "be-p0", an: "petra-url", art: "bewerbung", text: "Jonas Mikl hat Sie auf dem Bestätigungsblatt für Mathematik genannt.", href: "/lehrer", zeit: zeit(-4, "10:05"), gelesen: false },
+    { id: "be-p1", an: "petra-url", art: "kurs", text: "Nora Fleiß hat sich für „Mathe-Fit vor der Schularbeit“ angemeldet.", href: "/lehrer/kurse", zeit: zeit(-1, "12:35"), gelesen: false },
     { id: "be-p2", an: "petra-url", art: "nachricht", text: "Andrea Kofler hat dir geschrieben.", href: "/lehrer/nachrichten?mit=andrea-kofler", zeit: zeit(-1, "20:30"), gelesen: false },
-    { id: "be-p3", an: "petra-url", art: "kurs", text: "Mathe-Werkstatt: noch 4 Plätze frei.", href: "/lehrer", zeit: zeit(-3, "09:00"), gelesen: true },
-    { id: "be-a1", an: "andrea-kofler", art: "bewerbung", text: "Neue Tutor-Bewerbung von Mia Lassnig.", href: "/admin/bewerbungen", zeit: zeit(-1, "13:40"), gelesen: false },
+    { id: "be-p3", an: "petra-url", art: "kurs", text: "Mathe-Werkstatt: noch 4 Plätze frei.", href: "/lehrer/kurse", zeit: zeit(-3, "09:00"), gelesen: true },
+    { id: "be-a1", an: "andrea-kofler", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/admin/bewerbungen", zeit: zeit(-1, "15:10"), gelesen: false },
     { id: "be-a2", an: "andrea-kofler", art: "klaerung", text: "Widersprüchliche Rückmeldung zu einem Mathe-Termin.", href: "/admin/nicht-erschienen", zeit: zeit(-1, "15:10"), gelesen: false },
     { id: "be-a3", an: "andrea-kofler", art: "daten", text: "Neue Datenanfrage: Auskunft.", href: "/admin/datenanfragen", zeit: zeit(-2, "11:00"), gelesen: false },
-    { id: "be-a4", an: "andrea-kofler", art: "bewerbung", text: "Neue Tutor-Bewerbung von Jonas Mikl.", href: "/admin/bewerbungen", zeit: zeit(-3, "10:05"), gelesen: true },
-    { id: "be-b1", an: "basti-klaus", art: "system", text: "HLW Kreuzberg hat die Lizenz „Werbefrei, einmalig“ bezahlt.", href: "/plattform/werbung", zeit: zeit(-1, "21:10"), gelesen: false },
-    { id: "be-b2", an: "basti-klaus", art: "system", text: "Schuladmin eingeladen: Johannes Wieser (MS Seebach).", href: "/plattform/schuladmins", zeit: zeit(-1, "16:00"), gelesen: true },
+    { id: "be-a4", an: "andrea-kofler", art: "bewerbung", text: "Ben Moritz hat das unterschriebene Blatt gesendet. Bitte ansehen und freigeben.", href: "/admin/bewerbungen", zeit: zeit(-2, "12:25"), gelesen: true },
+    { id: "be-s1", an: "marlene-hauser", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-1, "15:10"), gelesen: false },
+    { id: "be-s2", an: "marlene-hauser", art: "bewerbung", text: "Ben Moritz hat das unterschriebene Blatt gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-2, "12:25"), gelesen: false },
+    { id: "be-e1", an: "elif-kaya", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-1, "15:10"), gelesen: false },
+    { id: "be-b0", an: "bastian-klaus", art: "bewerbung", text: "Mia Lassnig hat die Blätter für die Lehrperson erstellt (Deutsch, Englisch). Jetzt fehlt noch die Unterschrift.", href: "/plattform/freigaben", zeit: zeit(-1, "13:40"), gelesen: false },
+    { id: "be-b3", an: "bastian-klaus", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/plattform/freigaben", zeit: zeit(-1, "15:10"), gelesen: false },
+    { id: "be-b1", an: "bastian-klaus", art: "system", text: "HLW Kreuzberg hat die Lizenz „Werbefrei, einmalig“ bezahlt.", href: "/plattform/werbung", zeit: zeit(-1, "21:10"), gelesen: false },
+    { id: "be-b2", an: "bastian-klaus", art: "system", text: "Schuladmin eingeladen: Johannes Wieser (MS Seebach).", href: "/plattform/schuladmins", zeit: zeit(-1, "16:00"), gelesen: true },
   ]
 }
 
@@ -490,7 +579,7 @@ function schulen(heute: ISODatum): Schule[] {
       unter14: false,
       seit: seit(SCHULE_ID),
       lizenz: "werbung-wenig",
-      notiz: "Pilotschule",
+      notiz: "Pilotschule der Schülervertretung",
       zahlen: { nutzer: 0, tutoren: 0, sessionsMonat: 0 }, // wird aus den Beispieldaten berechnet
       admins: [
         { id: "andrea-kofler", name: "Andrea Kofler", email: "a.kofler@chs.example", seit: seit(SCHULE_ID), status: "aktiv" },
@@ -589,10 +678,32 @@ export const einstellungenStandard: SchulEinstellungen = {
   klassen: klassenListe,
   regeln: { absageFristStunden: 24, kurseSichtbarTage: 7, nachZweiMal: "hinweis", maxOffeneAnfragen: 5 },
   module: { foerderkurse: true, online: true, zertifikat: true, chat: true },
-  aussehen: { hauptfarbe: "#5B5BF7", akzentfarbe: "#FF7A45", radius: 12 },
+  aussehen: { hauptfarbe: "#007987", akzentfarbe: "#F59B15", radius: 10 },
   werbeKategorien: ["Schulbedarf", "Bücher", "Sport & Freizeit"],
   // Profilfotos sind Standard (freiwillig für jede Person); die Schule kann sie unter Datenschutz ausschalten
   datenschutz: { nachrichtenTage: 30, onlineStatusErlaubt: true, fotosErlaubt: true, kontakt: "datenschutz@chs.example" },
+}
+
+/**
+ * Was der Plattform-Admin einstellt, solange er nichts geändert hat. Die Adresse im Kontakt ist echt (der Entwickler
+ * hat sie dafür angegeben): Der Knopf „In Teams schreiben“ auf der Hilfe-Seite öffnet damit den Chat mit ihm.
+ */
+export const plattformStandard: PlattformEinstellungen = {
+  tutorAbStufe: 3,
+  freigabeDurch: { sv: true, schuladmin: true },
+  // Stufe 1 (Blätter erstellt): nur der Plattform-Admin. Stufe 2 (unterschrieben gesendet): alle, die freigeben.
+  melden: { blatt: ["plattform"], eingereicht: ["plattform", "sv", "schuladmin"] },
+  tabs: {},
+  beispieldaten: true,
+  beispielSchulen: true,
+  kontakt: { name: "Bastian Klaus", klasse: "2BKMD", email: "klaus.bastian@edu.chs-villach.at" },
+  schulDomain: "edu.chs-villach.at",
+  teamChat: { an: false, name: "SV-Team", mitglieder: [], ganzeSv: true, alleSchuladmins: false },
+  bot: { an: true, ueberall: true },
+  qr: { link: "https://bastild.github.io/nachhilfe-chs-villach/", design: "chs-klassik", anpassung: {}, favoriten: [] },
+  verwaltung: { schuladmin: true, datenanfragenSv: false },
+  eigeneWerbung: false,
+  statistik: { aus: [], eigene: [] },
 }
 
 /** Frühere Schuljahre: Es bleibt nur die Summe (einzelne Termine werden am Ende des Schuljahres gelöscht) */
@@ -620,6 +731,7 @@ export function beispielDaten(heute: ISODatum): Grunddaten {
     kurse: k.kurse,
     anmeldungen: k.anmeldungen,
     bewerbungen: bewerbungen(heute),
+    teamNachrichten: [],
     benachrichtigungen: benachrichtigungen(heute),
     schulen: schulen(heute),
     datenAnfragen: datenAnfragen(heute),
@@ -629,4 +741,31 @@ export function beispielDaten(heute: ISODatum): Grunddaten {
   cache.clear()
   cache.set(heute, daten)
   return daten
+}
+
+/**
+ * Ohne Beispieldaten (Plattform → Regeln & Benachrichtigungen): Es bleiben nur die Testpersonen, als die man die
+ * App ansieht, und die Schulen. Die Testschülerin ist dann eine gewöhnliche Schülerin ohne Tutor-Rolle.
+ */
+export function leereDaten(heute: ISODatum): Grunddaten {
+  const alle = beispielDaten(heute)
+  const test = new Set<string>(Object.values(TESTPERSONEN))
+  return {
+    personen: alle.personen.filter((p) => test.has(p.id)).map((p) => (p.id === TESTPERSONEN.schueler ? { ...p, rollen: ["schueler"] } : p)),
+    profile: [],
+    termine: [],
+    faelle: [],
+    unterhaltungen: [],
+    nachrichten: [],
+    meldungen: [],
+    kurse: [],
+    anmeldungen: [],
+    bewerbungen: [],
+    teamNachrichten: [],
+    benachrichtigungen: [],
+    schulen: alle.schulen.map((s) => (s.id === SCHULE_ID ? { ...s, admins: s.admins.filter((a) => test.has(a.id)) } : s)),
+    datenAnfragen: [],
+    protokoll: [],
+    rechnungen: alle.rechnungen,
+  }
 }

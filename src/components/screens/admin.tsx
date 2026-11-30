@@ -2,7 +2,7 @@
 // (Der Schalter wohnt jetzt in `@/components/bausteine`.)
 
 export { AdminStartScreen } from "@/components/screens/admin-start"
-export { BewerbungenScreen } from "@/components/screens/admin-bewerbungen"
+export { FreigabenScreen } from "@/components/screens/freigaben"
 export { NutzerScreen } from "@/components/screens/admin-nutzer"
 export { AdminSessionsScreen } from "@/components/screens/admin-sessions"
 export { NichtErschienenScreen } from "@/components/screens/admin-nicht-erschienen"

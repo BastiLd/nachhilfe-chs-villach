@@ -176,7 +176,7 @@ function LizenzPanel({ d, schule, onAnsehen, className }: { d: Daten; schule: Sc
     <Panel className={className} title="Eure Lizenz" description={s.mitWerbung && !schule.unter14 ? "Legt die Plattform fest. Werbefrei könnt ihr weiter unten anfragen." : "Legt die Plattform fest."}>
       <div className="grid grid-cols-1 gap-5">
         <div className="flex items-center gap-4">
-          <span aria-hidden="true" className={cn("flex size-14 shrink-0 items-center justify-center rounded-tile shadow-[inset_0_-4px_0_rgb(27_31_59/0.08)] dark:bg-vertieft dark:text-foreground", stufenFarbe[schule.lizenz])}>
+          <span aria-hidden="true" className={cn("flex size-14 shrink-0 items-center justify-center rounded-tile shadow-[inset_0_-4px_0_rgb(34_48_63/0.08)] dark:bg-vertieft dark:text-foreground", stufenFarbe[schule.lizenz])}>
             <Icon className="size-6" />
           </span>
           <div className="grid min-w-0 grid-cols-1 gap-1">
@@ -310,7 +310,7 @@ function WertPanel({ d, className }: { d: Daten; className?: string }) {
 // (von den Füßen aus). Beim ersten Zeichnen bleibt es ruhig; bei „weniger Bewegung“ schaltet MotionConfig es ab.
 function Sparschwein({ hops }: { hops: number }) {
   return (
-    <span aria-hidden="true" className="flex size-16 shrink-0 items-end justify-center rounded-tile bg-minze pb-2.5 text-gut-text shadow-[inset_0_-5px_0_rgb(27_31_59/0.08)] dark:bg-vertieft dark:text-foreground">
+    <span aria-hidden="true" className="flex size-16 shrink-0 items-end justify-center rounded-tile bg-minze pb-2.5 text-gut-text shadow-[inset_0_-5px_0_rgb(34_48_63/0.08)] dark:bg-vertieft dark:text-foreground">
       <motion.span
         key={hops}
         className="flex"

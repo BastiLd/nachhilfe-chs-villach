@@ -150,7 +150,7 @@ export function FarbEingabe({ label, wert, onChange, disabled }: { label: string
   const text = gilt?.roh ?? null
   const setText = (roh: string | null, zu = wert) => setEingabe(roh === null ? null : { roh, zu, fertig: false })
   const anzeige = text ?? wert
-  const fehler = gilt?.fertig && gilt.roh.trim() !== "" && !normHex(gilt.roh) ? "Bitte als #RRGGBB eingeben, z. B. #5B5BF7." : undefined
+  const fehler = gilt?.fertig && gilt.roh.trim() !== "" && !normHex(gilt.roh) ? "Bitte als #RRGGBB eingeben, z. B. #007987." : undefined
   return (
     <div className="grid grid-cols-1 gap-1">
       <div className="flex items-center gap-2">

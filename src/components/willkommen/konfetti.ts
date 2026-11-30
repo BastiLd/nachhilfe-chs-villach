@@ -7,7 +7,7 @@
 // Jedes Stück dreht sich dabei in 3D um eine schräge Achse, so wirkt es wie echtes Papier.
 // „Weniger Bewegung“ am Gerät: kein Konfetti.
 
-const FARBEN = ["#5B5BF7", "#FF7A45", "#22A86A", "#F6C945", "#F27BA0", "#6CB4FF", "#1B1F3B"]
+const FARBEN = ["#007987", "#F59B15", "#22A86A", "#F6C945", "#F27BA0", "#6CB4FF", "#22303F"]
 
 /** Luftwiderstand (1/s) und Sinkgeschwindigkeit (px/s): bestimmen, wie lange das Papier „schwebt“ */
 const WIDERSTAND = 2.6

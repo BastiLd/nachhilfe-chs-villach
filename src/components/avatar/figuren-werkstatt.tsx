@@ -65,7 +65,7 @@ type Kachel = {
 const basis: AvatarConfig = { ...standardAvatar, frisur: "kurz", haarfarbe: 1, oberteil: "shirt", hintergrund: "himmel" }
 const mit = (teil: Partial<AvatarConfig>): AvatarConfig => ({ ...basis, ...teil })
 
-const personenIds = ["lena-moser", "basti-klaus", "andrea-kofler", "petra-url", "paul-hafner", "selina-wutte", ...tutoren.map((t) => t.id)]
+const personenIds = ["lena-moser", "bastian-klaus", "andrea-kofler", "petra-url", "paul-hafner", "selina-wutte", ...tutoren.map((t) => t.id)]
 
 /** Figuren für die Gang-Prüfung: verschiedene Hosen, Schuhe, Ärmel und Körperbau */
 const gehFiguren: { name: string; config: AvatarConfig }[] = [

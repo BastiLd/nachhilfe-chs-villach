@@ -1,9 +1,11 @@
 # Nachhilfe CHS Villach – Design-Prototyp
 
-Klickbarer Prototyp der schulinternen Nachhilfe-App. Alle Personen und Daten sind erfunden. Es gibt keine Datenbank und keine Anmeldung: Was man anklickt, bleibt im Browser auf dem eigenen Gerät.
+Klickbarer Prototyp der schulinternen Nachhilfe-App der Schülervertretung. Alle Personen und Daten sind erfunden (nur der Kontakt für Probleme ist echt). Es gibt keine Datenbank und keine Anmeldung: Was man anklickt, bleibt im Browser auf dem eigenen Gerät.
 Grundlage ist der Bauplan „Schulinterne Nachhilfe-App (CHS Villach)“, Abschnitt „Design-System“.
 
-> `Design-Prototyp-Screens.pdf` zeigt alle 39 Screens am Computer und am Handy (Stand 29. November 2026).
+**Die Idee in einem Satz:** Die App zeigt, wer in welchem Fach hilft und wann. Schreiben, Termine ausmachen und lernen läuft danach privat über Microsoft Teams („In Teams schreiben“ öffnet den Chat mit der richtigen Person).
+
+> `Design-Prototyp-Screens.pdf` zeigt die Screens vor dem Umbau auf Teams (Stand 29. November 2026). Die neuen Seiten (Schülervertretung, Plattform, QR-Codes, Hilfe-Bot, neue Begrüßung) fehlen darin noch.
 > `styleguide/` enthält den Styleguide (Corporate Design Manual) mit Logo, Farben, Schrift, Moodboard und Mockups sowie alle Logo-Dateien (SVG, PDF, PNG).
 > `Figuren-Vorher-Nachher.png` zeigt die Figuren vor und nach dem Neuzeichnen.
 > `Sicherung-vor-Umbau-2026-11-28.zip` enthält den Stand vor dem Umbau (`src`, `public`, README, `package.json`, `next.config.ts`), falls etwas von früher gebraucht wird.
@@ -33,24 +35,31 @@ Das Ergebnis liegt in `out/`. Ohne `PAGES_BASIS` baut `next build` wie gewohnt. 
 
 ## Was drin ist
 
+**Standard-Menü für Schülerinnen und Schüler:** Startseite, Tutoren, Tutor werden, Profil & Privatsphäre, Hilfe. Alles Weitere (Nachrichten, Kursangebote, Kalender, Buchungen, Dein Look …) ist ausgeblendet und lässt sich vom Plattform-Admin je Rolle wieder einschalten (`/plattform/tabs`).
+
 | Bereich | Adressen |
 |---|---|
-| Begrüßung | `/willkommen` (4 Schritte: Willkommen, Dein Tag, Dein Look, Deine Daten; `?schritt=2` springt direkt; „Weiter“ auf jedem Schritt an derselben Stelle, Pfeiltasten und Enter, am Handy wischen) |
-| Schüler | `/` (Startseite), `/tutoren` (`?fach=…`, `?buchen=<id>`), `/meine-tutoren`, `/buchungen`, `/kurse`, `/tutor-werden` |
-| Tutor | `/meine-schueler`, `/sessions`, `/zertifikat` |
-| Für alle Schüler | `/kalender`, `/nachrichten` (`?mit=<id>`), `/session-raum` (`?termin=<id>`), `/look` |
-| Lehrperson | `/lehrer`, `/lehrer/kurs-erstellen`, `/lehrer/nachrichten` |
-| Schuladmin | `/admin`, `/admin/bewerbungen`, `/admin/nutzer`, `/admin/sessions`, `/admin/foerderkurse`, `/admin/foerderkurs-erstellen`, `/admin/nicht-erschienen`, `/admin/stornierungen`, `/admin/datenanfragen`, `/admin/finanzen`, `/admin/nachrichten`, `/admin/einstellungen` |
-| Plattform-Admin | `/plattform`, `/plattform/werbung`, `/plattform/finanzen`, `/plattform/schuladmins` |
+| Begrüßung | `/willkommen` (5 Schritte: Willkommen, So geht's, Selbst helfen, Als App, Deine Daten; jeder überspringbar, `?schritt=2` springt direkt). Danach zeigt eine kurze Führung die wichtigsten Stellen in der App |
+| Schüler (Standard) | `/` (Startseite), `/tutoren` (`?fach=…`), `/tutor-werden`, `/profil`, `/hilfe`, `/app-installieren` |
+| Schüler (einschaltbar) | `/meine-tutoren`, `/buchungen`, `/kurse`, `/kalender`, `/nachrichten`, `/session-raum`, `/look`; für Tutoren `/meine-schueler`, `/sessions`, `/zertifikat` |
+| Schülervertretung | Alle Schüler-Seiten (SV-Mitglieder und der Plattform-Admin nutzen die App auch ganz normal als Schüler), dazu `/sv` (Tutor-Anmeldungen freigeben), `/sv/tutoren` (Tutoren pausieren und fortsetzen), `/sv/datenanfragen` (nur wenn erlaubt), `/team-chat` (wenn eingeschaltet) |
+| Lehrperson | `/lehrer` (nur das Nötigste: Blätter auf den eigenen Namen, Tutoren der eigenen Fächer), `/lehrer/tutoren`; einschaltbar `/lehrer/kurse`, `/lehrer/kurs-erstellen`, `/lehrer/nachrichten` |
+| Schuladmin | `/admin`, `/admin/bewerbungen`, `/admin/nutzer`, `/admin/datenanfragen`, `/admin/einstellungen`; einschaltbar `/admin/sessions`, `/admin/foerderkurse`, `/admin/nicht-erschienen`, `/admin/stornierungen`, `/admin/finanzen`, `/admin/nachrichten` |
+| Plattform-Admin | `/plattform` (Übersicht), `/plattform/freigaben`, `/plattform/personen` (Rollen geben und nehmen, pausieren), `/plattform/tabs` (Menüpunkte je Rolle), `/plattform/regeln` (ab welcher Klasse, wer freigibt, wer benachrichtigt wird, Beispieldaten), `/plattform/nachrichten`, `/plattform/datenanfragen`, `/plattform/statistik` (anonyme Zahlen, eigene Auswertungen), `/plattform/qr` (QR-Codes), `/plattform/schuladmins`, `/plattform/werbung`, `/plattform/finanzen` |
 | Alle Rollen | `/profil` (Profil & Privatsphäre), `/hilfe`, `/datenschutz`, `/cookies`, `/impressum` |
 | Nur zum Prüfen | `/figuren` (alle Figuren-Teile nebeneinander, dazu Hereinlaufen, Gang und Winken live; nicht verlinkt) |
 
-- **„Ansicht als …“** oben rechts wechselt zwischen den Rollen. Jede Rolle hat eine erfundene Testperson: Lena Moser (Schülerin und Tutorin), Petra Url (Lehrperson), Andrea Kofler (Schuladmin), Basti Klaus (Plattform-Admin).
+- **„Ansicht als …“** oben rechts wechselt zwischen den Rollen. Jede Rolle hat eine Testperson: Lena Moser (Schülerin und Tutorin), Marlene Hauser (Schülervertretung), Petra Url (Lehrperson), Andrea Kofler (Schuladmin), Bastian Klaus (Plattform-Admin).
+- **Tutor werden:** ab der 3. Klasse (einstellbar). Fächer wählen, über sich schreiben, je Fach die Lehrperson nennen; alles wird laufend gespeichert, auch wenn man die App schließt. „Speichern“ erzeugt je Lehrperson ein Blatt als PDF (dieselbe Lehrperson in mehreren Fächern = ein Blatt). Ausdrucken, unterschreiben lassen, Foto oder PDF hochladen, senden. Freigegeben wird von der Schülervertretung oder der Verwaltung; pausieren geht nur mit Begründung.
+- **In Teams schreiben:** öffnet Teams mit der Schul-Adresse der Person und einem Vorschlag für die erste Nachricht. Die Beispielpersonen haben erfundene Adressen (`…@edu.chs.example`), dort erscheint nur ein Hinweis.
+- **Hilfe:** Ganz oben steht, an wen man sich bei Problemen wendet (über Teams). Darunter der Hilfe-Bot, der auch als Knopf unten rechts auf jeder Seite sitzt. Er läuft ganz im Browser (kein Server, keine fremde KI): Er versteht Umgangssprache, Mundart, Tippfehler und Umlaute in jeder Schreibweise und sagt ehrlich, wenn er etwas nicht weiß.
+- **QR-Codes:** Link eingeben, die fünf besten Designs stehen direkt darunter, im Marktplatz gibt es 235 weitere. Farben, Formen und Rahmen lassen sich anpassen. Jeder Code wird im Browser probe-gescannt; als PNG, SVG oder fertiges Plakat (PDF) speichern.
+- **Als App installieren:** `/app-installieren` erkennt iPhone, Android und Computer und zeigt die Schritte für genau dieses Gerät. Die Bilder sind noch gezeichnete Platzhalter; echte Screenshots kommen nach `public/anleitung/` (Dateinamen in `LIESMICH.txt`).
 - **Alles hängt zusammen:** Eine Anfrage von Lena erscheint bei der Tutorin, eine Meldung landet bei der Verwaltung, eine Kursanmeldung bei der Lehrperson. Rote Zähler im Menü und die Glocke zeigen, was offen ist.
 - **Termine sind immer aktuell:** Die Beispieldaten werden vom heutigen Tag aus gerechnet. Es gibt keine fest eingetragenen Daten, die veralten. Termine liegen nur auf Schultagen: Wochenenden, Feiertage und die Kärntner Schulferien werden übersprungen (`schulfrei()` in `src/lib/dates.ts`).
 - **Zurücksetzen:** Konto-Menü → „Abmelden“ oder `/cookies` → „Alles auf diesem Gerät löschen“. Danach ist alles wie beim ersten Öffnen.
-- **Handy:** Jede Rolle hat ihr Menü (Knopf oben links). Schüler haben zusätzlich die untere Leiste mit „Session buchen“ als Hauptknopf in einer blickdichten Fassung.
-- **Einstellungen der Schule wirken überall:** Hauptfarbe, Akzentfarbe und Rundung (Verwaltung → Einstellungen → Erscheinungsbild) gelten für die ganze App, auch eigene Farben (mit Lesbarkeits-Prüfung und Knopf zum passend Abdunkeln oder Aufhellen). Hinter „Experten-Einstellungen“ liegt alles Weitere: Vorlagen (Standard, Halloween, Winter, Frühling, Sommer, Herbst, Hoher Kontrast; die Schriftfarbe einer Vorlage nur, wenn man will), Farben im Detail mit automatisch passendem Dunkelmodus, Schrift der Überschriften, Schatten, flache oder 3D-Knöpfe, eine Saison-Girlande über der Kopfzeile, die Lesbarkeits-Prüfung und „Design teilen“ (als JSON exportieren und importieren). Der Plattform-Bereich und die Begrüßung bleiben im Standard-Aussehen. Ein ausgeschaltetes Modul (Förderkurse, Chat, Zertifikat) verschwindet auch aus den Menüs.
+- **Handy:** Jede Rolle hat ihr Menü (Knopf oben links). Schüler haben zusätzlich die untere Leiste mit „Tutor finden“ als Hauptknopf in einer blickdichten Fassung.
+- **Einstellungen der Schule wirken überall:** Hauptfarbe, Akzentfarbe und Rundung (Verwaltung → Einstellungen → Erscheinungsbild) gelten für die ganze App, auch eigene Farben (mit Lesbarkeits-Prüfung und Knopf zum passend Abdunkeln oder Aufhellen). Hinter „Experten-Einstellungen“ liegt alles Weitere: Vorlagen (CHS Villach, Klassik, Halloween, Winter, Frühling, Sommer, Herbst, Hoher Kontrast; die Schriftfarbe einer Vorlage nur, wenn man will), Farben im Detail mit automatisch passendem Dunkelmodus, Schrift der Überschriften, Schatten, flache oder 3D-Knöpfe, eine Saison-Girlande über der Kopfzeile, die Lesbarkeits-Prüfung und „Design teilen“ (als JSON exportieren und importieren). Der Plattform-Bereich und die Begrüßung bleiben im Standard-Aussehen. Ein ausgeschaltetes Modul (Förderkurse, Chat, Zertifikat) verschwindet auch aus den Menüs.
 - **Profilfotos sind Standard:** Wer ein Foto hochlädt (`/profil` oder `/look`, mit Zuschneiden), erscheint überall mit Foto. Nur solange jemand noch kein Foto hat, zeigt die App die gezeichnete Figur. Die Beispielpersonen haben noch keine Fotos (Anleitung in `src/lib/fotos-beispiel.ts`).
 - **Finanzen:** Der Plattform-Admin sieht Einnahmen, Ausgaben, Rechnungen, Werbeplätze und Kosten über alle Schulen (nur Zahlen, keine einzelnen Schülerinnen und Schüler). Die Schule sieht nur ihre eigene Lizenz, ihre Rechnungen, den Vergleich „werbefrei jährlich oder einmalig“ und den geschätzten Wert der Nachhilfe für die Familien. „Werbefrei anfragen“ landet beim Plattform-Admin und wird dort zur Rechnung; ein Lizenzwechsel unter „Werbung & Lizenzen“ legt Rechnungen an oder storniert sie. Alle Beträge und Preise sind erfunden.
 - **Umlaute:** Jede Suche findet „Müller“ auch mit „mueller“ oder „muller“ und „Kraßnig“ mit „krassnig“ (`src/lib/suche.ts`). Listen werden nach deutschem Alphabet sortiert.
@@ -61,8 +70,13 @@ Datenschutz ist in die App eingebaut, nicht nur beschrieben:
 
 | Was | Wo |
 |---|---|
-| Kurze Info mit Kenntnisnahme beim ersten Start, Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 4, sonst Dialog „Kurz zu deinen Daten“ |
-| Unter 14: Umsehen geht, Buchen und Schreiben erst nach dem Okay der Eltern (Verwaltung schaltet frei) | `/admin/datenanfragen` |
+| Einwilligung beim ersten Start wie ein ehrliches Cookie-Banner: Name und Klasse zeigen (nötig), Profilbild und anonyme Statistik (freiwillig, später änderbar); „Nur das Nötige“ und „Alle akzeptieren“ gleich groß | Begrüßung Schritt 5, `/profil` |
+| Anonyme Statistik nur mit Zustimmung: Summen je Tag, keine Personen, keine Cookies, höchstens 120 Tage | `src/lib/statistik.ts`, `/datenschutz` → „Anonyme Statistik“ |
+| Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 5, sonst Dialog „Kurz zu deinen Daten“ |
+| Unter 14: Umsehen geht, Tutor werden (und, falls eingeschaltet, Buchen und Schreiben) erst nach dem Okay der Eltern (Verwaltung schaltet frei) | `/admin/datenanfragen` |
+| Kontakt über Teams: Die App öffnet nur einen Link, sie liest und speichert nichts von dem, was in Teams geschrieben wird | `/datenschutz` → „Kontakt über Microsoft Teams“ |
+| Unterschriebenes Blatt: sehen nur die Person selbst, wer freigibt, und die Lehrperson für ihre eigenen Blätter; Fotos werden vor dem Speichern verkleinert | `/tutor-werden`, `/sv`, `/lehrer` |
+| Pausen nur mit Begründung, die betroffene Person liest den Grund | `/sv/tutoren`, `/plattform/personen` |
 | Privatsphäre-Schalter, alle mit sparsamem Startwert (gekürzter Name, wer schreiben darf, Online-Status, Lesebestätigung …) | `/profil` |
 | Profilfoto freiwillig, jederzeit entfernbar; die Schule kann Fotos ganz ausschalten und ein unpassendes Foto entfernen; unter 14 erst mit dem Okay der Eltern; nach einer Löschung ist auch das Foto weg | `/profil`, `/look`, Verwaltung → Einstellungen → Datenschutz, `/admin/nutzer` |
 | Eigene Daten ansehen, als Datei mitnehmen, Auskunft, Berichtigung und Löschung anfragen | `/profil` → „Meine Daten“ |
@@ -87,7 +101,13 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | Lesen: „wer sieht was“, Listen, Zähler (reine Funktionen) | `src/lib/abfragen.ts` |
 | Schreiben: jede Handlung der App (anfragen, absagen, melden, freigeben …) | `src/lib/aktionen.ts` |
 | Datum und Zeit (Schultage, Ferien, Wochen, „in 2 Tagen“) | `src/lib/dates.ts`, `src/lib/heute-server.ts` |
-| Menüs und Rollen | `src/lib/nav.ts`, `src/components/shell/use-ansicht.ts` |
+| Menüs und Rollen; welche Menüpunkte je Rolle an sind (`alleTabs`, `tabAn`) | `src/lib/nav.ts`, `src/components/shell/use-ansicht.ts` |
+| Tutor-Anmeldung in Stufen, Blätter je Lehrperson, Teams-Link | `src/lib/tutor-anmeldung.ts`, `src/components/screens/tutor-werden.tsx`, `src/components/screens/freigaben.tsx`, `src/components/teams-knopf.tsx` |
+| Blatt als PDF (im Browser erzeugt), Upload mit Verkleinern | `src/lib/blatt-pdf.ts`, `src/lib/blatt-upload.ts` |
+| Plattform-Bereich: Übersicht, Menüpunkte, Regeln, Personen, Team-Chat, QR-Studio | `src/components/plattform/` |
+| Hilfe-Bot: Sprache (Umlaute, Mundart, Tippfehler), Wissen (Themen und Antworten), Lernverfahren, Antwort-Logik; Oberfläche | `src/lib/bot/`; `src/components/hilfe/hilfe-bot.tsx` |
+| QR-Codes: 235 Designs, Probe-Scan, Plakat | `src/lib/qr.ts`, `src/lib/qr-plakat.ts` |
+| Begrüßung, kurze Führung, Anleitung „Als App installieren“ | `src/components/screens/willkommen.tsx`, `src/components/willkommen/`, `src/components/shell/tour.tsx`, `src/components/installieren/anleitung.tsx` |
 | Hülle: Seitenleiste, Kopfzeile, Handy-Leiste, Prototyp-Band, Datenschutz-Dialog, Erstbesuch, Erscheinungsbild der Schule | `src/components/shell/` |
 | Suche mit Umlauten in jeder Schreibweise, deutsche Sortierung | `src/lib/suche.ts` |
 | Klassen zusammenführen (`cn`): Hier sind die eigenen Tokens angemeldet. Kommt ein Token dazu, gehört es auch dorthin | `src/lib/utils.ts` |
@@ -135,24 +155,27 @@ Alle Werte stehen einmal in `src/app/globals.css` als CSS-Variablen und als Tail
 
 | Was | Klassen (Beispiele) |
 |---|---|
-| Grundfarben | Tinte `#1B1F3B` (`text-tinte`) · Gedämpft `#62667D` (`text-gedaempft`) · Papier `#FAF7F2` (`bg-papier`) · Karte `#FFFFFF` · Vertieft `#F2EEE7` · Linie `#E9E3D9` |
-| Marke | Indigo `#5B5BF7` (`bg-marke`), hell `#E6E5FF`, tief `#3D3DC9` |
-| Akzent | Orange `#FF7A45` (`bg-cta`, nur für „Session buchen“), hell `#FFE3D6`, tief `#C9501F`; Schrift darauf in Tinte |
+| CHS-Farben | Aus dem Schul-Logo: Orange `#F59D15`, Rot `#E64132`, Türkis `#008C9B`, Dunkelblau `#31445E` (`--chs-orange`, `--chs-rot`, `--chs-tuerkis`, `--chs-blau`). Das frühere Indigo-Aussehen gibt es weiter als Vorlage „Klassik“ |
+| Grundfarben | Tinte `#22303F` (`text-tinte`) · Papier `#F3F4F6` (`bg-papier`) · Karte `#FFFFFF` · Seitenleiste `#2B3C54`; die genauen Werte aller Abstufungen stehen in `src/app/globals.css` |
+| Marke | Türkis `#007987` (`bg-marke`, etwas dunkler als im Logo, damit weiße Schrift darauf lesbar ist) |
+| Akzent | Orange `#F59B15` (`bg-cta`, für den Hauptknopf); Schrift darauf in Tinte |
 | Pastell | Minze `#C7EEDD` · Pfirsich `#FFDCC8` · Lila `#DFD8FF` · Himmel `#CFE6FF` · Butter `#FFF0B8` · Rosa `#FFD3DE` (`bg-minze` … `bg-rosa`, für Fächer und Avatar-Hintergründe) |
 | Status | Gut `#22A86A`, Achtung `#E8A21A`, Schlecht `#E8465A`; als Schrift (mind. 4,5 : 1) `text-gut-text` `#11704A`, `text-achtung-text` `#8A5A00`, `text-schlecht-text` `#B42339`; gefüllte Knöpfe `bg-gut-flaeche` `#17804D`, `bg-gefahr` `#C8324A` |
 | Dunkel | Eigene Werte für alle Farben unter `.dark` (Kontraste geprüft) |
-| Schriften | `font-heading` (Bricolage Grotesque, Überschriften), `font-sans` (Plus Jakarta Sans, Text; nur das „ß“ kommt aus einer Systemschrift, weil es in Plus Jakarta Sans wie ein β aussieht); Größen `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-small`, `text-label`, `text-knopf` |
-| Radien | Aus einem Grundwert `--ds-rundung` (Standard 12 px): `rounded-ctl` 12 · `rounded-tile` 16 · `rounded-card` 20 · `rounded-band` 28. Knöpfe und Chips sind nie ganz rund, nur Avatare und der Hauptknopf |
+| Schriften | `font-heading` (Open Sans wie auf der Schul-Website; Bricolage Grotesque in der Vorlage „Klassik“), `font-sans` (Plus Jakarta Sans, Text; nur das „ß“ kommt aus einer Systemschrift, weil es in Plus Jakarta Sans wie ein β aussieht); Größen `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-small`, `text-label`, `text-knopf` |
+| Radien | Aus einem Grundwert `--ds-rundung` (Standard 10 px), daraus `rounded-ctl`, `rounded-tile`, `rounded-card`, `rounded-band`. Knöpfe und Chips sind nie ganz rund, nur Avatare und der Hauptknopf |
 | Schatten | `shadow-weich`, `shadow-knopf` (3D-Knopf mit Kante unten, beim Drücken flacher), `shadow-schwebend` |
 | Layout | Seitenleiste 264 px, `h-kopf` 72 px, `px-rand` 40 px, `gap-gross` 28 px, `gap-klein` 20 px; Tippflächen mindestens 40 px |
-| Handy | Untere Leiste in Dunkelblau (folgt der Seitenleisten- und Akzentfarbe der Schule: `--ds-leiste`, `--ds-leiste-rille`, `--ds-leiste-akzent`, `--ds-leiste-symbol`, `--ds-schatten-hauptknopf`), „Session buchen“ als runder Hauptknopf in einer blickdichten Fassung |
+| Handy | Untere Leiste in Dunkelblau (folgt der Seitenleisten- und Akzentfarbe der Schule: `--ds-leiste`, `--ds-leiste-rille`, `--ds-leiste-akzent`, `--ds-leiste-symbol`, `--ds-schatten-hauptknopf`), „Tutor finden“ als runder Hauptknopf in einer blickdichten Fassung |
 | Erscheinungsbild der Schule | Hauptfarbe, Akzent und Rundung, eigene Farben und im Experten-Menü Vorlagen, Flächen- und Schriftfarben, Überschriften-Schrift, Schatten, flache Knöpfe und Saison-Girlande lassen sich je Schule ändern (`src/components/shell/erscheinungsbild.tsx` setzt nur, was vom Standard abweicht, getrennt für hell und dunkel). Zusätzliche Variablen dafür: `--ds-schrift-titel`, `--ds-leiste`, `--ds-leiste-rille`, `--ds-leiste-akzent`. In der Vorschau nur Klassen nutzen, die direkt auf `--ds-…` zeigen (`bg-papier`, `text-tinte` …), weil `bg-card` oder `text-foreground` schon an `:root` aufgelöst sind |
 
 Bewegung läuft über die Bibliothek **Motion**. „Weniger Bewegung“ am Gerät wird beachtet (`useWenigerBewegung()` in `src/hooks/`). Selbst gebaute Effekte sind mit `KI START`/`KI ENDE` markiert.
 
 ## Technik
 
-Next.js 16 (App Router, TypeScript, `cacheComponents`), Tailwind CSS 4, shadcn/ui (Radix), Motion, lucide-Symbole.
+Next.js 16 (App Router, TypeScript, `cacheComponents`), Tailwind CSS 4, shadcn/ui (Radix), Motion, lucide-Symbole. Dazu `pdf-lib` (Blätter und Plakate als PDF), `qrcode-generator` (QR-Codes) und `jsqr` (Probe-Scan). Alles läuft im Browser.
+
+**Später mit echter Datenbank:** Gelesen wird nur in `src/lib/abfragen.ts`, geschrieben nur in `src/lib/aktionen.ts`. Für eine echte Datenbank werden diese beiden Dateien und `src/lib/prototype-store.ts` ersetzt; die Screens bleiben. Die Adressen für „In Teams schreiben“ kommen dann aus der Anmeldung mit dem Schulkonto.
 
 - `npm run lint` prüft den Code, `npm run build` baut die fertige Version.
 - Wichtig bei Next 16: Beim Zeichnen keine Uhrzeit und keinen Zufall lesen (`new Date()`, `Math.random()`). Das heutige Datum kommt über `useHeute()`, die Uhrzeit nur in Klick-Handlern oder Effekten.

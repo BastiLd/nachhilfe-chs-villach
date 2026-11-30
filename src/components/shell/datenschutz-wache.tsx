@@ -1,20 +1,23 @@
 "use client"
 
-// Datenschutz beim ersten Start: kurze Info in drei Punkten, Frage nach dem Alter (nur Schüler) und
-// eine Kenntnisnahme. Das ist KEINE Einwilligung: Freiwilliges (Foto, Online-Status, Tutor-Profil)
-// wird einzeln dort eingeschaltet, wo man es braucht. Ändert sich der Text (neue Version), wird neu gefragt.
+// Datenschutz beim ersten Start: kurze Info in drei Punkten, Frage nach dem Alter (nur Schüler) und die
+// Einwilligung, aufgebaut wie ein ehrliches Cookie-Banner:
+//   - Nötig (ohne das geht die App nicht): Name und Klasse werden Angemeldeten der Schule gezeigt.
+//   - Freiwillig, einzeln wählbar: Profilbild zeigen, anonyme Nutzungs-Statistik.
+// „Alle akzeptieren“ und „Nur das Nötige“ sind gleich groß und gleich leicht zu erreichen. Jede Wahl lässt sich
+// später unter „Profil & Privatsphäre“ ändern. Ändert sich der Text (neue Version), wird neu gefragt.
 
 import { useEffect, useId, useState } from "react"
 import Link from "next/link"
 import { Check, EyeOff, IdCard, ShieldCheck, UsersRound } from "lucide-react"
 
-import { Hinweis } from "@/components/bausteine"
+import { Hinweis, SchalterZeile } from "@/components/bausteine"
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { kenntnisAktuell, kontoGesperrt } from "@/lib/abfragen"
-import { kenntnisnahmeSetzen } from "@/lib/aktionen"
+import { einwilligungSetzen, kenntnisnahmeSetzen } from "@/lib/aktionen"
 import { DATENSCHUTZ_VERSION } from "@/lib/modell"
 import { useBereit } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
@@ -78,7 +81,7 @@ export function DatenschutzWache() {
 const punkte = [
   { icon: IdCard, titel: "Nur das Nötige", text: "Dein Name und deine Klasse kommen vom Schulkonto. Mehr braucht die App nicht von dir." },
   { icon: UsersRound, titel: "Du bestimmst, was andere sehen", text: "Andere sehen nur, was sie für einen Termin brauchen. Den Rest stellst du unter „Profil & Privatsphäre“ ein." },
-  { icon: EyeOff, titel: "Niemand schaut mit", text: "Keine Statistik, kein Tracking, keine Weitergabe an Werbung. Verwaltung und Lehrpersonen lesen keine Chats." },
+  { icon: EyeOff, titel: "Niemand schaut mit", text: "Kein Tracking von Personen, keine Weitergabe an Werbung. Was ihr in Teams schreibt, sieht die App nie." },
 ]
 
 type Entwurf = { alter: "ja" | "nein" | null; gelesen: boolean }
@@ -100,7 +103,16 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
     setGelesenRoh(wert)
     entwuerfe.set(personId, { alter, gelesen: wert })
   }
+  const [foto, setFoto] = useState(true)
+  const [statistik, setStatistik] = useState(false)
   const bereit = gelesen && alter !== null
+  const fertig = (einwilligung: { foto: boolean; statistik: boolean }) => {
+    kenntnisnahmeSetzen(personId, alter !== "nein", einwilligung)
+    entwuerfe.delete(personId)
+    onFertig?.()
+  }
+  const kasten = cn("rounded-tile p-3 ring-1", hell ? "bg-white/60 ring-tinte/10" : "bg-vertieft/60 ring-linie/70")
+  const leise = hell ? "text-tinte/65" : "text-muted-foreground"
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", hell && "text-tinte")}>
@@ -161,26 +173,77 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         </fieldset>
       ) : null}
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-tile p-1">
-        <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
-        <span className="text-small">
-          <span className="font-bold">Ich habe die Datenschutz-Info gelesen.</span>{" "}
-          <span className={hell ? "text-tinte/65" : "text-muted-foreground"}>Das ist nur eine Kenntnisnahme. Freiwilliges wie ein Foto schaltest du später einzeln ein oder aus.</span>
-        </span>
-      </label>
+      <fieldset className="grid grid-cols-1 gap-2">
+        <legend className="mb-2 font-bold">Dürfen wir das?</legend>
+        <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
+          <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <span className="text-small">
+            <span className="font-bold">Meinen Namen und meine Klasse zeigen</span> <span className="rounded-[5px] bg-marke-hell px-1.5 py-0.5 text-xs font-bold text-marke-tief">nötig</span>
+            <span className={cn("block", leise)}>Angemeldete deiner Schule sehen, wer du bist, zum Beispiel in der Tutoren-Übersicht. Ohne das funktioniert die App nicht. Ich habe die Datenschutz-Info gelesen.</span>
+          </span>
+        </label>
+        <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
+          <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <span className="text-small">
+            <span className="font-bold">Mein Profilbild zeigen</span> <span className={cn("text-xs", leise)}>empfohlen</span>
+            <span className={cn("block", leise)}>Ein echtes Foto von dir, das du selbst hochlädst. Für Tutorinnen und Tutoren ist es Pflicht, für alle anderen empfohlen. Ohne Foto sieht man deine gezeichnete Figur.</span>
+          </span>
+        </label>
+        <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
+          <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <span className="text-small">
+            <span className="font-bold">Anonyme Statistik</span> <span className={cn("text-xs", leise)}>freiwillig</span>
+            <span className={cn("block", leise)}>Zählt nur, welche Seiten und Knöpfe genutzt werden, damit die App besser wird. Ohne Namen, ohne Verlauf, keine Cookies.</span>
+          </span>
+        </label>
+      </fieldset>
 
-      <Button
-        size="lg"
-        disabled={!bereit}
-        onClick={() => {
-          kenntnisnahmeSetzen(personId, alter !== "nein")
-          entwuerfe.delete(personId)
-          onFertig?.()
-        }}
-      >
-        {bereit ? <Check /> : <ShieldCheck />}
-        Verstanden, weiter
-      </Button>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Button size="lg" variant="outline" disabled={!bereit} onClick={() => fertig({ foto, statistik })}>
+          {foto || statistik ? "Auswahl speichern" : "Nur das Nötige"}
+        </Button>
+        <Button
+          size="lg"
+          disabled={alter === null}
+          onClick={() => {
+            setGelesen(true)
+            fertig({ foto: true, statistik: true })
+          }}
+        >
+          {alter === null ? <ShieldCheck /> : <Check />}
+          Alle akzeptieren
+        </Button>
+      </div>
+      <p className={cn("text-xs", leise)}>
+        {alter === null ? "Beantworte zuerst die Frage nach dem Alter. " : !gelesen ? "Für „Auswahl speichern“ braucht es das Häkchen bei „nötig“. " : ""}
+        Ändern oder zurücknehmen kannst du alles jederzeit unter „Profil &amp; Privatsphäre“.
+      </p>
+    </div>
+  )
+}
+
+/** Profil & Privatsphäre: die freiwilligen Einwilligungen später ändern */
+export function Einwilligungen({ personId }: { personId: string }) {
+  const { daten } = useAnsicht()
+  const k = daten.kenntnisnahme[personId]
+  const e = { foto: true, statistik: false, ...k?.einwilligung }
+  const tutor = daten.profile.some((x) => x.personId === personId)
+  return (
+    <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70">
+      <div className="grid grid-cols-1 gap-0.5">
+        <h3 className="font-bold">Deine Einwilligungen</h3>
+        <p className="text-small text-muted-foreground">
+          Name und Klasse zu zeigen ist nötig, damit die App funktioniert. Das Folgende kannst du wählen. Eine Änderung gilt sofort.
+        </p>
+      </div>
+      <SchalterZeile
+        titel="Mein Profilbild zeigen"
+        text={tutor ? "Für Tutorinnen und Tutoren Pflicht: Wer Nachhilfe gibt, zeigt ein echtes Foto. Gibst du dein Tutor-Profil zurück, kannst du es wieder ausschalten." : "Empfohlen. Aus: Alle sehen deine gezeichnete Figur, auch wenn ein Foto gespeichert ist."}
+        an={tutor || e.foto}
+        disabled={!k || tutor}
+        onChange={(foto) => einwilligungSetzen(personId, { foto })}
+      />
+      <SchalterZeile titel="Anonyme Statistik" text="Zählt, welche Seiten und Knöpfe genutzt werden. Ohne Namen, ohne Verlauf." an={e.statistik} disabled={!k} onChange={(statistik) => einwilligungSetzen(personId, { statistik })} />
     </div>
   )
 }

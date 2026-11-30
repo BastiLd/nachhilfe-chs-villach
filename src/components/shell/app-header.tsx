@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { AnimatePresence, motion } from "motion/react"
-import { Bell, CheckCheck, CircleQuestionMark, Languages, LogOut, Palette, Sparkles, Trash2, UserRoundCog } from "lucide-react"
+import { Bell, CheckCheck, CircleQuestionMark, Languages, LogOut, Palette, Smartphone, Sparkles, Trash2, UserRoundCog } from "lucide-react"
 import { toast } from "sonner"
 
 import { PersonAvatar } from "@/components/person-avatar"
@@ -72,7 +72,7 @@ function NotificationMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={neu ? `Benachrichtigungen, ${neu} neu` : "Benachrichtigungen"}>
+        <Button variant="ghost" size="icon" className="relative" data-tour="glocke" aria-label={neu ? `Benachrichtigungen, ${neu} neu` : "Benachrichtigungen"}>
           <Bell className="size-5" />
           <AnimatePresence>
             {neu ? (
@@ -131,7 +131,7 @@ function UserMenu() {
   const { theme, setTheme } = useTheme()
   // Die eigene Figur liegt im Browser: Bis er übernommen hat, ein ruhiger Platzhalter statt kurz der Beispiel-Figur
   const bereit = useBereit()
-  const { persona, bereich } = useAnsicht()
+  const { persona, bereich, tab } = useAnsicht()
   const router = useRouter()
   const [abmelden, setAbmelden] = useState(false)
 
@@ -155,7 +155,7 @@ function UserMenu() {
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {bereich === "student" ? (
+          {bereich === "student" && tab("/look") ? (
             <DropdownMenuItem asChild>
               <Link href="/look">
                 <Palette />
@@ -175,14 +175,18 @@ function UserMenu() {
               Hilfe
             </Link>
           </DropdownMenuItem>
-          {bereich === "student" ? (
-            <DropdownMenuItem asChild>
-              <Link href="/willkommen">
-                <Sparkles />
-                Begrüßung ansehen
-              </Link>
-            </DropdownMenuItem>
-          ) : null}
+          <DropdownMenuItem asChild>
+            <Link href="/willkommen">
+              <Sparkles />
+              Einführung noch einmal ansehen
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/app-installieren">
+              <Smartphone />
+              Als App installieren
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-label text-muted-foreground uppercase">Darstellung</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>

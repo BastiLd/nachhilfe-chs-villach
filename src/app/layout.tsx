@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google"
+import { Bricolage_Grotesque, Open_Sans, Plus_Jakarta_Sans } from "next/font/google"
 
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
@@ -11,8 +11,15 @@ import { appConfig } from "@/lib/config"
 import { heuteServer } from "@/lib/heute-server"
 import "./globals.css"
 
-// Schriften laut Design-System: Überschriften Bricolage Grotesque, Text Plus Jakarta Sans.
-// next/font lädt sie beim Bauen und liefert sie vom eigenen Server: Der Browser fragt nie bei Google an.
+// Schrift: Open Sans, wie auf der Seite der CHS Villach, für Text und Überschriften.
+// Bricolage Grotesque und Plus Jakarta Sans bleiben als Auswahl für Überschriften (Erscheinungsbild der Schule,
+// Vorlage „Klassik“). next/font lädt alles beim Bauen und liefert es vom eigenen Server: Der Browser fragt nie bei Google an.
+const openSans = Open_Sans({
+  variable: "--font-opensans",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+})
+
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin", "latin-ext"],
@@ -31,6 +38,8 @@ export const metadata: Metadata = {
     template: `%s · ${appConfig.appName} ${appConfig.schoolName}`,
   },
   description: "Schulinterne Nachhilfe: Schüler finden Tutoren aus der eigenen Schule (Design-Prototyp mit erfundenen Daten).",
+  // Am iPhone öffnet sich die Seite vom Home-Bildschirm wie eine App (ohne Adresszeile)
+  appleWebApp: { capable: true, title: appConfig.appName, statusBarStyle: "default" },
   // Schulinterne App: Suchmaschinen sollen nichts davon aufnehmen
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
@@ -38,8 +47,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#12142A" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F4F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#121A24" },
   ],
   viewportFit: "cover",
 }
@@ -47,7 +56,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const heute = await heuteServer()
   return (
-    <html lang="de" suppressHydrationWarning className={`${bricolage.variable} ${jakarta.variable} antialiased`}>
+    <html lang="de" suppressHydrationWarning className={`${openSans.variable} ${bricolage.variable} ${jakarta.variable} antialiased`}>
       <head>
         {/* Vor dem ersten Zeichnen: erster Besuch (gleich geht es zur Begrüßung) und gespeicherter Stand (Inhalt wartet kurz) */}
         <script dangerouslySetInnerHTML={{ __html: START_SKRIPT }} />
