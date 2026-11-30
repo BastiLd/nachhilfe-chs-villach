@@ -2,6 +2,7 @@ import { Suspense } from "react"
 
 import { AppFooter } from "@/components/shell/app-footer"
 import { AppHeader } from "@/components/shell/app-header"
+import { BotKnopf } from "@/components/hilfe/hilfe-bot"
 import { AppSidebar } from "@/components/shell/app-sidebar"
 import { DatenschutzWache } from "@/components/shell/datenschutz-wache"
 import { ErstBesuch } from "@/components/shell/erst-besuch"
@@ -49,6 +50,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <KontoSperre />
         <ErstBesuch />
         <Erscheinungsbild />
+        <BotKnopf />
       </Suspense>
     </SidebarProvider>
   )

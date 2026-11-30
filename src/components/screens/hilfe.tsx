@@ -1,21 +1,22 @@
 "use client"
 
-// Hilfe je Rolle: Fragen und Antworten zu genau dieser App, mit Suche. Die Antworten nennen die Regeln,
-// die die Schule eingestellt hat (Absagefrist, Löschfrist …), und führen mit einem Knopf zum passenden Screen.
+// Hilfe je Rolle. Ganz oben: An wen man sich bei Problemen wendet (Kontakt über Teams, stellt der Plattform-Admin ein).
+// Darunter der Hilfe-Bot, darunter Fragen und Antworten zu genau dieser App, mit Suche. Die Antworten richten sich
+// danach, was an der Schule eingeschaltet ist (Termine über Teams oder Buchen in der App) und führen zum passenden Screen.
 // Aufklappen geht mit <details>/<summary>, also auch ohne JavaScript und mit der Tastatur.
 
 import { useId, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, ChevronDown, LifeBuoy, Mail, MessageCircle, Phone, Search, SearchX, X } from "lucide-react"
+import { ArrowRight, ChevronDown, LifeBuoy, Mail, Phone, Search, SearchX, X } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
-import { elternOkOffen } from "@/components/shell/datenschutz-wache"
+import { HilfeBot } from "@/components/hilfe/hilfe-bot"
+import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { TeamsKnopf } from "@/components/teams-knopf"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { personVon, vollerName } from "@/lib/abfragen"
-import type { Daten } from "@/lib/modell"
-import { TESTPERSONEN } from "@/lib/modell"
+import { TESTPERSONEN, type Daten } from "@/lib/modell"
 import type { Ansicht } from "@/lib/nav"
 import { lizenzStufen } from "@/lib/prototype-store"
 import { passtZu } from "@/lib/suche"
@@ -508,14 +509,164 @@ function plattformFragen(): Gruppe[] {
   ]
 }
 
-function gruppenFuer(ansicht: Ansicht, d: Daten): Gruppe[] {
-  if (ansicht === "plattform") return plattformFragen()
-  if (ansicht === "schuladmin") return adminFragen(d)
-  if (ansicht === "lehrperson") return lehrerFragen(d)
-  const schueler = schuelerFragen(d)
+function gruppenFuer(ansicht: Ansicht, d: Daten, tab: (href: string) => boolean): Gruppe[] {
+  if (ansicht === "plattform") return [tutorAnmeldungFragen(d, "pruefen"), ...plattformFragen()]
+  if (ansicht === "schuladmin") return [tutorAnmeldungFragen(d, "pruefen"), ...adminFragen(d)]
+  if (ansicht === "sv") return [tutorAnmeldungFragen(d, "pruefen")]
+  if (ansicht === "lehrperson") return tab("/lehrer/kurse") ? [lehrerBlattFragen(d), ...lehrerFragen(d)] : [lehrerBlattFragen(d)]
+  // Ohne Buchen in der App: Termine laufen über Teams, Förderkurse und Chat sind aus
+  const schueler = tab("/buchungen")
+    ? schuelerFragen(d).map((g) => (g.titel === "Tutor werden" ? tutorAnmeldungFragen(d, "selbst") : g))
+    : [teamsFragen(d), tutorAnmeldungFragen(d, "selbst"), ...schuelerFragen(d).filter((g) => g.titel === "Privatsphäre und Daten")]
   if (ansicht !== "tutor") return schueler
   // Als Tutorin gibt es „Tutor werden“ nicht mehr, dafür die Tutor-Fragen ganz oben
   return [tutorFragen(d), ...schueler.filter((g) => g.titel !== "Tutor werden")]
+}
+
+// ---------------------------------------------------------------------------
+// Neue Fragen: Nachhilfe über Teams, Tutor-Anmeldung mit Blatt, Lehrpersonen
+// ---------------------------------------------------------------------------
+
+function teamsFragen(d: Daten): Gruppe {
+  const k = d.plattform.kontakt
+  return {
+    titel: "Nachhilfe finden",
+    fragen: [
+      {
+        id: "finden",
+        frage: "Wie finde ich jemanden, der mir hilft?",
+        antwort: [
+          "Unter „Tutoren“ stehen alle, die gerade Nachhilfe geben: mit Fächern, Klasse und den Zeiten, zu denen sie können. Oben filterst du nach Fach.",
+          "Die Nachhilfe ist kostenlos. Schülerinnen und Schüler helfen einander freiwillig.",
+        ],
+        link: { href: "/tutoren", text: "Zu den Tutoren" },
+      },
+      {
+        id: "teams",
+        frage: "Wie schreibe ich einer Tutorin oder einem Tutor?",
+        antwort: [
+          "Auf jeder Karte gibt es den Knopf „In Teams schreiben“. Er öffnet Microsoft Teams und hat die richtige Person schon ausgewählt. Am Handy geht das am besten mit der Teams-App.",
+          "Schreib kurz, in welchem Fach du Hilfe brauchst und wann du Zeit hast. Den Termin macht ihr euch dann selbst aus.",
+        ],
+        link: { href: "/tutoren", text: "Tutoren ansehen" },
+      },
+      {
+        id: "wo",
+        frage: "Wo und wie lange findet die Nachhilfe statt?",
+        antwort: ["Das macht ihr euch aus: in der Schule (zum Beispiel in der Bibliothek nach dem Unterricht) oder online über einen Teams-Anruf. Eine Stunde pro Woche ist ein guter Anfang."],
+        link: { href: "/tutoren", text: "Wer hat wann Zeit?" },
+      },
+      {
+        id: "problem",
+        frage: "Es gibt ein Problem mit einer Person. Was kann ich tun?",
+        antwort: [
+          `Schreib der Schülervertretung oder direkt ${k.name} (${k.klasse}) in Teams. Die Person kann pausiert werden, bis alles geklärt ist. In Teams kannst du jemanden auch blockieren.`,
+          "Sprich auch mit einer Lehrperson, der du vertraust. Wenn es dir nicht gut geht: Rat auf Draht, Telefon 147.",
+        ],
+        link: { href: "/hilfe#kontakt", text: "Kontakt" },
+      },
+    ],
+  }
+}
+
+function tutorAnmeldungFragen(d: Daten, wer: "selbst" | "pruefen"): Gruppe {
+  const ab = d.plattform.tutorAbStufe
+  const fragen: Frage[] =
+    wer === "selbst"
+      ? [
+          {
+            id: "tutor-werden",
+            frage: "Wie werde ich selbst Tutorin oder Tutor?",
+            antwort: [
+              `Ab der ${ab}. Klasse: Unter „Tutor werden“ wählst du deine Fächer, trägst je Fach deine Lehrperson ein und schreibst ein paar Sätze über dich. Alles wird sofort gespeichert, du kannst also jederzeit aufhören und später weitermachen.`,
+              "Mit „Speichern“ bekommst du für jede Lehrperson ein Blatt als PDF. Ausdrucken, unterschreiben lassen, ein Foto davon hochladen und „Senden“. Dann gibt dich die Schülervertretung frei.",
+            ],
+            link: { href: "/tutor-werden", text: "Tutor werden" },
+          },
+          {
+            id: "blatt-mehrere",
+            frage: "Ich habe in zwei Fächern dieselbe Lehrperson. Brauche ich zwei Blätter?",
+            antwort: ["Nein. Stehen mehrere Fächer bei derselben Lehrperson, kommen sie auf ein gemeinsames Blatt. Du bekommst also so viele Blätter, wie du verschiedene Lehrpersonen hast."],
+            link: { href: "/tutor-werden", text: "Zu meinen Blättern" },
+          },
+          {
+            id: "drucker",
+            frage: "Ich habe keinen Drucker. Was jetzt?",
+            antwort: ["Drucken kannst du in der Schule (frag im Sekretariat oder in der Bibliothek). Die Lehrperson unterschreibt auf Papier, danach machst du einfach ein Foto mit dem Handy."],
+            link: { href: "/tutor-werden", text: "PDF herunterladen" },
+          },
+          {
+            id: "hochladen",
+            frage: "Wie lade ich das unterschriebene Blatt hoch?",
+            antwort: [
+              "Bei jedem Blatt auf „Unterschrieben hochladen“. Am Handy kannst du direkt ein Foto machen: Blatt flach hinlegen, gutes Licht, ganzes Blatt im Bild. Ein PDF vom Scanner geht auch (bis 1,2 MB).",
+              "„Senden“ geht, sobald für jedes Blatt etwas hochgeladen ist.",
+            ],
+            link: { href: "/tutor-werden", text: "Zum Hochladen" },
+          },
+          {
+            id: "dauer",
+            frage: "Wie lange dauert die Freigabe?",
+            antwort: ["Meist ein paar Schultage. Du bekommst Bescheid bei der Glocke. Hat die Schülervertretung eine Rückfrage, steht sie bei „Tutor werden“, und du kannst gleich dort antworten."],
+            link: { href: "/tutor-werden", text: "Meine Anmeldung" },
+          },
+        ]
+      : [
+          {
+            id: "pruefen",
+            frage: "Wie prüfe ich eine Tutor-Anmeldung?",
+            antwort: [
+              "Unter „Freigaben“ stehen alle Anmeldungen, bei denen die unterschriebenen Blätter gesendet sind. Tippe auf ein Blatt, um es groß zu sehen: Stimmen Name und Fach, und ist die Unterschrift da?",
+              `Dann „Freigeben“. Ist etwas unklar, „Rückfrage“. Passt es nicht, „Ablehnen“ mit einem der vorbereiteten Sätze. Nachhilfe geben darf man ab der ${ab}. Klasse; jüngere Anmeldungen sind markiert.`,
+            ],
+            link: { href: "/sv", text: "Zu den Freigaben" },
+          },
+          {
+            id: "pausieren",
+            frage: "Wie pausiere ich eine Tutorin oder einen Tutor?",
+            antwort: ["Unter „Freigaben“ → „Tutorinnen und Tutoren“ bei der Person auf „Pausieren“. Eine Begründung ist Pflicht, die Person liest sie. Mit „Pause beenden“ ist sie wieder sichtbar."],
+            link: { href: "/sv", text: "Zu den Freigaben" },
+          },
+          {
+            id: "stufen",
+            frage: "Warum sehe ich manche Anmeldungen erst später?",
+            antwort: [
+              "Eine Anmeldung hat zwei Stufen: Zuerst erstellt jemand die Blätter (noch nichts zu tun), dann lädt die Person die unterschriebenen Blätter hoch und sendet. Wer in welcher Stufe Bescheid bekommt, stellt der Plattform-Admin ein. Standard: In der ersten Stufe nur er, in der zweiten alle, die freigeben.",
+            ],
+            link: { href: "/sv", text: "Zu den Freigaben" },
+          },
+        ]
+  return { titel: wer === "selbst" ? "Tutor werden" : "Tutor-Anmeldungen prüfen", fragen }
+}
+
+function lehrerBlattFragen(d: Daten): Gruppe {
+  const k = d.plattform.kontakt
+  return {
+    titel: "Unterschrift und Nachhilfe",
+    fragen: [
+      {
+        id: "unterschrift",
+        frage: "Eine Schülerin bringt mir ein Blatt zum Unterschreiben. Was bestätige ich?",
+        antwort: [
+          "Nur, dass die Person in den angekreuzten Fächern gut genug ist, um Jüngeren zu helfen. Kreuzen Sie die passenden Fächer an und unterschreiben Sie.",
+          "Für die Nachhilfe selbst sind Sie nicht verantwortlich. Die Schülerinnen und Schüler organisieren sie selbst über Teams.",
+        ],
+        link: { href: "/lehrer", text: "Zur Startseite" },
+      },
+      {
+        id: "genannt",
+        frage: "Wo sehe ich, wer mich auf einem Blatt genannt hat?",
+        antwort: ["Auf Ihrer Startseite. Ist dort ein Blatt hochgeladen, das Sie nicht unterschrieben haben, geben Sie bitte kurz Bescheid."],
+        link: { href: "/lehrer", text: "Zur Startseite" },
+      },
+      {
+        id: "klassen",
+        frage: "Wie kann ich helfen, dass mehr Schülerinnen und Schüler davon erfahren?",
+        antwort: [`Ein Satz in der Stunde reicht: Wer Hilfe braucht, findet sie auf der Nachhilfe-Seite der SV. Wer ab der ${d.plattform.tutorAbStufe}. Klasse selbst helfen möchte, kann sich dort anmelden. Bei Fragen: ${k.name} über Teams.`],
+        link: { href: "/lehrer/tutoren", text: "Tutoren-Übersicht" },
+      },
+    ],
+  }
 }
 
 const ansichtText: Record<Ansicht, string> = {
@@ -532,10 +683,10 @@ const ansichtText: Record<Ansicht, string> = {
 // ---------------------------------------------------------------------------
 
 export function HilfeScreen() {
-  const { ansicht, daten: d } = useAnsicht()
+  const { ansicht, daten: d, tab } = useAnsicht()
   const [suche, setSuche] = useState("")
   const suchId = useId()
-  const gruppen = gruppenFuer(ansicht, d)
+  const gruppen = gruppenFuer(ansicht, d, tab)
   // Umlaute in jeder Schreibweise (z. B. „loeschen“ findet „löschen“)
   const passt = (f: Frage) => passtZu(`${f.frage} ${f.antwort.join(" ")} ${f.link.text}`, suche)
   const treffer = gruppen.map((g) => ({ ...g, fragen: g.fragen.filter(passt) })).filter((g) => g.fragen.length > 0)
@@ -544,9 +695,22 @@ export function HilfeScreen() {
 
   // Zwei Spalten erst, wenn der Inhalt selbst breit genug ist (mit offener Seitenleiste ist er bei 1024 px schmal)
   return (
-    <div className="@container">
+    <div className="@container grid grid-cols-1 gap-gross">
+    <ProblemeKarte />
+    {d.plattform.bot.an ? (
+      <section aria-labelledby="bot-titel" className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 gap-0.5">
+          <h2 id="bot-titel" className="font-heading text-h2">
+            Frag den Hilfe-Bot
+          </h2>
+          <p className="text-small text-muted-foreground">Er kennt die ganze Seite und versteht auch Tippfehler und Umgangssprache. Er läuft nur in deinem Browser.</p>
+        </div>
+        <HilfeBot />
+      </section>
+    ) : null}
     <div className="grid grid-cols-1 gap-gross @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:items-start">
       <div className="grid min-w-0 grid-cols-1 gap-klein">
+        <h2 className="font-heading text-h2">Häufige Fragen</h2>
         <div className="grid grid-cols-1 gap-2">
           <label htmlFor={suchId} className="text-label text-muted-foreground uppercase">
             Fragen durchsuchen
@@ -627,60 +791,40 @@ export function HilfeScreen() {
 // Kontakt
 // ---------------------------------------------------------------------------
 
+/** Ganz oben: An wen man sich bei Problemen wendet (Plattform-Admin, über Teams) */
+function ProblemeKarte() {
+  const { daten: d, ansicht } = useAnsicht()
+  const k = d.plattform.kontakt
+  const sie = ansicht === "lehrperson"
+  return (
+    <section id="kontakt" aria-labelledby="kontakt-titel" className="scroll-mt-24 overflow-hidden rounded-card bg-card shadow-weich ring-2 ring-marke/30">
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:p-6">
+        <PersonAvatar id="bastian-klaus" size="xl" className="max-sm:hidden" />
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+          <p className="flex items-center gap-1.5 text-label text-marke uppercase dark:text-marke-tief">
+            <LifeBuoy className="size-4" aria-hidden="true" />
+            Probleme oder Fragen?
+          </p>
+          <h2 id="kontakt-titel" className="font-heading text-h2">
+            {sie ? `Schreiben Sie ${k.name}` : `Schreib ${k.name}`}
+          </h2>
+          <p className="text-muted-foreground">
+            {k.name} ({k.klasse}) ist in der Schülervertretung und kümmert sich um diese Seite. Am schnellsten {sie ? "erreichen Sie ihn" : "erreichst du ihn"} über <b>Microsoft Teams</b>: Der Knopf öffnet
+            gleich den Chat.
+          </p>
+        </div>
+        <TeamsKnopf email={k.email} name={k.name} text={sie ? "Guten Tag, ich habe eine Frage zur Nachhilfe-Seite:" : "Hallo Bastian, ich habe eine Frage zur Nachhilfe-Seite:"} size="lg" className="shrink-0" />
+      </div>
+    </section>
+  )
+}
+
 function KontaktKarte() {
-  const { ansicht, bereich, ich, daten: d } = useAnsicht()
-  const chatAn = d.einstellungen.module.chat
-  const gesperrt = bereich === "student" && elternOkOffen(d, ich)
+  const { bereich, daten: d } = useAnsicht()
   const kontakt = d.einstellungen.datenschutz.kontakt
-  const chatPfad = bereich === "student" ? "/nachrichten" : bereich === "lehrperson" ? "/lehrer/nachrichten" : null
 
   return (
-    <aside aria-label="Kontakt" className="grid grid-cols-1 gap-klein @3xl:sticky @3xl:top-24">
-      <section className="grid grid-cols-1 gap-3 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70">
-        <span className="flex size-11 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-          <LifeBuoy className="size-5" aria-hidden="true" />
-        </span>
-        {chatPfad ? (
-          <>
-            <div className="grid grid-cols-1 gap-1">
-              <h2 className="font-heading text-h3">{bereich === "student" ? "Frag die Schülervertretung" : "Frag die Verwaltung"}</h2>
-              <p className="text-small text-foreground/80">
-                {bereich === "student"
-                  ? "Du findest keine Antwort oder etwas funktioniert nicht? Schreib uns. Im Prototyp landet deine Nachricht bei der Testperson der Verwaltung."
-                  : `Zu Räumen, Kursen oder zur App. Im Prototyp ist das die Testperson ${vollerName(personVon(d, TESTPERSONEN.schuladmin))}.`}
-              </p>
-            </div>
-            {!chatAn ? (
-              <p className="text-small font-semibold">Nachrichten sind an dieser Schule ausgeschaltet. Wende dich bitte direkt an das Sekretariat.</p>
-            ) : gesperrt ? (
-              <>
-                <Button type="button" disabled className="w-full">
-                  <MessageCircle />
-                  Nachricht schreiben
-                </Button>
-                <p className="text-small font-semibold">Schreiben geht, sobald deine Eltern zugestimmt haben. Bis dahin hilft dir das Sekretariat weiter.</p>
-              </>
-            ) : (
-              <Button asChild className="w-full">
-                <Link href={`${chatPfad}?mit=${TESTPERSONEN.schuladmin}`}>
-                  <MessageCircle />
-                  Nachricht schreiben
-                </Link>
-              </Button>
-            )}
-          </>
-        ) : (
-          <div className="grid grid-cols-1 gap-1">
-            <h2 className="font-heading text-h3">Fragen zur App</h2>
-            <p className="text-small text-foreground/80">
-              {ansicht === "schuladmin"
-                ? "Für technische Fragen ist die Schülervertretung da, die die App entwickelt. Über welchen Weg du sie erreichst, wird vor dem Start festgelegt."
-                : "Du betreust die Plattform selbst. Fragen der Schulen kommen über ihre Schuladmins zu dir. Der Kontaktweg dafür wird vor dem Start festgelegt."}
-            </p>
-          </div>
-        )}
-      </section>
-
+    <aside aria-label="Datenschutz und Notfall" className="grid grid-cols-1 gap-klein @3xl:sticky @3xl:top-24">
       <section className="grid grid-cols-1 gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
         <h2 className="flex items-center gap-2 font-heading text-h3">
           <Mail className="size-5 text-marke" aria-hidden="true" />
