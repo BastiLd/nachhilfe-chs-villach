@@ -4,7 +4,9 @@ name: GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # Vorschau: Solange der Umbau noch nicht auf main liegt, zeigt die Seite auch diesen Branch.
+    # Nach dem Zusammenführen auf main die zweite Angabe wieder entfernen.
+    branches: [main, feature/sv-teams-umbau]
   workflow_dispatch:
 
 permissions:
