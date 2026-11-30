@@ -8,6 +8,7 @@ import { DatenschutzWache } from "@/components/shell/datenschutz-wache"
 import { ErstBesuch } from "@/components/shell/erst-besuch"
 import { KontoSperre } from "@/components/shell/konto-sperre"
 import { Erscheinungsbild } from "@/components/shell/erscheinungsbild"
+import { NeuigkeitenMelder } from "@/components/neuigkeiten/start-karte"
 import { MobileTabBar } from "@/components/shell/mobile-tab-bar"
 import { PrototypBand } from "@/components/shell/prototyp-band"
 import { StatistikErfassung } from "@/components/shell/statistik-erfassung"
@@ -55,6 +56,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <BotKnopf />
         <Tour />
         <StatistikErfassung />
+        <NeuigkeitenMelder />
       </Suspense>
     </SidebarProvider>
   )

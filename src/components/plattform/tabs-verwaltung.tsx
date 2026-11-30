@@ -14,11 +14,12 @@ import { AnimatePresence, motion } from "motion/react"
 import { Copy, Eye, Lock, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
-import { Hinweis, Schalter, Segmente } from "@/components/bausteine"
+import { Hinweis, Schalter, SchalterZeile, Segmente } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { tabsUebernehmen, tabSetzen, tabsZuruecksetzen } from "@/lib/aktionen"
+import { foerderkurseSetzen, tabsUebernehmen, tabSetzen, tabsZuruecksetzen } from "@/lib/aktionen"
+import { kursTabs } from "@/lib/funktionen"
 import { SCHULE_ID, type TabBereich } from "@/lib/modell"
 import { alleTabs, ansichten, menueFuer, tabAn, tabBereichName, tabSchule, type Ansicht } from "@/lib/nav"
 import { useDaten } from "@/lib/prototype-store"
@@ -40,6 +41,7 @@ export function TabsVerwaltung() {
   const gruppen = [...new Set(tabs.map((t) => t.gruppe ?? ""))]
   const vorschau = menueFuer(p, schule, bereich, { tutor: alsTutor, teamChat: p.teamChat.an, freigabe: bereich !== "schuladmin" || p.freigabeDurch.schuladmin })
   const schulName = d.schulen.find((s) => s.id === schule)?.name ?? schule
+  const kurseOffen = kursTabs.filter(([b, href]) => tabAn(p, schule, b, href)).length
 
   return (
     <div className="grid grid-cols-1 gap-gross">
@@ -49,6 +51,25 @@ export function TabsVerwaltung() {
           Tutor-Karten statt „Termin buchen“ den Knopf „In Teams schreiben“. Was du änderst, gilt sofort.
         </p>
       </Hinweis>
+
+      {/* Ganze Funktionen mit einem Schalter: blendet alle Menüpunkte ein, die dazugehören */}
+      <Panel title="Ganze Funktionen" description={`Ein Schalter für alle Rollen auf einmal. Gilt für: ${schulName}`}>
+        <SchalterZeile
+          titel="Förderkurse"
+          text={
+            kurseOffen === 0
+              ? "Aus (Standard): Förderkurse kommen nirgends vor, weder im Menü noch in Hilfe, Glocke oder Einstellungen. Ein: Lehrpersonen legen Kurse an, Schülerinnen und Schüler melden sich an, die Verwaltung sieht alle Kurse."
+              : kurseOffen === kursTabs.length
+                ? "Ein: Lehrpersonen legen Kurse an, Schülerinnen und Schüler melden sich an, die Verwaltung sieht alle Kurse."
+                : `Teilweise ein (${kurseOffen} von ${kursTabs.length} Menüpunkten). Umschalten stellt alle gleich.`
+          }
+          an={kurseOffen > 0}
+          onChange={(an) => {
+            foerderkurseSetzen(schule, an)
+            toast.success(an ? "Förderkurse eingeblendet" : "Förderkurse ausgeblendet", { description: schulName })
+          }}
+        />
+      </Panel>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="grid grid-cols-1 gap-1.5">

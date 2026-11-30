@@ -19,10 +19,12 @@ import {
   Megaphone,
   MessageCircle,
   MessagesSquare,
+  Newspaper,
   Palette,
   PanelLeft,
   QrCode,
   Search,
+  Send,
   Settings,
   ShieldCheck,
   UserRoundCog,
@@ -106,6 +108,14 @@ const hilfe = (gruppe: string): TabDef => ({
   fest: true,
   info: "Kontakt zu dir (Teams), der Hilfe-Bot und häufige Fragen. Bleibt immer sichtbar.",
 })
+const neuigkeiten = (gruppe: string): TabDef => ({
+  title: "Neuigkeiten",
+  href: "/neuigkeiten",
+  icon: Newspaper,
+  gruppe,
+  standard: true,
+  info: "Was du an alle schickst: Neuerungen und wichtige Infos. Neue erscheinen auch bei der Glocke.",
+})
 const teamChat = (gruppe: string): TabDef => ({
   title: "Team-Chat",
   href: "/team-chat",
@@ -141,6 +151,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Nachrichten", href: "/nachrichten", icon: MessageCircle, gruppe: "Weitere Funktionen", standard: false, info: "Chat in der App. Aus: Geschrieben wird privat über Teams." },
     { title: "Dein Look", href: "/look", icon: Palette, gruppe: "Weitere Funktionen", standard: false, info: "Eigene Figur gestalten." },
     teamChat("Allgemein"),
+    neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -149,6 +160,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Tutoren verwalten", href: "/sv/tutoren", icon: UsersRound, gruppe: "Schülervertretung", standard: true, info: "Übersicht aller Tutorinnen und Tutoren, pausieren und fortsetzen." },
     { title: "Datenanfragen", href: "/sv/datenanfragen", icon: ShieldCheck, gruppe: "Schülervertretung", standard: true, wenn: "datenanfragen", info: "Nur wenn du der SV das erlaubst (Regeln → Verwaltung der Schule)." },
     teamChat("Allgemein"),
+    neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -159,6 +171,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Förderkurs erstellen", href: "/lehrer/kurs-erstellen", icon: CirclePlus, gruppe: "Förderkurse", standard: false, info: "Neuen Förderkurs anlegen." },
     { title: "Nachrichten", href: "/lehrer/nachrichten", icon: MessageCircle, gruppe: "Allgemein", standard: false, info: "Chat in der App." },
     teamChat("Allgemein"),
+    neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -175,6 +188,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Finanzen", href: "/admin/finanzen", icon: Wallet, gruppe: "Weitere Funktionen", standard: false, info: "Lizenz und Rechnungen der Schule." },
     { title: "Nachrichten", href: "/admin/nachrichten", icon: MessageCircle, gruppe: "Weitere Funktionen", standard: false, info: "Chat in der App und gemeldete Nachrichten." },
     teamChat("Allgemein"),
+    neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -183,6 +197,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Freigaben", href: "/plattform/freigaben", icon: ClipboardCheck, gruppe: "Verwalten", standard: true, info: "Tutor-Anmeldungen in allen Stufen." },
     { title: "Personen & Rollen", href: "/plattform/personen", icon: UsersRound, gruppe: "Verwalten", standard: true, info: "Schüler, Tutoren, SV, Lehrpersonen, Schuladmins: Rollen geben, nehmen, pausieren." },
     { title: "Datenanfragen", href: "/plattform/datenanfragen", icon: ShieldCheck, gruppe: "Verwalten", standard: true, info: "Auskunft, Berichtigung, Löschung (DSGVO), falls die Schule keinen Schuladmin dafür hat." },
+    { title: "Neuigkeiten senden", href: "/plattform/neuigkeiten", icon: Send, gruppe: "Verwalten", standard: true, info: "Neuerungen und wichtige Infos an alle oder an einzelne Rollen schicken, mit Bildern." },
     { title: "Nachrichten", href: "/plattform/nachrichten", icon: MessagesSquare, gruppe: "Verwalten", standard: true, info: "Dein Team-Chat: Mitglieder wählen, ein- und ausschalten, schreiben." },
     { title: "Statistik", href: "/plattform/statistik", icon: ChartNoAxesCombined, gruppe: "Verwalten", standard: true, info: "Anonyme Zahlen: Was wird genutzt, welche Fächer sind gefragt, wie läuft die Tutor-Anmeldung." },
     { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
@@ -191,6 +206,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldCheck, gruppe: "Schulen", standard: true, info: "Schuladmins je Schule einladen." },
     { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone, gruppe: "Schulen", standard: true, info: "Lizenzstufen der Schulen." },
     { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet, gruppe: "Schulen", standard: true, info: "Einnahmen, Ausgaben, Rechnungen." },
+    neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -253,7 +269,7 @@ export const footerLinks = [
 export type Bereich = "student" | "sv" | "lehrperson" | "schuladmin" | "plattform"
 
 /** Seiten, die allen Rollen gehören: Dort bleibt man in dem Bereich, aus dem man kommt */
-const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/hilfe", "/profil", "/team-chat", "/app-installieren"]
+const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/hilfe", "/profil", "/team-chat", "/app-installieren", "/neuigkeiten"]
 
 /** Welche Rolle gehört zu einer Adresse? Schüler und Tutor teilen sich denselben Bereich. */
 export function bereichFuer(pathname: string): Bereich | "gemeinsam" {

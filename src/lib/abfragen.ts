@@ -5,7 +5,7 @@
 import { stundenVorher, zertifikatArchiv } from "@/lib/beispiel"
 import { kalenderwoche, minutenZwischen, montagVon, plusTage, schuljahrVon, schultag, type ISODatum, type Uhrzeit } from "@/lib/dates"
 import { istUeberfaellig } from "@/lib/finanzen-daten"
-import { absageGruende, datenAnfrageArten, DATENSCHUTZ_VERSION, identitaetsPruefungen, pruefungFuerPerson, SCHULE_ID, type Daten, type Kurs, type Nachricht, type Person, type Rolle, type Termin, type TutorProfil, type Unterhaltung } from "@/lib/modell"
+import { absageGruende, datenAnfrageArten, DATENSCHUTZ_VERSION, identitaetsPruefungen, pruefungFuerPerson, SCHULE_ID, type Daten, type Kurs, type Nachricht, type Neuigkeit, type NeuigkeitGruppe, type Person, type Rolle, type Termin, type TutorProfil, type Unterhaltung } from "@/lib/modell"
 
 // ---------------------------------------------------------------------------
 // Personen und Namen
@@ -513,6 +513,7 @@ export function zaehler(d: Daten, personId: string): Record<string, number> {
     "/sv": offen.bewerbungen,
     "/plattform/freigaben": offen.bewerbungen,
     "/admin/nicht-erschienen": offen.faelle,
+    "/neuigkeiten": neuigkeitenUngelesen(d, personId).length,
     "/admin/datenanfragen": offen.datenAnfragen,
     "/sv/datenanfragen": offen.datenAnfragen,
     "/plattform/datenanfragen": offen.datenAnfragen,
@@ -723,4 +724,38 @@ export function meineDaten(d: Daten, personId: string, fuer: "person" | "verwalt
           .map((m) => ({ am: m.am, grund: m.grund, status: m.status === "offen" ? "wird geprüft" : "erledigt" }))
       : [],
   }
+}
+
+// ---------------------------------------------------------------------------
+// Neuigkeiten des Plattform-Admins
+// ---------------------------------------------------------------------------
+
+export const neuigkeitGruppen: Record<NeuigkeitGruppe, string> = { schueler: "Schüler und Tutoren", sv: "Schülervertretung", lehrperson: "Lehrpersonen", schuladmin: "Schuladmins" }
+
+/** Bekommt diese Person die Neuigkeit? Leere Liste = alle. Der Plattform-Admin sieht immer alle. */
+export function bekommtNeuigkeit(p: Person, n: Pick<Neuigkeit, "an">) {
+  if (p.rollen.includes("plattform") || n.an.length === 0) return true
+  return n.an.some((g) => (g === "schueler" ? p.rollen.includes("schueler") || p.rollen.includes("tutor") : p.rollen.includes(g)))
+}
+
+/** Alle Neuigkeiten, die diese Person sieht, neueste zuerst */
+export function neuigkeitenFuer(d: Daten, personId: string): Neuigkeit[] {
+  const p = personVon(d, personId)
+  if (!p) return []
+  return d.neuigkeiten.filter((n) => bekommtNeuigkeit(p, n)).sort((a, b) => b.am.localeCompare(a.am))
+}
+
+/** Wer eine Neuigkeit bekommt (aktive Konten), für „An 312 Personen senden“ */
+export function neuigkeitEmpfaenger(d: Daten, n: Pick<Neuigkeit, "an">): Person[] {
+  return d.personen.filter((p) => p.status === "aktiv" && bekommtNeuigkeit(p, n))
+}
+
+/** Kennungen der Neuigkeiten, die diese Person noch nicht gelesen hat (aus den Hinweisen bei der Glocke) */
+export function neuigkeitenUngelesen(d: Daten, personId: string): string[] {
+  return d.benachrichtigungen.filter((b) => b.an === personId && b.art === "neuigkeit" && !b.gelesen).map((b) => b.href.split("#")[1] ?? "")
+}
+
+/** „An alle“ oder die gewählten Gruppen als Text */
+export function neuigkeitAnText(n: Pick<Neuigkeit, "an">) {
+  return n.an.length === 0 ? "Alle" : n.an.map((g) => neuigkeitGruppen[g]).join(", ")
 }

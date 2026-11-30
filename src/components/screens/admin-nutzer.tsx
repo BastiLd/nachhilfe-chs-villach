@@ -120,8 +120,8 @@ export function NutzerScreen() {
       knopf: "Zum Schuladmin machen",
     },
     "admin-weg": { titel: `Admin-Rechte von ${zielName} entziehen?`, text: "Die Person kommt nicht mehr in die Verwaltung. Ihre Rolle als Lehrperson bleibt.", knopf: "Rechte entziehen", gefaehrlich: true },
-    "lehrperson-geben": { titel: `${zielName} auch zur Lehrperson machen?`, text: "Die Person kann dann Förderkurse anlegen und betreuen.", knopf: "Zur Lehrperson machen" },
-    "lehrperson-weg": { titel: `Lehrperson-Rolle von ${zielName} entziehen?`, text: "Die Person kann keine Förderkurse mehr anlegen. Ihre Admin-Rechte bleiben.", knopf: "Rolle entziehen", gefaehrlich: true },
+    "lehrperson-geben": { titel: `${zielName} auch zur Lehrperson machen?`, text: "Die Person sieht dann den Bereich für Lehrpersonen: die Blätter, die auf ihren Namen ausgestellt sind, und die Tutoren-Übersicht.", knopf: "Zur Lehrperson machen" },
+    "lehrperson-weg": { titel: `Lehrperson-Rolle von ${zielName} entziehen?`, text: "Die Person sieht den Bereich für Lehrpersonen nicht mehr. Ihre Admin-Rechte bleiben.", knopf: "Rolle entziehen", gefaehrlich: true },
     "foto-weg": {
       titel: `Profilfoto von ${zielName} entfernen?`,
       text: `${frage.ziel?.foto ? "Das Foto wird gelöscht, und die Person erscheint wieder mit ihrer Figur. Sie" : "Das Foto wird gelöscht. Die Person"} bekommt Bescheid und kann jederzeit ein anderes Foto hochladen. Im Protokoll steht, wer es entfernt hat.`,

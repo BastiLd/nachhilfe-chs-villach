@@ -21,7 +21,8 @@ function alsDataUrl(datei: Blob) {
   })
 }
 
-async function bildVerkleinern(datei: File): Promise<string> {
+/** Foto für den kleinen Speicher im Browser verkleinern: lange Seite höchstens `kante` Punkte, als JPEG */
+export async function bildVerkleinern(datei: File, kante = BILD_KANTE, qualitaet = 0.72): Promise<string> {
   let bild: ImageBitmap | HTMLImageElement
   try {
     // Dreht das Foto gleich richtig (Handy-Fotos tragen ihre Ausrichtung in den Bilddaten)
@@ -40,7 +41,7 @@ async function bildVerkleinern(datei: File): Promise<string> {
       window.setTimeout(() => URL.revokeObjectURL(adresse), 2000)
     }
   }
-  const faktor = Math.min(1, BILD_KANTE / Math.max(bild.width, bild.height))
+  const faktor = Math.min(1, kante / Math.max(bild.width, bild.height))
   const leinwand = document.createElement("canvas")
   leinwand.width = Math.max(1, Math.round(bild.width * faktor))
   leinwand.height = Math.max(1, Math.round(bild.height * faktor))
@@ -51,7 +52,7 @@ async function bildVerkleinern(datei: File): Promise<string> {
   stift.fillRect(0, 0, leinwand.width, leinwand.height)
   stift.drawImage(bild, 0, 0, leinwand.width, leinwand.height)
   if ("close" in bild) bild.close()
-  return leinwand.toDataURL("image/jpeg", 0.72)
+  return leinwand.toDataURL("image/jpeg", qualitaet)
 }
 
 /** Datei prüfen und als kleine data:-Adresse zurückgeben. Wirft `UploadFehler` mit einem Satz für die Person. */

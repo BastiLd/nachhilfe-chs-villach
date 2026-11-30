@@ -141,8 +141,8 @@ export function DatenschutzText() {
 
       <Abschnitt {...ds("was")}>
         <p>
-          „Nachhilfe“ ist eine App der Schülervertretung der CHS Villach. Schülerinnen und Schüler finden darin Tutorinnen und Tutoren aus der eigenen Schule, buchen Termine und melden
-          sich für Förderkurse an. Lehrpersonen bieten Förderkurse an, die Verwaltung der Schule kümmert sich um Freigaben und Streitfälle.
+          „Nachhilfe“ ist eine App der Schülervertretung der CHS Villach. Schülerinnen und Schüler finden darin Tutorinnen und Tutoren aus der eigenen Schule und schreiben ihnen über
+          Microsoft Teams. Wer selbst helfen will, meldet sich als Tutorin oder Tutor an; die Lehrperson bestätigt das mit ihrer Unterschrift, die Schülervertretung gibt frei.
         </p>
         <HeuteSpaeter
           heute={
@@ -230,7 +230,7 @@ export function DatenschutzText() {
             ],
             ["Rückmeldung „Hat es stattgefunden?“", "Damit nur echte Stunden gezählt werden.", "Du und die andere Person. Die Verwaltung nur, wenn sich eure Antworten widersprechen."],
             ["Nachrichten", "Damit ihr euch absprechen könnt.", "Nur die zwei Personen der Unterhaltung. Eine gemeldete Nachricht zusätzlich die Verwaltung (nur diese eine)."],
-            ["Anmeldungen zu Förderkursen", "Plätze vergeben und die Warteliste führen.", "Die Lehrperson des Kurses und die Verwaltung."],
+            ["Anmeldungen zu Förderkursen (nur wenn die Schule Förderkurse einblendet; an der CHS derzeit aus)", "Plätze vergeben und die Warteliste führen.", "Die Lehrperson des Kurses und die Verwaltung."],
             [
               "Anmeldung als Tutorin oder Tutor: Fächer, dein Text über dich, die Lehrperson je Fach",
               "Damit du freigegeben werden kannst.",
@@ -261,6 +261,11 @@ export function DatenschutzText() {
               "Zeiten im Session-Raum (betreten, verlassen)",
               "Nur um einen Streit zu klären, ob ein Online-Termin stattgefunden hat.",
               "Du selbst unter „Meine Daten“ (nur deine eigene Zeit). Die Verwaltung nur in einem offenen Klärungsfall.",
+            ],
+            [
+              "Neuigkeiten der Schülervertretung (Text und Bilder, die der Plattform-Admin an alle schickt)",
+              "Damit alle Neuerungen und wichtige Infos zur App bekommen.",
+              "Alle Angemeldeten deiner Schule, oder nur die Rollen, an die sie geht. Ob du eine Neuigkeit schon gelesen hast, siehst nur du.",
             ],
             ["Benachrichtigungen (die Glocke)", "Damit du mitbekommst, was sich bei deinen Terminen, Kursen und Anfragen tut.", "Nur du."],
             [
@@ -298,7 +303,7 @@ export function DatenschutzText() {
 
       <Abschnitt {...ds("grundlage")}>
         <p>
-          Die Daten dienen nur einem Zweck: Nachhilfe und Förderkurse an deiner Schule organisieren. Sie werden nicht für Noten verwendet, nicht um Personen zu bewerten und nicht für
+          Die Daten dienen nur einem Zweck: Nachhilfe an deiner Schule organisieren. Sie werden nicht für Noten verwendet, nicht um Personen zu bewerten und nicht für
           Werbe-Profile.
         </p>
         <Offen art="klaeren" titel="Auf welche Regel im Gesetz stützt sich die App?" wer="Direktion mit der oder dem Datenschutzbeauftragten">
@@ -1034,7 +1039,7 @@ export function ImpressumText() {
       <Abschnitt {...im("projekt")}>
         <dl className="grid grid-cols-1 gap-2.5 @lg:grid-cols-2">
           {[
-            ["Projekt", "„Nachhilfe“: schulinterne Nachhilfe und Förderkurse"],
+            ["Projekt", "„Nachhilfe“: Schülerinnen und Schüler helfen einander"],
             ["Von wem", "Ein Projekt der Schülervertretung der CHS Villach"],
             ["Entwickelt von", "Bastian Klaus"],
             ["Stand", "Design-Prototyp zum Ansehen, keine Anmeldung, keine echten Daten"],
@@ -1087,7 +1092,7 @@ export function ImpressumText() {
               <b>Vertretung:</b> wer nach außen für den Betreiber spricht.
             </li>
             <li>
-              <b>Grundlegende Richtung:</b> ein Satz, wozu die App da ist (zum Beispiel: „Organisation von Nachhilfe und Förderkursen an der Schule“).
+              <b>Grundlegende Richtung:</b> ein Satz, wozu die App da ist (zum Beispiel: „Organisation von Nachhilfe an der Schule“).
             </li>
             <li>
               <b>Aufsicht:</b> welche Behörde zuständig ist, falls das für den Betreiber gilt.

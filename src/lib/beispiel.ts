@@ -9,7 +9,7 @@ import { BEISPIEL_FOTOS } from "@/lib/fotos-beispiel"
 import {
   SCHULE_ID,
   TESTPERSONEN,
-  type Benachrichtigung,
+  type Benachrichtigung, type Neuigkeit,
   type Bestaetigungsblatt,
   type Bewerbung,
   type DatenAnfrage,
@@ -538,6 +538,39 @@ function bewerbungen(heute: ISODatum): Bewerbung[] {
   ]
 }
 
+/** Kleines gezeichnetes Bild für die Beispiel-Neuigkeit (kein Foto, liegt im Programm) */
+function beispielBanner() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#31445e"/><g transform="translate(150 210) rotate(52)"><rect x="-74" y="-74" width="68" height="68" rx="4" fill="#e64132"/><rect x="6" y="-74" width="68" height="68" rx="4" fill="#008c9b"/><rect x="6" y="6" width="68" height="68" rx="4" fill="#f4f6f8"/><rect x="-74" y="6" width="68" height="68" rx="4" fill="#f59d15"/></g><text x="300" y="190" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Schüler helfen</text><text x="300" y="268" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#f59d15">Schülern</text></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+/** Zwei Beispiel-Neuigkeiten des Plattform-Admins, damit die Seite nicht leer ist */
+function neuigkeiten(heute: ISODatum): Neuigkeit[] {
+  const zeit = (n: number, uhr: Uhrzeit) => `${geschehen(heute, n)}T${uhr}`
+  return [
+    {
+      id: "nk-1",
+      titel: "Die Nachhilfe-App ist da",
+      text: "Ab jetzt findest du hier alle, die an der CHS Nachhilfe geben: mit Fach, Klasse und den Zeiten, zu denen sie können.\n\nSo geht's: Tutor aussuchen, auf „In Teams schreiben“ tippen, Termin ausmachen. Die Nachhilfe kostet nichts.\n\nFragen oder etwas funktioniert nicht? Schreib mir einfach in Teams.\n\nBastian, für eure Schülervertretung",
+      bilder: [{ daten: beispielBanner(), alt: "Schriftzug „Schüler helfen Schülern“ mit den vier Farbfeldern der CHS" }],
+      von: "bastian-klaus",
+      am: zeit(-8, "12:10"),
+      an: [],
+      wichtig: false,
+    },
+    {
+      id: "nk-2",
+      titel: "Mathe-Tutoren gesucht",
+      text: "Mathematik wird gerade am häufigsten angefragt, und wir haben dafür noch zu wenige Tutorinnen und Tutoren.\n\nDu bist in der 3. Klasse oder höher und gut in Mathe? Dann melde dich unter „Tutor werden“ an. Das dauert ein paar Minuten, du brauchst nur die Unterschrift deiner Lehrperson.",
+      bilder: [],
+      von: "bastian-klaus",
+      am: zeit(-1, "13:30"),
+      an: ["schueler"],
+      wichtig: true,
+    },
+  ]
+}
+
 function benachrichtigungen(heute: ISODatum): Benachrichtigung[] {
   const zeit = (n: number, uhr: Uhrzeit) => `${geschehen(heute, n)}T${uhr}`
   const L = "lena-moser"
@@ -557,6 +590,10 @@ function benachrichtigungen(heute: ISODatum): Benachrichtigung[] {
     { id: "be-a2", an: "andrea-kofler", art: "klaerung", text: "Widersprüchliche Rückmeldung zu einem Mathe-Termin.", href: "/admin/nicht-erschienen", zeit: zeit(-1, "15:10"), gelesen: false },
     { id: "be-a3", an: "andrea-kofler", art: "daten", text: "Neue Datenanfrage: Auskunft.", href: "/admin/datenanfragen", zeit: zeit(-2, "11:00"), gelesen: false },
     { id: "be-a4", an: "andrea-kofler", art: "bewerbung", text: "Ben Moritz hat das unterschriebene Blatt gesendet. Bitte ansehen und freigeben.", href: "/admin/bewerbungen", zeit: zeit(-2, "12:25"), gelesen: true },
+    { id: "be-n1", an: L, art: "neuigkeit", text: "Wichtig: Mathe-Tutoren gesucht", href: "/neuigkeiten#nk-2", zeit: zeit(-1, "13:30"), gelesen: false },
+    { id: "be-n2", an: "marlene-hauser", art: "neuigkeit", text: "Wichtig: Mathe-Tutoren gesucht", href: "/neuigkeiten#nk-2", zeit: zeit(-1, "13:30"), gelesen: false },
+    { id: "be-n3", an: L, art: "neuigkeit", text: "Neuigkeit: Die Nachhilfe-App ist da", href: "/neuigkeiten#nk-1", zeit: zeit(-8, "12:10"), gelesen: true },
+    { id: "be-n4", an: "petra-url", art: "neuigkeit", text: "Neuigkeit: Die Nachhilfe-App ist da", href: "/neuigkeiten#nk-1", zeit: zeit(-8, "12:10"), gelesen: false },
     { id: "be-s1", an: "marlene-hauser", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-1, "15:10"), gelesen: false },
     { id: "be-s2", an: "marlene-hauser", art: "bewerbung", text: "Ben Moritz hat das unterschriebene Blatt gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-2, "12:25"), gelesen: false },
     { id: "be-e1", an: "elif-kaya", art: "bewerbung", text: "Jonas Mikl hat die unterschriebenen Blätter gesendet. Bitte ansehen und freigeben.", href: "/sv", zeit: zeit(-1, "15:10"), gelesen: false },
@@ -732,6 +769,7 @@ export function beispielDaten(heute: ISODatum): Grunddaten {
     anmeldungen: k.anmeldungen,
     bewerbungen: bewerbungen(heute),
     teamNachrichten: [],
+    neuigkeiten: neuigkeiten(heute),
     benachrichtigungen: benachrichtigungen(heute),
     schulen: schulen(heute),
     datenAnfragen: datenAnfragen(heute),
@@ -762,6 +800,7 @@ export function leereDaten(heute: ISODatum): Grunddaten {
     anmeldungen: [],
     bewerbungen: [],
     teamNachrichten: [],
+    neuigkeiten: [],
     benachrichtigungen: [],
     schulen: alle.schulen.map((s) => (s.id === SCHULE_ID ? { ...s, admins: s.admins.filter((a) => test.has(a.id)) } : s)),
     datenAnfragen: [],

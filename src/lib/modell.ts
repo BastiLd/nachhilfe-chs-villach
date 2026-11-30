@@ -268,6 +268,7 @@ export type BenachrichtigungArt =
   | "klaerung"
   | "daten"
   | "team"
+  | "neuigkeit"
   | "system"
 
 export type Benachrichtigung = {
@@ -278,6 +279,27 @@ export type Benachrichtigung = {
   href: string
   zeit: Zeit
   gelesen: boolean
+}
+
+/** Wer eine Neuigkeit bekommt. Leere Liste = alle. Der Plattform-Admin sieht immer alle. */
+export type NeuigkeitGruppe = "schueler" | "sv" | "lehrperson" | "schuladmin"
+
+/**
+ * Neuigkeit des Plattform-Admins an alle (oder an einzelne Rollen): Neuerungen, wichtige Infos zur App.
+ * Wer sie bekommt, sieht einen Hinweis bei der Glocke; alle Neuigkeiten stehen unter „Neuigkeiten“.
+ */
+export type Neuigkeit = {
+  id: string
+  titel: string
+  text: string
+  /** Bis zu drei Bilder (verkleinert, als data:-Adresse) mit einer kurzen Beschreibung für Screenreader */
+  bilder: { daten: string; alt: string }[]
+  von: string
+  am: Zeit
+  an: NeuigkeitGruppe[]
+  /** Wichtige Neuigkeiten stehen zusätzlich hervorgehoben auf der Startseite */
+  wichtig: boolean
+  geaendertAm?: Zeit
 }
 
 // ---------------------------------------------------------------------------
@@ -516,6 +538,7 @@ export type Sammlungen = {
   anmeldungen: KursAnmeldung
   bewerbungen: Bewerbung
   teamNachrichten: TeamNachricht
+  neuigkeiten: Neuigkeit
   benachrichtigungen: Benachrichtigung
   schulen: Schule
   datenAnfragen: DatenAnfrage

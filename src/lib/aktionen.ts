@@ -4,14 +4,16 @@
 // passenden Benachrichtigungen an, damit die Gegenseite (in einer anderen „Ansicht als …“) sie sieht.
 // Aktionen werden nur aus Klick- und Absende-Handlern aufgerufen, nie beim Zeichnen.
 
-import { darfHandeln, dauer, kursSichtbarAb, nameFuer, personVon, vollerName } from "@/lib/abfragen"
+import { darfHandeln, dauer, kursSichtbarAb, nameFuer, neuigkeitEmpfaenger, personVon, vollerName } from "@/lib/abfragen"
 import { einstellungenStandard, personId as idAusName } from "@/lib/beispiel"
 import { isoTag, jetztZeit, stundenText, tageZwischen, datumKurz, datumZahlen, type ISODatum, type Uhrzeit } from "@/lib/dates"
 import { euro, lizenzErgebnis, lizenzWechselPlanen, summeCent, type LizenzErgebnis } from "@/lib/finanzen-daten"
+import { kursTabs } from "@/lib/funktionen"
 import { alleTabs, tabSchule } from "@/lib/nav"
 import { alleHochgeladen, blaetterAus, darfFreigeben, darfTutorWerden, freigabeEmpfaenger, istTeamMitglied, passtZuLehrperson, teamMitglieder } from "@/lib/tutor-anmeldung"
 import {
   DATENSCHUTZ_VERSION,
+  type Neuigkeit,
   type Einwilligung,
   datenAnfrageArten,
   identitaetsPruefungen,
@@ -1180,6 +1182,11 @@ export function plattformSpeichern(teil: Partial<PlattformEinstellungen>) {
   schreibe((g) => ({ ...g, plattform: { ...g.plattform, ...teil } }))
 }
 
+/** Förderkurse für eine Schule mit einem Griff ein- oder ausblenden: alle Menüpunkte, die dazugehören (Schüler, Lehrpersonen, Schuladmins) */
+export function foerderkurseSetzen(schuleId: string, an: boolean) {
+  for (const [bereich, href] of kursTabs) tabSetzen(schuleId, bereich, href, an)
+}
+
 /** Einen Menüpunkt für eine Schule und einen Bereich ein- oder ausblenden. Gespeichert wird nur, was vom Standard abweicht. */
 export function tabSetzen(schuleId: string, bereich: TabBereich, href: string, an: boolean) {
   const def = alleTabs[bereich].find((t) => t.href === href)
@@ -1278,4 +1285,56 @@ export function teamNachrichtSenden(von: string, text: string) {
 
 export function teamNachrichtLoeschen(id: string) {
   schreibe((g) => entferne(g, "teamNachrichten", id))
+}
+
+// ---------------------------------------------------------------------------
+// Neuigkeiten des Plattform-Admins
+// ---------------------------------------------------------------------------
+
+export type NeuigkeitEingabe = Pick<Neuigkeit, "titel" | "text" | "bilder" | "an" | "wichtig">
+
+const neuigkeitHref = (id: string) => `/neuigkeiten#${id}`
+const neuigkeitHinweis = (n: Pick<Neuigkeit, "titel" | "wichtig">) => `${n.wichtig ? "Wichtig" : "Neuigkeit"}: ${n.titel}`
+
+/**
+ * Neuigkeit an alle (oder an die gewählten Rollen) senden: Sie steht ab sofort unter „Neuigkeiten“, und jede
+ * Empfängerin und jeder Empfänger bekommt einen Hinweis bei der Glocke. Nur der Plattform-Admin darf senden.
+ * Gibt die Zahl der Benachrichtigten zurück, oder null, wenn nichts gesendet wurde.
+ */
+export function neuigkeitSenden(vonId: string, e: NeuigkeitEingabe): number | null {
+  const d = bestand()
+  const titel = e.titel.trim()
+  const text = e.text.trim()
+  if (!personVon(d, vonId)?.rollen.includes("plattform") || !titel || !text) return null
+  const n: Neuigkeit = { id: neueId("nk"), titel, text, bilder: e.bilder.slice(0, 3), von: vonId, am: jetztZeit(), an: e.an, wichtig: e.wichtig }
+  const empfaenger = neuigkeitEmpfaenger(d, n).filter((p) => p.id !== vonId)
+  schreibe((g) => empfaenger.reduce((acc, p) => melde(acc, p.id, "neuigkeit", neuigkeitHinweis(n), neuigkeitHref(n.id)), fuegeHinzu(g, "neuigkeiten", n)))
+  return empfaenger.length
+}
+
+/** Text, Bilder oder „wichtig“ nachträglich ändern (es wird nicht noch einmal benachrichtigt; der Hinweis bei der Glocke bekommt den neuen Titel) */
+export function neuigkeitAendern(id: string, vonId: string, e: Pick<NeuigkeitEingabe, "titel" | "text" | "bilder" | "wichtig">) {
+  const d = bestand()
+  const alt = d.neuigkeiten.find((n) => n.id === id)
+  const titel = e.titel.trim()
+  const text = e.text.trim()
+  if (!alt || !personVon(d, vonId)?.rollen.includes("plattform") || !titel || !text) return false
+  const hinweise = d.benachrichtigungen.filter((b) => b.art === "neuigkeit" && b.href === neuigkeitHref(id))
+  schreibe((g) => hinweise.reduce((acc, b) => aendere(acc, "benachrichtigungen", b.id, { text: neuigkeitHinweis({ titel, wichtig: e.wichtig }) }), aendere(g, "neuigkeiten", id, { titel, text, bilder: e.bilder.slice(0, 3), wichtig: e.wichtig, geaendertAm: jetztZeit() })))
+  return true
+}
+
+/** Neuigkeit löschen, samt den Hinweisen bei der Glocke (sonst führten sie ins Leere) */
+export function neuigkeitLoeschen(id: string, vonId: string) {
+  const d = bestand()
+  if (!personVon(d, vonId)?.rollen.includes("plattform")) return
+  const hinweise = d.benachrichtigungen.filter((b) => b.art === "neuigkeit" && b.href === neuigkeitHref(id))
+  schreibe((g) => hinweise.reduce((acc, b) => entferne(acc, "benachrichtigungen", b.id), entferne(g, "neuigkeiten", id)))
+}
+
+/** Alle Neuigkeiten-Hinweise einer Person als gelesen markieren (beim Öffnen der Seite „Neuigkeiten“) */
+export function neuigkeitenGelesen(personId: string) {
+  const offene = bestand().benachrichtigungen.filter((b) => b.an === personId && b.art === "neuigkeit" && !b.gelesen)
+  if (!offene.length) return
+  schreibe((g) => offene.reduce((acc, b) => aendere(acc, "benachrichtigungen", b.id, { gelesen: true }), g))
 }

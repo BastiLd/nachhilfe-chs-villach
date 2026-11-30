@@ -11,6 +11,7 @@ import Link from "next/link"
 import { FileSignature, HandHeart, Megaphone, Search, ShieldCheck, Users } from "lucide-react"
 
 import { Leer } from "@/components/bausteine"
+import { NeuigkeitenStart } from "@/components/neuigkeiten/start-karte"
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -44,6 +45,7 @@ export function LehrerStartScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
+      <NeuigkeitenStart />
       <section aria-labelledby="lehrer-punkte" className="@container grid grid-cols-1 gap-4">
         <h2 id="lehrer-punkte" className="font-heading text-h2">
           So funktioniert die Nachhilfe an der CHS

@@ -356,6 +356,7 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
     anmeldungen: sammlung("anmeldungen"),
     bewerbungen: sammlung("bewerbungen"),
     teamNachrichten: sammlung("teamNachrichten"),
+    neuigkeiten: sammlung("neuigkeiten"),
     benachrichtigungen: sammlung("benachrichtigungen"),
     schulen,
     datenAnfragen: sammlung("datenAnfragen"),

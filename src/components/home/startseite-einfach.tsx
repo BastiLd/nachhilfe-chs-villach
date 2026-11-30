@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { AdSlot } from "@/components/home/ad-slot"
 import { SubjectChains } from "@/components/home/subject-chains"
+import { NeuigkeitenStart } from "@/components/neuigkeiten/start-karte"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -100,6 +101,8 @@ export function StartseiteEinfach() {
           </Link>
         </p>
       </section>
+
+      <NeuigkeitenStart />
 
       {/* So geht's */}
       <section aria-labelledby="so-gehts" className="@container grid grid-cols-1 gap-4">

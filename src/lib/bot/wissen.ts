@@ -1196,6 +1196,16 @@ export const ABSICHTEN: Absicht[] = [
         : { text: ["Termine macht ihr euch über Teams aus, deshalb gibt es hier keinen Kalender. Tipp: Trag den Termin in deinen **Teams- oder Handy-Kalender** ein."] },
   },
   {
+    id: "neuigkeiten",
+    thema: "Die App",
+    beispiele: ["neuigkeiten", "was gibt es neues", "wo stehen die neuigkeiten", "news", "ankündigungen", "infos von der sv", "was bedeutet die glocke", "wo sehe ich wichtige infos", "habe eine benachrichtigung bekommen", "neuigkeit senden", "wie schicke ich eine nachricht an alle", "info an alle schicken"],
+    stichwoerter: ["neuigkeit", "news", "ankundigung", "neues", "glocke", "benachrichtigung"],
+    antwort: (k) =>
+      k.ansicht === "plattform"
+        ? { text: ["Unter **Neuigkeiten senden** schreibst du eine Neuigkeit an alle oder an einzelne Rollen, auch mit Bildern. Alle bekommen einen Hinweis bei der **Glocke** oben rechts."], links: [{ href: "/plattform/neuigkeiten", text: "Neuigkeiten senden" }] }
+        : { text: ["Neuerungen und wichtige Infos der Schülervertretung stehen unter **Neuigkeiten**. Kommt etwas Neues, siehst du es auch bei der **Glocke** oben rechts."], links: [{ href: "/neuigkeiten", text: "Neuigkeiten" }] },
+  },
+  {
     id: "foerderkurse",
     thema: "Nachrichten",
     beispiele: ["förderkurse", "kurse", "gibt es förderkurse", "lehrer nachhilfe", "kurs anmelden"],

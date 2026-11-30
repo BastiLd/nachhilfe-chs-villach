@@ -395,7 +395,7 @@ function adminFragen(d: Daten): Gruppe[] {
           id: "einstellungen",
           frage: "Was kann ich für unsere Schule einstellen?",
           antwort: [
-            `Fächer und Klassen, die Regeln (zum Beispiel die Absagefrist, derzeit ${d.einstellungen.regeln.absageFristStunden} Stunden) und die Module: Förderkurse, Online-Nachhilfe, Zertifikat und Nachrichten lassen sich einzeln ein- und ausschalten.`,
+            `Fächer und Klassen, die Regeln (zum Beispiel die Absagefrist, derzeit ${d.einstellungen.regeln.absageFristStunden} Stunden) und die Module, die für die Schule eingeblendet sind, lassen sich einzeln ein- und ausschalten.`,
             `Dazu kommen Datenschutz-Regeln: nach wie vielen Tagen Nachrichten gelöscht werden (derzeit ${d.einstellungen.datenschutz.nachrichtenTage}) und ob der Online-Status erlaubt ist. Jede Änderung steht im Protokoll.`,
           ],
           link: { href: "/admin/einstellungen", text: "Zu den Einstellungen" },

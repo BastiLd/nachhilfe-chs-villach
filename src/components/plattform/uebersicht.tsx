@@ -4,7 +4,7 @@
 // Absichtlich ruhig: vier Zahlen, sechs Kacheln, fertig. Alles Weitere liegt auf den eigenen Seiten.
 
 import Link from "next/link"
-import { ArrowRight, BellRing, ClipboardCheck, FileSignature, HandHeart, MessagesSquare, PanelLeft, QrCode, Users, UsersRound, type LucideIcon } from "lucide-react"
+import { ArrowRight, BellRing, ClipboardCheck, FileSignature, HandHeart, MessagesSquare, PanelLeft, QrCode, Send, Users, UsersRound, type LucideIcon } from "lucide-react"
 
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { SchulenScreen } from "@/components/screens/plattform"
@@ -26,6 +26,7 @@ export function PlattformUebersicht() {
     { href: "/plattform/personen", icon: UsersRound, titel: "Personen & Rollen", text: "Rollen geben und nehmen, pausieren", farbe: "bg-himmel text-[#1f5d99]" },
     { href: "/plattform/tabs", icon: PanelLeft, titel: "Menüs & Tabs", text: geaenderteTabs ? `${geaenderteTabs} Änderungen am Standard` : "Alles wie im Standard", farbe: "bg-minze text-gut-text" },
     { href: "/plattform/regeln", icon: BellRing, titel: "Regeln & Benachrichtigungen", text: `Tutor ab der ${p.tutorAbStufe}. Klasse · Beispieldaten ${p.beispieldaten ? "an" : "aus"}`, farbe: "bg-butter text-[#7a5a00]" },
+    { href: "/plattform/neuigkeiten", icon: Send, titel: "Neuigkeiten senden", text: d.neuigkeiten.length ? `${d.neuigkeiten.length} gesendet. Neuerungen und Infos an alle, mit Bildern` : "Neuerungen und Infos an alle, mit Bildern", farbe: "bg-himmel text-[#1f5d99]" },
     { href: "/plattform/nachrichten", icon: MessagesSquare, titel: "Team-Chat", text: p.teamChat.an ? `„${p.teamChat.name}“ ist an` : "Aus (ihr schreibt über Teams)", farbe: "bg-rosa text-[#a3304f]" },
     { href: "/plattform/qr", icon: QrCode, titel: "QR-Code & Teilen", text: "QR-Code gestalten, Texte für Insta, TikTok und Gruppen", farbe: "bg-pfirsich text-cta-tief" },
   ]

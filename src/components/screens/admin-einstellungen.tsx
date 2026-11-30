@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { eigeneSchule, personVon } from "@/lib/abfragen"
 import { einstellungenSpeichern } from "@/lib/aktionen"
 import { fachFarbKlasse, fachFarbe, werbeKategorienAlle, werbepartner } from "@/lib/data-design"
+import { kurseFreigeschaltet } from "@/lib/funktionen"
 import type { SchulEinstellungen } from "@/lib/modell"
 import { lizenzStufen } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
@@ -41,6 +42,8 @@ const modulTexte: { key: keyof Module; titel: string; text: string }[] = [
 export function EinstellungenScreen() {
   const { d, ich } = useAdmin()
   const e = d.einstellungen
+  // Förderkurse blendet der Plattform-Admin je Schule ein (Standard: aus). Solange sie aus sind, gibt es hier nichts dazu.
+  const mitKursen = kurseFreigeschaltet(d)
   const { marke, melden } = useGespeichertMarke()
 
   function speichern(bereich: string, teil: Partial<SchulEinstellungen>) {
@@ -92,7 +95,7 @@ export function EinstellungenScreen() {
         />
       </Panel>
 
-      <Panel title="Klassen" description="Zur Auswahl beim Einladen und bei Förderkursen" action={<GespeichertMarke marke={marke} bereich="klassen" />}>
+      <Panel title="Klassen" description={mitKursen ? "Zur Auswahl beim Einladen und bei Förderkursen" : "Zur Auswahl beim Einladen"} action={<GespeichertMarke marke={marke} bereich="klassen" />}>
         <ListenEditor
           art="Klasse"
           werte={e.klassen}
@@ -118,7 +121,8 @@ export function EinstellungenScreen() {
               onChange={(v) => regel({ absageFristStunden: Number(v) as Regeln["absageFristStunden"] })}
             />
           </Zeile>
-          <Zeile titel="Förderkurse sichtbar ab" text="So früh sehen die gewählten Klassen einen neuen Kurs.">
+{mitKursen ? (
+                    <Zeile titel="Förderkurse sichtbar ab" text="So früh sehen die gewählten Klassen einen neuen Kurs.">
             <Auswahl
               label="Ab wann Förderkurse sichtbar sind"
               wert={String(e.regeln.kurseSichtbarTage)}
@@ -130,6 +134,7 @@ export function EinstellungenScreen() {
               onChange={(v) => regel({ kurseSichtbarTage: Number(v) as Regeln["kurseSichtbarTage"] })}
             />
           </Zeile>
+          ) : null}
           {/* Wortlaut wie bei den Schülerinnen und Schülern (Hilfe und Absage-Dialog): dort steht dieselbe Regel */}
           <Zeile
             titel="Nach zwei kurzfristigen Absagen"
@@ -163,7 +168,7 @@ export function EinstellungenScreen() {
       <Panel title="Module" description="Was eure Schule nutzt" action={<GespeichertMarke marke={marke} bereich="module" />}>
         <div className="grid grid-cols-1 gap-4">
           <ul className="grid grid-cols-1 gap-4">
-            {modulTexte.map((m) => (
+            {modulTexte.filter((m) => m.key !== "foerderkurse" || mitKursen).map((m) => (
               <li key={m.key}>
                 <SchalterZeile titel={m.titel} text={m.text} an={e.module[m.key]} onChange={(an) => speichern("module", { module: { ...e.module, [m.key]: an } })} />
               </li>

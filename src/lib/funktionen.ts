@@ -7,8 +7,8 @@
 // Standard an der CHS: Buchen, Kalender, Chat, Förderkurse, Look und Zertifikat sind aus. Termine und Nachrichten
 // laufen privat über Microsoft Teams.
 
-import { SCHULE_ID, type Daten } from "@/lib/modell"
-import { tabAn } from "@/lib/nav"
+import { SCHULE_ID, type Benachrichtigung, type Daten, type TabBereich } from "@/lib/modell"
+import { alleTabs, bereichFuer, tabAn } from "@/lib/nav"
 
 export type Funktionen = {
   /** Termine in der App anfragen und verwalten */
@@ -32,4 +32,49 @@ export function funktionen(d: Daten): Funktionen {
     look: an("/look"),
     zertifikat: an("/zertifikat") && modul.zertifikat,
   }
+}
+
+/** Alle Menüpunkte, die zu den Förderkursen gehören: Ein Schalter (Plattform → Menüs & Tabs) blendet sie gemeinsam ein */
+export const kursTabs: [TabBereich, string][] = [
+  ["schueler", "/kurse"],
+  ["lehrperson", "/lehrer/kurse"],
+  ["lehrperson", "/lehrer/kurs-erstellen"],
+  ["schuladmin", "/admin/foerderkurse"],
+]
+
+/** Hat der Plattform-Admin die Förderkurse für diese Schule eingeblendet (für mindestens eine Rolle)? Standard: nein. */
+export function kurseFreigeschaltet(d: Daten, schuleId: string = SCHULE_ID) {
+  return kursTabs.some(([bereich, href]) => tabAn(d.plattform, schuleId, bereich, href))
+}
+
+/** Förderkurse sind wirklich in Betrieb: eingeblendet UND von der Schule nicht als Modul abgeschaltet */
+export function kurseAn(d: Daten) {
+  return kurseFreigeschaltet(d) && d.einstellungen.module.foerderkurse
+}
+
+const bereichZuTab: Record<string, TabBereich> = { student: "schueler", sv: "sv", lehrperson: "lehrperson", schuladmin: "schuladmin", plattform: "plattform" }
+
+/**
+ * Führt diese Benachrichtigung zu einer Seite, die es gerade gibt? Hinweise zu ausgeblendeten Funktionen
+ * (Förderkurse, Buchen in der App, Chat …) erscheinen nicht in der Glocke, sonst führten sie ins Leere.
+ */
+export function fuehrtZuSichtbarerSeite(d: Daten, b: Pick<Benachrichtigung, "href">) {
+  const pfad = b.href.split(/[?#]/)[0]
+  const bereich = bereichFuer(pfad)
+  if (bereich === "gemeinsam") return true
+  const tabBereich = bereichZuTab[bereich]
+  const def = alleTabs[tabBereich].find((t) => t.href === pfad)
+  if (!def) return true
+  if (!tabAn(d.plattform, SCHULE_ID, tabBereich, pfad)) return false
+  const modul = d.einstellungen.module
+  if (!modul.foerderkurse && kursTabs.some(([, href]) => href === pfad)) return false
+  return true
+}
+
+/** Die Glocke einer Person: neueste zuerst, ohne Hinweise zu ausgeblendeten Funktionen */
+export function glocke(d: Daten, personId: string) {
+  return d.benachrichtigungen
+    .filter((b) => b.an === personId && fuehrtZuSichtbarerSeite(d, b))
+    .reverse()
+    .sort((a, b) => b.zeit.localeCompare(a.zeit))
 }

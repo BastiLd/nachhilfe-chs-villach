@@ -489,6 +489,7 @@ const aktivitaetStil: Record<BenachrichtigungArt, { icon: LucideIcon; className:
   abgeschlossen: { icon: GraduationCap, className: "bg-butter text-[#7a5a00]" },
   nachricht: { icon: MessageCircle, className: "bg-himmel text-[#1f5d99]" },
   kurs: { icon: BookOpen, className: "bg-pfirsich text-cta-tief" },
+  neuigkeit: { icon: Inbox, className: "bg-himmel text-[#1f5d99]" },
   bewerbung: { icon: GraduationCap, className: "bg-lila text-marke-tief" },
   klaerung: { icon: CircleHelp, className: "bg-butter text-[#7a5a00]" },
   daten: { icon: ShieldCheck, className: "bg-minze text-gut-text" },

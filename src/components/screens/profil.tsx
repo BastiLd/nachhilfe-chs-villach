@@ -417,7 +417,8 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
         </Gruppe>
       ) : null}
 
-      <Gruppe titel="Förderkurse" zahl={paket.foerderkurse.length}>
+{paket.foerderkurse.length > 0 ? (
+            <Gruppe titel="Förderkurse" zahl={paket.foerderkurse.length}>
         {paket.foerderkurse.length === 0 ? (
           nichtsDa
         ) : (
@@ -433,6 +434,7 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
           </ul>
         )}
       </Gruppe>
+      ) : null}
 
       <Gruppe titel="Nachrichten" zahl={zahlen.eigeneNachrichten}>
         {zahlen.unterhaltungen === 0 ? (

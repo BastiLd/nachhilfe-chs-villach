@@ -25,7 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { benachrichtigungenVon, benachrichtigungText } from "@/lib/abfragen"
+import { benachrichtigungText } from "@/lib/abfragen"
+import { glocke } from "@/lib/funktionen"
 import { alleBenachrichtigungenGelesen, benachrichtigungGelesen } from "@/lib/aktionen"
 import { relativeZeit } from "@/lib/dates"
 import { allesLoeschen, useBereit } from "@/lib/prototype-store"
@@ -63,7 +64,8 @@ export function AppHeader() {
 
 function NotificationMenu() {
   const { ich, daten } = useAnsicht()
-  const alle = benachrichtigungenVon(daten, ich)
+  // Ohne Hinweise zu ausgeblendeten Funktionen (z. B. Förderkurse): Die führten ins Leere
+  const alle = glocke(daten, ich)
   const liste = alle.slice(0, 8)
   // Der Zähler erscheint erst, wenn der Browser den gespeicherten Stand kennt (kein Umspringen nach dem Laden)
   const bereit = useBereit()
