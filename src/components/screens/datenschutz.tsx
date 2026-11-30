@@ -59,8 +59,10 @@ const dsKapitel = nummeriere(
     ["daten", "Welche Daten wir verarbeiten"],
     ["grundlage", "Wozu und auf welcher Grundlage"],
     ["wer-sieht-was", "Wer sieht was"],
-    ["session-raum", "Session-Raum"],
-    ["nachrichten", "Nachrichten"],
+    ["teams", "Kontakt über Microsoft Teams"],
+    ["tutor-blatt", "Tutor werden und das Blatt der Lehrperson"],
+    ["session-raum", "Session-Raum (nur wenn eingeschaltet)"],
+    ["nachrichten", "Nachrichten in der App (nur wenn eingeschaltet)"],
     ["werbung", "Werbung"],
     ["dauer", "Wie lange wir speichern"],
     ["unter-14", "Wenn du noch nicht 14 bist"],
@@ -92,7 +94,7 @@ const fuenfPunkte = [
     icon: EyeOff,
     farbe: "bg-minze text-gut-text",
     titel: "Niemand liest mit",
-    text: "Verwaltung und Lehrpersonen sehen keine Chats. Geprüft wird nur eine einzelne Nachricht, die jemand meldet.",
+    text: "Ihr schreibt euch über Microsoft Teams, die App speichert davon nichts. Schaltet die Schule den eigenen Chat ein, sieht die Verwaltung nur eine einzeln gemeldete Nachricht.",
   },
   {
     icon: Megaphone,
@@ -198,6 +200,11 @@ export function DatenschutzText() {
               "Mitschülerinnen und Mitschüler sehen dich als „Lena M.“ (einstellbar) und deine Klasse (abschaltbar). Tutorinnen und Tutoren stehen mit vollem Namen in der Suche. Lehrpersonen und Verwaltung sehen den vollen Namen.",
             ],
             ["Rolle (Schüler, Tutor, Lehrperson, Verwaltung)", "Damit du die richtigen Seiten siehst.", "Die Verwaltung. Im Chat sehen andere, ob du Schülerin, Tutorin, Lehrperson oder Verwaltung bist, damit klar ist, mit wem sie schreiben."],
+            [
+              "E-Mail-Adresse des Schulkontos",
+              "Damit „In Teams schreiben“ den Chat mit der richtigen Person öffnet. Sie kommt vom Schulkonto, du tippst sie nicht ein.",
+              "Bei Tutorinnen und Tutoren alle, die auf „In Teams schreiben“ tippen (die Adresse steckt im Link zu Teams). Sonst nur Verwaltung, Schülervertretung und Plattform-Admin.",
+            ],
             ["„14 oder älter: ja oder nein“", "Damit klar ist, ob deine Eltern zustimmen müssen. Kein Geburtsdatum.", "Die Verwaltung."],
             [
               "Tutor-Profil: Fächer, Sprachen, Beschreibung, freie Zeiten",
@@ -223,7 +230,21 @@ export function DatenschutzText() {
             ["Rückmeldung „Hat es stattgefunden?“", "Damit nur echte Stunden gezählt werden.", "Du und die andere Person. Die Verwaltung nur, wenn sich eure Antworten widersprechen."],
             ["Nachrichten", "Damit ihr euch absprechen könnt.", "Nur die zwei Personen der Unterhaltung. Eine gemeldete Nachricht zusätzlich die Verwaltung (nur diese eine)."],
             ["Anmeldungen zu Förderkursen", "Plätze vergeben und die Warteliste führen.", "Die Lehrperson des Kurses und die Verwaltung."],
-            ["Bewerbung als Tutorin oder Tutor", "Damit die Verwaltung dich freischalten kann.", "Die Verwaltung."],
+            [
+              "Anmeldung als Tutorin oder Tutor: Fächer, dein Text über dich, die Lehrperson je Fach",
+              "Damit du freigegeben werden kannst.",
+              "Solange das Blatt noch fehlt: nur du und der Plattform-Admin. Nach dem Senden: wer freigibt (Schülervertretung und Verwaltung, die Schule kann das ändern).",
+            ],
+            [
+              "Unterschriebenes Blatt der Lehrperson (Foto oder PDF)",
+              "Als Nachweis, dass deine Lehrperson einverstanden ist.",
+              "Du, und wer freigibt. Die Lehrperson sieht nur die Blätter, die auf ihren Namen ausgestellt sind.",
+            ],
+            [
+              "Pause mit Begründung (Tutor-Profil oder Konto)",
+              "Damit du weißt, warum etwas pausiert ist und an wen du dich wenden kannst.",
+              "Du, und wer pausieren darf (Schülervertretung, Verwaltung, Plattform-Admin).",
+            ],
             ["Deine Privatsphäre-Einstellungen", "Damit deine Wahl auf jedem Gerät gilt.", "Nur du. Auch bei einer Auskunft sieht die Verwaltung sie nicht."],
             [
               "Zeiten im Session-Raum (betreten, verlassen)",
@@ -348,8 +369,13 @@ export function DatenschutzText() {
             ],
             [
               "Lehrpersonen",
-              "Ihre eigenen Förderkurse mit Anmeldungen und Warteliste (Name und Klasse) und ihre eigenen Nachrichten.",
+              "Die Blätter, die auf ihren Namen ausgestellt sind (Name, Klasse, Fach). Sind Förderkurse eingeschaltet: ihre eigenen Kurse mit Anmeldungen und Warteliste.",
               "Nachhilfe-Termine, Nachrichten anderer, und wer überhaupt Nachhilfe nimmt.",
+            ],
+            [
+              "Schülervertretung (SV-Mitglieder)",
+              "Anmeldungen als Tutorin oder Tutor samt unterschriebenem Blatt, die Tutor-Profile der Schule, und den Team-Chat der Schülervertretung (wenn eingeschaltet). Jede Freigabe, Ablehnung und Pause steht mit Namen im Verlauf.",
+              "Termine und Nachrichten anderer, Datenanfragen, und wer bei wem Nachhilfe nimmt.",
             ],
             [
               "Schuladmin (Verwaltung)",
@@ -358,8 +384,8 @@ export function DatenschutzText() {
             ],
             [
               "Plattform-Admin",
-              "Je Schule nur Zahlen (Nutzer, Tutoren, Termine im Monat), die Lizenz und die Schuladmins mit Namen und Schul-E-Mail-Adresse.",
-              "Einzelne Schülerinnen und Schüler anderer Schulen, Termine, Nachrichten. „Ansicht als …“ zeigt nur erfundene Testpersonen, nie ein echtes Konto.",
+              "An der eigenen Schule (CHS Villach): die Konten mit Name, Klasse, Rolle und Schul-Adresse, die Tutor-Anmeldungen samt Blatt und alle Pausen. Der Plattform-Admin ist dort selbst Schüler und Mitglied der Schülervertretung. Von anderen Schulen nur Zahlen (Nutzer, Tutoren), die Lizenz und die Schuladmins mit Namen und Schul-E-Mail-Adresse.",
+              "Einzelne Schülerinnen und Schüler anderer Schulen. Unterhaltungen, auch an der eigenen Schule. „Ansicht als …“ zeigt nur erfundene Testpersonen, nie ein echtes Konto.",
             ],
             ["Werbepartner", "Nichts.", "Alles: keine Namen, keine Klassen, keine Zahlen über einzelne Personen, kein Klick-Verlauf."],
           ]}
@@ -372,7 +398,87 @@ export function DatenschutzText() {
         </Hinweis>
       </Abschnitt>
 
+      <Abschnitt {...ds("teams")}>
+        <p>
+          Absprachen, Termine und das Lernen selbst laufen an der CHS über <b>Microsoft Teams</b>, das ihr von der Schule ohnehin habt. Die App zeigt nur, wer in welchem Fach hilft, und
+          öffnet mit „In Teams schreiben“ den Chat mit der richtigen Person.
+        </p>
+        <Punkte>
+          <li>
+            <b>Die App liest nichts mit:</b> Was ihr in Teams schreibt, kommt nie in der App an. Sie weiß auch nicht, ob du geschrieben hast oder ob jemand geantwortet hat.
+          </li>
+          <li>
+            <b>Was beim Antippen passiert:</b> Dein Gerät öffnet einen Link zu Teams. Darin stehen die Schul-Adresse der anderen Person und ein kurzer Vorschlag für die erste Nachricht
+            (zum Beispiel das Fach). Abgeschickt wird erst, wenn du in Teams selbst auf Senden tippst.
+          </li>
+          <li>
+            <b>Für Teams gilt nicht dieser Text,</b> sondern die Regeln der Schule für Microsoft 365. Dort entscheidet die Schule, was gespeichert wird und wie lange.
+          </li>
+          <li>
+            <b>Melden:</b> Benimmt sich jemand in Teams daneben, sag es einer Lehrperson, der Schülervertretung oder der Direktion. Die App kann einen Teams-Chat nicht prüfen.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>
+            Die Beispielpersonen im Prototyp haben erfundene Adressen. Tippst du bei ihnen auf „In Teams schreiben“, öffnet sich Teams deshalb nicht, sondern nur ein Hinweis. Bei echten
+            Schul-Adressen öffnet sich Teams.
+          </p>
+        </Heute>
+        <Offen wer="Direktion und Schul-IT">
+          <Punkte>
+            <li>Darf die App die Schul-Adresse aus dem Schulkonto übernehmen, und wer darf sie in der App sehen?</li>
+            <li>Sollen Schülerinnen und Schüler einander in Teams überhaupt direkt anschreiben können (Einstellung im Schul-Teams)?</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
+      <Abschnitt {...ds("tutor-blatt")}>
+        <p>Wer Tutorin oder Tutor werden will, braucht das Einverständnis der Lehrperson im jeweiligen Fach. So läuft das, und das wird dabei gespeichert:</p>
+        <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
+          <li>
+            <b>Ausfüllen:</b> Du wählst Fächer, schreibst etwas über dich und nennst je Fach deine Lehrperson. Dein Entwurf wird laufend gespeichert, damit nichts verloren geht.
+          </li>
+          <li>
+            <b>Blatt:</b> Die App erzeugt je Lehrperson ein Blatt (PDF) mit deinem Namen, deiner Klasse und den Fächern. Das PDF entsteht auf deinem Gerät.
+          </li>
+          <li>
+            <b>Unterschrift:</b> Du druckst das Blatt aus und lässt es unterschreiben. Auf dem Blatt stehen keine Noten, die Lehrperson kreuzt nur an, ob sie einverstanden ist.
+          </li>
+          <li>
+            <b>Hochladen und senden:</b> Du lädst ein Foto oder PDF des unterschriebenen Blatts hoch. Erst mit „Senden“ sehen es die Personen, die freigeben.
+          </li>
+          <li>
+            <b>Freigabe:</b> Die Schülervertretung oder die Verwaltung gibt dich frei, fragt nach oder lehnt ab. Eine Ablehnung geht nur mit Begründung, und die liest du bei „Tutor
+            werden“. Wer entschieden hat, steht im Verlauf der Schülervertretung und im Protokoll der Verwaltung.
+          </li>
+        </ol>
+        <Punkte>
+          <li>
+            <b>Fotos werden verkleinert,</b> bevor sie gespeichert werden. Achte darauf, dass nur das Blatt im Bild ist.
+          </li>
+          <li>
+            <b>Zurückziehen</b> kannst du deine Anmeldung jederzeit. Dann sind auch die Blätter weg.
+          </li>
+          <li>
+            <b>Pausen:</b> Wird dein Tutor-Profil pausiert, steht eine Begründung dabei. Ohne Begründung lässt die App keine Pause zu.
+          </li>
+        </Punkte>
+        <Heute>
+          <p>Im Prototyp bleiben Entwurf, Blätter und hochgeladene Bilder nur in deinem Browser. Niemand bekommt sie wirklich.</p>
+        </Heute>
+        <Offen wer="Direktion mit der oder dem Datenschutzbeauftragten">
+          <Punkte>
+            <li>Wie lange das unterschriebene Blatt aufbewahrt wird (Vorschlag: nach der Freigabe löschen, es bleibt nur „bestätigt von … am …“).</li>
+            <li>Ob Mitglieder der Schülervertretung die Blätter sehen dürfen oder nur das Ergebnis.</li>
+            <li>Ob die Unterschrift auch digital gegeben werden kann (zum Beispiel durch die Lehrperson direkt in der App).</li>
+          </Punkte>
+        </Offen>
+      </Abschnitt>
+
       <Abschnitt {...ds("session-raum")}>
+        <Hinweis art="info" titel="An der CHS derzeit ausgeschaltet">
+          <p>Termine und Online-Stunden laufen über Teams. Dieses Kapitel gilt nur, wenn die Schule Buchungen und den Session-Raum einschaltet.</p>
+        </Hinweis>
         <p>Online-Termine finden im Session-Raum statt: Video, ein Chat für die Stunde, ein Whiteboard und Dateien, die ihr euch zeigt.</p>
         <Punkte>
           <li>
@@ -412,6 +518,9 @@ export function DatenschutzText() {
       </Abschnitt>
 
       <Abschnitt {...ds("nachrichten")}>
+        <Hinweis art="info" titel="An der CHS derzeit ausgeschaltet">
+          <p>Ihr schreibt euch über Teams (siehe „Kontakt über Microsoft Teams“). Dieses Kapitel gilt nur, wenn die Schule den Chat in der App einschaltet.</p>
+        </Hinweis>
         <Punkte>
           <li>
             <b>Wer mitlesen kann:</b> nur die zwei Personen der Unterhaltung.
@@ -489,7 +598,10 @@ export function DatenschutzText() {
             ["Einzelne Termine", "Bis zum Ende des Schuljahres. Danach bleibt nur die Summe der Stunden für das Zertifikat."],
             ["Abgelehnte und abgesagte Anfragen", "30 Tage"],
             ["Klärungsfälle", "30 Tage nach der Entscheidung"],
-            ["Abgelehnte Tutor-Bewerbungen", "30 Tage"],
+            ["Abgelehnte Tutor-Anmeldungen", "30 Tage"],
+            ["Unterschriebenes Blatt der Lehrperson", "Bis zur Entscheidung über die Freigabe, danach gelöscht. Es bleibt nur „bestätigt von … am …“."],
+            ["Entwurf deiner Tutor-Anmeldung", "Bis du sendest oder den Entwurf verwirfst, längstens bis zum Ende des Schuljahres"],
+            ["Begründung einer Pause", "Bis die Pause endet, danach 30 Tage"],
             ["Profilfoto", "Bis du es entfernst, die Verwaltung es als unpassend entfernt oder dein Konto gelöscht wird"],
             ["Dein Konto, wenn du die Schule verlässt", "Sofort gesperrt, nach 30 Tagen gelöscht"],
           ]}
@@ -517,7 +629,7 @@ export function DatenschutzText() {
         </p>
         <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
           <li>Beim ersten Start fragt die App: „Bist du schon 14 Jahre alt?“ Gespeichert wird nur ja oder nein, kein Geburtsdatum.</li>
-          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor bewerben geht noch nicht.</li>
+          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor anmelden geht noch nicht.</li>
           <li>Die Verwaltung bekommt Bescheid und gibt dir ein Formular für deine Eltern mit.</li>
           <li>Liegt das unterschriebene Formular im Sekretariat, schaltet die Verwaltung dich frei.</li>
         </ol>
