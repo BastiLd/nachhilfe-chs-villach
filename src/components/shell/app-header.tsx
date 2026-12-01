@@ -29,7 +29,8 @@ import { benachrichtigungText } from "@/lib/abfragen"
 import { glocke } from "@/lib/funktionen"
 import { alleBenachrichtigungenGelesen, benachrichtigungGelesen } from "@/lib/aktionen"
 import { relativeZeit } from "@/lib/dates"
-import { allesLoeschen, useBereit } from "@/lib/prototype-store"
+import { abmelden as abmeldenAusSchloss, allesLoeschen, useAngemeldet, useBereit } from "@/lib/prototype-store"
+import { OEFFENTLICH } from "@/lib/schloss"
 
 export function AppHeader() {
   const { persona } = useAnsicht()
@@ -136,6 +137,9 @@ function UserMenu() {
   const { persona, bereich, tab } = useAnsicht()
   const router = useRouter()
   const [abmelden, setAbmelden] = useState(false)
+  // Öffentliche Vorschau: Der Plattform-Admin hat sich mit Passwort angemeldet und kann sich hier wieder abmelden
+  const angemeldet = useAngemeldet()
+  const mitAnmeldung = OEFFENTLICH && angemeldet
 
   return (
     <>
@@ -220,14 +224,30 @@ function UserMenu() {
           <DialogHeader>
             <DialogTitle>Abmelden</DialogTitle>
             <DialogDescription>
-              Im Prototyp gibt es noch keine Anmeldung, du bist als Testperson unterwegs. In der echten App meldest du dich hier vom Schulkonto ab. Auf einem
-              geteilten Gerät kannst du jetzt alles entfernen, was der Prototyp hier gespeichert hat.
+              {/* Öffentliche Vorschau: Nur wer sich mit Passwort angemeldet hat, liest das hier */}
+              {mitAnmeldung
+                ? "Du bist auf diesem Gerät angemeldet. „Abmelden“ schließt Schuladmin und Plattform-Admin wieder, alles andere bleibt. Auf einem geteilten Gerät kannst du auch alles entfernen, was der Prototyp hier gespeichert hat."
+                : "Im Prototyp gibt es noch keine Anmeldung, du bist als Testperson unterwegs. In der echten App meldest du dich hier vom Schulkonto ab. Auf einem geteilten Gerät kannst du jetzt alles entfernen, was der Prototyp hier gespeichert hat."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAbmelden(false)}>
               Zurück
             </Button>
+            {mitAnmeldung ? (
+              <Button
+                onClick={() => {
+                  setAbmelden(false)
+                  // Erst wegleiten, dann abmelden: Die offene Seite bleibt stehen, bis die Startseite da ist (shell/sperre.tsx)
+                  router.push("/")
+                  abmeldenAusSchloss()
+                  toast.success("Abgemeldet")
+                }}
+              >
+                <LogOut />
+                Abmelden
+              </Button>
+            ) : null}
             <Button
               variant="gefahr"
               onClick={() => {

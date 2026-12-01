@@ -6,6 +6,7 @@ import { tutoren as tutorVorlagen } from "@/lib/data"
 import { istSchultag, plusTage, schulBasis, schultag, wochentagNr, type ISODatum, type Uhrzeit } from "@/lib/dates"
 import { BEISPIEL_SEIT, beispielBezahltBis, rechnungenBeispiel } from "@/lib/finanzen-daten"
 import { BEISPIEL_FOTOS } from "@/lib/fotos-beispiel"
+import { OEFFENTLICH } from "@/lib/schloss"
 import {
   SCHULE_ID,
   TESTPERSONEN,
@@ -731,8 +732,10 @@ export const plattformStandard: PlattformEinstellungen = {
   // Stufe 1 (Blätter erstellt): nur der Plattform-Admin. Stufe 2 (unterschrieben gesendet): alle, die freigeben.
   melden: { blatt: ["plattform"], eingereicht: ["plattform", "sv", "schuladmin"] },
   tabs: {},
-  beispieldaten: true,
-  beispielSchulen: true,
+  // Öffentliche Vorschau (GitHub Pages): ohne erfundene Personen und Schulen, so wie am ersten Tag.
+  // Der Plattform-Admin kann sie dort für sich unter Regeln & Benachrichtigungen einschalten.
+  beispieldaten: !OEFFENTLICH,
+  beispielSchulen: !OEFFENTLICH,
   kontakt: { name: "Bastian Klaus", klasse: "2BKMD", email: "klaus.bastian@edu.chs-villach.at" },
   schulDomain: "edu.chs-villach.at",
   teamChat: { an: false, name: "SV-Team", mitglieder: [], ganzeSv: true, alleSchuladmins: false },
@@ -784,8 +787,9 @@ export function beispielDaten(heute: ISODatum): Grunddaten {
 /**
  * Ohne Beispieldaten (Plattform → Regeln & Benachrichtigungen): Es bleiben nur die Testpersonen, als die man die
  * App ansieht, und die Schulen. Die Testschülerin ist dann eine gewöhnliche Schülerin ohne Tutor-Rolle.
+ * Die Beispiel-Rechnungen gehören zu den Beispiel-Schulen: Sind die auch aus, ist die App ganz leer.
  */
-export function leereDaten(heute: ISODatum): Grunddaten {
+export function leereDaten(heute: ISODatum, mitRechnungen = true): Grunddaten {
   const alle = beispielDaten(heute)
   const test = new Set<string>(Object.values(TESTPERSONEN))
   return {
@@ -805,6 +809,6 @@ export function leereDaten(heute: ISODatum): Grunddaten {
     schulen: alle.schulen.map((s) => (s.id === SCHULE_ID ? { ...s, admins: s.admins.filter((a) => test.has(a.id)) } : s)),
     datenAnfragen: [],
     protokoll: [],
-    rechnungen: alle.rechnungen,
+    rechnungen: mitRechnungen ? alle.rechnungen : [],
   }
 }

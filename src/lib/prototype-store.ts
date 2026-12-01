@@ -16,6 +16,7 @@ import { useHeute } from "@/components/heute-provider"
 import { avatarAusGespeichert, avatarFor, type AvatarConfig } from "@/lib/avatar"
 import { beispielDaten, einstellungenStandard, leereDaten, plattformStandard } from "@/lib/beispiel"
 import { plusTage, schultag, tageZwischen, type ISODatum } from "@/lib/dates"
+import { OEFFENTLICH, schluesselGueltig } from "@/lib/schloss"
 import { deutsch } from "@/lib/suche"
 import {
   privatsphaereStandard,
@@ -73,6 +74,8 @@ export type Gespeichert = {
    * werden als Ganzes gespeichert). Beim Laden fällt dieser alte Wert darum weg, siehe `pruefe`.
    */
   fotosStandardNeu?: true
+  /** Öffentliche Vorschau: Anmeldung des Plattform-Admins auf diesem Gerät (Schlüssel aus dem Passwort, siehe lib/schloss.ts) */
+  schluessel?: string
 }
 
 export const SPEICHER_NAME = "nachhilfe-prototyp-v3"
@@ -143,6 +146,7 @@ function pruefe(roh: unknown): Gespeichert {
     neu: sammlungen(roh.neu, true) as Gespeichert["neu"],
     geloescht: sammlungen(roh.geloescht, true) as Gespeichert["geloescht"],
     fotosStandardNeu: true,
+    schluessel: typeof roh.schluessel === "string" ? roh.schluessel : undefined,
   }
 }
 
@@ -309,7 +313,8 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
   if (letzter && letzter.g === g && letzter.heute === heute) return letzter.daten
   const plattform = plattformMitStandard(g.plattform)
   // Der Plattform-Admin kann die erfundenen Beispiele ausschalten: Dann bleiben nur die Testpersonen und die eigene Schule
-  const grund = plattform.beispieldaten ? beispielDaten(heute) : leereDaten(heute)
+  // (die Beispiel-Rechnungen nur, solange es die Beispiel-Schulen noch gibt, zu denen sie gehören)
+  const grund = plattform.beispieldaten ? beispielDaten(heute) : leereDaten(heute, plattform.beispielSchulen)
   const sammlung = <K extends Name>(name: K): Sammlungen[K][] => {
     const weg = new Set(g.geloescht[name] ?? [])
     const aend = (g.aenderungen[name] ?? {}) as Record<string, Partial<Sammlungen[K]>>
@@ -415,9 +420,48 @@ export function useBereit() {
   )
 }
 
-/** Zuletzt offener Bereich (für gemeinsame Seiten wie Profil und Hilfe) */
-export function useZuletztBereich() {
-  return useGespeichert().zuletztBereich ?? "student"
+type BereichName = NonNullable<Gespeichert["zuletztBereich"]>
+
+/**
+ * Zuletzt offener Bereich (für gemeinsame Seiten wie Profil und Hilfe). In der öffentlichen Vorschau zählen
+ * Schuladmin und Plattform-Admin nur mit gültiger Anmeldung, sonst ist man wieder die Test-Schülerin.
+ */
+export function useZuletztBereich(): BereichName {
+  const g = useGespeichert()
+  const bereich = g.zuletztBereich ?? "student"
+  if ((bereich === "plattform" || bereich === "schuladmin") && !angemeldetIn(g)) return "student"
+  return bereich
+}
+
+// ---------------------------------------------------------------------------
+// Anmeldung in der öffentlichen Vorschau (nur Plattform-Admin, Ablauf in lib/schloss.ts)
+//
+// Angemeldet: Schuladmin steht unter „Ansicht als …“ zur Wahl. Plattform-Admin ist man nur, solange man über den
+// geheimen Weg hineingekommen ist (zuletztBereich „plattform“). Wer eine andere Rolle wählt, kommt nur wieder über
+// den geheimen Weg zurück. Beim Entwickeln (ohne OEFFENTLICH) ist alles offen wie bisher.
+// ---------------------------------------------------------------------------
+
+const angemeldetIn = (g: Gespeichert) => !OEFFENTLICH || schluesselGueltig(g.schluessel)
+
+/** Ist auf diesem Gerät der Plattform-Admin angemeldet? (Ohne öffentliche Vorschau immer ja.) */
+export function useAngemeldet() {
+  return angemeldetIn(useGespeichert())
+}
+
+/** Darf man gerade in den Plattform-Bereich? (Öffentlich: nur nach dem geheimen Weg mit Passwort) */
+export function useOberAdmin() {
+  const g = useGespeichert()
+  return angemeldetIn(g) && (!OEFFENTLICH || g.zuletztBereich === "plattform")
+}
+
+/** Richtiges Passwort: angemeldet, und ab jetzt als Plattform-Admin unterwegs */
+export function anmelden(schluessel: string) {
+  schreibe((g) => ({ ...g, schluessel, zuletztBereich: "plattform" }))
+}
+
+/** Abmelden: Schuladmin und Plattform-Admin sind wieder zu, man ist wieder die Test-Schülerin */
+export function abmelden() {
+  schreibe((g) => ({ ...g, schluessel: undefined, zuletztBereich: g.zuletztBereich === "plattform" || g.zuletztBereich === "schuladmin" ? undefined : g.zuletztBereich }))
 }
 
 /** Wurde die kurze Führung durch die App schon gesehen (oder übersprungen)? */
@@ -429,10 +473,21 @@ export function setTourGesehen(gesehen: boolean) {
   schreibe((g) => ({ ...g, tourGesehen: gesehen ? true : undefined }))
 }
 
-export function merkeBereich(bereich: NonNullable<Gespeichert["zuletztBereich"]>) {
+export function merkeBereich(bereich: BereichName) {
   if ((gespeichert().zuletztBereich ?? "student") === bereich) return
   // Schüler ist der Standard: Dann steht dazu nichts im Speicher
   schreibe((g) => ({ ...g, zuletztBereich: bereich === "student" ? undefined : bereich }))
+}
+
+/**
+ * Bereich merken, weil eine Seite dieses Bereichs offen ist. SV-Mitglieder und der Plattform-Admin bleiben auf
+ * Schüler-Seiten sie selbst. Liest den Stand erst jetzt: So macht eine Rolle, die gerade per „Ansicht als …“
+ * gewählt wurde, nicht die alte Adresse rückgängig, solange die neue Seite noch lädt.
+ */
+export function merkeBereichVonAdresse(bereich: BereichName) {
+  const bisher = gespeichert().zuletztBereich
+  if (bereich === "student" && (bisher === "sv" || bisher === "plattform")) return
+  merkeBereich(bereich)
 }
 
 export function useNurSchueler() {

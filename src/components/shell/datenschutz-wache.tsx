@@ -72,7 +72,9 @@ export function DatenschutzWache() {
           <DialogTitle className="font-heading text-h2">Kurz zu deinen Daten</DialogTitle>
           <DialogDescription>Bevor es losgeht, drei Dinge, die du wissen sollst.</DialogDescription>
         </DialogHeader>
-        <KenntnisFormular personId={ich} mitAlter={bereich === "student"} />
+        {/* Neu anfangen, wenn Person oder Altersfrage wechseln (z. B. nach dem Anmelden auf der Startseite geht es
+            gleich weiter in den Plattform-Bereich): Sonst bliebe eine ausgeblendete Altersfrage Pflicht */}
+        <KenntnisFormular key={`${ich}:${bereich === "student"}`} personId={ich} mitAlter={bereich === "student"} />
       </DialogContent>
     </Dialog>
   )

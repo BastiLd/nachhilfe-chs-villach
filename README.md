@@ -25,6 +25,30 @@ Dann <http://localhost:3000> im Browser öffnen. Beim allerersten Besuch kommt d
 
 Der Ablauf `.github/workflows/pages.yml` baut die App bei jedem Hochladen auf `main` als statische Seite und stellt sie auf GitHub Pages. Einmalig einschalten: im Repository **Settings → Pages → Source: „GitHub Actions“**. Danach liegt sie unter `https://<name>.github.io/<repository>/`.
 
+**Die GitHub-Seite ist eine öffentliche Vorschau** (zum Herzeigen, z. B. für die SV):
+
+- **Keine Testdaten:** Es gibt nur die Testpersonen und die CHS, keine erfundenen Tutoren, Termine, Schulen, Rechnungen oder Anzeigen. Der Plattform-Admin kann die Beispieldaten für sich unter Regeln & Benachrichtigungen einschalten (nur auf seinem Gerät).
+- **„Ansicht als …“** zeigt allen nur Schüler, SV-Mitglied und Lehrperson („Schüler & Tutor“ erst, wenn die Test-Schülerin freigegeben ist). Schuladmin- und Plattform-Seiten sehen für alle anderen aus wie eine Adresse, die es nicht gibt (404).
+- **Geheimer Weg zum Plattform-Admin:** auf der Startseite ganz unten dreimal schnell hintereinander auf „Bastian Klaus“ tippen, Passwort eingeben (das Feld sagt nicht, wofür). Danach ist man Plattform-Admin, angemeldet, und unter „Ansicht als …“ steht zusätzlich Schuladmin. Der Plattform-Admin steht dort nie zur Wahl: Wer in eine andere Rolle wechselt, kommt nur wieder über den geheimen Weg zurück, jedes Mal mit Passwort. Konto-Menü → „Abmelden“ beendet die Anmeldung auf dem Gerät.
+- **Passwort:** liegt als Geheimnis `OBERADMIN_PASSWORT` im Repository (Settings → Secrets and variables → Actions) und gilt auf allen Geräten. Beim Bauen wird daraus nur ein Prüfwert (PBKDF2 und SHA-256, `src/lib/schloss.ts`), das Passwort selbst steht nirgends in der Seite. Setzen oder ändern, danach neu bauen lassen (ein neues Passwort meldet alle alten Anmeldungen ab):
+
+  ```powershell
+  gh secret set OBERADMIN_PASSWORT --repo BastiLd/nachhilfe-chs-villach
+  ```
+
+  ```powershell
+  gh workflow run pages.yml --repo BastiLd/nachhilfe-chs-villach
+  ```
+
+  Ohne Geheimnis baut die Seite trotzdem, dann kommt niemand hinein (der Ablauf warnt).
+- **Grenze:** GitHub Pages hat keinen Server. Das Schloss arbeitet im Browser: gegen Ausprobieren und gegen Einträge im Browser-Speicher hält es, wer die Seite aber mit Entwickler-Werkzeugen umbaut, käme vorbei. Und jedes Gerät hat seinen eigenen Stand: Was der Plattform-Admin einstellt, sehen die anderen nicht.
+
+Beim Entwickeln (`npm run dev`) ist alles offen wie bisher, mit Beispieldaten. Die öffentliche Vorschau lokal ausprobieren (Next zeigt dabei unten rechts „1 Insight“ zu gesperrten Seiten; das gibt es nur beim Entwickeln, nicht auf GitHub Pages):
+
+```powershell
+$env:OEFFENTLICH = "1"; $env:OBERADMIN_PASSWORT = "test"; npm run dev
+```
+
 Selbst ausprobieren (PowerShell):
 
 ```powershell
@@ -49,7 +73,7 @@ Das Ergebnis liegt in `out/`. Ohne `PAGES_BASIS` baut `next build` wie gewohnt. 
 | Alle Rollen | `/neuigkeiten` (was der Plattform-Admin an alle schickt), `/profil` (Profil & Privatsphäre), `/hilfe`, `/datenschutz`, `/cookies`, `/impressum` |
 | Nur zum Prüfen | `/figuren` (alle Figuren-Teile nebeneinander, dazu Hereinlaufen, Gang und Winken live; nicht verlinkt) |
 
-- **„Ansicht als …“** oben rechts wechselt zwischen den Rollen. Jede Rolle hat eine Testperson: Lena Moser (Schülerin und Tutorin), Marlene Hauser (Schülervertretung), Petra Url (Lehrperson), Andrea Kofler (Schuladmin), Bastian Klaus (Plattform-Admin).
+- **„Ansicht als …“** oben rechts wechselt zwischen den Rollen. Jede Rolle hat eine Testperson: Lena Moser (Schülerin und Tutorin), Marlene Hauser (Schülervertretung), Petra Url (Lehrperson), Andrea Kofler (Schuladmin), Bastian Klaus (Plattform-Admin). Auf der GitHub-Seite nur Schüler, SV und Lehrperson (siehe oben, „Online auf GitHub Pages“).
 - **Tutor werden:** ab der 3. Klasse (einstellbar). Fächer wählen, über sich schreiben, je Fach die Lehrperson nennen; alles wird laufend gespeichert, auch wenn man die App schließt. „Speichern“ erzeugt je Lehrperson ein Blatt als PDF (dieselbe Lehrperson in mehreren Fächern = ein Blatt). Ausdrucken, unterschreiben lassen, Foto oder PDF hochladen, senden. Freigegeben wird von der Schülervertretung oder der Verwaltung; pausieren geht nur mit Begründung.
 - **Neuigkeiten:** Der Plattform-Admin schreibt unter „Neuigkeiten senden“ Neuerungen und wichtige Infos an alle oder an einzelne Rollen, mit bis zu drei Bildern (werden verkleinert). Wer sie bekommt, sieht einen Hinweis bei der Glocke oben rechts, beim Öffnen der App eine kleine Meldung, und die neuesten stehen auf der Startseite. „Wichtig“ hebt eine Neuigkeit hervor. Bearbeiten und Löschen gehen auch nach dem Senden.
 - **Förderkurse sind standardmäßig ganz aus:** kein Menüpunkt, nichts in Hilfe, Glocke oder Einstellungen. Einblenden mit einem Schalter unter Plattform → Menüs & Tabs → „Ganze Funktionen“ (`kursTabs`, `kurseAn` in `src/lib/funktionen.ts`). Hinweise bei der Glocke, die zu einer ausgeblendeten Seite führen würden, erscheinen nicht (`glocke()`).
@@ -100,6 +124,7 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | Datenmodell (Personen, Termine, Chats, Kurse, Datenanfragen …) | `src/lib/modell.ts` |
 | Beispieldaten, vom heutigen Tag aus gerechnet | `src/lib/beispiel.ts` |
 | Speicher im Browser: Beispieldaten + nur die eigenen Änderungen (`localStorage`) | `src/lib/prototype-store.ts` |
+| Öffentliche Vorschau (GitHub Pages): Schloss mit Passwort-Prüfwert, gesperrte Bereiche als 404, geheimer Weg im Fuß der Startseite | `src/lib/schloss.ts`, `src/components/shell/sperre.tsx`, `src/components/shell/geheimer-zugang.tsx`, `next.config.ts` |
 | Lesen: „wer sieht was“, Listen, Zähler (reine Funktionen) | `src/lib/abfragen.ts` |
 | Schreiben: jede Handlung der App (anfragen, absagen, melden, freigeben …) | `src/lib/aktionen.ts` |
 | Datum und Zeit (Schultage, Ferien, Wochen, „in 2 Tagen“) | `src/lib/dates.ts`, `src/lib/heute-server.ts` |

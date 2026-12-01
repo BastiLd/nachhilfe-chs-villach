@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { personVon, vollerName } from "@/lib/abfragen"
 import { SCHULE_ID, TESTPERSONEN, type Daten, type Person } from "@/lib/modell"
 import { alleTabs, bereichFuer, menueFuer, modulSeiten, tabAn, tabBereichVon, type Ansicht, type Bereich } from "@/lib/nav"
-import { merkeBereich, useBereit, useDaten, useZuletztBereich } from "@/lib/prototype-store"
+import { merkeBereichVonAdresse, useBereit, useDaten, useZuletztBereich } from "@/lib/prototype-store"
 import { darfFreigeben, istTeamMitglied } from "@/lib/tutor-anmeldung"
 
 export type Persona = {
@@ -77,12 +77,12 @@ export function useAnsicht() {
   const auchSchueler = gemerkt === "sv" || gemerkt === "plattform"
   // Erst wenn der Browser den gespeicherten Stand eingelesen hat: Vorher ist „gemerkt“ noch der Standard,
   // und eine Schüler-Seite würde die gemerkte Rolle (SV, Plattform) überschreiben.
+  // Nur wenn sich die Adresse ändert: Wählt man oben „Schüler“, gilt das sofort, auch solange die alte Seite noch zu sehen ist.
   const bereit = useBereit()
   useEffect(() => {
     if (!bereit || ausAdresse === "gemeinsam") return
-    if (ausAdresse === "student" && auchSchueler) return
-    merkeBereich(ausAdresse)
-  }, [bereit, ausAdresse, auchSchueler])
+    merkeBereichVonAdresse(ausAdresse)
+  }, [bereit, ausAdresse])
   /** Wer man ist (Rolle der Testperson) */
   const wer: Bereich = ausAdresse === "gemeinsam" || (ausAdresse === "student" && auchSchueler) ? gemerkt : ausAdresse
   /** Welche Art Seite offen ist: Auf Schüler-Seiten gilt die Schüler-Oberfläche (untere Leiste, Führung …) */

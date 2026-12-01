@@ -1,8 +1,28 @@
+import { createHash, pbkdf2Sync } from "node:crypto";
+
 import type { NextConfig } from "next";
 
 // Für GitHub Pages: `PAGES_BASIS=/nachhilfe-chs-villach npm run build` baut eine statische Seite in `out/`.
 // Ohne die Variable bleibt alles wie gewohnt (Entwickeln mit `npm run dev`).
 const pagesBasis = process.env.PAGES_BASIS;
+
+// Öffentliche Vorschau (GitHub Pages): ohne Beispieldaten, Schuladmin und Plattform-Admin nur mit Passwort.
+// Zum Ausprobieren auf dem eigenen Rechner: OEFFENTLICH=1 und OBERADMIN_PASSWORT setzen (siehe README).
+const oeffentlich = pagesBasis !== undefined || process.env.OEFFENTLICH === "1";
+
+/**
+ * Aus dem Passwort wird hier nur ein Prüfwert (Ablauf in src/lib/schloss.ts). Das Passwort selbst kommt nie in die
+ * Seite. Ohne Passwort bleibt der Prüfwert leer: Dann kommt niemand hinein.
+ */
+function schlossWert(): string {
+  // Ein Zeilenende am Schluss stammt vom Eintippen oder Einfügen, nicht vom Passwort
+  const passwort = process.env.OBERADMIN_PASSWORT?.replace(/[\r\n]+$/, "");
+  if (!passwort) return "";
+  const n = 600_000;
+  const salz = "nachhilfe-chs-villach/ober-admin/1";
+  const schluessel = pbkdf2Sync(passwort.normalize("NFC"), salz, n, 32, "sha256");
+  return JSON.stringify({ n, salz, pruef: createHash("sha256").update(schluessel).digest("hex") });
+}
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -12,7 +32,11 @@ const nextConfig: NextConfig = {
   ...(pagesBasis !== undefined
     ? { output: "export" as const, basePath: pagesBasis || undefined, trailingSlash: true, images: { unoptimized: true } }
     : {}),
-  env: { NEXT_PUBLIC_BASIS: pagesBasis ?? "" },
+  env: {
+    NEXT_PUBLIC_BASIS: pagesBasis ?? "",
+    NEXT_PUBLIC_OEFFENTLICH: oeffentlich ? "1" : "",
+    NEXT_PUBLIC_SCHLOSS: oeffentlich ? schlossWert() : "",
+  },
   // Next.js-Symbol beim Entwickeln nach rechts unten, damit es die Seitenleiste nicht verdeckt
   devIndicators: { position: "bottom-right" },
   turbopack: {

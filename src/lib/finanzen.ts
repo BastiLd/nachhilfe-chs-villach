@@ -111,7 +111,13 @@ export function werbeplaetze(d: Daten): WerbeSchule[] {
     .map((s) => {
       const flaechen = s.lizenz === "werbung-normal" ? 2 : 1
       const plaetze = flaechen * PARTNER_JE_FLAECHE
-      const passend = s.id === SCHULE_ID ? werbepartner.filter((w) => d.einstellungen.werbeKategorien.includes(w.kategorie)).map((w) => w.id) : (WERBEBUCHUNGEN_BEISPIEL[s.id] ?? [])
+      // Die Werbepartner sind erfunden: Ohne Beispieldaten hat die eigene Schule (noch) keine Anzeigen
+      const passend =
+        s.id === SCHULE_ID
+          ? d.plattform.beispieldaten
+            ? werbepartner.filter((w) => d.einstellungen.werbeKategorien.includes(w.kategorie)).map((w) => w.id)
+            : []
+          : (WERBEBUCHUNGEN_BEISPIEL[s.id] ?? [])
       return { schule: s, flaechen, plaetze, partner: passend.slice(0, plaetze), ohnePlatz: passend.slice(plaetze) }
     })
 }

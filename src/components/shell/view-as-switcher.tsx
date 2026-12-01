@@ -15,8 +15,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { personVon } from "@/lib/abfragen"
+import { TESTPERSONEN } from "@/lib/modell"
 import { ansichten, type Ansicht } from "@/lib/nav"
-import { merkeBereich, useNurSchueler } from "@/lib/prototype-store"
+import { merkeBereich, useAngemeldet, useNurSchueler } from "@/lib/prototype-store"
+import { OEFFENTLICH } from "@/lib/schloss"
 import { cn } from "@/lib/utils"
 
 const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", sv: "SV", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
@@ -29,8 +32,17 @@ const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", sv
 export function ViewAsSwitcher() {
   const router = useRouter()
   const { ansicht, istTutor, daten } = useAnsicht()
-  // Hat die Schule keine Schuladmins (Plattform → Regeln), fällt diese Ansicht weg
-  const zurWahl = (Object.keys(ansichten) as Ansicht[]).filter((a) => a !== "schuladmin" || daten.plattform.verwaltung.schuladmin || ansicht === "schuladmin")
+  const angemeldet = useAngemeldet()
+  // „Schüler & Tutor“ nur, wenn die Test-Schülerin Tutorin ist (ohne Beispieldaten erst nach einer Freigabe)
+  const testTutorin = !!personVon(daten, TESTPERSONEN.schueler)?.rollen.includes("tutor")
+  const zurWahl = (Object.keys(ansichten) as Ansicht[]).filter((a) => {
+    if (a === "tutor") return testTutorin || ansicht === "tutor"
+    // Hat die Schule keine Schuladmins (Plattform → Regeln), fällt diese Ansicht weg. Öffentlich nur angemeldet.
+    if (a === "schuladmin") return ansicht === "schuladmin" || (angemeldet && daten.plattform.verwaltung.schuladmin)
+    // Öffentlich steht der Plattform-Admin nie zur Wahl: Hinein geht es nur über den geheimen Weg auf der Startseite
+    if (a === "plattform") return ansicht === "plattform" || !OEFFENTLICH
+    return true
+  })
   const [, setNurSchueler] = useNurSchueler()
   const istTest = ansicht !== "plattform"
 

@@ -1,5 +1,10 @@
 # Baut die App als statische Seite und stellt sie auf GitHub Pages.
 # Einmalig einschalten: Repository → Settings → Pages → Source: „GitHub Actions“.
+#
+# Die Seite ist eine öffentliche Vorschau: ohne Beispieldaten, Schuladmin und Plattform-Admin nur mit Passwort.
+# Das Passwort liegt als Geheimnis OBERADMIN_PASSWORT im Repository (Settings → Secrets and variables → Actions),
+# setzen oder ändern zum Beispiel mit `gh secret set OBERADMIN_PASSWORT`. Danach diesen Ablauf neu starten
+# (Actions → GitHub Pages → Run workflow, oder `gh workflow run pages.yml`): Erst dann gilt das neue Passwort.
 name: GitHub Pages
 
 on:
@@ -26,10 +31,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Passwort für den Plattform-Admin vorhanden?
+        run: |
+          if [ -z "$OBERADMIN_PASSWORT" ]; then
+            echo "::warning title=Kein Passwort::Das Geheimnis OBERADMIN_PASSWORT fehlt. Schuladmin und Plattform-Admin bleiben auf der Seite für alle zu."
+          fi
+        env:
+          OBERADMIN_PASSWORT: ${{ secrets.OBERADMIN_PASSWORT }}
       - name: Statisch bauen
         run: npx next build
         env:
           PAGES_BASIS: /${{ github.event.repository.name }}
+          # Beim Bauen wird daraus nur ein Prüfwert (next.config.ts), das Passwort selbst kommt nie in die Seite
+          OBERADMIN_PASSWORT: ${{ secrets.OBERADMIN_PASSWORT }}
       - run: node scripts/pages-nachbereiten.cjs
       - uses: actions/upload-pages-artifact@v3
         with:

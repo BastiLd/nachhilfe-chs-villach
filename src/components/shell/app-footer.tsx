@@ -1,12 +1,19 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
+import { GeheimerName } from "@/components/shell/geheimer-zugang"
 import { footerLinks } from "@/lib/nav"
+import { OEFFENTLICH } from "@/lib/schloss"
 import { cn } from "@/lib/utils"
 
 /** Fußzeile unter jeder Seite. Am Handy bleibt unten Platz für die Leiste. */
 export function AppFooter() {
+  const pathname = usePathname()
+  // Öffentliche Vorschau: Auf der Startseite ist der Name der geheime Weg zum Plattform-Admin (dreimal tippen)
+  const geheim = OEFFENTLICH && pathname === "/"
+  const name = "Bastian Klaus"
   return (
     <footer
       className={cn(
@@ -15,7 +22,7 @@ export function AppFooter() {
       )}
     >
       <p>
-        Entwickelt von <span className="font-bold text-foreground">Bastian Klaus</span> · SV der CHS Villach
+        Entwickelt von {geheim ? <GeheimerName>{name}</GeheimerName> : <span className="font-bold text-foreground">{name}</span>} · SV der CHS Villach
       </p>
       <nav aria-label="Rechtliches" className="-mx-2 flex">
         {footerLinks.map((link) => (

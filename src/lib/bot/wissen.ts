@@ -10,6 +10,7 @@
 import { tutorenListe } from "@/lib/abfragen"
 import type { Daten } from "@/lib/modell"
 import type { Ansicht } from "@/lib/nav"
+import { OEFFENTLICH } from "@/lib/schloss"
 
 // ---------------------------------------------------------------------------
 // Typen
@@ -1229,7 +1230,11 @@ export const ABSICHTEN: Absicht[] = [
     thema: "Plattform",
     beispiele: ["ansicht wechseln", "als schüler ansehen", "rolle wechseln", "wie sieht es für lehrer aus", "testperson wechseln"],
     stichwoerter: ["ansicht", "wechsel"],
-    antwort: () => ({ text: ["Oben rechts mit **„Ansicht als …“** wechselst du die Rolle (Schüler, Tutor, SV, Lehrperson, Schuladmin, Plattform). Jede Rolle hat eine Testperson."] }),
+    antwort: () => ({
+      text: [
+        `Oben rechts mit **„Ansicht als …“** wechselst du die Rolle (${OEFFENTLICH ? "Schüler, SV, Lehrperson" : "Schüler, Tutor, SV, Lehrperson, Schuladmin, Plattform"}). Jede Rolle hat eine Testperson.`,
+      ],
+    }),
   },
 ]
 
