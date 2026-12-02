@@ -211,7 +211,7 @@ export function KalenderScreen() {
   const tagNah = Math.abs(tageZwischen(heute, tag)) <= 1
   const istSchueler = persona.person.rollen.includes("schueler")
 
-  const titel = ansicht === "woche" ? `KW ${kalenderwoche(montag)} · ${tagMonat(woche[0])} – ${tagMonat(woche[4])} ${woche[4].slice(0, 4)}` : monatName(monat)
+  const titel = ansicht === "woche" ? `KW ${kalenderwoche(montag)} · ${tagMonat(woche[0])} bis ${tagMonat(woche[4])} ${woche[4].slice(0, 4)}` : monatName(monat)
   const einheit = ansicht === "woche" ? "Woche" : "Monat"
   const istAktuell = ansicht === "woche" ? montag === dieseWoche : monat === dieserMonat && tag === heute
 

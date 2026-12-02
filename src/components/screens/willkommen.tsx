@@ -632,8 +632,8 @@ function Begruessung({
                   Willkommen bei {appConfig.appName}.
                 </Titel>
                 <p className="mt-2 font-heading text-h3 text-balance text-tinte/70 md:text-h2 [@media(orientation:landscape)_and_(max-height:31rem)]:text-h3">
-                  {/* Geschütztes Leerzeichen vor dem Strich: Er bleibt am Ende der ersten Zeile */}
-                  Schüler helfen Schülern&nbsp;– an der {appConfig.schoolName}.
+                  {/* Ohne Gedankenstrich (einfache Sprache); „an der CHS Villach“ bleibt beim Umbruch zusammen */}
+                  Schüler helfen Schülern <span className="whitespace-nowrap">an der {appConfig.schoolName}</span>.
                 </p>
               </motion.div>
 
@@ -852,7 +852,8 @@ function DeineDaten({
 
   return (
     // Am quer gehaltenen Handy: Text links oben, die (lange) Karte rechts daneben
-    <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:items-start [@media(orientation:landscape)_and_(max-height:31rem)]:pt-2")}>
+    // Am Computer Luft über und unter der Karte: Ist sie höher als das Fenster, stieß sie sonst direkt an die Schritt-Punkte
+    <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:py-8 [@media(orientation:landscape)_and_(max-height:31rem)]:items-start [@media(orientation:landscape)_and_(max-height:31rem)]:pt-2")}>
       <div className="lg:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-xs [@media(orientation:landscape)_and_(max-height:31rem)]:shrink-0">
         <Titel schritt={4} fokus={fokus}>
           Deine Daten, <span className="text-gut-text">deine Regeln</span>.

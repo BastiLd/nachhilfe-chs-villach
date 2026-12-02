@@ -60,7 +60,7 @@ const HELL: Farbe = [0.953, 0.957, 0.961]
 export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8Array> {
   const [{ PDFDocument, StandardFonts, rgb, LineCapStyle }, { default: qrcode }] = await Promise.all([import("pdf-lib"), import("qrcode-generator")])
   const pdf = await PDFDocument.create()
-  pdf.setTitle(pdfText(`Bestätigung der Lehrperson – ${a.name}`))
+  pdf.setTitle(pdfText(`Bestätigung der Lehrperson für ${a.name}`))
   pdf.setAuthor(pdfText(`Nachhilfe ${a.schule}`))
   pdf.setSubject("Tutor-Anmeldung")
   pdf.setLanguage("de-AT")

@@ -50,7 +50,7 @@ function sichtbaresZiel(regeln: string[]): HTMLElement | null {
 }
 
 export function Tour() {
-  const { bereich, pathname, ich, daten: d, tab } = useAnsicht()
+  const { bereich, pathname, ich, daten: d, tab, istTutor } = useAnsicht()
   const bereit = useBereit()
   const gesehen = useTourGesehen()
   const ruhig = useWenigerBewegung()
@@ -59,7 +59,11 @@ export function Tour() {
 
   const aktiv = bereit && !gesehen && bereich === "student" && pathname === "/" && d.begruesst && !wirdBegruesst(d.begruesst, pathname) && kenntnisAktuell(d, ich) && !kontoGesperrt(d, ich)
   // {kontakt} = Vorname der Kontaktperson (Plattform → Regeln & Benachrichtigungen), damit eine Übergabe keinen Code braucht
-  const liste = schritte.filter((s) => !s.braucht || tab(s.braucht)).map((s) => ({ ...s, text: s.text.replace("{kontakt}", d.plattform.kontakt.name.split(" ")[0]) }))
+  const liste = schritte
+    .filter((s) => !s.braucht || tab(s.braucht))
+    // Wer schon Tutorin oder Tutor ist, sieht an dieser Stelle das eigene Tutor-Profil (so heißt der Menüpunkt dann auch)
+    .map((s) => (istTutor && s.braucht === "/tutor-werden" ? { ...s, titel: "Dein Tutor-Profil", text: "Hier änderst du Fächer, Text und freie Zeiten. Eine Pause machen geht hier auch." } : s))
+    .map((s) => ({ ...s, text: s.text.replace("{kontakt}", d.plattform.kontakt.name.split(" ")[0]) }))
   const schritt = liste[Math.min(nr, liste.length - 1)]
 
   const beenden = useCallback(() => {

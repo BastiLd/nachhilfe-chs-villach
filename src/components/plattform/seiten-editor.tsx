@@ -57,7 +57,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { plattformSpeichern } from "@/lib/aktionen"
+import { plattformSpeichern, regelnBausteinZurueck } from "@/lib/aktionen"
 import { bildVerkleinern, UploadFehler } from "@/lib/blatt-upload"
 import { useBereit, useDaten } from "@/lib/prototype-store"
 import {
@@ -93,8 +93,20 @@ const blockSymbol: Record<BlockArt, LucideIcon> = {
   trenner: Minus,
 }
 
-/** Kurzer Text eines Bausteins für die zugeklappte Zeile */
+/** Text ohne Formatier-Zeichen: „**fett**“ wird „fett“, „[Text](/adresse)“ wird „Text“ */
+function ohneZeichen(text: string): string {
+  return text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__|\*)/g, "")
+    .replace(/^\s*(#{1,2}|>|-|\d+[.)])\s+/gm, "")
+}
+
+/** Kurzer Text eines Bausteins für die zugeklappte Zeile (ohne Formatier-Zeichen) */
 function kurz(b: SeitenBlock): string {
+  return ohneZeichen(kurzRoh(b))
+}
+
+function kurzRoh(b: SeitenBlock): string {
   switch (b.art) {
     case "ueberschrift":
     case "text":
@@ -362,7 +374,8 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
   return (
     <Panel title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
       <div className="grid grid-cols-1 gap-3">
-        <div role="toolbar" aria-label="Formatierung" className="flex flex-wrap gap-1 rounded-[12px] bg-vertieft p-1">
+        {/* Klebt unter der Kopfzeile: Das Textfeld wächst mit dem Text, sonst wären die Knöpfe beim Schreiben unten weg */}
+        <div role="toolbar" aria-label="Formatierung" className="sticky top-[4.5rem] z-10 flex flex-wrap gap-1 rounded-[12px] bg-vertieft p-1 shadow-[0_6px_14px_-8px_rgb(34_48_63/0.35)] md:top-[5rem]">
           {formatKnoepfe.map((k) => (
             <motion.button
               key={k.name}
@@ -416,6 +429,28 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
 function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange: (neu: SeitenBlock[]) => void }) {
   const [offen, setOffen] = useState<string | null>(null)
   const [waehlen, setWaehlen] = useState(false)
+  const bereich = useRef<HTMLDivElement>(null)
+  const hinzufuegen = useRef<HTMLButtonElement>(null)
+
+  /** Nach dem Löschen bleibt die Tastatur in der Liste: beim Baustein, der jetzt an dieser Stelle steht */
+  const fokusAuf = (platz: number) =>
+    requestAnimationFrame(() => {
+      const karten = bereich.current?.querySelectorAll<HTMLElement>("li[data-baustein] button[aria-expanded]") ?? []
+      ;(karten[Math.min(platz, karten.length - 1)] ?? hinzufuegen.current)?.focus()
+    })
+
+  const loesche = (b: SeitenBlock, platz: number) => {
+    onChange(bloecke.filter((x) => x.id !== b.id))
+    if (offen === b.id) setOffen(null)
+    fokusAuf(platz)
+    // Ein Klick daneben passiert leicht: Die Meldung holt den Baustein mit allem Inhalt zurück
+    toast("Baustein gelöscht", {
+      description: `${blockNamen[b.art].name}: ${kurz(b).slice(0, 60) || "ohne Text"}`,
+      // Länger als sonst: Wer sich verklickt hat, braucht einen Moment, um „Rückgängig“ zu finden
+      duration: 8000,
+      action: { label: "Rückgängig", onClick: () => regelnBausteinZurueck(b, platz) },
+    })
+  }
 
   const ersetze = (neu: SeitenBlock) => onChange(bloecke.map((b) => (b.id === neu.id ? neu : b)))
   const schiebe = (i: number, um: number) => {
@@ -434,7 +469,7 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
 
   return (
     <Panel title="Bausteine" description="Ziehen am Griff oder die Pfeile verschieben einen Baustein. Antippen klappt ihn auf.">
-      <div className="grid grid-cols-1 gap-3">
+      <div ref={bereich} className="grid grid-cols-1 gap-3">
         {bloecke.length === 0 ? <p className="rounded-tile bg-vertieft/70 p-4 text-small text-muted-foreground">Noch kein Baustein. Füg unten den ersten hinzu.</p> : null}
         <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="grid grid-cols-1 gap-2">
           {bloecke.map((b, i) => (
@@ -453,12 +488,12 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
                 onChange([...bloecke.slice(0, i + 1), kopie, ...bloecke.slice(i + 1)])
                 setOffen(kopie.id)
               }}
-              onWeg={() => onChange(bloecke.filter((x) => x.id !== b.id))}
+              onWeg={() => loesche(b, i)}
             />
           ))}
         </Reorder.Group>
 
-        <Button variant="outline" size="lg" onClick={() => setWaehlen((w) => !w)} aria-expanded={waehlen}>
+        <Button ref={hinzufuegen} variant="outline" size="lg" onClick={() => setWaehlen((w) => !w)} aria-expanded={waehlen}>
           {waehlen ? <X /> : <Plus />}
           {waehlen ? "Schließen" : "Baustein hinzufügen"}
         </Button>
@@ -472,7 +507,7 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
                     <button
                       type="button"
                       onClick={() => dazu(art)}
-                      className="flex w-full items-center gap-3 rounded-tile bg-vertieft/70 p-3 text-left ring-1 ring-linie/70 transition-[transform,background-color] outline-none hover:-translate-y-0.5 hover:bg-marke-hell focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="flex w-full items-center gap-3 rounded-tile bg-vertieft/70 p-3 text-left ring-1 ring-linie/70 transition-[translate,background-color] outline-none hover:bg-marke-hell motion-safe:hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-card text-marke-tief shadow-weich">
                         <Icon className="size-5" aria-hidden="true" />
@@ -521,38 +556,58 @@ function BausteinKarte({
   const [reiter, setReiter] = useState<"inhalt" | "aussehen" | "bewegung">("inhalt")
   const knopf = "flex size-9 shrink-0 items-center justify-center rounded-[9px] text-muted-foreground transition-colors outline-none hover:bg-vertieft hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-35"
   const stil = (teil: Partial<BlockStil>) => onChange({ ...b, stil: { ...b.stil, ...teil } })
+  // Für Vorlese-Programme: Jeder Knopf sagt, welchen Baustein er meint (sonst gäbe es fünfzehnmal „Löschen“)
+  const text = kurz(b)
+  const name = `${blockNamen[b.art].name}${text ? ` „${text.length > 40 ? `${text.slice(0, 40)}…` : text}“` : ""}`
 
   return (
     <Reorder.Item
       value={b}
+      data-baustein=""
       dragListener={false}
       dragControls={griff}
       whileDrag={{ scale: 1.02, boxShadow: "0 18px 40px rgb(34 48 63 / 0.22)" }}
       className={cn("relative rounded-tile bg-card ring-1 ring-linie", offen && "ring-2 ring-marke/50")}
     >
       <div className="flex items-center gap-1 p-1.5">
-        <button type="button" aria-label="Zum Verschieben ziehen" title="Zum Verschieben ziehen" onPointerDown={(e) => griff.start(e)} className={cn(knopf, "cursor-grab touch-none active:cursor-grabbing")}>
+        {/* Mit der Maus ziehen, mit der Tastatur: Pfeil hoch und runter */}
+        <button
+          type="button"
+          aria-label={`${name} verschieben (Pfeil hoch oder runter)`}
+          title="Zum Verschieben ziehen"
+          onPointerDown={(e) => griff.start(e)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowUp" && !erster) {
+              e.preventDefault()
+              onHoch()
+            } else if (e.key === "ArrowDown" && !letzter) {
+              e.preventDefault()
+              onRunter()
+            }
+          }}
+          className={cn(knopf, "cursor-grab touch-none active:cursor-grabbing")}
+        >
           <GripVertical className="size-4.5" aria-hidden="true" />
         </button>
-        <button type="button" onClick={onOffen} aria-expanded={offen} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[9px] px-1.5 py-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <button type="button" onClick={onOffen} aria-expanded={offen} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[9px] px-1.5 py-1 text-left outline-none transition-colors hover:bg-vertieft/60 focus-visible:ring-3 focus-visible:ring-ring/50">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-marke-hell text-marke-tief">
             <Icon className="size-4" aria-hidden="true" />
           </span>
           <span className="grid min-w-0 grid-cols-1 leading-tight">
             <span className="text-small font-bold">{blockNamen[b.art].name}</span>
-            <span className="truncate text-xs text-muted-foreground">{kurz(b)}</span>
+            <span className="truncate text-xs text-muted-foreground">{text}</span>
           </span>
         </button>
-        <button type="button" aria-label="Nach oben" title="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
+        <button type="button" aria-label={`${name} nach oben`} title="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
           <ArrowUp className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Nach unten" title="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
+        <button type="button" aria-label={`${name} nach unten`} title="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
           <ArrowDown className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Verdoppeln" title="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
+        <button type="button" aria-label={`${name} verdoppeln`} title="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
           <Copy className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Löschen" title="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
+        <button type="button" aria-label={`${name} löschen`} title="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -697,7 +752,7 @@ function InhaltFelder({ b, onChange }: { b: SeitenBlock; onChange: (neu: SeitenB
               </Button>
               <div className="flex flex-wrap gap-1.5 sm:col-span-3" role="group" aria-label={`Farbe der Kachel ${i + 1}`}>
                 {(["lila", "himmel", "minze", "pfirsich", "butter", "rosa"] as const).map((f) => (
-                  <button key={f} type="button" aria-pressed={k.farbe === f} aria-label={f} title={f} onClick={() => setzeKachel(i, { farbe: f })} className={cn("size-7 rounded-[8px] ring-1 ring-linie outline-none focus-visible:ring-3 focus-visible:ring-ring/50", farbKlasse[f], k.farbe === f && "ring-2 ring-foreground")} />
+                  <button key={f} type="button" aria-pressed={k.farbe === f} aria-label={hintergrundNamen[f]} title={hintergrundNamen[f]} onClick={() => setzeKachel(i, { farbe: f })} className={cn("size-7 rounded-[8px] ring-1 ring-linie outline-none transition-shadow hover:ring-2 hover:ring-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50", farbKlasse[f], k.farbe === f && "ring-2 ring-foreground")} />
                 ))}
               </div>
             </div>
@@ -793,7 +848,7 @@ const farbKlasse: Record<string, string> = {
   himmel: "bg-himmel",
   butter: "bg-butter",
   rosa: "bg-rosa",
-  verlauf: "bg-[linear-gradient(135deg,var(--chs-tuerkis),var(--chs-blau))]",
+  verlauf: "bg-[linear-gradient(135deg,#007987,var(--chs-blau))]",
   eigen: "bg-[conic-gradient(from_0deg,#E74131,#F59D15,#008C9D,#32435D,#E74131)]",
 }
 
@@ -810,7 +865,7 @@ function AussehenFelder({ stil, onChange }: { stil: BlockStil; onChange: (teil: 
               whileTap={{ scale: 0.92 }}
               aria-pressed={hg === h}
               onClick={() => onChange({ hintergrund: h, ...(h === "eigen" && !stil.farbe ? { farbe: "#008C9D" } : {}) })}
-              className="grid grid-cols-1 justify-items-center gap-1 rounded-[10px] p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="grid grid-cols-1 justify-items-center gap-1 rounded-[10px] p-1 outline-none transition-colors hover:bg-vertieft/70 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className={cn("block h-9 w-full rounded-[8px] ring-1 ring-linie", farbKlasse[h], h === "kein" && "bg-[repeating-linear-gradient(45deg,var(--ds-linie)_0_4px,transparent_4px_8px)]", hg === h && "ring-2 ring-foreground")} />
               <span className={cn("text-[0.6875rem] leading-tight", hg === h ? "font-bold" : "text-muted-foreground")}>{hintergrundNamen[h]}</span>

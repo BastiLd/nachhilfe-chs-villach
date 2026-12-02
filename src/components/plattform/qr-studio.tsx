@@ -201,7 +201,7 @@ export function QrStudio() {
               <motion.img
                 key={svg.length + design.id}
                 src={svgAdresse(svg)}
-                alt={`QR-Code im Design „${design.name}“ für ${qr.link}`}
+                alt={`QR-Code im Design „${design.name}“${angepasst ? " (angepasst)" : ""} für ${qr.link}`}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}

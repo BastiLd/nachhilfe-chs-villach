@@ -62,20 +62,30 @@ const flaechen: Record<NonNullable<BlockStil["hintergrund"]>, string> = {
   himmel: "bg-himmel/60",
   butter: "bg-butter/70",
   rosa: "bg-rosa/60",
-  verlauf: "bg-[linear-gradient(135deg,var(--chs-tuerkis),var(--chs-blau))] text-white",
+  // Beginnt beim dunkleren Türkis der Hauptfarbe (#007987): Auf dem Logo-Türkis #008C9D hätte weiße Schrift nur 4,0 : 1
+  verlauf: "bg-[linear-gradient(135deg,#007987,var(--chs-blau))] text-white",
   eigen: "",
 }
 
-/** Ist die Farbe hell? Dann kommt dunkle Schrift darauf, sonst weiße. */
-function istHell(hex: string) {
+/** Relative Helligkeit nach WCAG (0 = schwarz, 1 = weiß); null bei einer ungültigen Farbe */
+function helligkeit(hex: string): number | null {
   const m = /^#([0-9a-f]{6})$/i.exec(hex)
-  if (!m) return true
+  if (!m) return null
   const n = parseInt(m[1], 16)
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((w) => {
     const s = w / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
   })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Schrift auf einer eigenen Farbe: Weiß oder fast Schwarz, je nachdem, was mehr Kontrast hat (bei Mitteltönen wie dem Logo-Türkis gewinnt Dunkel) */
+function schriftAuf(hex: string) {
+  const l = helligkeit(hex)
+  if (l === null) return "#22303F"
+  const mitWeiss = 1.05 / (l + 0.05)
+  const mitDunkel = (l + 0.05) / (0.0086 + 0.05) // #0F1820
+  return mitDunkel >= mitWeiss ? "#0F1820" : "#ffffff"
 }
 
 /** Steht die Schrift des Bausteins auf einer kräftigen Farbe (dann erben Links und Symbole die Schriftfarbe)? */
@@ -105,7 +115,7 @@ const maus: Record<NonNullable<BlockStil["maus"]>, TargetAndTransition | undefin
 function Huelle({ stil, vorschau, children }: { stil: BlockStil; vorschau?: boolean; children: ReactNode }) {
   const hg = stil.hintergrund ?? "kein"
   const mitFlaeche = hg !== "kein"
-  const eigen: CSSProperties | undefined = hg === "eigen" && stil.farbe ? { backgroundColor: stil.farbe, color: istHell(stil.farbe) ? "#22303F" : "#ffffff" } : undefined
+  const eigen: CSSProperties | undefined = hg === "eigen" && stil.farbe ? { backgroundColor: stil.farbe, color: schriftAuf(stil.farbe) } : undefined
   const anfang = start[stil.animation ?? "keine"]
   const uebergang: Transition =
     stil.animation === "feder" ? { type: "spring", stiffness: 260, damping: 14, delay: (stil.verzoegerung ?? 0) / 10 } : { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: (stil.verzoegerung ?? 0) / 10 }

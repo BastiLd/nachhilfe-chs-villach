@@ -203,14 +203,16 @@ export function InstallAnleitung({ kompakt = false, className }: { kompakt?: boo
       {kompakt ? (
         <div className="grid grid-cols-[auto_1fr] items-center gap-4">
           <SchrittBild schritt={schritt} nr={nr + 1} className="w-32 sm:w-36" />
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid min-w-0 grid-cols-1 gap-2">
             <p className="text-label text-muted-foreground uppercase">
               Schritt {nr + 1} von {a.schritte.length} · {a.browser}
             </p>
             <p className="font-heading text-h3">{schritt.titel}</p>
             <p className="text-small text-tinte/80 dark:text-foreground/80">{schritt.text}</p>
-            <div className="flex gap-2 pt-1">
-              <Button size="sm" variant="outline" disabled={nr === 0} onClick={() => setNr((n) => n - 1)}>
+            {/* Am schmalen Handy neben dem Bild rutscht „Nächster Schritt“ unter „Zurück“, statt aus der Karte zu ragen */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {/* Eigener Name: In der Begrüßung gibt es darunter noch ein „Zurück“ für die ganzen Schritte */}
+              <Button size="sm" variant="outline" disabled={nr === 0} onClick={() => setNr((n) => n - 1)} aria-label="Zurück zum vorherigen Schritt der Anleitung">
                 Zurück
               </Button>
               <Button size="sm" disabled={nr >= a.schritte.length - 1} onClick={() => setNr((n) => n + 1)}>

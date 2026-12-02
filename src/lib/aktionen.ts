@@ -1182,6 +1182,18 @@ export function plattformSpeichern(teil: Partial<PlattformEinstellungen>) {
   schreibe((g) => ({ ...g, plattform: { ...g.plattform, ...teil } }))
 }
 
+/**
+ * Regeln-Seite: einen gelöschten Baustein wieder an seinen Platz setzen („Rückgängig“ in der Meldung). Arbeitet mit
+ * dem Stand von jetzt, nicht mit dem vom Löschen: Was inzwischen geändert wurde, bleibt erhalten.
+ */
+export function regelnBausteinZurueck(block: PlattformEinstellungen["regelnSeite"]["bloecke"][number], platz: number) {
+  const seite = bestand().plattform.regelnSeite
+  if (seite.bloecke.some((b) => b.id === block.id)) return
+  const bloecke = [...seite.bloecke]
+  bloecke.splice(Math.min(platz, bloecke.length), 0, block)
+  plattformSpeichern({ regelnSeite: { ...seite, bloecke } })
+}
+
 /** Förderkurse für eine Schule mit einem Griff ein- oder ausblenden: alle Menüpunkte, die dazugehören (Schüler, Lehrpersonen, Schuladmins) */
 export function foerderkurseSetzen(schuleId: string, an: boolean) {
   for (const [bereich, href] of kursTabs) tabSetzen(schuleId, bereich, href, an)
