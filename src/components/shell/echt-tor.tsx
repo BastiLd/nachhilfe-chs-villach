@@ -50,7 +50,7 @@ function OffeneHuelle({ children }: { children: ReactNode }) {
       </a>
       <header className="border-b border-linie/80 bg-card">
         <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-4 px-4 md:px-rand">
-          <Link href="/" className="flex items-center gap-2.5 rounded-[10px] font-heading text-h3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <Link href="/" className="-ml-2 flex items-center gap-2.5 rounded-[10px] px-2 py-1 font-heading text-h3 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
             <AppLogo className="size-9" />
             <span className="grid grid-cols-1 leading-tight">
               <span>{appConfig.appName}</span>
@@ -105,8 +105,8 @@ export function Anmeldung() {
           <p id="anmeldung-hinweis" className="rounded-tile bg-butter/50 p-3 text-small dark:bg-butter/35">
             <b>Die Anmeldung wird gerade eingerichtet.</b> Sobald sie fertig ist, meldest du dich hier mit deinem Schulkonto an (dasselbe wie für Teams).
           </p>
-          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+          <p className="text-xs text-balance text-muted-foreground">
+            <ShieldCheck className="mr-1.5 inline size-4 align-[-0.25em]" aria-hidden="true" />
             Keine Cookies zum Verfolgen, keine Werbung, keine fremden Dienste.
           </p>
         </motion.div>

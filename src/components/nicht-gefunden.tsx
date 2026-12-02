@@ -14,7 +14,7 @@ import { appConfig } from "@/lib/config"
 export function NichtGefunden() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 py-10 text-center">
-      <Link href="/" className="flex items-center gap-2 font-heading text-h3">
+      <Link href="/" className="flex items-center gap-2 rounded-[10px] px-2 py-1 font-heading text-h3 transition-colors hover:bg-muted">
         <AppLogo className="size-9" />
         {appConfig.appName}
       </Link>

@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Eigener Ordner, damit Vorschau und echte App beim Entwickeln nebeneinander laufen können
   ...(echt ? { distDir: ".next-echt" } : {}),
+  // Die echte App zeigt vor der Anmeldung statt der Seite die Anmeldeseite (shell/echt-tor.tsx). Die automatische
+  // Prüfung auf sofortige Seitenwechsel meldet das beim Entwickeln als Fehler. In dieser Fassung prüft sie deshalb nur
+  // Seiten, die es mit `export const instant` ausdrücklich verlangen (siehe Next.js-Anleitung „instant“).
+  ...(echt ? { experimental: { instantInsights: { validationLevel: "manual-warning" as const } } } : {}),
   // Statischer Export kann kein Partial Prerendering: dann aus
   cacheComponents: pagesBasis === undefined,
   partialPrefetching: pagesBasis === undefined,
