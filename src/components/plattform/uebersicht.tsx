@@ -8,6 +8,7 @@ import { ArrowRight, BellRing, ClipboardCheck, FileSignature, GraduationCap, Mes
 
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { SchulenScreen } from "@/components/screens/plattform"
+import { schulenAn } from "@/lib/funktionen"
 import { useDaten } from "@/lib/prototype-store"
 import { tutorenListe } from "@/lib/abfragen"
 import { cn } from "@/lib/utils"
@@ -65,12 +66,15 @@ export function PlattformUebersicht() {
         </ul>
       </section>
 
-      <section aria-labelledby="schulen" className="grid grid-cols-1 gap-4">
-        <h2 id="schulen" className="font-heading text-h2">
-          Schulen
-        </h2>
-        <SchulenScreen />
-      </section>
+      {/* Weitere Schulen, Lizenzen und Geld sind zum Start versteckt (Plattform → Menüs & Tabs blendet sie ein) */}
+      {schulenAn(d) ? (
+        <section aria-labelledby="schulen" className="grid grid-cols-1 gap-4">
+          <h2 id="schulen" className="font-heading text-h2">
+            Schulen
+          </h2>
+          <SchulenScreen />
+        </section>
+      ) : null}
     </div>
   )
 }

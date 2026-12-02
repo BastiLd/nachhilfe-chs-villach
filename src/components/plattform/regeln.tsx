@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { beispieldatenSetzen, plattformSpeichern } from "@/lib/aktionen"
 import { plattformStandard } from "@/lib/beispiel"
+import { werbungAn } from "@/lib/funktionen"
 import type { MeldeEmpfaenger } from "@/lib/modell"
 import { useDaten } from "@/lib/prototype-store"
 import { empfaengerName } from "@/lib/tutor-anmeldung"
@@ -114,12 +115,14 @@ export function RegelnScreen() {
               an={p.verwaltung.datenanfragenSv}
               onChange={(datenanfragenSv) => plattformSpeichern({ verwaltung: { ...p.verwaltung, datenanfragenSv } })}
             />
-            <SchalterZeile
-              titel="Mir selbst Werbung zeigen"
-              text="Als Plattform-Admin siehst du nie Werbung. Ein: Du siehst sie so, wie Schülerinnen und Schüler sie sehen. Standard: nein"
-              an={p.eigeneWerbung}
-              onChange={(eigeneWerbung) => plattformSpeichern({ eigeneWerbung })}
-            />
+            {werbungAn(d) ? (
+              <SchalterZeile
+                titel="Mir selbst Werbung zeigen"
+                text="Als Plattform-Admin siehst du nie Werbung. Ein: Du siehst sie so, wie Schülerinnen und Schüler sie sehen. Standard: nein"
+                an={p.eigeneWerbung}
+                onChange={(eigeneWerbung) => plattformSpeichern({ eigeneWerbung })}
+              />
+            ) : null}
             {p.verwaltung.datenanfragenSv ? (
               <Hinweis art="achtung" titel="Bitte mit der Direktion abklären">
                 <p>In Datenanfragen stehen persönliche Angaben von Mitschülerinnen und Mitschülern. Rechtlich verantwortlich bleibt die Schule: Sie muss zustimmen, dass Schülerinnen und Schüler das übernehmen.</p>

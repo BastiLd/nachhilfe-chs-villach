@@ -3,7 +3,7 @@
 // Datenschutz beim ersten Start: kurze Info in drei Punkten, Frage nach dem Alter (nur Schüler) und die
 // Einwilligung, aufgebaut wie ein ehrliches Cookie-Banner:
 //   - Nötig (ohne das geht die App nicht): Name und Klasse werden Angemeldeten der Schule gezeigt.
-//   - Freiwillig, einzeln wählbar: Profilbild zeigen, anonyme Nutzungs-Statistik.
+//   - Einzeln wählbar: Profilbild zeigen, anonyme Nutzungs-Statistik (vorangehakt, abwählbar: Entscheidung vom 2.12.2026).
 // „Alle akzeptieren“ und „Nur das Nötige“ sind gleich groß und gleich leicht zu erreichen. Jede Wahl lässt sich
 // später unter „Profil & Privatsphäre“ ändern. Ändert sich der Text (neue Version), wird neu gefragt.
 
@@ -106,7 +106,8 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
     entwuerfe.set(personId, { alter, gelesen: wert })
   }
   const [foto, setFoto] = useState(true)
-  const [statistik, setStatistik] = useState(false)
+  // Vorangehakt: Die Zählung ist anonym und hilft, die Seite zu verbessern. Abwählen geht hier und später im Profil.
+  const [statistik, setStatistik] = useState(true)
   const bereit = gelesen && alter !== null
   const fertig = (einwilligung: { foto: boolean; statistik: boolean }) => {
     kenntnisnahmeSetzen(personId, alter !== "nein", einwilligung)
@@ -194,8 +195,8 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
           <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
           <span className="text-small">
-            <span className="font-bold">Anonyme Statistik</span> <span className={cn("text-xs", leise)}>freiwillig</span>
-            <span className={cn("block", leise)}>Zählt nur, welche Seiten und Knöpfe genutzt werden, damit die App besser wird. Ohne Namen, ohne Verlauf, keine Cookies.</span>
+            <span className="font-bold">Anonyme Statistik</span> <span className={cn("text-xs", leise)}>hilft uns, abwählbar</span>
+            <span className={cn("block", leise)}>Hilft uns, die Seite zu verbessern: Gezählt wird nur, welche Seiten und Knöpfe genutzt werden. Anonym, ohne Namen, ohne Verlauf, keine Cookies. Du kannst sie jederzeit ausschalten.</span>
           </span>
         </label>
       </fieldset>
@@ -228,7 +229,7 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
 export function Einwilligungen({ personId }: { personId: string }) {
   const { daten } = useAnsicht()
   const k = daten.kenntnisnahme[personId]
-  const e = { foto: true, statistik: false, ...k?.einwilligung }
+  const e = { foto: true, statistik: true, ...k?.einwilligung }
   const tutor = daten.profile.some((x) => x.personId === personId)
   return (
     <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70">
@@ -245,7 +246,7 @@ export function Einwilligungen({ personId }: { personId: string }) {
         disabled={!k || tutor}
         onChange={(foto) => einwilligungSetzen(personId, { foto })}
       />
-      <SchalterZeile titel="Anonyme Statistik" text="Zählt, welche Seiten und Knöpfe genutzt werden. Ohne Namen, ohne Verlauf." an={e.statistik} disabled={!k} onChange={(statistik) => einwilligungSetzen(personId, { statistik })} />
+      <SchalterZeile titel="Anonyme Statistik" text="Hilft uns, die Seite zu verbessern: zählt nur, welche Seiten und Knöpfe genutzt werden. Anonym, ohne Namen, ohne Verlauf." an={e.statistik} disabled={!k} onChange={(statistik) => einwilligungSetzen(personId, { statistik })} />
     </div>
   )
 }

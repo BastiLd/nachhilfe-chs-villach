@@ -4,6 +4,7 @@
 // Nur Anzeigen, die zur Schule passen (Kategorien wählt die Schule), ohne Tracking und ohne Link nach außen.
 //
 // Keine Werbung gibt es:
+//  - solange der Plattform-Admin „Werbung & Lizenzen“ nicht eingeblendet hat (Standard: aus),
 //  - an werbefreien Schulen (Lizenz) und an Schulen mit Kindern unter 14,
 //  - für alle, die unter 14 sind oder deren Alter wir (noch) nicht kennen,
 //  - für den Plattform-Admin (außer er schaltet sie unter Plattform → Regeln für sich zum Ansehen ein).
@@ -20,6 +21,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { eigeneSchule, personVon } from "@/lib/abfragen"
 import { werbepartner } from "@/lib/data-design"
 import { werbeplaetze } from "@/lib/finanzen"
+import { werbungAn } from "@/lib/funktionen"
 import { lizenzStufen } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
@@ -37,6 +39,8 @@ export function AdSlot() {
   const person = personVon(d, ich)
   // Im Zweifel keine Werbung: Nur wer bestätigt hat, 14 oder älter zu sein, sieht Anzeigen
   const ab14 = d.kenntnisnahme[ich]?.ab14 === true && person?.unter14 !== true && !elternOkOffen(d, ich)
+  // Standard: Werbung ist für alle ganz aus, bis der Plattform-Admin sie freischaltet
+  if (!werbungAn(d)) return null
   if (!stufe.mitWerbung || schule.unter14 || !ab14) return null
   if (person?.rollen.includes("plattform") && !d.plattform.eigeneWerbung) return null
 

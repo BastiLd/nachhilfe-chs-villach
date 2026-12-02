@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { eigeneSchule, personVon } from "@/lib/abfragen"
 import { einstellungenSpeichern } from "@/lib/aktionen"
 import { fachFarbKlasse, fachFarbe, werbeKategorienAlle, werbepartner } from "@/lib/data-design"
-import { kurseFreigeschaltet } from "@/lib/funktionen"
+import { kurseFreigeschaltet, werbungAn } from "@/lib/funktionen"
 import type { SchulEinstellungen } from "@/lib/modell"
 import { lizenzStufen } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
@@ -76,7 +76,7 @@ export function EinstellungenScreen() {
   // --- Werbung ---
   const schule = eigeneSchule(d)
   const stufe = lizenzStufen[schule.lizenz]
-  const werbungMoeglich = stufe.mitWerbung && !schule.unter14
+  const werbungMoeglich = werbungAn(d) && stufe.mitWerbung && !schule.unter14
   const partner = werbepartner.filter((w) => e.werbeKategorien.includes(w.kategorie))
   const partnerAbgang = useAbgang({ opacity: 0, height: 0 })
 
@@ -257,6 +257,8 @@ export function EinstellungenScreen() {
 
       <ErscheinungsbildPanel gespeichert={e.aussehen} marke={<GespeichertMarke marke={marke} bereich="aussehen" />} onSpeichern={(aussehen) => speichern("aussehen", { aussehen })} />
 
+      {/* Nur wenn der Plattform-Admin Werbung freigeschaltet hat (Standard: aus) */}
+      {werbungAn(d) ? (
       <Panel
         title={
           <span className="flex items-center gap-2">
@@ -321,6 +323,7 @@ export function EinstellungenScreen() {
           </Hinweis>
         )}
       </Panel>
+      ) : null}
 
       <GespeichertFahne marke={marke} />
     </div>

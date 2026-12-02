@@ -204,9 +204,10 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
     { title: "Regeln & Benachrichtigungen", href: "/plattform/regeln", icon: BellRing, gruppe: "Einstellen", standard: true, info: "Wer freigibt, wer wann Bescheid bekommt, Beispieldaten, Kontakt." },
     { title: "QR-Code & Teilen", href: "/plattform/qr", icon: QrCode, gruppe: "Einstellen", standard: true, info: "QR-Code gestalten und Texte zum Weiterschicken." },
-    { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldUser, gruppe: "Schulen", standard: true, info: "Schuladmins je Schule einladen." },
-    { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone, gruppe: "Schulen", standard: true, info: "Lizenzstufen der Schulen." },
-    { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet, gruppe: "Schulen", standard: true, info: "Einnahmen, Ausgaben, Rechnungen." },
+    // Versteckt, bis der Plattform-Admin sie hier selbst einblendet (Entscheidung vom 2.12.2026: klein starten)
+    { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldUser, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Schuladmins je Schule einladen. Standard: aus." },
+    { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Lizenzstufen der Schulen. Dieser Schalter schaltet auch die Anzeigen auf der Startseite frei: Solange er aus ist, gibt es nirgends Werbung. Vorher braucht es das Okay der Direktion (§ 46 Abs. 3 SchUG)." },
+    { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Einnahmen, Ausgaben, Rechnungen. Standard: aus." },
     neuigkeiten("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),

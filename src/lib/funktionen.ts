@@ -34,6 +34,20 @@ export function funktionen(d: Daten): Funktionen {
   }
 }
 
+/**
+ * Werbung und Lizenzen sind standardmäßig ganz aus (klein starten, Entscheidung vom 2.12.2026). Erst wenn der
+ * Plattform-Admin „Werbung & Lizenzen“ in seinem eigenen Menü einblendet (Plattform → Menüs & Tabs), gibt es
+ * Anzeigen, die Werbe-Einstellungen der Schule und das Kapitel „Werbung“ in der Datenschutz-Info.
+ */
+export function werbungAn(d: Daten) {
+  return tabAn(d.plattform, SCHULE_ID, "plattform", "/plattform/werbung")
+}
+
+/** Hat der Plattform-Admin einen der versteckten Punkte zu weiteren Schulen und Geld eingeblendet? Standard: nein. */
+export function schulenAn(d: Daten) {
+  return ["/plattform/schuladmins", "/plattform/werbung", "/plattform/finanzen"].some((href) => tabAn(d.plattform, SCHULE_ID, "plattform", href))
+}
+
 /** Alle Menüpunkte, die zu den Förderkursen gehören: Ein Schalter (Plattform → Menüs & Tabs) blendet sie gemeinsam ein */
 export const kursTabs: [TabBereich, string][] = [
   ["schueler", "/kurse"],
