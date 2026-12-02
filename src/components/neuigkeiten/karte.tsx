@@ -10,6 +10,7 @@
 import { useState } from "react"
 import { Megaphone } from "lucide-react"
 
+import { Erscheinen } from "@/components/erscheinen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { neuigkeitAnText, personVon, vollerName } from "@/lib/abfragen"
@@ -62,7 +63,7 @@ function Bilder({ bilder, titel }: { bilder: Neuigkeit["bilder"]; titel: string 
                 src={b.daten}
                 alt={b.alt}
                 loading="lazy"
-                className={cn("w-full transition-transform duration-200 group-hover:scale-[1.02]", bilder.length === 1 ? "max-h-[26rem] object-contain" : "aspect-[4/3] object-cover")}
+                className={cn("w-full transition-transform duration-200 motion-safe:group-hover:scale-[1.02]", bilder.length === 1 ? "max-h-[26rem] object-contain" : "aspect-[4/3] object-cover")}
               />
             </button>
           </li>
@@ -106,7 +107,8 @@ export function NeuigkeitKarte({
   const d = useDaten()
   const von = personVon(d, n.von)
   return (
-    <article
+    <Erscheinen
+      as="article"
       id={n.id}
       aria-labelledby={`${n.id}-titel`}
       className={cn("relative grid scroll-mt-24 grid-cols-1 gap-4 overflow-hidden rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", n.wichtig && "ring-2 ring-cta/70", className)}
@@ -144,7 +146,7 @@ export function NeuigkeitKarte({
       <TextMitLinks text={n.text} />
       <Bilder bilder={n.bilder} titel={n.titel} />
       {children ? <footer className="flex flex-wrap gap-2 border-t border-linie/70 pt-3">{children}</footer> : null}
-    </article>
+    </Erscheinen>
   )
 }
 // ===== KI ENDE: Neuigkeit als Karte (ganze Datei) =====

@@ -20,6 +20,7 @@ import { ArrowDownRight, ArrowUpRight, ChartNoAxesCombined, EyeOff, Minus, Plus,
 import { toast } from "sonner"
 
 import { Feld, Hinweis, radioPfeile, Rueckfrage } from "@/components/bausteine"
+import { Erscheinen } from "@/components/erscheinen"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -237,7 +238,7 @@ function ZahlKachel({ a, daten, heute, onAus, onLoeschen }: { a: Auswertung; dat
   const prozent = davor > 0 ? Math.round(((n - davor) / davor) * 100) : null
   const Pfeil = prozent === null || prozent === 0 ? Minus : prozent > 0 ? ArrowUpRight : ArrowDownRight
   return (
-    <div className={cn(kachel, "grid grid-cols-1 gap-2 p-4")}>
+    <Erscheinen className={cn(kachel, "grid grid-cols-1 gap-2 p-4")}>
       <KachelKopf titel={a.titel} onAus={onAus} onLoeschen={onLoeschen} />
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <p className="font-heading text-[2.5rem] leading-none font-extrabold tabular-nums">{zahl(n)}</p>
@@ -247,7 +248,7 @@ function ZahlKachel({ a, daten, heute, onAus, onLoeschen }: { a: Auswertung; dat
         <Pfeil className="size-4" aria-hidden="true" />
         {prozent === null ? `in ${a.tage} Tagen` : `${prozent > 0 ? "+" : ""}${prozent} % gegenüber den ${a.tage} Tagen davor`}
       </p>
-    </div>
+    </Erscheinen>
   )
 }
 
@@ -270,7 +271,7 @@ function Rahmen({ a, daten, heute, onAus, onLoeschen }: { a: Auswertung; daten: 
   const zeilen = linie ? jeTag(daten, a, heute).map((r) => ({ name: datumKurz(r.tag), n: r.n })) : jeGruppe(daten, a, heute).map((r) => ({ name: anzeigeName(a.gruppe, r.name), n: r.n }))
   const leer = zeilen.every((z) => z.n === 0)
   return (
-    <div className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
+    <Erscheinen className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
       <KachelKopf titel={a.titel} text={a.text} tabelle={tabelle} onTabelle={() => setTabelle(!tabelle)} onAus={onAus} onLoeschen={onLoeschen} />
       {leer ? (
         <p className="py-8 text-center text-small text-muted-foreground">Noch keine Daten in diesem Zeitraum.</p>
@@ -281,7 +282,7 @@ function Rahmen({ a, daten, heute, onAus, onLoeschen }: { a: Auswertung; daten: 
       ) : (
         <Balken zeilen={zeilen.slice(0, 8)} rest={zeilen.length - 8} />
       )}
-    </div>
+    </Erscheinen>
   )
 }
 
@@ -401,7 +402,7 @@ function Trichter({ d, onAus }: { d: Daten; onAus: () => void }) {
   ]
   const start = Math.max(1, stufen[0].n)
   return (
-    <div className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
+    <Erscheinen className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
       <KachelKopf titel="Der Weg zum Tutor" text="Wo bleiben Anmeldungen hängen? Meist beim Unterschreiben-Lassen." onAus={onAus} />
       <ol className="grid grid-cols-1 gap-2">
         {stufen.map((s, i) => (
@@ -418,7 +419,7 @@ function Trichter({ d, onAus }: { d: Daten; onAus: () => void }) {
           </li>
         ))}
       </ol>
-    </div>
+    </Erscheinen>
   )
 }
 
@@ -431,7 +432,7 @@ function Angebot({ d, daten, tage, onAus }: { d: Daten; daten: Zaehlung[]; tage:
     .sort((x, y) => y.klicks - x.klicks || y.tutoren - x.tutoren)
     .slice(0, 8)
   return (
-    <div className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
+    <Erscheinen className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
       <KachelKopf titel="Angebot und Nachfrage je Fach" text="Viel angetippt, aber wenige Tutoren? Dort lohnt sich Werbung fürs Tutor-Werden." onAus={onAus} />
       {/* Am Handy breiter als die Kachel: Der Bereich lässt sich wischen und mit der Tastatur (Tab, dann Pfeile) rollen */}
       <div tabIndex={0} role="region" aria-label="Tabelle Angebot und Nachfrage, waagrecht rollbar" className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -459,7 +460,7 @@ function Angebot({ d, daten, tage, onAus }: { d: Daten; daten: Zaehlung[]; tage:
           </tbody>
         </table>
       </div>
-    </div>
+    </Erscheinen>
   )
 }
 

@@ -426,4 +426,9 @@ html[data-aussehen] [data-app-huelle] {
     padding: 0 !important;
     max-width: none !important;
   }
+  /* Karten, die beim Hinscrollen erscheinen (components/erscheinen.tsx): gedruckt sofort ganz sichtbar */
+  [data-erscheinen] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

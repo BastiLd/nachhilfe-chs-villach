@@ -83,9 +83,9 @@ export function FreigabenScreen() {
     <div className="grid grid-cols-1 gap-gross">
       <div className="grid grid-cols-2 gap-klein @container lg:grid-cols-4">
         <StatTile label="Warten auf Freigabe" value={offen.length} icon={ClipboardCheck} farbe="lila" emphasis={offen.length > 0} hint={offen.length ? "Blätter sind hochgeladen" : "alles erledigt"} />
-        {siehtBlaetter ? <StatTile label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
-        <StatTile label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
-        <StatTile label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
+        {siehtBlaetter ? <StatTile nr={1} label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
+        <StatTile nr={2} label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
+        <StatTile nr={3} label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
       </div>
 
       {!darf ? (

@@ -7,6 +7,7 @@ import Link from "next/link"
 import { ArrowRight, BellRing, ClipboardCheck, FileSignature, GraduationCap, MessagesSquare, PanelLeft, QrCode, Send, Users, UsersRound, type LucideIcon } from "lucide-react"
 
 import { StatTile } from "@/components/dashboard/stat-tile"
+import { Erscheinen } from "@/components/erscheinen"
 import { SchulenScreen } from "@/components/screens/plattform"
 import { schulenAn } from "@/lib/funktionen"
 import { useDaten } from "@/lib/prototype-store"
@@ -36,9 +37,9 @@ export function PlattformUebersicht() {
     <div className="grid grid-cols-1 gap-gross">
       <section aria-label="Kennzahlen" className="grid grid-cols-2 gap-klein xl:grid-cols-4">
         <StatTile label="Warten auf Freigabe" value={offen} icon={ClipboardCheck} farbe="lila" emphasis={offen > 0} hint="unterschrieben gesendet" />
-        <StatTile label="Blatt erstellt" value={blatt} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" />
-        <StatTile label="Tutorinnen und Tutoren" value={tutorenListe(d).length} icon={GraduationCap} farbe="minze" hint="in der Übersicht sichtbar" />
-        <StatTile label="Personen" value={d.personen.filter((x) => x.status !== "deaktiviert").length} icon={Users} farbe="himmel" hint="an der CHS Villach" />
+        <StatTile nr={1} label="Blatt erstellt" value={blatt} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" />
+        <StatTile nr={2} label="Tutorinnen und Tutoren" value={tutorenListe(d).length} icon={GraduationCap} farbe="minze" hint="in der Übersicht sichtbar" />
+        <StatTile nr={3} label="Personen" value={d.personen.filter((x) => x.status !== "deaktiviert").length} icon={Users} farbe="himmel" hint="an der CHS Villach" />
       </section>
 
       {/* Spalten nach der Breite des Inhalts (@container): Am Tablet steht die Seitenleiste daneben, zwei Spalten wären dort zu schmal */}
@@ -47,8 +48,8 @@ export function PlattformUebersicht() {
           Verwalten und einstellen
         </h2>
         <ul className="grid grid-cols-1 gap-klein @xl:grid-cols-2 @4xl:grid-cols-3">
-          {kacheln.map((k) => (
-            <li key={k.href}>
+          {kacheln.map((k, i) => (
+            <Erscheinen as="li" key={k.href} nr={i}>
               <Link
                 href={k.href}
                 className="group flex h-full items-start gap-3.5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 outline-none transition-[transform,box-shadow] hover:ring-marke/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
@@ -62,7 +63,7 @@ export function PlattformUebersicht() {
                 </span>
                 <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
-            </li>
+            </Erscheinen>
           ))}
         </ul>
       </section>

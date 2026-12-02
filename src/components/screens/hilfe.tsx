@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { ArrowRight, ChevronDown, LifeBuoy, Mail, Phone, Route, Search, SearchX, Smartphone, Sparkles, X } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
+import { Erscheinen } from "@/components/erscheinen"
 import { HilfeBot } from "@/components/hilfe/hilfe-bot"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -747,7 +748,7 @@ export function HilfeScreen() {
           </Leer>
         ) : (
           treffer.map((g, i) => (
-            <section key={g.titel} aria-labelledby={`${suchId}-gruppe-${i}`} className="grid grid-cols-1 gap-2.5">
+            <Erscheinen as="section" key={g.titel} aria-labelledby={`${suchId}-gruppe-${i}`} className="grid grid-cols-1 gap-2.5">
               <h2 id={`${suchId}-gruppe-${i}`} className="px-1 font-heading text-h3">
                 {g.titel}
               </h2>
@@ -778,7 +779,7 @@ export function HilfeScreen() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </Erscheinen>
           ))
         )}
       </div>

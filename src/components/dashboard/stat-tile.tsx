@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 
+import { Erscheinen } from "@/components/erscheinen"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -25,12 +26,13 @@ const farben = {
   rosa: "bg-rosa text-[#a3304f]",
 } as const
 
-/** Kennzahl-Kachel (Radius 16 px, weicher Schatten) */
-export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", children, emphasis, className }: Props) {
+/** Kennzahl-Kachel (Radius 16 px, weicher Schatten). `nr`: Platz in der Reihe, damit die Kacheln leicht gestaffelt erscheinen. */
+export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", children, emphasis, className, nr = 0 }: Props & { nr?: number }) {
   return (
-    <div
+    <Erscheinen
+      nr={nr}
       className={cn(
-        "grid grid-cols-1 gap-3 rounded-tile bg-card p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-transform hover:-translate-y-0.5",
+        "grid grid-cols-1 gap-3 rounded-tile bg-card p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-[translate] motion-safe:hover:-translate-y-0.5",
         emphasis && "ring-2 ring-achtung/70",
         className
       )}
@@ -52,6 +54,6 @@ export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", child
         {children}
       </div>
       {hint ? <div className="text-small text-muted-foreground">{hint}</div> : null}
-    </div>
+    </Erscheinen>
   )
 }

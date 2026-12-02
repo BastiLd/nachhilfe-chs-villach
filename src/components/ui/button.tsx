@@ -15,14 +15,15 @@ const buttonVariants = cva(
         cta: "bg-cta text-auf-cta shadow-knopf hover:bg-[color-mix(in_oklch,var(--ds-akzent),white_8%)] active:not-aria-[haspopup]:translate-y-[3px] active:not-aria-[haspopup]:shadow-knopf-gedrueckt",
         outline:
           "border-border bg-card text-foreground shadow-[0_2px_0_var(--ds-linie)] hover:bg-muted active:not-aria-[haspopup]:translate-y-[2px] active:not-aria-[haspopup]:shadow-none aria-expanded:bg-muted",
+        // Knöpfe ohne 3D-Kante zeigen das Drücken über die Farbe (etwas kräftiger als beim Zeigen)
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_10%)] aria-expanded:bg-secondary",
-        ghost: "text-foreground hover:bg-muted aria-expanded:bg-muted",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_10%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_18%)] aria-expanded:bg-secondary",
+        ghost: "text-foreground hover:bg-muted active:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_8%)] aria-expanded:bg-muted",
         destructive:
-          "bg-destructive/10 text-schlecht-text hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:bg-destructive/20",
+          "bg-destructive/10 text-schlecht-text hover:bg-destructive/20 active:bg-destructive/30 focus-visible:ring-destructive/20 dark:bg-destructive/20",
         success: "bg-gut-flaeche text-white shadow-knopf hover:brightness-110 active:translate-y-[3px] active:shadow-knopf-gedrueckt",
         gefahr: "bg-gefahr text-white shadow-knopf hover:brightness-110 active:translate-y-[3px] active:shadow-knopf-gedrueckt",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline active:opacity-75",
       },
       size: {
         default: "h-10 gap-2 px-4 text-knopf",
