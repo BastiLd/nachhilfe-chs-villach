@@ -7,6 +7,7 @@ import { istSchultag, plusTage, schulBasis, schultag, wochentagNr, type ISODatum
 import { BEISPIEL_SEIT, beispielBezahltBis, rechnungenBeispiel } from "@/lib/finanzen-daten"
 import { BEISPIEL_FOTOS } from "@/lib/fotos-beispiel"
 import { OEFFENTLICH } from "@/lib/schloss"
+import { regelnSeiteStandard } from "@/lib/seite"
 import {
   SCHULE_ID,
   TESTPERSONEN,
@@ -744,6 +745,7 @@ export const plattformStandard: PlattformEinstellungen = {
   // Zum Start gibt es keine Schuladmins: Der Plattform-Admin vergibt alle Rollen und beantwortet Datenanfragen selbst
   verwaltung: { schuladmin: false, datenanfragenSv: false },
   eigeneWerbung: false,
+  regelnSeite: regelnSeiteStandard,
   statistik: { aus: [], eigene: [] },
 }
 

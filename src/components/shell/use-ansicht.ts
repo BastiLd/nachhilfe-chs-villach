@@ -103,7 +103,7 @@ export function useAnsicht() {
     ...(moduleAn.chat ? [] : modulSeiten.chat),
     ...(moduleAn.zertifikat ? [] : modulSeiten.zertifikat),
   ])
-  const lage = { tutor: istTutor, teamChat: istTeamMitglied(d, persona.id), freigabe: darfFreigeben(d, persona.id), datenanfragen: d.plattform.verwaltung.datenanfragenSv, aus }
+  const lage = { tutor: istTutor, teamChat: istTeamMitglied(d, persona.id), freigabe: darfFreigeben(d, persona.id), datenanfragen: d.plattform.verwaltung.datenanfragenSv, regelnSeite: d.plattform.regelnSeite.an, aus }
   const eigenes = menueFuer(d.plattform, SCHULE_ID, tabBereich, lage)
   let nav = eigenes
   if (mitSchuelerMenue) {

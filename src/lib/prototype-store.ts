@@ -15,6 +15,7 @@ import { useSyncExternalStore } from "react"
 import { useHeute } from "@/components/heute-provider"
 import { avatarAusGespeichert, avatarFor, type AvatarConfig } from "@/lib/avatar"
 import { beispielDaten, einstellungenStandard, leereDaten, plattformStandard } from "@/lib/beispiel"
+import { seiteMitStandard } from "@/lib/seite"
 import { plusTage, schultag, tageZwischen, type ISODatum } from "@/lib/dates"
 import { OEFFENTLICH, schluesselGueltig } from "@/lib/schloss"
 import { deutsch } from "@/lib/suche"
@@ -302,6 +303,7 @@ export function plattformMitStandard(p: Partial<PlattformEinstellungen>): Plattf
     qr: { ...s.qr, ...p.qr, anpassung: { ...s.qr.anpassung, ...p.qr?.anpassung } },
     verwaltung: { ...s.verwaltung, ...p.verwaltung },
     statistik: { ...s.statistik, ...p.statistik },
+    regelnSeite: seiteMitStandard(p.regelnSeite),
   }
 }
 

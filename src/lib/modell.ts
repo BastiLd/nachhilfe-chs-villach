@@ -6,6 +6,7 @@ import type { AvatarConfig } from "@/lib/avatar"
 import type { ISODatum, Uhrzeit } from "@/lib/dates"
 import type { AussehenExperte } from "@/lib/design-vorlagen"
 import type { Rechnung } from "@/lib/finanzen-daten"
+import type { EigeneSeite } from "@/lib/seite"
 
 /** Zeitstempel in Ortszeit der Schule, z. B. "2026-11-27T14:32" */
 export type Zeit = string
@@ -401,6 +402,8 @@ export type PlattformEinstellungen = {
   verwaltung: { schuladmin: boolean; datenanfragenSv: boolean }
   /** Der Plattform-Admin sieht selbst nie Werbung, außer er schaltet sie hier zum Ansehen ein */
   eigeneWerbung: boolean
+  /** Die Regeln-Seite „So läuft's bei uns“: Inhalt, Aussehen und ob sie im Menü steht (Standard: aus). Siehe lib/seite.ts. */
+  regelnSeite: EigeneSeite
   /** Statistik-Seite: ausgeblendete Standard-Kacheln und selbst angelegte Auswertungen */
   statistik: { aus: string[]; eigene: { id: string; titel: string; art: "seite" | "klick"; filter?: string; gruppe: "tag" | "name" | "bereich" | "geraet"; form: "linie" | "balken" | "zahl"; tage: 7 | 30 | 90 }[] }
 }

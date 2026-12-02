@@ -13,6 +13,7 @@ import {
   CircleQuestionMark,
   ClipboardCheck,
   FileLock2,
+  FilePenLine,
   GraduationCap,
   House,
   IdCard,
@@ -24,6 +25,7 @@ import {
   Palette,
   PanelLeft,
   QrCode,
+  ScrollText,
   Search,
   Send,
   Settings,
@@ -83,7 +85,7 @@ export type TabDef = NavItem & {
   /** Lässt sich nicht ausblenden (Startseite, Hilfe, die Menü-Verwaltung selbst) */
   fest?: boolean
   /** Erscheint nur unter dieser Bedingung, auch wenn der Tab eingeschaltet ist */
-  wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe" | "datenanfragen"
+  wenn?: "tutor" | "keinTutor" | "teamChat" | "freigabe" | "datenanfragen" | "regelnSeite"
   /** Anderer Titel für Tutorinnen und Tutoren */
   titelTutor?: string
   /** Anderes Symbol für Tutorinnen und Tutoren */
@@ -116,6 +118,15 @@ const neuigkeiten = (gruppe: string): TabDef => ({
   gruppe,
   standard: true,
   info: "Was du an alle schickst: Neuerungen und wichtige Infos. Neue erscheinen auch bei der Glocke.",
+})
+const regelnSeite = (gruppe: string): TabDef => ({
+  title: "So läuft’s",
+  href: "/regeln",
+  icon: ScrollText,
+  gruppe,
+  standard: true,
+  wenn: "regelnSeite",
+  info: "Die Regeln der Nachhilfe. Erscheint erst, wenn du die Seite unter Plattform → Regeln-Seite einschaltest.",
 })
 const teamChat = (gruppe: string): TabDef => ({
   title: "Team-Chat",
@@ -153,6 +164,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Dein Look", href: "/look", icon: Palette, gruppe: "Weitere Funktionen", standard: false, info: "Eigene Figur gestalten." },
     teamChat("Allgemein"),
     neuigkeiten("Allgemein"),
+    regelnSeite("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -162,6 +174,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Datenanfragen", href: "/sv/datenanfragen", icon: FileLock2, gruppe: "Schülervertretung", standard: true, wenn: "datenanfragen", info: "Nur wenn du der SV das erlaubst (Regeln → Verwaltung der Schule)." },
     teamChat("Allgemein"),
     neuigkeiten("Allgemein"),
+    regelnSeite("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -173,6 +186,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Nachrichten", href: "/lehrer/nachrichten", icon: MessageCircle, gruppe: "Allgemein", standard: false, info: "Chat in der App." },
     teamChat("Allgemein"),
     neuigkeiten("Allgemein"),
+    regelnSeite("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -190,6 +204,7 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Nachrichten", href: "/admin/nachrichten", icon: MessageCircle, gruppe: "Weitere Funktionen", standard: false, info: "Chat in der App und gemeldete Nachrichten." },
     teamChat("Allgemein"),
     neuigkeiten("Allgemein"),
+    regelnSeite("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -203,12 +218,14 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Statistik", href: "/plattform/statistik", icon: ChartNoAxesCombined, gruppe: "Verwalten", standard: true, info: "Anonyme Zahlen: Was wird genutzt, welche Fächer sind gefragt, wie läuft die Tutor-Anmeldung." },
     { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
     { title: "Regeln & Benachrichtigungen", href: "/plattform/regeln", icon: BellRing, gruppe: "Einstellen", standard: true, info: "Wer freigibt, wer wann Bescheid bekommt, Beispieldaten, Kontakt." },
+    { title: "Regeln-Seite", href: "/plattform/regeln-seite", icon: FilePenLine, gruppe: "Einstellen", standard: true, info: "Die Seite „So läuft’s bei uns“ schreiben und gestalten, ein- und ausblenden." },
     { title: "QR-Code & Teilen", href: "/plattform/qr", icon: QrCode, gruppe: "Einstellen", standard: true, info: "QR-Code gestalten und Texte zum Weiterschicken." },
     // Versteckt, bis der Plattform-Admin sie hier selbst einblendet (Entscheidung vom 2.12.2026: klein starten)
     { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldUser, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Schuladmins je Schule einladen. Standard: aus." },
     { title: "Werbung & Lizenzen", href: "/plattform/werbung", icon: Megaphone, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Lizenzstufen der Schulen. Dieser Schalter schaltet auch die Anzeigen auf der Startseite frei: Solange er aus ist, gibt es nirgends Werbung. Vorher braucht es das Okay der Direktion (§ 46 Abs. 3 SchUG)." },
     { title: "Finanzen", href: "/plattform/finanzen", icon: Wallet, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Einnahmen, Ausgaben, Rechnungen. Standard: aus." },
     neuigkeiten("Allgemein"),
+    regelnSeite("Allgemein"),
     profil("Allgemein"),
     hilfe("Allgemein"),
   ],
@@ -233,6 +250,8 @@ export type MenueLage = {
   freigabe: boolean
   /** Die Schülervertretung darf Datenanfragen beantworten */
   datenanfragen?: boolean
+  /** Der Plattform-Admin hat die Regeln-Seite eingeschaltet */
+  regelnSeite?: boolean
   /** Adressen, die wegen eines ausgeschalteten Moduls der Schule wegfallen */
   aus?: Set<string>
 }
@@ -247,6 +266,7 @@ export function menueFuer(p: PlattformEinstellungen, schuleId: string, bereich: 
     if (t.wenn === "teamChat" && !lage.teamChat) continue
     if (t.wenn === "freigabe" && !lage.freigabe) continue
     if (t.wenn === "datenanfragen" && !lage.datenanfragen) continue
+    if (t.wenn === "regelnSeite" && !lage.regelnSeite) continue
     const eintrag: NavItem = { title: lage.tutor && t.titelTutor ? t.titelTutor : t.title, href: t.href, icon: lage.tutor && t.iconTutor ? t.iconTutor : t.icon }
     const letzte = gruppen.at(-1)
     if (letzte && letzte.label === t.gruppe) letzte.items.push(eintrag)
