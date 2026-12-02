@@ -310,7 +310,8 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         onClick={onWahl}
         aria-pressed={gewaehlt}
         className={cn(
-          "grid w-full grid-cols-1 gap-1.5 rounded-tile bg-card p-2 text-left ring-2 outline-none transition-[box-shadow,transform] hover:-translate-y-0.5 focus-visible:ring-ring",
+          // Fokus mit dickerem Ring: Beim gewählten Design ist der normale Ring schon in der Hauptfarbe
+          "grid w-full grid-cols-1 gap-1.5 rounded-tile bg-card p-2 text-left ring-2 outline-none transition-[box-shadow,translate] focus-visible:ring-4 focus-visible:ring-ring/60 motion-safe:hover:-translate-y-0.5",
           gewaehlt ? "ring-marke" : "ring-linie/70 hover:ring-marke/40"
         )}
       >

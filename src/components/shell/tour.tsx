@@ -9,7 +9,7 @@
 // oder die Einführung noch einmal ansehen. Wer etwas Eigenes hervorheben will, gibt dem Element `data-tour="name"`
 // (oder Menüpunkten `data-tour-nav="/adresse"`) und trägt es unten in `schritte` ein.
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 
@@ -56,6 +56,7 @@ export function Tour() {
   const ruhig = useWenigerBewegung()
   const [nr, setNr] = useState(0)
   const [kasten, setKasten] = useState<Kasten | null>(null)
+  const karte = useRef<HTMLDivElement>(null)
 
   const aktiv = bereit && !gesehen && bereich === "student" && pathname === "/" && d.begruesst && !wirdBegruesst(d.begruesst, pathname) && kenntnisAktuell(d, ich) && !kontoGesperrt(d, ich)
   // {kontakt} = Vorname der Kontaktperson (Plattform → Regeln & Benachrichtigungen), damit eine Übergabe keinen Code braucht
@@ -104,8 +105,17 @@ export function Tour() {
   useEffect(() => {
     if (!aktiv) return
     const taste = (e: KeyboardEvent) => {
-      if (e.key === "Escape") beenden()
-      else if (e.key === "ArrowRight" || e.key === "Enter") {
+      // Tab bleibt in der Karte (die Seite dahinter ist abgedunkelt und soll nicht erreichbar sein)
+      if (e.key === "Tab") {
+        const knoepfe = Array.from(karte.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [])
+        if (!knoepfe.length) return
+        const i = knoepfe.indexOf(document.activeElement as HTMLElement)
+        const ziel = i === -1 ? (e.shiftKey ? knoepfe.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + knoepfe.length) % knoepfe.length
+        e.preventDefault()
+        knoepfe[ziel].focus()
+      } else if (e.key === "Escape") beenden()
+      // Enter auf einem Knopf löst den Knopf aus („Zurück“, „Überspringen“), sonst geht es weiter
+      else if (e.key === "ArrowRight" || (e.key === "Enter" && !(e.target instanceof Element && e.target.closest("button, a")))) {
         e.preventDefault()
         if (nr >= liste.length - 1) beenden()
         else setNr((n) => n + 1)
@@ -146,6 +156,7 @@ export function Tour() {
       <AnimatePresence mode="wait">
         <motion.div
           key={nr}
+          ref={karte}
           initial={ruhig ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}

@@ -275,6 +275,25 @@ export function BotKnopf() {
   const ruhig = useWenigerBewegung()
   const [offen, setOffen] = useState(false)
   const bot = d.plattform.bot
+  // Tastatur: Beim Öffnen springt der Fokus ins Fenster (der Knopf verschwindet ja), Escape schließt es von überall,
+  // und danach steht der Fokus wieder auf dem Knopf
+  const fenster = useRef<HTMLDivElement>(null)
+  const knopf = useRef<HTMLButtonElement>(null)
+  const warOffen = useRef(false)
+  useEffect(() => {
+    if (offen === warOffen.current) return
+    warOffen.current = offen
+    const t = window.setTimeout(() => (offen ? fenster.current : knopf.current)?.focus({ preventScroll: true }), 60)
+    if (!offen) return () => window.clearTimeout(t)
+    const taste = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && (fenster.current?.contains(document.activeElement) || document.activeElement === document.body)) setOffen(false)
+    }
+    window.addEventListener("keydown", taste)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener("keydown", taste)
+    }
+  }, [offen])
   if (!bereit || !bot.an || !bot.ueberall || pathname === "/hilfe") return null
   // Am Handy liegt unten die Leiste: Der Knopf sitzt darüber
   const unten = mobil ? "bottom-[calc(7.5rem+env(safe-area-inset-bottom))]" : "bottom-4 md:bottom-6"
@@ -285,16 +304,18 @@ export function BotKnopf() {
         {!offen ? (
           <motion.button
             key="knopf"
+            ref={knopf}
             type="button"
             initial={ruhig ? false : { scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
             onClick={() => setOffen(true)}
             aria-label="Hilfe-Bot öffnen"
+            aria-haspopup="dialog"
             data-tour="bot"
             data-statistik="hilfe-bot"
             className={cn(
-              "nicht-drucken fixed right-4 z-40 flex size-13 items-center justify-center rounded-full bg-marke text-primary-foreground shadow-schwebend outline-none ring-4 ring-background transition-transform hover:scale-105 focus-visible:ring-ring/60 md:right-6",
+              "nicht-drucken fixed right-4 z-40 flex size-13 items-center justify-center rounded-full bg-marke text-primary-foreground shadow-schwebend outline-none ring-4 ring-background transition-[scale,box-shadow] focus-visible:ring-ring/60 motion-safe:hover:scale-105 md:right-6",
               unten
             )}
           >
@@ -306,6 +327,8 @@ export function BotKnopf() {
         {offen ? (
           <motion.div
             key="fenster"
+            ref={fenster}
+            tabIndex={-1}
             role="dialog"
             aria-label="Hilfe-Bot"
             initial={ruhig ? false : { opacity: 0, y: 16, scale: 0.98 }}
@@ -314,7 +337,7 @@ export function BotKnopf() {
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             onKeyDown={(e) => e.key === "Escape" && setOffen(false)}
             className={cn(
-              "nicht-drucken fixed z-50 overflow-hidden bg-card shadow-schwebend ring-1 ring-linie",
+              "nicht-drucken fixed z-50 overflow-hidden bg-card shadow-schwebend ring-1 ring-linie outline-none",
               mobil ? "inset-x-0 bottom-0 h-[85dvh] rounded-t-[22px] pb-[env(safe-area-inset-bottom)]" : "right-6 bottom-6 h-[min(36rem,calc(100dvh-6rem))] w-[24rem] rounded-card"
             )}
           >
