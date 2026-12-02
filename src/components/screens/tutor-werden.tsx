@@ -982,7 +982,8 @@ function BlattKarte({ b, blatt, nr, name, klasse, pdf, gesperrt }: { b: Bewerbun
         <div className="grid min-w-0 grid-cols-1 gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-heading text-h3">{titel}</h3>
-            {blatt.upload ? <StatusBadge status="erledigt" label="Hochgeladen" /> : <StatusBadge status="offen" label="Unterschrift fehlt noch" />}
+            {/* Am Handy ist die Spalte neben dem Blatt schmal: Dann bricht die Marke in die zweite Zeile um */}
+            {blatt.upload ? <StatusBadge status="erledigt" label="Hochgeladen" /> : <StatusBadge status="offen" label="Unterschrift fehlt noch" className="h-auto min-h-6 max-w-full py-0.5 text-balance whitespace-normal" />}
           </div>
           <FachTags faecher={blatt.faecher} />
           {blatt.upload ? <p className="text-xs break-all text-muted-foreground">{blatt.upload.name}</p> : null}

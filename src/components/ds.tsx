@@ -84,8 +84,8 @@ export function StatusBadge({ status, label, className }: { status: StatusArt; l
   const s = statusStil[status]
   return (
     <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", s.className, className)}>
-      <s.icon className="size-3.5" aria-hidden="true" />
-      {label ?? s.label}
+      <s.icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0">{label ?? s.label}</span>
     </span>
   )
 }
