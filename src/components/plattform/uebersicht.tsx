@@ -41,16 +41,17 @@ export function PlattformUebersicht() {
         <StatTile label="Personen" value={d.personen.filter((x) => x.status !== "deaktiviert").length} icon={Users} farbe="himmel" hint="an der CHS Villach" />
       </section>
 
-      <section aria-labelledby="einstellen" className="grid grid-cols-1 gap-4">
+      {/* Spalten nach der Breite des Inhalts (@container): Am Tablet steht die Seitenleiste daneben, zwei Spalten wären dort zu schmal */}
+      <section aria-labelledby="einstellen" className="@container grid grid-cols-1 gap-4">
         <h2 id="einstellen" className="font-heading text-h2">
           Verwalten und einstellen
         </h2>
-        <ul className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-klein @xl:grid-cols-2 @4xl:grid-cols-3">
           {kacheln.map((k) => (
             <li key={k.href}>
               <Link
                 href={k.href}
-                className="group flex h-full items-start gap-3.5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 outline-none transition-[transform,box-shadow] hover:-translate-y-0.5 hover:ring-marke/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group flex h-full items-start gap-3.5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 outline-none transition-[transform,box-shadow] hover:ring-marke/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
               >
                 <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", k.farbe)}>
                   <k.icon className="size-5" aria-hidden="true" />

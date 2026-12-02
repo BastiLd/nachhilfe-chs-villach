@@ -82,7 +82,7 @@ export function Aufklapp({ titel, zahl, children, className }: { titel: string; 
           aria-expanded={offen}
           aria-controls={offen ? id : undefined}
           onClick={() => setOffen((o) => !o)}
-          className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card px-5 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-6"
+          className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card px-5 py-3 text-left outline-none transition-colors hover:bg-vertieft/45 focus-visible:ring-3 focus-visible:ring-ring/50 md:px-6"
         >
           <span className="flex flex-wrap items-center gap-2">
             {titel}

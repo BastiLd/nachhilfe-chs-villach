@@ -803,7 +803,9 @@ function NochmalAnsehen() {
     { icon: Smartphone, titel: "Als App", text: "Die Seite auf den Startbildschirm legen, mit Bildern.", knopf: "Anleitung öffnen", href: "/app-installieren" },
   ]
   return (
-    <section aria-label="Einführung und Anleitungen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 lg:grid-cols-3">
+    // Spalten nach der Breite des Inhalts, nicht des Fensters: Neben der Seitenleiste (Tablet) passten die Knöpfe sonst nicht in die Karten
+    <div className="@container">
+    <section aria-label="Einführung und Anleitungen" className="grid grid-cols-1 gap-klein @xl:grid-cols-2 @4xl:grid-cols-3">
       {karten.map((k) => (
         <div key={k.titel} className="flex items-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marke-hell text-marke-tief">
@@ -835,6 +837,7 @@ function NochmalAnsehen() {
         </div>
       ))}
     </section>
+    </div>
   )
 }
 
@@ -844,9 +847,10 @@ function ProblemeKarte() {
   const k = d.plattform.kontakt
   const sie = ansicht === "lehrperson"
   return (
-    <section id="kontakt" aria-labelledby="kontakt-titel" className="scroll-mt-24 overflow-hidden rounded-card bg-card shadow-weich ring-2 ring-marke/30">
-      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:p-6">
-        <PersonAvatar id="bastian-klaus" size="xl" className="max-sm:hidden" />
+    // Nebeneinander erst, wenn die Karte selbst breit genug ist (am Tablet neben der Seitenleiste ist sie schmal)
+    <section id="kontakt" aria-labelledby="kontakt-titel" className="@container scroll-mt-24 overflow-hidden rounded-card bg-card shadow-weich ring-2 ring-marke/30">
+      <div className="flex flex-col gap-4 p-5 @xl:flex-row @xl:items-center md:p-6">
+        <PersonAvatar id="bastian-klaus" size="xl" className="@max-xl:hidden" />
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
           <p className="flex items-center gap-1.5 text-label text-marke uppercase dark:text-marke-tief">
             <LifeBuoy className="size-4" aria-hidden="true" />

@@ -45,6 +45,11 @@ export function ViewAsSwitcher() {
   })
   const [, setNurSchueler] = useNurSchueler()
   const istTest = ansicht !== "plattform"
+  // Der Name für Vorlese-Programme enthält auch das kurze Wort, das am Handy auf dem Knopf steht („Lehrer“),
+  // damit Sprachsteuerung („Klick auf Lehrer“) den Knopf findet
+  const lang = ansichten[ansicht].label
+  const woerter = lang.toLowerCase().split(/[^a-zäöüß]+/)
+  const knopfName = woerter.includes(kurz[ansicht].toLowerCase()) ? lang : `${lang}, kurz ${kurz[ansicht]}`
 
   function wechseln(value: string) {
     const ziel = value as Ansicht
@@ -62,7 +67,7 @@ export function ViewAsSwitcher() {
           variant="outline"
           size="sm"
           className={cn("h-10 gap-1.5 rounded-[8px] pr-2 pl-2 md:h-9 md:gap-2 md:pr-2.5", istTest && "border-lila bg-lila/50 hover:bg-lila dark:border-lila")}
-          aria-label={`Ansicht als ${ansichten[ansicht].label}. Ansicht wechseln`}
+          aria-label={`Ansicht als ${knopfName}. Ansicht wechseln`}
         >
           <span className="flex size-6 items-center justify-center rounded-[7px] bg-marke text-white">
             <Eye className="size-3.5" />
@@ -78,12 +83,14 @@ export function ViewAsSwitcher() {
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 className="text-small font-bold"
               >
-                <span className="sm:hidden">{kurz[ansicht]}</span>
-                <span className="max-sm:hidden">{ansichten[ansicht].label}</span>
+                {/* Der lange Name erst auf großen Bildschirmen: Am Tablet neben der Seitenleiste würde sonst der Name im Kopf gekürzt */}
+                <span className="lg:hidden">{kurz[ansicht]}</span>
+                <span className="max-lg:hidden">{ansichten[ansicht].label}</span>
               </motion.span>
             </AnimatePresence>
           </span>
-          <ChevronDown className="size-4 text-muted-foreground" />
+          {/* Am schmalen Handy ohne Pfeil: Sonst bleibt neben dem Knopf zu wenig Platz für den Namen („Basti…“) */}
+          <ChevronDown className="size-4 text-muted-foreground max-sm:hidden" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 rounded-tile p-2">

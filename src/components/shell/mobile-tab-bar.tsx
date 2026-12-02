@@ -134,7 +134,7 @@ function Leiste() {
         </svg>
         <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           <TabLink tab={dritter} active={pathname.startsWith(dritter.href)} zahl={dritter.zahl} />
-          <button type="button" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className="relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold text-white/70 transition-colors hover:text-white" style={{ height: LEISTE }}>
+          <button type="button" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className={tabKlasse("text-white/70 hover:text-white")} style={{ height: LEISTE }}>
             <span className="relative flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden="true" />
             </span>
@@ -167,7 +167,8 @@ function Leiste() {
             <HauptSymbol className="size-6" aria-hidden="true" />
           </Link>
         </motion.div>
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(7px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
+        {/* Auf derselben Linie wie die erste Zeile der anderen Namen */}
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(15px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] leading-[1.15] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
           {hauptText}
         </span>
       </div>
@@ -230,13 +231,24 @@ function Leiste() {
   )
 }
 
+/**
+ * Ein Platz in der Leiste. Die Symbole stehen oben auf einer Linie; ein langer Name („Tutor werden“, „Tutor-Profil“)
+ * bricht darunter in eine zweite Zeile um, statt in den Nachbarn zu ragen (eine Spalte ist am Handy nur etwa 60 px breit).
+ */
+function tabKlasse(farbe: string) {
+  return cn(
+    "relative flex min-w-0 flex-col items-center justify-start gap-0.5 px-0.5 pt-1.5 text-center text-[0.7rem] leading-[1.15] font-bold text-balance outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-inset",
+    farbe
+  )
+}
+
 function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: number }) {
   return (
     <Link
       href={tab.href}
       data-tour-nav={tab.href}
       aria-current={active ? "page" : undefined}
-      className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-bold whitespace-nowrap transition-colors", active ? "text-white" : "text-white/70 hover:text-white")}
+      className={tabKlasse(active ? "text-white" : "text-white/70 hover:text-white")}
       style={{ height: LEISTE }}
     >
       <span className="relative flex h-8 w-12 items-center justify-center">

@@ -64,8 +64,9 @@ export function PersonenScreen() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-gross">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="@container grid grid-cols-1 gap-gross">
+      {/* Spalten nach der Breite des Inhalts: Am Tablet neben der Seitenleiste passte „Schülervertretung“ sonst nicht in die Kachel */}
+      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @4xl:grid-cols-6">
         {(["alle", ...rollenReihe, "pausiert"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -80,7 +81,7 @@ export function PersonenScreen() {
               filter === f ? "ring-2 ring-marke" : "ring-linie/70 hover:ring-marke/40"
             )}
           >
-            <span className="text-label text-muted-foreground uppercase">{f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}</span>
+            <span className="text-label break-words hyphens-auto text-muted-foreground uppercase">{f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}</span>
             <span className="font-heading text-[1.75rem] leading-none font-extrabold tabular-nums">{zahl(f)}</span>
           </button>
         ))}

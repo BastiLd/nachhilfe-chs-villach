@@ -71,13 +71,14 @@ export function TabsVerwaltung() {
         />
       </Panel>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="grid grid-cols-1 gap-1.5">
+      {/* Umbrechen statt überlappen: Am Tablet neben der Seitenleiste passen Auswahl und Knopf nicht nebeneinander */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid w-full grid-cols-1 gap-1.5 sm:w-72">
           <label htmlFor="tabs-schule" className="text-label text-muted-foreground uppercase">
             Schule
           </label>
           <Select value={schule} onValueChange={setSchule} disabled={bereich === "plattform"}>
-            <SelectTrigger id="tabs-schule" className="h-11! w-full md:w-72">
+            <SelectTrigger id="tabs-schule" className="h-11! w-full">
               <SelectValue>{bereich === "plattform" ? "gilt für alle Schulen" : schulName}</SelectValue>
             </SelectTrigger>
             <SelectContent>

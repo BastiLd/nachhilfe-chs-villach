@@ -79,7 +79,8 @@ export function LehrerStartScreen() {
               return (
                 <li key={blatt.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3.5 first:pt-0 last:pb-0">
                   <PersonAvatar id={b.personId} size="lg" />
-                  <div className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">
+                  {/* Mindestbreite: Am Handy rutschen Status und Blatt darunter, statt Name und Fächer zusammenzudrücken */}
+                  <div className="grid min-w-0 flex-[1_1_13rem] grid-cols-1 gap-1.5">
                     <p className="font-bold">
                       {vollerName(p)}
                       {p?.klasse ? <span className="font-normal text-muted-foreground"> · Klasse {p.klasse}</span> : null}
@@ -113,7 +114,8 @@ export function LehrerStartScreen() {
             </p>
           </div>
           {tab("/lehrer/tutoren") ? (
-            <Button asChild className="self-start">
+            // Darf umbrechen: Auf schmalen Handys (360 px) ragte der Knopf sonst seitlich hinaus
+            <Button asChild className="h-auto min-h-10 max-w-full self-start py-2 whitespace-normal">
               <Link href="/lehrer/tutoren">
                 <Search />
                 {tutoren ? `${tutoren} Tutorinnen und Tutoren ansehen` : "Tutoren-Übersicht ansehen"}

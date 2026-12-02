@@ -94,6 +94,23 @@ export function Segmente<T extends string>({
 // Schalter (Ein/Aus) mit Feder, bewusst nicht ganz rund
 // ---------------------------------------------------------------------------
 
+/**
+ * Tastatur für eine Gruppe aus Knöpfen mit `role="radio"` (an die Gruppe hängen, `onKeyDown`): Wie bei echten
+ * Radioknöpfen wechseln die Pfeiltasten die Auswahl, Pos1 und Ende springen zum ersten und letzten Eintrag.
+ * Dazu bekommt nur der gewählte Knopf `tabIndex={0}`, die anderen `-1`: Mit Tab kommt man zur Auswahl, nicht zu jedem Knopf.
+ */
+export function radioPfeile(e: React.KeyboardEvent<HTMLElement>) {
+  const schritt = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
+  if (!schritt && e.key !== "Home" && e.key !== "End") return
+  const knoepfe = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)'))
+  const i = knoepfe.findIndex((k) => k === document.activeElement)
+  if (i < 0) return
+  e.preventDefault()
+  const ziel = e.key === "Home" ? 0 : e.key === "End" ? knoepfe.length - 1 : (i + schritt + knoepfe.length) % knoepfe.length
+  knoepfe[ziel].focus()
+  knoepfe[ziel].click()
+}
+
 export function Schalter({ an, onChange, label, disabled }: { an: boolean; onChange: (an: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button

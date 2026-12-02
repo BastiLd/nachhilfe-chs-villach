@@ -35,7 +35,8 @@ export function PageHeader({ title, description, actions, eyebrow }: Props) {
         </h1>
         {description ? <div className="text-body text-muted-foreground">{description}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+      {/* Darf schmaler werden: Passen zwei Knöpfe am Handy nicht nebeneinander, stehen sie untereinander */}
+      {actions ? <div className="flex max-w-full min-w-0 flex-wrap gap-2">{actions}</div> : null}
     </div>
   )
 }

@@ -15,7 +15,7 @@ import { useState } from "react"
 import { BellRing, Bot, Building2, Database, GraduationCap, Mail, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Rueckfrage, SchalterZeile } from "@/components/bausteine"
+import { Feld, Hinweis, radioPfeile, Rueckfrage, SchalterZeile } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -76,7 +76,7 @@ export function RegelnScreen() {
         </Panel>
 
         <Panel title="Ab welcher Klasse?" description="Wer jünger ist, kann sich nicht als Tutorin oder Tutor anmelden." action={<Symbol icon={GraduationCap} />}>
-          <div role="radiogroup" aria-label="Tutor werden ab Klasse" className="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-label="Tutor werden ab Klasse" onKeyDown={radioPfeile} className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((stufe) => {
               const an = p.tutorAbStufe === stufe
               return (
@@ -85,6 +85,7 @@ export function RegelnScreen() {
                   type="button"
                   role="radio"
                   aria-checked={an}
+                  tabIndex={an ? 0 : -1}
                   onClick={() => plattformSpeichern({ tutorAbStufe: stufe })}
                   className={cn(
                     "flex h-12 min-w-24 flex-col items-center justify-center rounded-ctl px-3 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring",

@@ -19,7 +19,7 @@ import Link from "next/link"
 import { ArrowDownRight, ArrowUpRight, ChartNoAxesCombined, EyeOff, Minus, Plus, RotateCcw, ShieldCheck, Table2, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
+import { Feld, Hinweis, radioPfeile, Rueckfrage } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -75,7 +75,8 @@ export function StatistikScreen() {
   const loeschen = (id: string) => plattformSpeichern({ statistik: { aus: s.aus.filter((x) => x !== id), eigene: s.eigene.filter((e) => e.id !== id) } })
 
   return (
-    <div className="grid grid-cols-1 gap-gross">
+    // @container: Die Kacheln richten ihre Spalten nach der Breite des Inhalts (am Tablet steht die Seitenleiste daneben)
+    <div className="@container grid grid-cols-1 gap-gross">
       <PageHeader
         eyebrow="Plattform"
         title="Statistik"
@@ -90,15 +91,16 @@ export function StatistikScreen() {
 
       {/* Filter: eine Zeile über allen Kacheln */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="radiogroup" aria-label="Zeitraum" className="inline-flex rounded-[8px] border-2 border-tinte/85 bg-card p-0.5 dark:border-linie">
+        <div role="radiogroup" aria-label="Zeitraum" onKeyDown={radioPfeile} className="inline-flex rounded-[8px] border-2 border-tinte/85 bg-card p-0.5 dark:border-linie">
           {([7, 30, 90] as const).map((t) => (
             <button
               key={t}
               type="button"
               role="radio"
               aria-checked={tage === t}
+              tabIndex={tage === t ? 0 : -1}
               onClick={() => setTage(t)}
-              className={cn("h-9 rounded-[5px] px-3 text-small font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring", tage === t ? "bg-tinte text-papier" : "text-muted-foreground hover:text-foreground")}
+              className={cn("h-9 rounded-[5px] px-3 text-small font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring", tage === t ? "bg-tinte text-papier" : "text-muted-foreground hover:bg-vertieft hover:text-foreground")}
             >
               {t} Tage
             </button>
@@ -127,14 +129,21 @@ export function StatistikScreen() {
       ) : (
         <>
           {zahlen.length ? (
-            <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-3">
+            // Unsichtbare Überschrift: Die Kacheln haben H3, dazwischen braucht die Gliederung eine H2
+            <section aria-labelledby="stat-kennzahlen" className="grid grid-cols-1 gap-klein @lg:grid-cols-2 @4xl:grid-cols-3">
+              <h2 id="stat-kennzahlen" className="sr-only">
+                Kennzahlen
+              </h2>
               {zahlen.map((a) => (
                 <ZahlKachel key={a.id} a={a} daten={daten} heute={d.heute} onAus={() => ausblenden(a.id)} onLoeschen={a.eigen ? () => loeschen(a.id) : undefined} />
               ))}
             </section>
           ) : null}
 
-          <section aria-label="Auswertungen" className="grid grid-cols-1 gap-klein xl:grid-cols-2">
+          <section aria-labelledby="stat-auswertungen" className="grid grid-cols-1 gap-klein @4xl:grid-cols-2">
+            <h2 id="stat-auswertungen" className="sr-only">
+              Auswertungen
+            </h2>
             {rest.map((a) => (
               <Rahmen key={a.id} a={a} daten={daten} heute={d.heute} onAus={() => ausblenden(a.id)} onLoeschen={a.eigen ? () => loeschen(a.id) : undefined} />
             ))}
@@ -230,7 +239,7 @@ function ZahlKachel({ a, daten, heute, onAus, onLoeschen }: { a: Auswertung; dat
   return (
     <div className={cn(kachel, "grid grid-cols-1 gap-2 p-4")}>
       <KachelKopf titel={a.titel} onAus={onAus} onLoeschen={onLoeschen} />
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <p className="font-heading text-[2.5rem] leading-none font-extrabold tabular-nums">{zahl(n)}</p>
         <Funke werte={reihe.map((r) => r.n)} />
       </div>
@@ -424,7 +433,8 @@ function Angebot({ d, daten, tage, onAus }: { d: Daten; daten: Zaehlung[]; tage:
   return (
     <div className={cn(kachel, "grid grid-cols-1 content-start gap-3 p-4")}>
       <KachelKopf titel="Angebot und Nachfrage je Fach" text="Viel angetippt, aber wenige Tutoren? Dort lohnt sich Werbung fürs Tutor-Werden." onAus={onAus} />
-      <div className="overflow-x-auto">
+      {/* Am Handy breiter als die Kachel: Der Bereich lässt sich wischen und mit der Tastatur (Tab, dann Pfeile) rollen */}
+      <div tabIndex={0} role="region" aria-label="Tabelle Angebot und Nachfrage, waagrecht rollbar" className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full text-small">
           <thead className="text-left text-muted-foreground">
             <tr>

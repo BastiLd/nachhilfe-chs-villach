@@ -169,7 +169,9 @@ const schritte = [
 
 function Ablauf({ stufe }: { stufe: Stufe }) {
   return (
-    <ol aria-label="So wirst du Tutorin oder Tutor" className="grid grid-cols-2 gap-2 @container sm:grid-cols-4">
+    // Vier nebeneinander erst, wenn der Inhalt breit genug ist (nicht das Fenster: am Tablet steht die Seitenleiste daneben)
+    <div className="@container">
+    <ol aria-label="So wirst du Tutorin oder Tutor" className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
       {schritte.map((s, i) => {
         const fertig = i < stufe
         const dran = i === stufe
@@ -195,12 +197,14 @@ function Ablauf({ stufe }: { stufe: Stufe }) {
                 {s.titel}
                 <span className="sr-only">{fertig ? " (erledigt)" : dran ? " (jetzt dran)" : ""}</span>
               </span>
-              <span className="text-xs text-muted-foreground">{s.text}</span>
+              {/* Lange Wörter („Schülervertretung“) dürfen am schmalen Handy getrennt werden */}
+              <span className="text-xs hyphens-auto text-muted-foreground">{s.text}</span>
             </span>
           </li>
         )
       })}
     </ol>
+    </div>
   )
 }
 
@@ -254,20 +258,21 @@ function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean
           </div>
         </Hinweis>
       ) : null}
-      <section className="flex flex-col items-center gap-5 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:flex-row sm:gap-6 sm:p-8 sm:text-left">
+      {/* Bild und Text nebeneinander erst ab lg: Am Tablet neben der Seitenleiste ragte „Tutor-Profil bearbeiten“ sonst hinaus */}
+      <section className="flex flex-col items-center gap-5 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:gap-6 sm:p-8 lg:flex-row lg:text-left">
         <PersonAvatar id={ich} size="2xl" lebendig />
         <div className="grid grid-cols-1 gap-3">
           <div className="grid grid-cols-1 gap-1.5">
-            {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-center sm:justify-self-start" /> : null}
+            {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-center lg:justify-self-start" /> : null}
             <h2 className="font-heading text-h2">{frisch ? "Du bist dabei!" : "Du gibst Nachhilfe"}</h2>
             <p className="max-w-xl text-muted-foreground">
               {frisch
                 ? "Du stehst jetzt in der Tutoren-Übersicht. Wer Hilfe braucht, schreibt dir in Teams. Fächer, Text und freie Zeiten kannst du im Profil jederzeit ändern."
                 : "Wer Hilfe braucht, findet dich in der Tutoren-Übersicht und schreibt dir in Teams. Fächer, Text und freie Zeiten änderst du in deinem Profil. Dort kannst du auch eine Pause machen."}
             </p>
-            {profil?.faecher.length ? <FachTags faecher={profil.faecher} className="justify-center sm:justify-start" /> : null}
+            {profil?.faecher.length ? <FachTags faecher={profil.faecher} className="justify-center lg:justify-start" /> : null}
           </div>
-          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
             <Button asChild>
               <Link href="/profil#tutor-profil">
                 <UserRoundCog />
