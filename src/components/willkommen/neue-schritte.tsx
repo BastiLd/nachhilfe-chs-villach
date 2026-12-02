@@ -144,10 +144,10 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
         >
           {/* Farbband der Schule */}
           <span className="absolute inset-x-0 top-0 flex h-1.5 overflow-hidden rounded-t-[10px]">
-            <span className="flex-1 bg-[#008c9b]" />
-            <span className="flex-1 bg-[#e64132]" />
+            <span className="flex-1 bg-[#008c9d]" />
+            <span className="flex-1 bg-[#e74131]" />
             <span className="flex-1 bg-[#f59d15]" />
-            <span className="flex-1 bg-[#31445e]" />
+            <span className="flex-1 bg-[#32435d]" />
           </span>
           <p className="text-[0.65rem] font-bold tracking-wide text-tinte/55 uppercase">Nachhilfe CHS Villach</p>
           <p className="mt-1 font-heading text-[1.05rem] leading-tight font-extrabold">Bestätigung der Lehrperson</p>
@@ -158,7 +158,7 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
               <div key={fach} className="flex items-center gap-2.5 text-small font-semibold">
                 <svg viewBox="0 0 20 20" className="size-5 shrink-0">
                   <rect x="1.5" y="1.5" width="17" height="17" rx="3" fill="none" stroke="#22303f" strokeWidth="1.8" />
-                  <motion.path d="M5 10.5l3.4 3.6L15 6.5" fill="none" stroke="#008c9b" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" {...zeichnen(0.9 + i * 0.35, 0.3)} />
+                  <motion.path d="M5 10.5l3.4 3.6L15 6.5" fill="none" stroke="#008c9d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" {...zeichnen(0.9 + i * 0.35, 0.3)} />
                 </svg>
                 {fach}
               </div>

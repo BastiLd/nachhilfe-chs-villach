@@ -451,16 +451,16 @@ export function beispielBlattBild(name: string, klasse: string, faecher: string[
   const zeilen = faecher
     .map(
       (f, i) =>
-        `<rect x="60" y="${232 + i * 34}" width="18" height="18" fill="none" stroke="#31445e" stroke-width="2"/>` +
-        `<path d="M63 ${241 + i * 34}l5 6 9-12" fill="none" stroke="#008c9b" stroke-width="3"/>` +
+        `<rect x="60" y="${232 + i * 34}" width="18" height="18" fill="none" stroke="#32435d" stroke-width="2"/>` +
+        `<path d="M63 ${241 + i * 34}l5 6 9-12" fill="none" stroke="#008c9d" stroke-width="3"/>` +
         `<text x="92" y="${247 + i * 34}" font-size="18">${sicher(f)}</text>`
     )
     .join("")
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 848" font-family="Arial, sans-serif" fill="#26323f">` +
     `<rect width="600" height="848" fill="#fdfdfb"/>` +
-    `<g transform="translate(60 52)"><rect width="16" height="16" fill="#f59d15" transform="rotate(45 8 8)"/><rect x="24" width="16" height="16" fill="#e64132" transform="rotate(45 32 8)"/>` +
-    `<rect x="12" y="12" width="16" height="16" fill="#31445e" transform="rotate(45 20 20)"/><rect x="36" y="12" width="16" height="16" fill="#008c9b" transform="rotate(45 44 20)"/></g>` +
+    `<g transform="translate(60 52)"><rect width="16" height="16" fill="#f59d15" transform="rotate(45 8 8)"/><rect x="24" width="16" height="16" fill="#e74131" transform="rotate(45 32 8)"/>` +
+    `<rect x="12" y="12" width="16" height="16" fill="#32435d" transform="rotate(45 20 20)"/><rect x="36" y="12" width="16" height="16" fill="#008c9d" transform="rotate(45 44 20)"/></g>` +
     `<text x="130" y="72" font-size="22" font-weight="700">Nachhilfe CHS Villach</text>` +
     `<text x="60" y="128" font-size="26" font-weight="700">Bestätigung der Lehrperson</text>` +
     `<text x="60" y="170" font-size="17">${sicher(name)} · Klasse ${sicher(klasse)}</text>` +
@@ -541,7 +541,7 @@ function bewerbungen(heute: ISODatum): Bewerbung[] {
 
 /** Kleines gezeichnetes Bild für die Beispiel-Neuigkeit (kein Foto, liegt im Programm) */
 function beispielBanner() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#31445e"/><g transform="translate(150 210) rotate(52)"><rect x="-74" y="-74" width="68" height="68" rx="4" fill="#e64132"/><rect x="6" y="-74" width="68" height="68" rx="4" fill="#008c9b"/><rect x="6" y="6" width="68" height="68" rx="4" fill="#f4f6f8"/><rect x="-74" y="6" width="68" height="68" rx="4" fill="#f59d15"/></g><text x="300" y="190" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Schüler helfen</text><text x="300" y="268" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#f59d15">Schülern</text></svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#32435d"/><g transform="translate(150 210) rotate(52)"><rect x="-74" y="-74" width="68" height="68" rx="4" fill="#e74131"/><rect x="6" y="-74" width="68" height="68" rx="4" fill="#008c9d"/><rect x="6" y="6" width="68" height="68" rx="4" fill="#f4f6f8"/><rect x="-74" y="6" width="68" height="68" rx="4" fill="#f59d15"/></g><text x="300" y="190" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Schüler helfen</text><text x="300" y="268" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#f59d15">Schülern</text></svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 

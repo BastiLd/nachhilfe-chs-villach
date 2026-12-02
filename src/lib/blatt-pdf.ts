@@ -49,15 +49,16 @@ type Farbe = [number, number, number]
 const TINTE: Farbe = [0.15, 0.2, 0.26]
 const GRAU: Farbe = [0.37, 0.41, 0.46]
 const LINIE: Farbe = [0.78, 0.81, 0.84]
-const TUERKIS: Farbe = [0, 0.549, 0.608]
+// Die vier Farben der CHS: Wirtschaft #008C9D, Kunst #F59D15, Medien #E74131, Mode #32435D
+const TUERKIS: Farbe = [0, 0.549, 0.616]
 const ORANGE: Farbe = [0.961, 0.616, 0.082]
-const ROT: Farbe = [0.902, 0.255, 0.196]
-const BLAU: Farbe = [0.192, 0.267, 0.369]
+const ROT: Farbe = [0.906, 0.255, 0.192]
+const BLAU: Farbe = [0.196, 0.263, 0.365]
 const HELL: Farbe = [0.953, 0.957, 0.961]
 
 /** Alle Blätter einer Anmeldung als ein PDF (eine Seite je Lehrperson). Ein einzelnes Blatt: `nur` = seine Kennung. */
 export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8Array> {
-  const [{ PDFDocument, StandardFonts, rgb }, { default: qrcode }] = await Promise.all([import("pdf-lib"), import("qrcode-generator")])
+  const [{ PDFDocument, StandardFonts, rgb, LineCapStyle }, { default: qrcode }] = await Promise.all([import("pdf-lib"), import("qrcode-generator")])
   const pdf = await PDFDocument.create()
   pdf.setTitle(pdfText(`Bestätigung der Lehrperson – ${a.name}`))
   pdf.setAuthor(pdfText(`Nachhilfe ${a.schule}`))
@@ -108,11 +109,17 @@ export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8A
     const band = [TUERKIS, ROT, ORANGE, BLAU]
     band.forEach((f, i) => seite.drawRectangle({ x: (breite / 4) * i, y: hoehe - 10, width: breite / 4 + 1, height: 10, color: farbe(f) }))
 
-    // Kopf: Zeichen der App (zwei Sprechblasen) und Name
+    // Kopf: Zeichen der App (zwei Sprechblasen: eine fragt, eine antwortet) und Name.
+    // Dieselben Formen wie in components/app-logo.tsx, im Raster 100 × 100, hier auf 36 Punkte verkleinert.
     y = hoehe - 62
-    seite.drawRectangle({ x: RAND, y: y - 10, width: 36, height: 36, color: farbe(TUERKIS) })
-    seite.drawCircle({ x: RAND + 15, y: y + 12, size: 9.5, color: rgb(1, 1, 1) })
-    seite.drawCircle({ x: RAND + 23, y: y + 4, size: 8.5, color: farbe(ORANGE) })
+    const logo = { x: RAND, y: y + 26, scale: 0.36 }
+    seite.drawSvgPath("M24 0H76A24 24 0 0 1 100 24V76A24 24 0 0 1 76 100H24A24 24 0 0 1 0 76V24A24 24 0 0 1 24 0Z", { ...logo, color: farbe(BLAU) })
+    seite.drawSvgPath("M20 20h44a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H40L26 76V64h-6A10 10 0 0 1 10 54V30a10 10 0 0 1 10-10Z", { ...logo, color: rgb(1, 1, 1) })
+    seite.drawSvgPath("M46 40h36a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-4v11L64 80H46a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10Z", { ...logo, color: farbe(ORANGE) })
+    seite.drawSvgPath("M19.5 34a7.5 7.5 0 1 1 11 6.6c-2.4 1.3-3.5 2.6-3.5 5.4", { ...logo, borderColor: farbe(TUERKIS), borderWidth: 5.6, borderLineCap: LineCapStyle.Round })
+    seite.drawCircle({ x: RAND + 27 * 0.36, y: y + 26 - 54.5 * 0.36, size: 3.5 * 0.36, color: farbe(TUERKIS) })
+    seite.drawSvgPath("M64 49v13", { ...logo, borderColor: farbe(TINTE), borderWidth: 6.4, borderLineCap: LineCapStyle.Round })
+    seite.drawCircle({ x: RAND + 64 * 0.36, y: y + 26 - 71.5 * 0.36, size: 3.7 * 0.36, color: farbe(TINTE) })
     text(`Nachhilfe ${a.schule}`, RAND + 48, y + 9, 15, { fett: true })
     text("Schülerinnen und Schüler helfen einander · ein Projekt der Schülervertretung", RAND + 48, y - 6, 9, { farbe: GRAU })
     rechts(`Blatt ${nr} von ${a.blaetter.length}`, y + 9, 10, { fett: true })

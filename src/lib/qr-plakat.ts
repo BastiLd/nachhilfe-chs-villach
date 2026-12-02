@@ -19,7 +19,7 @@ export async function plakatPdf(qrPng: Uint8Array, seitenverhaeltnis: number, li
   }
 
   // Farbband oben und unten
-  ;["#008c9b", "#e64132", "#f59d15", "#31445e"].forEach((c, i) => {
+  ;["#008c9d", "#e74131", "#f59d15", "#32435d"].forEach((c, i) => {
     seite.drawRectangle({ x: (b / 4) * i, y: h - 18, width: b / 4 + 1, height: 18, color: f(c) })
     seite.drawRectangle({ x: (b / 4) * i, y: 0, width: b / 4 + 1, height: 10, color: f(c) })
   })

@@ -176,7 +176,7 @@
 
 /*
  * Standard-Aussehen: die Farben der CHS Villach, mit der Pipette aus dem Logo der Schule genommen
- * (Orange #F59D15, Rot #E64132, Türkis #008C9B, Dunkelblau #31445E) und die Farben der vier Schulzweige von
+ * (Orange #F59D15, Rot #E74131, Türkis #008C9D, Dunkelblau #32435D) und die Farben der vier Schulzweige von
  * chs-villach.at (:wirtschaft Türkis, :medien Rot, :mode Blau, :kunst Orange). Türkis und Dunkelblau sind eine Spur
  * dunkler als im Logo, damit weiße Schrift darauf gut lesbar ist (mindestens 4,5 : 1).
  * Dieselben Werte stehen in lib/design-vorlagen.ts (STANDARD_HELL, STANDARD_DUNKEL): Wer hier ändert, ändert dort mit.
@@ -221,9 +221,9 @@
   --ds-auf-akzent: #22303f;
   /* Die Farben der Schule für Schmuck-Elemente (Farbband, Logo-Rauten), nie für Schrift auf Weiß */
   --chs-orange: #f59d15;
-  --chs-rot: #e64132;
-  --chs-tuerkis: #008c9b;
-  --chs-blau: #31445e;
+  --chs-rot: #e74131;
+  --chs-tuerkis: #008c9d;
+  --chs-blau: #32435d;
   /* Pastell (für Fächer und Kacheln): helle Töne der Zweigfarben */
   --ds-minze: #c7eedd;
   --ds-pfirsich: #fce3bd;
@@ -273,7 +273,7 @@
   --chart-1: #007987;
   --chart-2: #f59b15;
   --chart-3: var(--ds-gut);
-  --chart-4: #e64132;
+  --chart-4: #e74131;
   --chart-5: #5a6fb8;
   --radius: 10px;
   /* Seitenleiste dunkel (CHS-Dunkelblau) mit kräftigen Akzenten */
@@ -318,8 +318,8 @@
   --highlight-foreground: #ffd27a;
   --sidebar: #101a27;
   --sidebar-border: #283a52;
-  --ds-leiste: #31445e;
-  --ds-leiste-rille: #31445e;
+  --ds-leiste: #32435d;
+  --ds-leiste-rille: #32435d;
   --ds-leiste-symbol: #0f1820;
   --chart-1: #1fb6c6;
   --chart-2: #f59d15;

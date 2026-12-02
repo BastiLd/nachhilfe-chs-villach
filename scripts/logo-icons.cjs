@@ -15,7 +15,7 @@ const zeichen = `
 /** rund: Eckenradius des Quadrats (0 = volle Fläche); mass: wie groß das Zeichen darin ist */
 const svg = (rund, mass) => {
   const versatz = (100 - 100 * mass) / 2
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="${rund}" fill="#31445E"/><g transform="translate(${versatz} ${versatz}) scale(${mass})">${zeichen}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="${rund}" fill="#32435D"/><g transform="translate(${versatz} ${versatz}) scale(${mass})">${zeichen}</g></svg>`
 }
 
 const wurzel = path.join(__dirname, "..")

@@ -264,7 +264,7 @@ function logoSvg(logo: Logo, cx: number, cy: number, g: number, hinten: string, 
       const my = cy - s * 0.15
       const v = (q + luecke) / 2
       const feldchen = (dx: number, dy: number, f: string) => `<rect x="${zahl(mx + dx * v - q / 2)}" y="${zahl(my + dy * v - q / 2)}" width="${zahl(q)}" height="${zahl(q)}" rx="${zahl(q * 0.05)}" fill="${f}"/>`
-      const zeichen = `<g transform="rotate(52 ${zahl(mx)} ${zahl(my)})">${feldchen(-1, -1, "#e64132")}${feldchen(1, -1, "#008c9b")}${feldchen(1, 1, "#31445e")}${feldchen(-1, 1, "#f59d15")}</g>`
+      const zeichen = `<g transform="rotate(52 ${zahl(mx)} ${zahl(my)})">${feldchen(-1, -1, "#e74131")}${feldchen(1, -1, "#008c9d")}${feldchen(1, 1, "#32435d")}${feldchen(-1, 1, "#f59d15")}</g>`
       // Schriftzug aus Linien (eckig mit runden Ecken, wie im Logo), damit er ohne Schriftdatei überall gleich aussieht
       const h = s * 0.19
       const w = s * 0.17
@@ -282,20 +282,23 @@ function logoSvg(logo: Logo, cx: number, cy: number, g: number, hinten: string, 
       return feld + zeichen + schrift
     }
     case "signet": {
-      // Zwei Sprechblasen wie im Zeichen der App
-      const r1 = s * 0.27
-      const r2 = s * 0.23
+      // Zwei Sprechblasen wie im Zeichen der App (components/app-logo.tsx, Raster 100 × 100): eine fragt, eine antwortet
       return (
         feld +
-        `<rect x="${zahl(cx - s / 2)}" y="${zahl(cy - s / 2)}" width="${zahl(s)}" height="${zahl(s)}" rx="${zahl(s * 0.24)}" fill="${akzent}"/>` +
-        `<circle cx="${zahl(cx - s * 0.1)}" cy="${zahl(cy - s * 0.09)}" r="${zahl(r1)}" fill="#fff"/>` +
-        `<circle cx="${zahl(cx + s * 0.13)}" cy="${zahl(cy + s * 0.13)}" r="${zahl(r2)}" fill="#f59b15"/>`
+        `<g transform="translate(${zahl(cx - s / 2)} ${zahl(cy - s / 2)}) scale(${zahl(s / 100)})">` +
+        `<rect width="100" height="100" rx="24" fill="${akzent}"/>` +
+        `<path d="M20 20h44a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H40L26 76V64h-6A10 10 0 0 1 10 54V30a10 10 0 0 1 10-10Z" fill="#fff"/>` +
+        `<path d="M46 40h36a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-4v11L64 80H46a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10Z" fill="#f59b15"/>` +
+        `<path d="M19.5 34a7.5 7.5 0 1 1 11 6.6c-2.4 1.3-3.5 2.6-3.5 5.4" fill="none" stroke="${akzent}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="27" cy="54.5" r="3.5" fill="${akzent}"/>` +
+        `<path d="M64 49v13" fill="none" stroke="#22303f" stroke-width="6.4" stroke-linecap="round"/><circle cx="64" cy="71.5" r="3.7" fill="#22303f"/>` +
+        `</g>`
       )
     }
     case "herz":
       return (
         feld +
-        `<path transform="translate(${zahl(cx - s / 2)} ${zahl(cy - s / 2)}) scale(${zahl(s / 24)})" fill="#e64132" d="M12 21s-7.5-4.6-9.6-9.3C.8 8.1 3 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 4 0 6.2 4.1 4.6 7.7C19.5 16.4 12 21 12 21z"/>`
+        `<path transform="translate(${zahl(cx - s / 2)} ${zahl(cy - s / 2)}) scale(${zahl(s / 24)})" fill="#e74131" d="M12 21s-7.5-4.6-9.6-9.3C.8 8.1 3 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 4 0 6.2 4.1 4.6 7.7C19.5 16.4 12 21 12 21z"/>`
       )
     default:
       return ""
@@ -388,7 +391,7 @@ export function lesbarkeit(d: QrDesign): Lesbarkeit {
 
 type Palette = { id: string; name: string; kategorie: Kategorie; vorne: string; vorne2?: string; hinten: string; auge: QrDesign["auge"]; text?: string }
 
-const CHS = { orange: "#f59d15", rot: "#e64132", tuerkis: "#008c9b", blau: "#31445e", tinte: "#22303f", tuerkisTief: "#007987", rotTief: "#c4302b" }
+const CHS = { orange: "#f59d15", rot: "#e74131", tuerkis: "#008c9d", blau: "#32435d", tinte: "#22303f", tuerkisTief: "#007987", rotTief: "#c4302b" }
 
 const paletten: Palette[] = [
   { id: "chs", name: "CHS", kategorie: "CHS", vorne: CHS.blau, hinten: "#ffffff", auge: CHS.tuerkisTief },

@@ -183,7 +183,7 @@ Alle Werte stehen einmal in `src/app/globals.css` als CSS-Variablen und als Tail
 
 | Was | Klassen (Beispiele) |
 |---|---|
-| CHS-Farben | Aus dem Schul-Logo: Orange `#F59D15`, Rot `#E64132`, Türkis `#008C9B`, Dunkelblau `#31445E` (`--chs-orange`, `--chs-rot`, `--chs-tuerkis`, `--chs-blau`). Das frühere Indigo-Aussehen gibt es weiter als Vorlage „Klassik“ |
+| CHS-Farben | Aus dem Schul-Logo: Orange `#F59D15` (Kunst), Rot `#E74131` (Medien), Türkis `#008C9D` (Wirtschaft), Dunkelblau `#32435D` (Mode) (`--chs-orange`, `--chs-rot`, `--chs-tuerkis`, `--chs-blau`). Das frühere Indigo-Aussehen gibt es weiter als Vorlage „Klassik“ |
 | Grundfarben | Tinte `#22303F` (`text-tinte`) · Papier `#F3F4F6` (`bg-papier`) · Karte `#FFFFFF` · Seitenleiste `#2B3C54`; die genauen Werte aller Abstufungen stehen in `src/app/globals.css` |
 | Marke | Türkis `#007987` (`bg-marke`, etwas dunkler als im Logo, damit weiße Schrift darauf lesbar ist) |
 | Akzent | Orange `#F59B15` (`bg-cta`, für den Hauptknopf); Schrift darauf in Tinte |

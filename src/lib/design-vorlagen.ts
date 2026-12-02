@@ -292,8 +292,8 @@ export const STANDARD_DUNKEL: Werte = {
   akzent: "#F59D15",
   akzentHell: "#4F3508",
   akzentTief: "#FFD79A",
-  leiste: "#31445E",
-  leisteRille: "#31445E",
+  leiste: "#32435D",
+  leisteRille: "#32435D",
   leisteAkzent: "#FFD08A",
   leisteSymbol: "#0F1820",
 }
