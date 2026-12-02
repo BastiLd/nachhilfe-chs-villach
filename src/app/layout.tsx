@@ -39,6 +39,10 @@ export const metadata: Metadata = {
     template: `%s · ${appConfig.appName} ${appConfig.schoolName}`,
   },
   description: ECHT ? "Schüler-helfen-Schülern: Nachhilfe an der CHS Villach, ein Projekt der Schülervertretung." : "Schulinterne Nachhilfe: Schüler finden Tutoren aus der eigenen Schule (Design-Prototyp mit erfundenen Daten).",
+  // Web-App-Manifest (public/manifest.webmanifest): Damit lässt sich die Seite wie eine App installieren. Die Adressen
+  // darin sind relativ, darum stimmt die Datei unter jeder Unteradresse (auf GitHub Pages z. B. /nachhilfe-chs-villach).
+  // Name und Beschreibung stehen dort fest: Ändert sich appConfig.appName, gehört es auch dort geändert.
+  manifest: `${process.env.NEXT_PUBLIC_BASIS ?? ""}/manifest.webmanifest`,
   // Am iPhone öffnet sich die Seite vom Home-Bildschirm wie eine App (ohne Adresszeile)
   appleWebApp: { capable: true, title: appConfig.appName, statusBarStyle: "default" },
   // Schulinterne App: Suchmaschinen sollen nichts davon aufnehmen

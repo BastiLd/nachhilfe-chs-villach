@@ -10,6 +10,16 @@ Grundlage ist der Bauplan „Schulinterne Nachhilfe-App (CHS Villach)“, Abschn
 > `Figuren-Vorher-Nachher.png` zeigt die Figuren vor und nach dem Neuzeichnen.
 > `Sicherung-vor-Umbau-2026-11-28.zip` enthält den Stand vor dem Umbau (`src`, `public`, README, `package.json`, `next.config.ts`), falls etwas von früher gebraucht wird.
 
+## Drei Fassungen
+
+| Fassung | Start | Was sie zeigt |
+|---|---|---|
+| Entwicklung | `npm run dev` (Port 3000) | Alles offen, mit Beispieldaten und Testpersonen |
+| Vorschau (GitHub Pages) | wird bei jedem Hochladen auf `main` gebaut | Ohne Beispieldaten, Admin-Bereiche hinter Passwort |
+| Echte App | `npm run dev:echt` (Port 3001), `npm run build:echt` | Ohne Prototyp-Band, „Ansicht als …“, Testpersonen und geheimen Zugang. Bis es den Server mit der Anmeldung über das Schulkonto gibt, zeigt sie nur die Anmeldeseite und die offenen Seiten (Datenschutz, Cookies, Impressum, Verwendete Programme, Regeln) |
+
+Was die Fassungen unterscheidet, steht an einer Stelle: `src/lib/fassung.ts` (`ECHT`), `src/components/shell/echt-tor.tsx`. Der Weg zur echten App mit allen Entscheidungen steht in `Checkliste-Start.md`, die Entwürfe für die Schule liegen in `unterlagen/`.
+
 ## Starten
 
 Voraussetzung: Node.js 20 oder neuer.
@@ -69,13 +79,16 @@ Das Ergebnis liegt in `out/`. Ohne `PAGES_BASIS` baut `next build` wie gewohnt. 
 | Schülervertretung | Alle Schüler-Seiten (SV-Mitglieder und der Plattform-Admin nutzen die App auch ganz normal als Schüler), dazu `/sv` (Tutor-Anmeldungen freigeben), `/sv/tutoren` (Tutoren pausieren und fortsetzen), `/sv/datenanfragen` (nur wenn erlaubt), `/team-chat` (wenn eingeschaltet) |
 | Lehrperson | `/lehrer` (nur das Nötigste: Blätter auf den eigenen Namen, Tutoren der eigenen Fächer), `/lehrer/tutoren`; einschaltbar `/lehrer/kurse`, `/lehrer/kurs-erstellen`, `/lehrer/nachrichten` |
 | Schuladmin | `/admin`, `/admin/bewerbungen`, `/admin/nutzer`, `/admin/datenanfragen`, `/admin/einstellungen`; einschaltbar `/admin/sessions`, `/admin/foerderkurse`, `/admin/nicht-erschienen`, `/admin/stornierungen`, `/admin/finanzen`, `/admin/nachrichten` |
-| Plattform-Admin | `/plattform` (Übersicht), `/plattform/freigaben`, `/plattform/personen` (Rollen geben und nehmen, pausieren), `/plattform/tabs` (Menüpunkte je Rolle), `/plattform/regeln` (ab welcher Klasse, wer freigibt, wer benachrichtigt wird, Beispieldaten), `/plattform/neuigkeiten` (Neuigkeiten an alle senden, mit Bildern), `/plattform/nachrichten`, `/plattform/datenanfragen`, `/plattform/statistik` (anonyme Zahlen, eigene Auswertungen), `/plattform/qr` (QR-Codes), `/plattform/schuladmins`, `/plattform/werbung`, `/plattform/finanzen` |
-| Alle Rollen | `/neuigkeiten` (was der Plattform-Admin an alle schickt), `/profil` (Profil & Privatsphäre), `/hilfe`, `/datenschutz`, `/cookies`, `/impressum` |
+| Plattform-Admin | `/plattform` (Übersicht), `/plattform/freigaben`, `/plattform/personen` (Rollen geben und nehmen, pausieren), `/plattform/tabs` (Menüpunkte je Rolle), `/plattform/regeln` (ab welcher Klasse, wer freigibt, wer benachrichtigt wird, Beispieldaten), `/plattform/neuigkeiten` (Neuigkeiten an alle senden, mit Bildern), `/plattform/nachrichten`, `/plattform/datenanfragen`, `/plattform/statistik` (anonyme Zahlen, eigene Auswertungen), `/plattform/regeln-seite` (Regeln-Seite schreiben und gestalten), `/plattform/qr` (QR-Codes); versteckt, bis er sie unter Menüs & Tabs selbst einblendet: `/plattform/schuladmins`, `/plattform/werbung`, `/plattform/finanzen` |
+| Alle Rollen | `/neuigkeiten` (was der Plattform-Admin an alle schickt), `/regeln` („So läuft’s bei uns“, erst wenn der Plattform-Admin sie einschaltet), `/profil` (Profil & Privatsphäre), `/hilfe`, `/datenschutz`, `/cookies`, `/impressum`, `/lizenzen` (verwendete Programme) |
 | Nur zum Prüfen | `/figuren` (alle Figuren-Teile nebeneinander, dazu Hereinlaufen, Gang und Winken live; nicht verlinkt) |
 
 - **„Ansicht als …“** oben rechts wechselt zwischen den Rollen. Jede Rolle hat eine Testperson: Lena Moser (Schülerin und Tutorin), Marlene Hauser (Schülervertretung), Petra Url (Lehrperson), Andrea Kofler (Schuladmin), Bastian Klaus (Plattform-Admin). Auf der GitHub-Seite nur Schüler, SV und Lehrperson (siehe oben, „Online auf GitHub Pages“).
 - **Tutor werden:** ab der 3. Klasse (einstellbar). Fächer wählen, über sich schreiben, je Fach die Lehrperson nennen; alles wird laufend gespeichert, auch wenn man die App schließt. „Speichern“ erzeugt je Lehrperson ein Blatt als PDF (dieselbe Lehrperson in mehreren Fächern = ein Blatt). Ausdrucken, unterschreiben lassen, Foto oder PDF hochladen, senden. Freigegeben wird von der Schülervertretung oder der Verwaltung; pausieren geht nur mit Begründung.
 - **Neuigkeiten:** Der Plattform-Admin schreibt unter „Neuigkeiten senden“ Neuerungen und wichtige Infos an alle oder an einzelne Rollen, mit bis zu drei Bildern (werden verkleinert). Wer sie bekommt, sieht einen Hinweis bei der Glocke oben rechts, beim Öffnen der App eine kleine Meldung, und die neuesten stehen auf der Startseite. „Wichtig“ hebt eine Neuigkeit hervor. Bearbeiten und Löschen gehen auch nach dem Senden.
+- **Regeln-Seite mit Editor:** Unter Plattform → Regeln-Seite schreibt der Plattform-Admin die Seite „So läuft’s bei uns“. Standard: ein Text mit Formatier-Knöpfen. Erweitert: neun Bausteine (Überschrift, Text, Liste, Hinweis, Knopf, Zahlen-Kacheln, Bild, Zitat, Trenner) zum Verschieben, jeder mit Hintergrund, Ausrichtung, Breite und Bewegung (Erscheinen beim Scrollen, Mitwandern, Reaktion auf die Maus). Rechts die Vorschau als Handy oder Computer. Die Seite ist aus, bis „Seite zeigen“ an ist (`src/lib/seite.ts`, `src/components/seite/ansicht.tsx`, `src/components/plattform/seiten-editor.tsx`).
+- **Werbung, Lizenzen, Finanzen und weitere Schulen sind versteckt:** Die drei Menüpunkte des Plattform-Admins sind standardmäßig aus. Solange „Werbung & Lizenzen“ aus ist, gibt es nirgends Anzeigen, Werbe-Einstellungen oder ein Werbe-Kapitel (`werbungAn`, `schulenAn` in `src/lib/funktionen.ts`). Zum Start gibt es auch keine Schuladmins: Der Plattform-Admin vergibt alle Rollen.
+- **Keine E-Mails:** Hinweise kommen nur über die Glocke (`appConfig.emails` in `src/lib/config.ts`).
 - **Förderkurse sind standardmäßig ganz aus:** kein Menüpunkt, nichts in Hilfe, Glocke oder Einstellungen. Einblenden mit einem Schalter unter Plattform → Menüs & Tabs → „Ganze Funktionen“ (`kursTabs`, `kurseAn` in `src/lib/funktionen.ts`). Hinweise bei der Glocke, die zu einer ausgeblendeten Seite führen würden, erscheinen nicht (`glocke()`).
 - **In Teams schreiben:** öffnet Teams mit der Schul-Adresse der Person und einem Vorschlag für die erste Nachricht. Die Beispielpersonen haben erfundene Adressen (`…@edu.chs.example`), dort erscheint nur ein Hinweis.
 - **Hilfe:** Ganz oben steht, an wen man sich bei Problemen wendet (über Teams). Darunter der Hilfe-Bot, der auch als Knopf unten rechts auf jeder Seite sitzt. Er läuft ganz im Browser (kein Server, keine fremde KI): Er versteht Umgangssprache, Mundart, Tippfehler und Umlaute in jeder Schreibweise und sagt ehrlich, wenn er etwas nicht weiß.
@@ -96,8 +109,8 @@ Datenschutz ist in die App eingebaut, nicht nur beschrieben:
 
 | Was | Wo |
 |---|---|
-| Einwilligung beim ersten Start wie ein ehrliches Cookie-Banner: Name und Klasse zeigen (nötig), Profilbild und anonyme Statistik (freiwillig, später änderbar); „Nur das Nötige“ und „Alle akzeptieren“ gleich groß | Begrüßung Schritt 5, `/profil` |
-| Anonyme Statistik nur mit Zustimmung: Summen je Tag, keine Personen, keine Cookies, höchstens 120 Tage | `src/lib/statistik.ts`, `/datenschutz` → „Anonyme Statistik“ |
+| Einwilligung beim ersten Start: Name und Klasse zeigen (nötig), Profilbild (für Tutoren Pflicht) und anonyme Statistik (vorangehakt, weil sie hilft, die Seite zu verbessern; abwählbar und später änderbar); beide Knöpfe gleich groß | Begrüßung Schritt 5, `/profil` |
+| Anonyme Statistik, abschaltbar: Summen je Tag, keine Personen, keine Cookies, höchstens 120 Tage. In der echten App zählt der Server, auf dem Gerät wird dafür nichts gespeichert | `src/lib/statistik.ts`, `/datenschutz` → „Anonyme Statistik“ |
 | Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 5, sonst Dialog „Kurz zu deinen Daten“ |
 | Unter 14: Umsehen geht, Tutor werden (und, falls eingeschaltet, Buchen und Schreiben) erst nach dem Okay der Eltern (Verwaltung schaltet frei) | `/admin/datenanfragen` |
 | Kontakt über Teams: Die App öffnet nur einen Link, sie liest und speichert nichts von dem, was in Teams geschrieben wird | `/datenschutz` → „Kontakt über Microsoft Teams“ |
@@ -147,6 +160,8 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | Effekte der Begrüßung (Konfetti, gleitende Schritt-Punkte, Neigen zur Maus) | `src/components/willkommen/` |
 | Wiederverwendbare Bausteine (Schalter, Hinweis, Rückfrage, Leer-Zustand …) | `src/components/bausteine.tsx`, `src/components/ds.tsx` |
 | Design-Tokens | `src/app/globals.css` |
+| Logo (zwei Sprechblasen: eine fragt, eine antwortet) und Spruch „Schüler-helfen-Schülern“ als Schaukel; `node scripts/logo-icons.cjs` erzeugt die App-Symbole neu | `src/components/app-logo.tsx`, `src/components/spruch.tsx`, `src/app/icon.svg` |
+| Web-App-Manifest (feste Datei mit relativen Adressen, passt unter jeder Unteradresse) | `public/manifest.webmanifest` |
 
 Seiten mit Hülle liegen in `src/app/(app)/`, die Begrüßung ohne Hülle in `src/app/(pur)/`.
 

@@ -185,6 +185,31 @@ Daraus mache ich eine ausdruckbare Gesprächsvorlage (ein bis zwei Seiten), soba
 - Rundschreiben Kinderschutzkonzept: <https://rundschreiben.bmbwf.gv.at/download/2024_31_kinderschutzkonzept.pdf>
 - Web-Zugänglichkeits-Gesetz (BGBl. I Nr. 59/2019): <https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2019_I_59/BGBLA_2019_I_59.html>
 
+## Stand der Umsetzung (2. Dezember 2026)
+
+Erledigt, ohne Server:
+
+- [x] Neues Logo (Frage und Antwort) in App, Favicon, App-Symbolen, QR-Codes und Lehrer-Blatt; Spruch „Schüler-helfen-Schülern“ als Schaukel
+- [x] Genaue CHS-Farben überall: Mode #32435D, Wirtschaft #008C9D, Medien #E74131, Kunst #F59D15
+- [x] Statistik vorangehakt mit dem Hinweis, dass sie hilft, die Seite zu verbessern
+- [x] Werbung, Lizenzen, Finanzen und weitere Schulen versteckt; keine Schuladmins zum Start; keine E-Mails
+- [x] Zwei Fassungen: Vorschau wie bisher, echte App mit `npm run dev:echt` und `npm run build:echt`
+- [x] Datenschutz und Cookies auf den Startumfang gebracht (neue Fassung 2026-12)
+- [x] Seite „Verwendete Programme“ mit den Lizenzen
+- [x] Regeln-Seite „So läuft’s bei uns“ mit Editor (Standard und Erweitert), standardmäßig ausgeblendet
+- [x] Kontaktperson einstellbar statt fest im Text
+- [x] Unterlagen für die Schule in `unterlagen/` (sieben Entwürfe)
+- [x] Alle drei Fassungen bauen fehlerfrei (dabei einen alten Fehler im normalen Build behoben)
+
+Noch offen:
+
+- [ ] Alle Seiten einzeln durchsehen und polieren (Überlappungen, kleine Animationen überall)
+- [ ] Barrierefreiheit gezielt prüfen (nur Tastatur, Bildschirmleser, automatischer Test)
+- [ ] Styleguide und Logo-Dateien in `styleguide/` auf das neue Logo bringen
+- [ ] Werbevideos mit neuem Logo und echtem Link neu rendern
+- [ ] Gespräch mit dem IT-Admin, danach Schritt B (Server, Anmeldung mit dem Schulkonto)
+- [ ] Offenlegung und Datenschutz auf die Schule umstellen, sobald sie zugestimmt hat
+
 ## Entscheidungen (2. Dezember 2026)
 
 Bastian hat alle Fragen beantwortet. Wo eine Antwort von der Empfehlung abweicht, steht das dabei.
