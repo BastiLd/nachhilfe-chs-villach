@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { ViewAsSwitcher } from "@/components/shell/view-as-switcher"
+import { ECHT } from "@/lib/fassung"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
@@ -56,7 +57,8 @@ export function AppHeader() {
         </AnimatePresence>
         <span className="hidden rounded-[8px] bg-marke-hell px-3 py-1 text-label whitespace-nowrap text-marke-tief uppercase xl:inline-flex">{persona.rolleLabel}</span>
       </div>
-      <ViewAsSwitcher />
+      {/* „Ansicht als …“ arbeitet mit Testpersonen: Die gibt es in der echten App nicht */}
+      {ECHT ? null : <ViewAsSwitcher />}
       <NotificationMenu />
       <UserMenu />
     </header>

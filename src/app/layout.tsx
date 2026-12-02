@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { appConfig } from "@/lib/config"
+import { ECHT } from "@/lib/fassung"
 import { heuteServer } from "@/lib/heute-server"
 import "./globals.css"
 
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     default: `${appConfig.appName} · ${appConfig.schoolName}`,
     template: `%s · ${appConfig.appName} ${appConfig.schoolName}`,
   },
-  description: "Schulinterne Nachhilfe: Schüler finden Tutoren aus der eigenen Schule (Design-Prototyp mit erfundenen Daten).",
+  description: ECHT ? "Schüler-helfen-Schülern: Nachhilfe an der CHS Villach, ein Projekt der Schülervertretung." : "Schulinterne Nachhilfe: Schüler finden Tutoren aus der eigenen Schule (Design-Prototyp mit erfundenen Daten).",
   // Am iPhone öffnet sich die Seite vom Home-Bildschirm wie eine App (ohne Adresszeile)
   appleWebApp: { capable: true, title: appConfig.appName, statusBarStyle: "default" },
   // Schulinterne App: Suchmaschinen sollen nichts davon aufnehmen
@@ -59,7 +60,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="de" suppressHydrationWarning className={`${openSans.variable} ${bricolage.variable} ${jakarta.variable} antialiased`}>
       <head>
         {/* Vor dem ersten Zeichnen: erster Besuch (gleich geht es zur Begrüßung) und gespeicherter Stand (Inhalt wartet kurz) */}
-        <script dangerouslySetInnerHTML={{ __html: START_SKRIPT }} />
+        {/* Die echte App hat (noch) keine Begrüßung als Testperson: Dort gibt es nichts abzudecken */}
+        {ECHT ? null : <script dangerouslySetInnerHTML={{ __html: START_SKRIPT }} />}
       </head>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

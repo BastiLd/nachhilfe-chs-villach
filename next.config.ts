@@ -8,7 +8,9 @@ const pagesBasis = process.env.PAGES_BASIS;
 
 // Öffentliche Vorschau (GitHub Pages): ohne Beispieldaten, Schuladmin und Plattform-Admin nur mit Passwort.
 // Zum Ausprobieren auf dem eigenen Rechner: OEFFENTLICH=1 und OBERADMIN_PASSWORT setzen (siehe README).
-const oeffentlich = pagesBasis !== undefined || process.env.OEFFENTLICH === "1";
+// Die echte App (npm run build:echt): ohne Prototyp-Teile, siehe src/lib/fassung.ts. Auch sie hat keine Beispieldaten.
+const echt = process.env.ECHT === "1"
+const oeffentlich = pagesBasis !== undefined || process.env.OEFFENTLICH === "1" || echt;
 
 /**
  * Aus dem Passwort wird hier nur ein Prüfwert (Ablauf in src/lib/schloss.ts). Das Passwort selbst kommt nie in die
@@ -26,6 +28,8 @@ function schlossWert(): string {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Eigener Ordner, damit Vorschau und echte App beim Entwickeln nebeneinander laufen können
+  ...(echt ? { distDir: ".next-echt" } : {}),
   // Statischer Export kann kein Partial Prerendering: dann aus
   cacheComponents: pagesBasis === undefined,
   partialPrefetching: pagesBasis === undefined,
@@ -35,6 +39,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BASIS: pagesBasis ?? "",
     NEXT_PUBLIC_OEFFENTLICH: oeffentlich ? "1" : "",
+    NEXT_PUBLIC_ECHT: echt ? "1" : "",
     NEXT_PUBLIC_SCHLOSS: oeffentlich ? schlossWert() : "",
   },
   // Next.js-Symbol beim Entwickeln nach rechts unten, damit es die Seitenleiste nicht verdeckt

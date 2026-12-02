@@ -74,6 +74,7 @@ import {
   type Wochentag,
 } from "@/lib/modell"
 import { useBereit, useEigeneKleidung, useNurSchueler } from "@/lib/prototype-store"
+import { appConfig } from "@/lib/config"
 import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
@@ -1322,7 +1323,9 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
             ? "Du bestimmst, was andere von dir sehen. Jede Änderung gilt sofort."
             : bereich === "plattform"
               ? "Für diese Rolle gibt es hier nichts einzustellen."
-              : "Wofür du eine E-Mail bekommen möchtest. Jede Änderung gilt sofort."
+              : appConfig.emails
+                ? "Wofür du eine E-Mail bekommen möchtest. Jede Änderung gilt sofort."
+                : "Hinweise bekommst du über die Glocke oben rechts."
         }
       >
         <p className="sr-only" role="status">
@@ -1391,6 +1394,14 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
             </>
           ) : null}
 
+          {/* Zum Start verschickt die App keine E-Mails (appConfig.emails): Dann gibt es hier auch nichts zu wählen */}
+          {!appConfig.emails ? (
+            <EinstellGruppe titel={student ? "Benachrichtigungen" : undefined}>
+              <Hinweis art="info" titel="Hinweise kommen über die Glocke">
+                <p>Die App verschickt keine E-Mails. Was für dich neu ist, steht bei der Glocke oben rechts und auf der Startseite.</p>
+              </Hinweis>
+            </EinstellGruppe>
+          ) : (
           <EinstellGruppe titel={student ? "E-Mail-Benachrichtigungen" : undefined}>
             {student ? schalter("mailTermine", "Termine", "Neue Anfragen, Bestätigungen, Absagen und die Frage „Hat es stattgefunden?“.") : null}
             {bereich !== "plattform" && schule.module.chat ? schalter("mailNachrichten", "Nachrichten", "Wenn dir jemand schreibt. Die E-Mail enthält nie den Text der Nachricht.") : null}
@@ -1415,6 +1426,7 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
               </Hinweis>
             )}
           </EinstellGruppe>
+          )}
         </div>
       </Panel>
     </div>

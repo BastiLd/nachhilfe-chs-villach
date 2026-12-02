@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { GeheimerName } from "@/components/shell/geheimer-zugang"
 import { footerLinks } from "@/lib/nav"
+import { ECHT } from "@/lib/fassung"
 import { OEFFENTLICH } from "@/lib/schloss"
 import { cn } from "@/lib/utils"
 
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils"
 export function AppFooter() {
   const pathname = usePathname()
   // Öffentliche Vorschau: Auf der Startseite ist der Name der geheime Weg zum Plattform-Admin (dreimal tippen)
-  const geheim = OEFFENTLICH && pathname === "/"
+  const geheim = OEFFENTLICH && !ECHT && pathname === "/"
   const name = "Bastian Klaus"
   return (
     <footer

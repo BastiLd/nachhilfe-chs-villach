@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/shell/app-header"
 import { BotKnopf } from "@/components/hilfe/hilfe-bot"
 import { AppSidebar } from "@/components/shell/app-sidebar"
 import { DatenschutzWache } from "@/components/shell/datenschutz-wache"
+import { EchtTor } from "@/components/shell/echt-tor"
 import { ErstBesuch } from "@/components/shell/erst-besuch"
 import { KontoSperre } from "@/components/shell/konto-sperre"
 import { Erscheinungsbild } from "@/components/shell/erscheinungsbild"
@@ -16,6 +17,7 @@ import { Sperre } from "@/components/shell/sperre"
 import { StatistikErfassung } from "@/components/shell/statistik-erfassung"
 import { Tour } from "@/components/shell/tour"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { ECHT } from "@/lib/fassung"
 
 /**
  * Hülle der App: Seitenleiste, Kopfzeile, Inhalt, Fußzeile, am Handy die untere Leiste.
@@ -26,6 +28,14 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
  * die es nicht gibt (<Sperre />).
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
+  // Die echte App vor der Anmeldung: nur Anmeldeseite und offene Seiten (lib/fassung.ts, shell/echt-tor.tsx)
+  if (ECHT) {
+    return (
+      <Suspense fallback={null}>
+        <EchtTor>{children}</EchtTor>
+      </Suspense>
+    )
+  }
   return (
     <Sperre ersatz={<NichtGefunden />}>
       <SidebarProvider data-app-huelle="">

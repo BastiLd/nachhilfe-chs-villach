@@ -9,4 +9,8 @@ export const appConfig = {
   providedBy: "Ein Projekt der Schülervertretung",
   timeZone: "Europe/Vienna",
   locale: "de-AT",
+  /** Spruch der App (als Schaukel gesetzt in components/spruch.tsx) */
+  spruch: "Schüler-helfen-Schülern",
+  /** E-Mail-Benachrichtigungen: zum Start aus, Hinweise kommen nur über die Glocke (Entscheidung vom 2.12.2026) */
+  emails: false,
 } as const

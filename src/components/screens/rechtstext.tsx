@@ -17,7 +17,9 @@ import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { eigeneSchule } from "@/lib/abfragen"
 import { datumOhneTag } from "@/lib/dates"
+import { ECHT } from "@/lib/fassung"
 import { bytesVon } from "@/lib/fotos"
+import { werbungAn } from "@/lib/funktionen"
 import { DATENSCHUTZ_VERSION } from "@/lib/modell"
 import { allesLoeschen, lizenzStufen, SPEICHER_NAME, useBereit, useDaten } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
@@ -190,6 +192,8 @@ export function Offen({ art = "start", titel, wer, children }: { art?: keyof typ
 
 /** Zwei Kästen nebeneinander: was heute im Prototyp gilt und was für die echte App geplant ist */
 export function HeuteSpaeter({ heute, spaeter }: { heute: React.ReactNode; spaeter: React.ReactNode }) {
+  // Die echte App ist kein Prototyp mehr: Dort gilt, was für sie geplant war
+  if (ECHT) return <div className="grid grid-cols-1 gap-1.5 rounded-tile bg-vertieft/70 p-4 text-small leading-relaxed">{spaeter}</div>
   return (
     <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
       <div className="grid grid-cols-1 content-start gap-1.5 rounded-tile bg-minze/55 p-4">
@@ -212,6 +216,7 @@ export function HeuteSpaeter({ heute, spaeter }: { heute: React.ReactNode; spaet
 
 /** Nur ein Kasten „Heute im Prototyp“ */
 export function Heute({ children }: { children: React.ReactNode }) {
+  if (ECHT) return null
   return (
     <div className="grid grid-cols-1 gap-1.5 rounded-tile bg-minze/55 p-4">
       <p className="flex items-center gap-2 text-label text-gut-text uppercase dark:text-foreground">
@@ -297,6 +302,28 @@ export function SchulWert({ was }: { was: "nachrichtenTage" | "kontakt" | "absag
   if (was === "fotos") return <>{e.datenschutz.fotosErlaubt ? "erlaubt" : "nicht erlaubt"}</>
   if (was === "onlineStatus") return <>{e.datenschutz.onlineStatusErlaubt ? "erlaubt" : "nicht erlaubt"}</>
   return <span className="font-bold wrap-anywhere">{e.datenschutz.kontakt}</span>
+}
+
+/** Nur in Vorschau und Entwicklung zu sehen (zum Beispiel der Hinweis „Das hier ist noch ein Prototyp“) */
+export function NurPrototyp({ children }: { children: React.ReactNode }) {
+  return ECHT ? null : children
+}
+
+/**
+ * Kapitel „Werbung“: Standard ist „keine Werbung“. Die Regeln für Anzeigen (children) erscheinen erst, wenn der
+ * Plattform-Admin Werbung freigeschaltet hat (lib/funktionen.ts, `werbungAn`).
+ */
+export function WerbungKapitel({ children }: { children: React.ReactNode }) {
+  const d = useDaten()
+  if (werbungAn(d)) return children
+  return (
+    <>
+      <p>
+        <b>In dieser App gibt es keine Werbung:</b> keine Anzeigen, keine Werbepartner, keine Werbe-Cookies. Niemand verdient an der App, und niemand bekommt Daten für Werbung.
+      </p>
+      <p>Sollte sich das je ändern, entscheidet das die Direktion (§ 46 Abs. 3 Schulunterrichtsgesetz). Dieser Text wird dann vorher geändert, und die App zeigt ihn dir noch einmal.</p>
+    </>
+  )
 }
 
 /** Was im Prototyp für die eigene Schule bei der Werbung eingestellt ist */

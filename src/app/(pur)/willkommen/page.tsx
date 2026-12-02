@@ -2,6 +2,8 @@ import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
 
 import { WillkommenMitSchritt } from "@/components/screens/willkommen-schritt"
+import { Anmeldung } from "@/components/shell/echt-tor"
+import { ECHT } from "@/lib/fassung"
 
 export const metadata: Metadata = { title: "Willkommen" }
 
@@ -11,6 +13,8 @@ export const viewport: Viewport = { themeColor: "#F4F1F3" }
 
 /** Begrüßung: eigene Seite ohne App-Hülle (Routen-Gruppe „pur“) */
 export default function WillkommenPage() {
+  // Die Begrüßung arbeitet mit der Test-Schülerin: In der echten App kommt sie erst nach der Anmeldung
+  if (ECHT) return <Anmeldung />
   return (
     // Platzhalter: nur die helle Fläche des ersten Schritts. Stünde hier schon die ganze Begrüßung,
     // würde sie beim Eintreffen der Adress-Angaben neu aufgebaut und der Einstiegssatz liefe zweimal an.

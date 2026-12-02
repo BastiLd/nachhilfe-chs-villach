@@ -444,7 +444,7 @@ export const privatsphaereStandard: Privatsphaere = {
 }
 
 /** Version des Datenschutz-Textes: ändert sie sich, wird die Kenntnisnahme neu erfragt */
-export const DATENSCHUTZ_VERSION = "2026-11"
+export const DATENSCHUTZ_VERSION = "2026-12"
 
 /**
  * Einwilligung beim ersten Start (wie ein Cookie-Banner, nur ehrlich): Name und Klasse zeigen ist nötig, damit die

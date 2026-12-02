@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "pages": "node scripts/pages-nachbereiten.cjs"
+    "pages": "node scripts/pages-nachbereiten.cjs",
+    "dev:echt": "node scripts/echt.cjs dev -p 3001",
+    "build:echt": "node scripts/echt.cjs build"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

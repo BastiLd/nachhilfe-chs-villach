@@ -271,7 +271,7 @@ export const footerLinks = [
 export type Bereich = "student" | "sv" | "lehrperson" | "schuladmin" | "plattform"
 
 /** Seiten, die allen Rollen gehören: Dort bleibt man in dem Bereich, aus dem man kommt */
-const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/hilfe", "/profil", "/team-chat", "/app-installieren", "/neuigkeiten"]
+const gemeinsam = ["/datenschutz", "/cookies", "/impressum", "/lizenzen", "/regeln", "/hilfe", "/profil", "/team-chat", "/app-installieren", "/neuigkeiten"]
 
 /** Welche Rolle gehört zu einer Adresse? Schüler und Tutor teilen sich denselben Bereich. */
 export function bereichFuer(pathname: string): Bereich | "gemeinsam" {

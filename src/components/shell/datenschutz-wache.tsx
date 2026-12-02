@@ -22,7 +22,7 @@ import { DATENSCHUTZ_VERSION } from "@/lib/modell"
 import { useBereit } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
-const rechtsseiten = ["/datenschutz", "/cookies", "/impressum"]
+const rechtsseiten = ["/datenschutz", "/cookies", "/impressum", "/lizenzen"]
 
 // Die Regeln selbst stehen bei den Abfragen (auch die Aktionen prüfen sie); hier nur weitergereicht
 export { elternOkOffen, kenntnisAktuell } from "@/lib/abfragen"

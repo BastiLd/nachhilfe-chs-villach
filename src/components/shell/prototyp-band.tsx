@@ -4,6 +4,7 @@ import Link from "next/link"
 import { FlaskConical } from "lucide-react"
 
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { ECHT } from "@/lib/fassung"
 
 /**
  * Schmales Band unter der Kopfzeile: Auf jeder Seite steht, dass dies ein Prototyp mit erfundenen
@@ -11,6 +12,8 @@ import { useAnsicht } from "@/components/shell/use-ansicht"
  */
 export function PrototypBand() {
   const { persona } = useAnsicht()
+  // Die echte App hat keine Testpersonen und ist kein Prototyp mehr
+  if (ECHT) return null
   return (
     <div className="nicht-drucken border-b border-linie/80 bg-butter/50 px-4 py-1.5 text-xs text-foreground md:px-rand dark:bg-butter/40">
       <p className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-2 gap-y-0.5">
