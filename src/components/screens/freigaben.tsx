@@ -386,7 +386,8 @@ function AnmeldungsKarte({
           <FachTags faecher={b.faecher} />
 
           {/* Die unterschriebenen Blätter: das Wichtigste bei der Prüfung */}
-          <section aria-label="Unterschriebene Blätter" className="grid grid-cols-1 gap-2 rounded-tile bg-vertieft/60 p-3.5">
+          {/* Der Name gehört dazu: Jede Anmeldung hat so einen Bereich, für Vorlese-Programme muss er eindeutig sein */}
+          <section aria-label={`Unterschriebene Blätter von ${name}`} className="grid grid-cols-1 gap-2 rounded-tile bg-vertieft/60 p-3.5">
             <h4 className="text-label text-muted-foreground uppercase">Unterschriebene Blätter (zum Ansehen antippen)</h4>
             <ul className="flex flex-wrap gap-x-5 gap-y-3">
               {b.blaetter.map((blatt, i) => (

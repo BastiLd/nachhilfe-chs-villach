@@ -760,7 +760,7 @@ function RaumDialog({
                     onClick={() => setRaum(r)}
                     className={cn(
                       "h-10 rounded-[8px] px-3 text-small font-bold ring-2 transition-colors outline-none focus-visible:ring-ring",
-                      raum === r ? "bg-marke-hell text-marke-tief ring-marke/60" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground"
+                      raum === r ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
                     )}
                   >
                     {r}

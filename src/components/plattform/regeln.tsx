@@ -88,7 +88,7 @@ export function RegelnScreen() {
                   onClick={() => plattformSpeichern({ tutorAbStufe: stufe })}
                   className={cn(
                     "flex h-12 min-w-24 flex-col items-center justify-center rounded-ctl px-3 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring",
-                    an ? "bg-marke-hell text-marke-tief ring-marke/60" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground"
+                    an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
                   )}
                 >
                   ab der {stufe}.
@@ -165,7 +165,7 @@ function MeldeWahl({ titel, text, wert, onChange }: { titel: string; text: strin
               onClick={() => onChange(an ? wert.filter((x) => x !== e) : [...wert, e])}
               className={cn(
                 "h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring",
-                an ? "bg-marke-hell text-marke-tief ring-marke/60" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground"
+                an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
               )}
             >
               {empfaengerName[e]}

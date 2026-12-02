@@ -214,7 +214,7 @@ function avatarWert(name: keyof AvatarConfig, wert: unknown) {
 function Gruppe({ titel, zahl, offen = false, children }: { titel: string; zahl?: number; offen?: boolean; children: React.ReactNode }) {
   return (
     <details open={offen} className="group rounded-tile bg-vertieft/70 ring-1 ring-linie/70">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-tile px-3.5 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-tile px-3.5 font-bold outline-none transition-colors hover:bg-vertieft focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         {titel}
         {zahl !== undefined ? <span className="rounded-[8px] bg-card px-1.5 text-xs text-muted-foreground tabular-nums ring-1 ring-linie">{zahl}</span> : null}
         <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />

@@ -117,7 +117,10 @@ export function PersonenScreen() {
                         {vollerName(p)}
                         {binIch ? <span className="font-normal text-muted-foreground"> (du)</span> : null}
                       </span>
-                      <span className="truncate text-small text-muted-foreground">{[p.klasse ? `Klasse ${p.klasse}` : null, p.email].filter(Boolean).join(" · ")}</span>
+                      {/* Lange Schul-Adressen werden gekürzt: Mit der Maus darauf zeigen zeigt sie ganz */}
+                      <span className="truncate text-small text-muted-foreground" title={p.email}>
+                        {[p.klasse ? `Klasse ${p.klasse}` : null, p.email].filter(Boolean).join(" · ")}
+                      </span>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">

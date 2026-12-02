@@ -57,7 +57,7 @@ function Liste({ titel, eintraege }: { titel: string; eintraege: Eintrag[] }) {
       <h2 className="font-heading text-h2">{titel}</h2>
       <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
         {eintraege.map((e) => (
-          <li key={e.name} className="grid grid-cols-1 gap-1 rounded-tile bg-vertieft/70 p-3.5 transition-transform duration-200 hover:-translate-y-0.5">
+          <li key={e.name} className="grid grid-cols-1 gap-1 rounded-tile bg-vertieft/70 p-3.5 transition-transform duration-200 motion-safe:hover:-translate-y-0.5">
             <p className="flex flex-wrap items-center justify-between gap-2">
               <a href={e.link} target="_blank" rel="noreferrer" className="font-bold text-marke-tief underline underline-offset-2">
                 {e.name}
@@ -76,7 +76,7 @@ function Liste({ titel, eintraege }: { titel: string; eintraege: Eintrag[] }) {
 function Lizenztext({ titel, text }: { titel: string; text: string }) {
   return (
     <details className="group rounded-tile bg-vertieft/70 ring-1 ring-linie/70">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-tile px-4 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-tile px-4 font-bold outline-none transition-colors hover:bg-vertieft focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         {titel}
         <span className="text-small font-semibold text-muted-foreground group-open:hidden">anzeigen</span>
         <span className="hidden text-small font-semibold text-muted-foreground group-open:inline">schließen</span>

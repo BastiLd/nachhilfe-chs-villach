@@ -348,6 +348,16 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Tastatur-Fokus für alles, was keinen eigenen Fokus-Stil hat (Text-Links, Aufklapper …): ein klarer Ring in der
+     Hauptfarbe statt des blassen Browser-Rings. Wer eigene Ringe zeichnet, setzt outline-none (Utility, gewinnt). */
+  :where(a, summary, button, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Unterstrichene Text-Links (auch im Fließtext der Rechtsseiten) reagieren auf die Maus: die Linie wird kräftiger */
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 @utility text-label-caps {

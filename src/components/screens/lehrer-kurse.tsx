@@ -225,7 +225,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
           type="button"
           aria-expanded={offen}
           onClick={onToggle}
-          className="flex w-full items-center gap-4 rounded-card p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:p-5"
+          className="flex w-full items-center gap-4 rounded-card p-4 text-left outline-none transition-colors hover:bg-vertieft/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:p-5"
         >
           <span className={cn("hidden size-12 shrink-0 items-center justify-center rounded-tile text-tinte sm:flex", fachFarbKlasse[fachFarbe(kurs.fach)])} aria-hidden="true">
             <BookOpen className="size-5" />
@@ -712,7 +712,7 @@ export function LehrerKurseScreen({ variante = "lehrperson" }: { variante?: Vari
                     type="button"
                     aria-expanded={archiv[l]}
                     onClick={() => setArchiv((a) => ({ ...a, [l]: !a[l] }))}
-                    className="flex h-12 w-full items-center justify-between gap-3 rounded-tile bg-vertieft px-4 text-left font-heading text-h3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="flex h-12 w-full items-center justify-between gap-3 rounded-tile bg-vertieft px-4 text-left font-heading text-h3 outline-none transition-colors hover:bg-[color-mix(in_oklch,var(--ds-vertieft),var(--ds-tinte)_6%)] focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <span>
                       {l === "abgesagt" ? "Abgesagt" : "Beendet"} <span className="text-muted-foreground tabular-nums">({eintraege.length})</span>

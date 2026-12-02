@@ -217,7 +217,7 @@ function AnfrageKarte({ d, a, admin, offen, onUmschalten }: { d: Daten; a: Daten
         aria-expanded={offen}
         aria-controls={`${id}-detail`}
         onClick={onUmschalten}
-        className="flex w-full items-center gap-3 rounded-card p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5"
+        className="flex w-full items-center gap-3 rounded-card p-4 text-left outline-none transition-colors hover:bg-vertieft/40 focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5"
       >
         <PersonAvatar id={a.personId} size="lg" className="max-sm:hidden" />
         <span className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">

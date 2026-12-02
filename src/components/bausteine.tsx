@@ -73,8 +73,8 @@ export function Segmente<T extends string>({
           aria-pressed={aktiv === w.key}
           onClick={() => onChange(w.key)}
           className={cn(
-            "relative flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-4",
-            aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            "relative flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 text-small font-bold transition-[color,background-color,scale] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:px-4",
+            aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:bg-card/50 hover:text-foreground"
           )}
         >
           {aktiv === w.key ? (
@@ -107,7 +107,7 @@ export function Schalter({ an, onChange, label, disabled }: { an: boolean; onCha
         // Die unsichtbare Fläche davor macht die Tippfläche 48 px hoch; sichtbar bleibt der Schalter 32 px
         "relative flex h-8 w-14 shrink-0 items-center rounded-[10px] p-1 transition-colors outline-none before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
         // „Aus“ muss sich klar vom Hintergrund abheben (mindestens 3 : 1), darum kein blasses Grau
-        an ? "justify-end bg-marke" : "justify-start bg-gedaempft/80"
+        an ? "justify-end bg-marke enabled:hover:bg-[color-mix(in_oklch,var(--ds-primaer),white_12%)]" : "justify-start bg-gedaempft/80 enabled:hover:bg-gedaempft"
       )}
     >
       <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)]" />
@@ -144,11 +144,16 @@ export function SchalterZeile({
 // Leerzustand und Hinweise
 // ---------------------------------------------------------------------------
 
-export function Leer({ icon: Icon, titel, text, children, className }: { icon?: LucideIcon; titel: string; text?: string; children?: React.ReactNode; className?: string }) {
+/**
+ * Leer-Zustand. `ebene="h1"`, wenn er allein die ganze Seite füllt (z. B. eine ausgeschaltete Seite): Dann ist der
+ * Titel die Hauptüberschrift, und Vorlese-Programme finden die Seite über ihre Überschrift.
+ */
+export function Leer({ icon: Icon, titel, text, children, className, ebene = "p" }: { icon?: LucideIcon; titel: string; text?: string; children?: React.ReactNode; className?: string; ebene?: "h1" | "h2" | "p" }) {
+  const Titel = ebene
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-card border-2 border-dashed border-linie px-6 py-12 text-center", className)}>
       {Icon ? <Icon className="size-8 text-muted-foreground" aria-hidden="true" /> : null}
-      <p className="font-heading text-h3">{titel}</p>
+      <Titel className="font-heading text-h3">{titel}</Titel>
       {text ? <p className="max-w-md text-small text-muted-foreground">{text}</p> : null}
       {children ? <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div> : null}
     </div>
@@ -286,8 +291,8 @@ export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: reado
             aria-pressed={an}
             onClick={() => onChange(an ? gewaehlt.filter((x) => x !== w) : [...gewaehlt, w])}
             className={cn(
-              "h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-colors outline-none focus-visible:ring-ring",
-              an ? "bg-marke-hell text-marke-tief ring-marke/60" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground"
+              "h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[color,background-color,box-shadow,scale] duration-150 outline-none focus-visible:ring-ring motion-safe:active:scale-[0.97]",
+              an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
             )}
           >
             {w}

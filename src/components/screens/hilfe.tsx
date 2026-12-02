@@ -755,9 +755,9 @@ export function HilfeScreen() {
                 {g.fragen.map((f) => (
                   <li key={f.id}>
                     <details className="group rounded-card bg-card shadow-weich ring-1 ring-linie/70 transition-shadow open:shadow-schwebend/50">
-                      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-5 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 font-bold outline-none transition-colors hover:bg-vertieft/45 focus-visible:ring-3 focus-visible:ring-ring/50 md:px-5 [&::-webkit-details-marker]:hidden">
                         <span className="flex-1">{f.frage}</span>
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-vertieft text-muted-foreground transition-colors group-open:bg-marke-hell group-open:text-marke-tief">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-vertieft text-muted-foreground transition-colors group-open:bg-marke-hell group-open:text-marke-tief [summary:hover_&]:text-foreground">
                           <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
                         </span>
                       </summary>

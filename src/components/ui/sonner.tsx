@@ -39,6 +39,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // Der Knopf in einer Meldung reagiert wie alle anderen auf Zeigen und Drücken
+          actionButton: "transition-[opacity,scale] duration-150 hover:opacity-85 motion-safe:active:scale-95",
         },
       }}
       {...props}

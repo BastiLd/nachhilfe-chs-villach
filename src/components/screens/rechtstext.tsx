@@ -108,7 +108,7 @@ export function Rechtstext({ kapitel, children }: { kapitel: Kapitel[]; children
     <div className="grid grid-cols-1 gap-gross @min-[56rem]:grid-cols-[minmax(0,46rem)_16rem] @min-[56rem]:items-start @min-[56rem]:justify-between @min-[70rem]:grid-cols-[minmax(0,48rem)_18rem]">
       <div className="grid min-w-0 grid-cols-1 gap-klein">
         <details className="group rounded-card bg-card shadow-weich ring-1 ring-linie/70 @min-[56rem]:hidden">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-card px-4 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-card px-4 font-bold outline-none transition-colors hover:bg-vertieft/45 focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             <ListOrdered className="size-5 text-marke" aria-hidden="true" />
             Inhalt dieser Seite
             <span className="ml-auto text-small font-semibold text-muted-foreground group-open:hidden">anzeigen</span>
@@ -121,7 +121,8 @@ export function Rechtstext({ kapitel, children }: { kapitel: Kapitel[]; children
         {children}
       </div>
 
-      <nav aria-label="Inhalt dieser Seite" className="sticky top-24 hidden max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-card bg-card p-3 shadow-weich ring-1 ring-linie/70 @min-[56rem]:block">
+      {/* Unten endet das Verzeichnis über dem Hilfe-Bot-Knopf (der sitzt rechts unten über allem) */}
+      <nav aria-label="Inhalt dieser Seite" className="sticky top-24 hidden max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-card bg-card p-3 shadow-weich ring-1 ring-linie/70 @min-[56rem]:block">
         <p className="px-2.5 pt-1 pb-2 text-label text-muted-foreground uppercase">Inhalt</p>
         <Verzeichnis kapitel={kapitel} aktiv={aktiv} onWahl={setAktiv} />
       </nav>

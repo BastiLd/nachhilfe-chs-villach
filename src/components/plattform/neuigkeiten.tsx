@@ -301,7 +301,7 @@ function Chip({ an, onClick, children }: { an: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={an}
       onClick={onClick}
-      className={cn("h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-colors outline-none focus-visible:ring-ring", an ? "bg-marke-hell text-marke-tief ring-marke/60" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground")}
+      className={cn("h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-colors outline-none focus-visible:ring-ring", an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie")}
     >
       {children}
     </button>

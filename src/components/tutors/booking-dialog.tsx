@@ -320,7 +320,7 @@ function Chip({ name, checked, onChange, farbe, children }: { name: string; chec
     <label
       className={cn(
         "flex h-10 cursor-pointer items-center rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[box-shadow,background-color] has-focus-visible:ring-marke",
-        checked ? cn(farbe, "text-tinte ring-tinte/80 dark:text-foreground dark:ring-foreground/60") : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground"
+        checked ? cn(farbe, "text-tinte ring-tinte/80 dark:text-foreground dark:ring-foreground/60") : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />

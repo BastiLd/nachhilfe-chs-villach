@@ -379,7 +379,7 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
         </div>
         <Textarea ref={feld} aria-label="Text der Seite" value={text} onChange={(e) => onChange(e.target.value)} maxLength={12000} className="min-h-80 font-mono text-small leading-relaxed" spellCheck />
         <details className="group rounded-tile bg-vertieft/70 px-4 py-2 text-small">
-          <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between font-bold outline-none [&::-webkit-details-marker]:hidden">
+          <summary className="-mx-2 flex min-h-9 cursor-pointer list-none items-center justify-between rounded-[8px] px-2 font-bold outline-none transition-colors hover:bg-vertieft focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             So schreibst du die Zeichen selbst
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>

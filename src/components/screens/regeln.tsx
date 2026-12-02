@@ -21,7 +21,7 @@ export function RegelnScreen() {
   if (!bereit) return null
   if (!seite.an && !admin) {
     return (
-      <Leer icon={ScrollText} titel="Diese Seite gibt es gerade nicht" text="Die Regeln der Nachhilfe sind noch nicht veröffentlicht. Fragen beantwortet die Hilfe.">
+      <Leer ebene="h1" icon={ScrollText} titel="Diese Seite gibt es gerade nicht" text="Die Regeln der Nachhilfe sind noch nicht veröffentlicht. Fragen beantwortet die Hilfe.">
         <Button asChild>
           <Link href="/hilfe">Zur Hilfe</Link>
         </Button>

@@ -33,7 +33,8 @@ export function DatenschutzWache() {
   const bereit = useBereit()
   // Der Dialog blendet beim Öffnen den Rest der Seite für Screenreader aus (aria-hidden). Geschieht das,
   // während React nachgeladene Teile der Seite noch übernimmt, meldet React einen Unterschied. Darum erst
-  // öffnen, wenn der Seiteninhalt übernommen ist: Jedes Element, das React übernommen hat, trägt einen internen
+  // öffnen, wenn die ganze Hülle übernommen ist (Seitenleiste, Kopfzeile und Fußzeile kommen in eigenen Teilen
+  // und manchmal erst nach dem Inhalt): Jedes Element, das React übernommen hat, trägt einen internen
   // Schlüssel „__reactFiber$…“. Große Seiten (z. B. Finanzen) brauchen dafür länger als ein fester Puffer.
   // Sicherheitsnetz: spätestens nach etwa 4 Sekunden öffnet der Dialog trotzdem.
   const [geladen, setGeladen] = useState(false)
@@ -41,9 +42,9 @@ export function DatenschutzWache() {
     let t = 0
     let versuche = 0
     const uebernommen = () => {
-      const inhalt = document.getElementById("inhalt")
-      if (!inhalt) return true
-      return Array.from(inhalt.querySelectorAll("*")).every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")))
+      const huelle = document.querySelector("[data-app-huelle]") ?? document.getElementById("inhalt")
+      if (!huelle) return true
+      return Array.from(huelle.querySelectorAll("*")).every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")))
     }
     const pruefe = () => {
       versuche++

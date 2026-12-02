@@ -48,7 +48,9 @@ export function AppSidebar() {
   const aktiv = alle.filter((href) => pathname === href || (href !== home && pathname.startsWith(`${href}/`))).sort((a, b) => b.length - a.length)[0]
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0">
+    // Am Computer ein eigener Bereich für Vorlese-Programme: Logo, Menü und Projekt-Hinweis stehen darin
+    // (am Handy ist die Leiste ein Dialog mit eigenem Titel)
+    <Sidebar collapsible="icon" className="border-r-0" role="complementary" aria-label="Seitenleiste">
       <SidebarHeader className="px-3 pt-5 pb-3 group-data-[collapsible=icon]:px-1.5">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -80,7 +82,8 @@ export function AppSidebar() {
                         asChild
                         isActive={active}
                         tooltip={item.title}
-                        className="relative h-11 rounded-none rounded-r-[8px] pl-5 font-semibold text-white/75 hover:bg-white/6 hover:text-white data-[active=true]:bg-transparent data-[active=true]:font-bold data-[active=true]:text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-[8px] group-data-[collapsible=icon]:p-0!"
+                        // Lange Namen („Regeln & Benachrichtigungen“) brechen in eine zweite Zeile um, statt abgeschnitten zu werden
+                        className="relative h-auto min-h-11 rounded-none rounded-r-[8px] py-2 pl-5 leading-tight font-semibold text-white/75 hover:bg-white/6 hover:text-white data-[active=true]:bg-transparent data-[active=true]:font-bold data-[active=true]:text-white group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-[8px] group-data-[collapsible=icon]:p-0! [&>span:last-child]:whitespace-normal"
                       >
                         <Link href={item.href} data-tour-nav={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
                           {/* ===== KI START: gleitende Markierung ===== */}
@@ -119,9 +122,15 @@ export function AppSidebar() {
           <Spruch className="mb-2 h-7 text-white" />
           <p className="font-bold text-white">{appConfig.providedBy}</p>
           <p>{appConfig.schoolName}</p>
-          <nav aria-label="Rechtliches" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          {/* Eigener Name: Die Fußzeile der Seite hat dieselben Links als „Rechtliches“ */}
+          <nav aria-label="Rechtliches in der Seitenleiste" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
             {footerLinks.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setOpenMobile(false)} className="inline-flex min-h-10 items-center underline-offset-2 hover:text-white hover:underline">
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpenMobile(false)}
+                className="inline-flex min-h-10 items-center rounded-[4px] underline-offset-2 outline-none transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              >
                 {link.title}
               </Link>
             ))}
