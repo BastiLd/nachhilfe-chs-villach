@@ -4,6 +4,7 @@ import Link from "next/link"
 import { motion } from "motion/react"
 
 import { AppLogo } from "@/components/app-logo"
+import { Spruch } from "@/components/spruch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import {
   Sidebar,
@@ -115,6 +116,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
         <div className="rounded-[10px] bg-white/6 p-3 text-xs text-white/65">
+          <Spruch className="mb-2 h-7 text-white" />
           <p className="font-bold text-white">{appConfig.providedBy}</p>
           <p>{appConfig.schoolName}</p>
           <nav aria-label="Rechtliches" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
