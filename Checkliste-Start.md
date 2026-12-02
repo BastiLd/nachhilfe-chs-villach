@@ -1,0 +1,186 @@
+# Checkliste: Vom Prototyp zur echten Nachhilfe-App
+
+Stand: 2. Dezember 2026. Diese Liste gehen wir gemeinsam durch. Umgesetzt wird erst, wenn alle Fragen beantwortet sind.
+
+**Zeichen:** 🙋 brauche ich von dir · 🏫 entscheidet oder erledigt die Schule (Direktion, Schul-IT, Datenschutzbeauftragter) · 🤖 setze ich um · ✅ passt schon
+
+## Das Wichtigste vorweg
+
+1. **Zeigen kann man die App heute schon, benutzen noch nicht.** Alles, was jemand eintippt, bleibt im Browser seines eigenen Geräts. Meldet sich eine Schülerin als Tutorin an, sieht das die SV nicht. Für den echten Betrieb braucht es einen Server mit Datenbank und die Anmeldung mit dem Microsoft-Schulkonto. Das ist der größte Brocken.
+2. **Die Schule muss Betreiberin werden.** Datenschutz, Offenlegung und Verträge brauchen eine verantwortliche Stelle. An österreichischen Schulen ist das grundsätzlich die Schulleitung (§ 4 Abs. 1 Z 1 Bildungsdokumentationsgesetz 2020, so steht es auch auf der Seite des Bildungsministeriums). Heute stehst du als minderjähriger Privatmensch in der Offenlegung. Im echten Betrieb wärst du damit persönlich verantwortlich. Das sollten wir nicht tun.
+3. **Beim Datenschutz ist schon sehr viel fertig:** keine Cookies, keine fremden Dienste, sparsame Voreinstellungen, Rechte-Anfragen direkt in der App. Es fehlen vor allem Angaben, die nur die Schule machen kann.
+
+## Wann ist die App „startklar“?
+
+- [ ] Anmeldung mit dem Schulkonto, Daten auf einem Server in der EU, Vertrag mit dem Anbieter im Namen der Schule
+- [ ] Die Direktion hat die App als Angebot der Schule übernommen und die Punkte in Teil 3 entschieden
+- [ ] Datenschutz, Cookies und Offenlegung sind fertig, ohne gelbe Kästen
+- [ ] Die SV hat die App mit echten Konten ausprobiert, die Fehler sind behoben
+- [ ] Es ist klar, wer was macht (Freigaben, Verwaltung, Technik, Vertretung) und was bei einer Datenpanne passiert
+
+## Teil 1: Was das Gesetz verlangt, und wo wir stehen
+
+Die CHS Villach ist eine Bundesschule (Höhere Bundeslehranstalt). Darum gelten fast nur Bundesgesetze. Aus Kärnten zählen die **Bildungsdirektion für Kärnten** (Schulbehörde; dort sitzt auch der Datenschutzbeauftragte für die Schulen) und die **Kärntner Schulferien** (die App kennt sie schon). Kärntner Landesgesetze wie der Jugendschutz betreffen höchstens Inhalte, zum Beispiel eine Neuigkeit über eine Veranstaltung.
+
+| Thema | Was gilt | Stand bei uns |
+|---|---|---|
+| Datenschutz (DSGVO, Datenschutzgesetz) | Verantwortliche Stelle, Rechtsgrundlage, Information (Art. 13), Rechte, Sicherheit (Art. 32), Verträge mit Anbietern (Art. 28), Verzeichnis der Verarbeitungen (Art. 30) | Texte großteils fertig. Es fehlen Verantwortliche, Anbieter und Fristen 🏫 |
+| Wer verantwortlich ist | An Schulen grundsätzlich die Schulleitung. Datenschutzbeauftragter: der der Bildungsdirektion Kärnten | Die Direktion muss zustimmen 🏫 |
+| Alter 14 (§ 4 Abs. 4 DSG) | Ab 14 willigt man selbst ein, darunter die Eltern | ✅ eingebaut (Altersfrage ohne Geburtsdatum, Eltern-OK) |
+| Cookies und Browser-Speicher (§ 165 Abs. 3 TKG 2021) | Ohne Zustimmung nur, was unbedingt nötig ist | ✅ keine Cookies, Statistik nur mit Zustimmung. Die echte App bekommt ein Sitzungs-Cookie für die Anmeldung (nötig). **Ein Cookie-Banner braucht es nicht** |
+| Offenlegung (§ 25 Mediengesetz) | Name und Sitz des Medieninhabers, ständig leicht auffindbar | Steht drin, aber mit dir als Medieninhaber. Auf die Schule umstellen 🤖🏫 |
+| Impressum für Online-Dienste (§ 5 E-Commerce-Gesetz) | Gilt nur für Dienste, die normalerweise etwas kosten (dazu zählt auch: mit Werbung finanziert) | Ohne Werbung keine Pflicht. Die Kontaktdaten der Schule geben wir trotzdem an 🤖 |
+| Werbung in der Schule (§ 46 Abs. 3 SchUG) | Nur wenn die Schulleitung zustimmt und die Aufgaben der Schule nicht leiden | Empfehlung: keine Werbung 🙋 |
+| Kinderschutzkonzept (§ 44 SchUG, Pflicht seit dem Schuljahr 2024/25) | Jede Schule hat eines, mit Risikoanalyse und Meldewegen | Die App bringt Schülerinnen und Schüler zusammen: Treffpunkte und Meldewege abstimmen 🏫 |
+| Fotos (§ 78 Urheberrechtsgesetz, DSGVO) | Bilder von Personen nur mit deren Zustimmung | ✅ Ein Profilfoto lädt jede Person selbst hoch. Bei Neuigkeiten: nur eigene oder erlaubte Bilder 🤖 |
+| Freiwillige Einwilligung (Art. 7 Abs. 4 DSGVO) | Eine Einwilligung darf keine Bedingung für etwas anderes sein | Die Foto-Pflicht für Tutoren ist heikel, siehe Frage 6 🙋 |
+| Barrierefreiheit (Web-Zugänglichkeits-Gesetz) | Websites von Schulen sind ausgenommen, außer wesentliche Verwaltungsfunktionen | Keine Pflicht. Wir prüfen trotzdem nach WCAG 2.1 AA 🤖 |
+| KI-Verordnung (Art. 50, gilt seit August 2026) | Ein Chatbot muss erkennbar ein Bot sein | ✅ „Hilfe-Bot“, läuft nur im Browser, speichert nichts |
+| Freie Programme (Lizenzen von Next.js, React, Schriften …) | Bei MIT, Apache und OFL gehört der Lizenztext dazu | Eine Seite „Verwendete Programme“ fehlt noch 🤖 |
+
+**Was ihr nach unserer Einschätzung nicht braucht**, solange es kostenlos, ohne Werbung und nur für die Schule bleibt: Cookie-Banner, Gewerbeschein, Kennzeichnung von Werbung, Pflichten aus dem Digital Services Act, eine Barrierefreiheitserklärung (freiwillig möglich).
+
+> Das ist eine sorgfältige Zusammenstellung, aber keine Rechtsberatung. Die Direktion stimmt die fertigen Texte mit dem Datenschutzbeauftragten der Bildungsdirektion Kärnten ab. Dafür ist er laut Bildungsministerium auch da.
+
+## Teil 2: Fragen an dich 🙋
+
+Zu jeder Frage steht meine Empfehlung. Wenn du einverstanden bist, reicht „wie empfohlen“.
+
+### Grundsätzliches
+
+1. **Soll die App offiziell ein Angebot der CHS werden** (die Schule ist verantwortlich, die SV setzt um und betreut)? Empfehlung: **Ja.** Sonst wärst du persönlich verantwortlich für Datenschutz und Offenlegung, und der Vertrag mit dem Server-Anbieter liefe auf dich oder deine Eltern.
+2. **Wen meinst du mit „Schuladmin“?** Die Direktion, die Schul-IT (verwaltet Microsoft 365 und Teams) oder die Medienabteilung (macht die Schulwebsite)? Mit wem redest du zuerst? Für jede Stelle steht in Teil 3 eine eigene Liste.
+
+### Was beim Start drin ist
+
+3. **Klein starten:** Tutoren finden, „In Teams schreiben“, Tutor werden mit Freigabe durch die SV, Neuigkeiten, Hilfe mit Bot, Profil & Privatsphäre, Rechtsseiten. Was heute schon ausgeschaltet ist (Buchen, Kalender, Chat, Session-Raum, Förderkurse, Dein Look, Zertifikat, SV-Team-Chat), kommt nicht in die echte Version. Der Code bleibt für später. Empfehlung: **Ja.**
+4. **Werbung, Lizenzen, Finanzen und „andere Schulen“ ganz weglassen?** Empfehlung: **Ja.** Werbung an der Schule müsste die Direktion erlauben (§ 46 Abs. 3 SchUG), und mit Werbung kämen weitere Pflichten dazu (E-Commerce-Gesetz, Werberecht). Die Plattform für mehrere Schulen kann später kommen.
+5. **Wie bestätigt die Lehrperson?** a) Wie bisher: Blatt drucken, unterschreiben lassen, Foto hochladen. b) Die Lehrperson tippt in der App auf „Einverstanden“ (sie meldet sich ja auch mit dem Schulkonto an). Empfehlung: **b.** Dann werden keine Fotos von Unterschriften gespeichert, und es geht schneller. Das Blatt kann als Ausweichweg bleiben.
+6. **Profilfoto für Tutoren: Pflicht oder freiwillig?** Empfehlung: **freiwillig, aber empfohlen.** Stützt sich die App auf Einwilligungen, darf das Foto keine Bedingung sein, um Tutor zu werden (Art. 7 Abs. 4 DSGVO). Name, Klasse und das Teams-Profil reichen zum Wiedererkennen. Will die Direktion die Pflicht ausdrücklich, kann sie bleiben.
+7. **Anonyme Statistik behalten** (nur mit Zustimmung, nur Summen je Tag)? Empfehlung: **Ja.**
+8. **Für den Start keine E-Mail-Benachrichtigungen** (nur die Glocke in der App)? Empfehlung: **Ja.** Für E-Mails bräuchte es einen weiteren Anbieter samt Vertrag.
+
+### Technik
+
+9. **Kannst du an der CHS in Teams anderen Schülerinnen und Schülern privat (1:1) schreiben?** Hat die Schule das gesperrt, funktioniert „In Teams schreiben“ nicht. Dann klären wir das mit der Schul-IT.
+10. **Server und Geld:** Darf der Betrieb etwas kosten (ungefähr 5 bis 15 € im Monat)? Wer könnte zahlen (Schule, SV, Elternverein)? Weißt du, ob die Schule eigenen Webspace oder einen Server hat? Meine Empfehlung steht in Teil 4 unter „Server“.
+11. **Adresse:** Vorschlag **nachhilfe.chs-villach.at** (die Schul-IT richtet sie ein). Oder hast du einen anderen Wunsch?
+12. **GitHub:** Die Vorschau auf bastild.github.io bis zum Start behalten und danach abschalten? Soll das Repository öffentlich bleiben (es kommen keine Passwörter und keine Daten hinein) oder privat werden? Empfehlung: **Vorschau bis zum Start, Repository öffentlich lassen.**
+
+### Menschen und Rollen
+
+13. **Wer macht was?** Bleibst du technischer Admin? Wer vertritt dich mit Admin-Rechten (wenn du krank bist oder später die Schule verlässt)? Wer könnte in der App die „Verwaltung“ sein (Datenanfragen, Eltern-OK unter 14, Meldungen), zum Beispiel eine Lehrperson, die die SV betreut? Geben alle SV-Mitglieder Tutoren frei oder nur bestimmte?
+14. **Regeln für die Nachhilfe:** Soll ich eine kurze Seite „So läuft’s bei uns“ schreiben (kostenlos, respektvoll, wo man sich trifft, wie man etwas meldet, wann die SV pausiert)? Empfehlung: **Ja.** Wo man sich treffen darf, legt die Direktion fest.
+
+### Texte
+
+15. **Schuldaten als Entwurf:** Darf ich die Angaben aus der offiziellen Datenschutzinformation der CHS (Schulleitung als Verantwortliche, Anschrift, Datenschutzbeauftragter der Bildungsdirektion Kärnten) schon in Datenschutz und Offenlegung eintragen, deutlich markiert als „Entwurf, von der Direktion zu bestätigen“? Empfehlung: **Ja.** Dann sieht die Direktion beim Gespräch gleich fertige Texte.
+16. **Name:** Bleibt es bei „Nachhilfe“ (mit „CHS Villach“ dahinter)?
+
+## Teil 3: Für die Gespräche an der Schule 🏫
+
+Daraus mache ich eine ausdruckbare Gesprächsvorlage (ein bis zwei Seiten), sobald Teil 2 beantwortet ist.
+
+### Direktion
+
+- [ ] Die App wird ein Angebot der Schule. Verantwortlich ist die Schulleitung, die SV setzt um und betreut.
+- [ ] Rechtsgrundlage **Einwilligung**, wie bei anderen freiwilligen Angeboten der CHS (die Datenschutzinformation der Schule nennt dafür zum Beispiel die Essensbestellung).
+- [ ] Rollen festlegen: Wer gibt Tutoren frei (SV), wer ist „Verwaltung“ in der App, wer ist technischer Admin und wer vertritt ihn.
+- [ ] Alle mit Admin- oder Freigabe-Rechten unterschreiben eine **Verschwiegenheitserklärung**, weil sie Daten anderer Schülerinnen und Schüler sehen (Art. 29 und Art. 32 Abs. 4 DSGVO, angelehnt an das Datengeheimnis nach § 6 DSG). Die Vorlage mache ich.
+- [ ] **Speicherfristen** bestätigen. Die Vorschläge stehen in der Datenschutzerklärung unter „Wie lange wir speichern“.
+- [ ] **Keine Werbung** (§ 46 Abs. 3 SchUG).
+- [ ] Erlaubnis für **Name und Logo der CHS** in der App, auf QR-Plakaten und in den Werbevideos.
+- [ ] **Treffen vor Ort:** Wo und wann ist Nachhilfe erlaubt (zum Beispiel nur im Schulhaus)? Gilt dabei die Schülerunfallversicherung?
+- [ ] **Kinderschutzkonzept:** Passt die App dazu? Wen nennen wir auf der Hilfe-Seite als Ansprechperson (Kinderschutzteam, Vertrauenslehrer)?
+- [ ] **Unter 14:** Formular für die Eltern (die Vorlage mache ich), Ablage im Sekretariat.
+- [ ] Den **Datenschutzbeauftragten der Bildungsdirektion Kärnten** einbinden: Eintrag ins Verzeichnis der Verarbeitungstätigkeiten, Prüfung, ob eine Datenschutz-Folgenabschätzung nötig ist (eher nein, aber es geht um Jugendliche), Vertrag mit dem Server-Anbieter. Die Entwürfe mache ich. Das Ministerium hat dafür auch Muster (Auftragsverarbeitung, Folgenabschätzung).
+- [ ] Den **Vertrag mit dem Server-Anbieter** (Auftragsverarbeitung, Art. 28 DSGVO) schließt die Schule. Wer zahlt?
+- [ ] **Weiterbetrieb:** Wer übernimmt, wenn du die Schule verlässt? Die Schule bekommt ein Nutzungsrecht am Code (zum Beispiel eine freie Lizenz wie MIT, mit deinen Eltern abgestimmt).
+- [ ] Freiwillig: die Schulpartner im Schulgemeinschaftsausschuss informieren.
+
+### Schul-IT (Microsoft 365)
+
+- [ ] **Anmeldung mit dem Schulkonto freigeben:** eine App-Registrierung in Microsoft Entra ID, nur mit Grundrechten (Name und E-Mail-Adresse). Eine Schritt-für-Schritt-Anleitung mache ich.
+- [ ] **Teams:** Dürfen Schülerinnen und Schüler einander 1:1 schreiben?
+- [ ] Woran erkennt man Lehrer- und Schülerkonten? Steht die Klasse im Konto?
+- [ ] Die **Adresse** einrichten (DNS-Eintrag, zum Beispiel für nachhilfe.chs-villach.at).
+- [ ] Gibt es für Hosting an Bundesschulen Vorgaben des Bildungsministeriums oder der Bildungsdirektion (IKT-Schulverordnung)?
+- [ ] Wie erfährt die App, wer die Schule verlassen hat, damit das Konto gelöscht wird? Vorschlag: Wer sich ein ganzes Schuljahr nicht angemeldet hat, wird gelöscht; Abschlussklassen nach Schulschluss.
+- [ ] Für alle mit Admin-Rechten: Anmeldung mit zweitem Faktor (stellt die Schule in Microsoft 365 ein).
+
+### Medienabteilung (Schulwebsite)
+
+- [ ] Link oder Kachel auf chs-villach.at, zum Beispiel auf der Seite der Schülervertretung.
+- [ ] Nur zur Info, falls es passt: Die Datenschutzerklärung der Schulwebsite nennt noch das „Privacy Shield“, das seit 2020 nicht mehr gilt.
+
+## Teil 4: Was ich umsetze 🤖
+
+### Server (meine Empfehlung zu Frage 10)
+
+| Weg | Gut | Weniger gut |
+|---|---|---|
+| **A. Kleiner Server bei einem Anbieter mit Sitz in der EU** (zum Beispiel Hetzner in Deutschland oder ein österreichischer Anbieter), Anmeldung mit dem Schulkonto. **Meine Empfehlung** | Daten bleiben in der EU; der Server prüft jede Regel „wer sieht was“; rund 5 bis 15 € im Monat | Updates und Sicherungen müssen laufen (richte ich automatisch ein); ein Vertrag ist nötig |
+| B. Alles im Microsoft 365 der Schule (Daten in SharePoint-Listen) | Kein neuer Anbieter, kein neuer Vertrag, kostenlos | Braucht viel Hilfe der Schul-IT; feine Regeln (zum Beispiel: nur die eigene Lehrperson sieht das Blatt) sind schwer umzusetzen |
+| C. Bequeme US-Cloud mit EU-Rechenzentrum (zum Beispiel Vercel und Supabase) | Am schnellsten gebaut | US-Firmen: Der Datenschutzbeauftragte müsste die Übermittlung prüfen. Für Schülerdaten nicht empfohlen |
+
+### Schritt A: gleich nach deinen Antworten, ohne die Schule
+
+- [ ] Startumfang fest einstellen. Ausgeschaltetes, Werbung, Finanzen und andere Schulen aus der echten Version nehmen (bleibt im Code)
+- [ ] Zwei Fassungen: **Vorschau** (wie heute, mit Testpersonen) und **echte App** (ohne Prototyp-Band, ohne „Ansicht als …“, ohne Testpersonen, ohne geheimen Zugang, ohne `/figuren`)
+- [ ] Datenschutz, Cookies und Offenlegung für die echte App umschreiben (nur was es wirklich gibt), mit den Schuldaten als Entwurf (Frage 15)
+- [ ] Regeln-Seite (Frage 14) und Ansprechpersonen bei Problemen
+- [ ] „Bastian“ steht an mehreren Stellen fest im Text (Hilfe, Führung, Startseite, Fußzeile). Das wird an einer Stelle einstellbar, damit eine Übergabe einfach ist
+- [ ] Seite „Verwendete Programme“ mit den Lizenzen
+- [ ] Barrierefreiheit prüfen (automatischer Test, nur Tastatur, Stichprobe mit Bildschirmleser) und Fehler beheben
+- [ ] Unterlagen für die Schule: Gesprächsvorlage, Eintrag fürs Verzeichnis der Verarbeitungstätigkeiten, Verschwiegenheitserklärung, Elternformular unter 14, Notfallplan bei einer Datenpanne (wer informiert wen innerhalb von 72 Stunden), Entwurf zur Frage „Folgenabschätzung nötig?“, Anleitung für die App-Registrierung
+
+### Schritt B: sobald Server und Anmeldung geklärt sind
+
+- [ ] Server mit Datenbank in der EU, Anmeldung mit dem Microsoft-Schulkonto
+- [ ] Ohne Anmeldung offen sind nur Anmeldeseite, Hilfe, Datenschutz, Cookies und Offenlegung. Alles andere erst nach der Anmeldung
+- [ ] Lesen (`abfragen.ts`) und Schreiben (`aktionen.ts`) laufen über den Server. Der Server prüft jede Regel, nicht nur der Knopf
+- [ ] Rollen kommen vom Server (SV, Verwaltung, Admin), Lehrpersonen werden am Konto erkannt
+- [ ] Uploads sicher speichern (Art und Größe prüfen, Bilder neu speichern), nur Berechtigte sehen sie
+- [ ] Einwilligungen mit Fassung und Datum am Server, Widerruf jederzeit
+- [ ] Sicherheit: nur HTTPS, Sicherheits-Header, Schutz gegen zu viele Anfragen, Protokoll für Admin-Handlungen
+- [ ] Löschfristen laufen automatisch, Sicherungskopien mit Ablaufdatum
+- [ ] Statistik am Server: nur Summen je Tag, keine Personen
+
+### Schritt C: Testbetrieb mit der SV
+
+- [ ] Die SV meldet sich mit echten Konten an und spielt alles durch (Tutor werden, freigeben, pausieren, Datenanfrage, löschen)
+- [ ] Fehlerliste abarbeiten
+
+### Schritt D: Start
+
+- [ ] Link auf der Schulwebsite, erste Neuigkeit an alle
+- [ ] QR-Plakate mit der echten Adresse
+- [ ] Werbevideos mit dem echten Link neu rendern. 🙋 Wer spricht (die Sprecher müssen einverstanden sein)? Darf die Musik von Higgsfield laut Lizenz auf Instagram und der Schulwebsite laufen?
+- [ ] Kurze Info an die Lehrpersonen (was sie bestätigen)
+- [ ] GitHub-Vorschau abschalten (Frage 12)
+
+## Teil 5: Was schon passt ✅
+
+- Keine Cookies, kein Tracking, keine fremden Dienste. Die Schriften liegen bei der App. Suchmaschinen sollen sie nicht aufnehmen
+- Einwilligung beim ersten Start mit gleich großen Knöpfen „Nur das Nötige“ und „Alle akzeptieren“. Freiwilliges ist aus, bis man es einschaltet
+- Altersfrage ohne Geburtsdatum, Eltern-OK unter 14
+- Auskunft, Berichtigung, Löschung und Widerspruch direkt in der App, Monatsfrist für die Verwaltung
+- Vorschläge für alle Speicherfristen. Die Datenschutz-Info hat eine Fassung, bei Änderungen fragt die App neu
+- Fotos werden verkleinert und neu gespeichert. Versteckte Bilddaten wie der GPS-Ort fallen dabei weg
+- „In Teams schreiben“: Die App liest nichts mit
+- Der Hilfe-Bot läuft im Browser und verweist bei Sorgen auf Rat auf Draht (147)
+- Texte in einfacher Sprache, wie es die DSGVO bei Jugendlichen verlangt (Art. 12)
+
+## Quellen
+
+- Bildungsministerium, Datenschutz in Schulen (Verantwortliche, Datenschutzbeauftragte, Clouddienste): <https://www.bmb.gv.at/Themen/schule/schulrecht/ds.html>
+- Bildungsministerium, Datenschutzbeauftragte im Bereich Bildung (Kärnten: Bildungsdirektion): <https://www.bmb.gv.at/Themen/schule/schulrecht/ds/kontakt_dsb_schule.html>
+- Datenschutzinformation der CHS Villach (PDF): <https://www.chs-villach.at/fileadmin/Service/pdf/CHS_Datenschutzinformation.pdf>
+- Impressum und Datenschutz der Schulwebsite: <https://www.chs-villach.at/service/impressum/>
+- § 4 Bildungsdokumentationsgesetz 2020: <https://gesetzefinden.at/bundesrecht/bundesgesetze/bildokg-2020/para-4>
+- Offenlegung nach § 25 Mediengesetz (Unternehmensserviceportal): <https://www.usp.gv.at/themen/brancheninformationen/information-und-kommunikation/offenlegungspflicht-gemaess-para-25-mediengesetz.html>
+- Mediengesetz für Websites (WKO): <https://www.wko.at/internetrecht/informationspflichten-nach-dem-mediengesetz-fuer-websites>
+- § 46 SchUG (Werbung): <https://www.jusline.at/gesetz/schug/paragraf/46>
+- § 44 SchUG (Kinderschutzkonzept): <https://www.jusline.at/gesetz/schug/paragraf/44>
+- Rundschreiben Kinderschutzkonzept: <https://rundschreiben.bmbwf.gv.at/download/2024_31_kinderschutzkonzept.pdf>
+- Web-Zugänglichkeits-Gesetz (BGBl. I Nr. 59/2019): <https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2019_I_59/BGBLA_2019_I_59.html>
