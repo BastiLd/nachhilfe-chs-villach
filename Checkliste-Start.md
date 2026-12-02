@@ -200,12 +200,15 @@ Erledigt, ohne Server:
 - [x] Kontaktperson einstellbar statt fest im Text
 - [x] Unterlagen für die Schule in `unterlagen/` (sieben Entwürfe)
 - [x] Alle drei Fassungen bauen fehlerfrei (dabei einen alten Fehler im normalen Build behoben)
+- [x] Alle Seiten in allen Rollen einzeln durchgesehen und poliert: Computer, Tablet und Handy, hell und dunkel, dazu die echte Fassung (Anmeldeseite und offene Seiten). Nichts ragt mehr hinaus oder liegt unter der unteren Leiste und dem Hilfe-Bot; Karten und Listen erscheinen ruhig, jeder Knopf reagiert sichtbar auf Hover, Drücken und Fokus (Branch `claude/pruefung-politur`)
+- [x] Barrierefreiheit geprüft: nur mit Tastatur (Fokus überall sichtbar, Führung und Hilfe-Bot halten den Fokus richtig), Namen für Bildschirmleser, Kontraste hell und dunkel, automatischer Test (axe) auf allen Seiten
+- [x] Handtests: Regeln-Seite mit Editor, Tutor-Blatt als PDF, QR-Code mit Nachhilfe-Zeichen und Probe-Scan, Begrüßung bis zum Ende (Statistik vorangehakt)
+- [x] Styleguide und Logo-Dateien in `styleguide/` auf das neue Logo, die genauen CHS-Farben und Open Sans gebracht (Version 2.0); das Logo nutzt jetzt überall genau CHS-Orange #F59D15
 
 Noch offen:
 
-- [ ] Alle Seiten einzeln durchsehen und polieren (Überlappungen, kleine Animationen überall)
-- [ ] Barrierefreiheit gezielt prüfen (nur Tastatur, Bildschirmleser, automatischer Test)
-- [ ] Styleguide und Logo-Dateien in `styleguide/` auf das neue Logo bringen
+- [ ] Scan der Handskizzen in den Styleguide einfügen (Seite 6, Platz ist vorbereitet)
+- [ ] Vor dem Einschalten von Werbung oder Finanzen: diese ausgeblendeten Seiten am Handy noch polieren (einzelne Auswahlfelder und Zeilen sind dort zu eng)
 - [ ] Werbevideos mit neuem Logo und echtem Link neu rendern
 - [ ] Gespräch mit dem IT-Admin, danach Schritt B (Server, Anmeldung mit dem Schulkonto)
 - [ ] Offenlegung und Datenschutz auf die Schule umstellen, sobald sie zugestimmt hat
