@@ -18,7 +18,7 @@ export function Spruch({ className }: { className?: string }) {
           -Schülern
         </text>
       </g>
-      <line x1="98" y1="33" x2="152" y2="33" stroke="#F59B15" strokeWidth="3.5" strokeLinecap="round" />
+      <line x1="98" y1="33" x2="152" y2="33" stroke="#F59D15" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   )
 }

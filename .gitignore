@@ -49,3 +49,6 @@ next-env.d.ts
 # Rohe Screenshots und fertige Videos (nicht ins Repository)
 WhatsApp Image*.jpeg
 /videos/
+
+# Styleguide: erzeugte Figuren und App-Screenshots (node styleguide/quelle/bilder.mjs)
+/styleguide/quelle/bilder/

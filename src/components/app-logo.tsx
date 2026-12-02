@@ -14,7 +14,7 @@ export function AppLogo({ className }: { className?: string }) {
       <rect width="100" height="100" rx="24" fill="#32435D" />
       <rect x="1" y="1" width="98" height="98" rx="23" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="2" />
       <path d="M20 20h44a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H40L26 76V64h-6A10 10 0 0 1 10 54V30a10 10 0 0 1 10-10Z" fill="#fff" />
-      <path d="M46 40h36a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-4v11L64 80H46a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10Z" fill="#F59B15" />
+      <path d="M46 40h36a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-4v11L64 80H46a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10Z" fill="#F59D15" />
       <path d="M19.5 34a7.5 7.5 0 1 1 11 6.6c-2.4 1.3-3.5 2.6-3.5 5.4" fill="none" stroke="currentColor" strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="27" cy="54.5" r="3.5" fill="currentColor" />
       <path d="M64 49v13" fill="none" stroke="#22303F" strokeWidth="6.4" strokeLinecap="round" />
