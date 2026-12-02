@@ -184,3 +184,27 @@ Daraus mache ich eine ausdruckbare Gesprächsvorlage (ein bis zwei Seiten), soba
 - § 44 SchUG (Kinderschutzkonzept): <https://www.jusline.at/gesetz/schug/paragraf/44>
 - Rundschreiben Kinderschutzkonzept: <https://rundschreiben.bmbwf.gv.at/download/2024_31_kinderschutzkonzept.pdf>
 - Web-Zugänglichkeits-Gesetz (BGBl. I Nr. 59/2019): <https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2019_I_59/BGBLA_2019_I_59.html>
+
+## Entscheidungen (2. Dezember 2026)
+
+Bastian hat alle Fragen beantwortet. Wo eine Antwort von der Empfehlung abweicht, steht das dabei.
+
+| Nr. | Entscheidung |
+|---|---|
+| 1 | Die App soll ein offizielles Angebot der Schule werden |
+| 2 | Erster Ansprechpartner ist der Schul-IT-Admin |
+| 3, 4 | Klein starten. Ausgeschaltetes, Werbung, Finanzen und andere Schulen bleiben im Code, standardmäßig aus; nur der Ober-Admin kann sie einschalten. Vor dem Einschalten von Werbung: Zustimmung der Direktion und Datenschutz-Text anpassen |
+| 5 | Lehrperson bestätigt per Blatt oder per Klick in der App (Klick ist freiwillig); die SV bespricht das noch |
+| 6 | Profilfoto für Tutoren ist **Pflicht** (abweichend). Die Direktion muss das als Regel der Schule festlegen 🏫 |
+| 7 | Anonyme Statistik ist **standardmäßig an**, abschaltbar (abweichend). In der echten App zählt der Server nur Summen, nichts wird auf dem Gerät gespeichert. Nur der Ober-Admin sieht die Zahlen |
+| 8 | Keine E-Mails zum Start, nur Hinweise bei der Glocke. Anmeldung mit dem Schulkonto ist Pflicht |
+| 9 | In Teams können Schüler einander privat schreiben |
+| 10 | Server: Schulserver oder Bastians eigener Server (ZimaOS, zu Hause). Wird mit dem IT-Admin entschieden. Hinweis: Für Schülerdaten ist ein Server der Schule oder ein gemieteter Server mit Vertrag der sichere Weg 🏫 |
+| 11 | Adresse wird am Schluss besprochen |
+| 12 | Repository bleibt öffentlich, bis die App auf die Schulseite kommt. Dann privat |
+| 13 | Bastian ist der einzige Ober-Admin und vergibt alle Rollen. Kein Notfall-Zugang; bei Bedarf gibt er jemandem kurzzeitig Zugriff. Datenanfragen und Eltern-OK bearbeitet er selbst (an der CHS sind fast alle 15 oder älter) |
+| 14 | Regeln-Seite: ja, standardmäßig ausgeblendet. Dazu ein Editor im Dashboard: „Standard“ (Text und Formatierung) und „Erweitert“ (Bausteine, Hintergründe, Knöpfe, Zahlen-Kacheln, Verschieben, Animationen, Effekte beim Scrollen). Zuerst nur für diese Seite |
+| 15 | In Datenschutz und Offenlegung steht vorerst weiter Bastian mit dem SV-Projekt, bis das Gespräch mit dem Admin geführt ist. Echte Konten und echte Daten gibt es erst nach der Zustimmung der Schule |
+| 16 | Name bleibt „Nachhilfe“. Spruch: „Schüler-helfen-Schülern“, gesetzt wie eine Schaukel, „helfen“ unterstrichen |
+| Logo | Vier neue Entwürfe zur Auswahl (`styleguide/entwuerfe/logo-entwuerfe.html`) |
+| Reihenfolge | Zuerst alles, was ohne Server geht. Der Server kommt nach dem Gespräch mit dem IT-Admin |

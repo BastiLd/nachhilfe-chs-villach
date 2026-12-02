@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo-Entwürfe · Nachhilfe CHS Villach</title>
+<style>
+  :root { --tinte:#22303F; --papier:#F3F4F6; --tuerkis:#007987; --orange:#F59B15; --rot:#E64132; --blau:#31445E; }
+  * { box-sizing: border-box }
+  body { margin:0; padding:24px; background:var(--papier); color:var(--tinte); font-family:"Open Sans","Segoe UI",system-ui,sans-serif; }
+  h1 { font-size:26px; margin:0 0 4px }
+  p.lead { margin:0 0 24px; color:#56637a; max-width:60ch }
+  .raster { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px }
+  .karte { background:#fff; border-radius:16px; padding:20px; box-shadow:0 2px 0 rgb(34 48 63 / .08); display:grid; gap:16px }
+  .karte h2 { margin:0; font-size:18px }
+  .karte p { margin:0; font-size:14px; color:#56637a; line-height:1.5 }
+  .gross { display:flex; align-items:center; gap:18px; flex-wrap:wrap }
+  .gross svg.icon { width:120px; height:120px; flex:none }
+  .klein { display:flex; align-items:center; gap:14px; padding:12px; border-radius:12px; background:var(--papier) }
+  .klein.dunkel { background:#121A24 }
+  .klein svg { flex:none }
+  .wort { width:100%; height:auto; max-width:360px }
+  .dunkelfeld { background:#2B3C54; border-radius:12px; padding:14px }
+  .alt { margin-top:24px }
+</style>
+</head>
+<body>
+<h1>Vier Logo-Entwürfe</h1>
+<p class="lead">Jeder Entwurf zeigt das App-Symbol groß, klein (wie am Handy und im Browser-Tab), und den Schriftzug mit dem Spruch „Schüler-helfen-Schülern“ als Schaukel. Sag mir einfach die Nummer, oder was du mischen willst.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 1: Frage und Antwort -->
+    <symbol id="logo1" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="24" fill="#31445E"/>
+      <path d="M16 22h44a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H36L22 78V66h-6A10 10 0 0 1 6 56V32a10 10 0 0 1 10-10Z" transform="translate(4 -2)" fill="#fff"/>
+      <path d="M48 44h36a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-4v11L66 84H48a10 10 0 0 1-10-10V54a10 10 0 0 1 10-10Z" transform="translate(-2 -4)" fill="#F59B15"/>
+      <text x="27" y="54" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="34" fill="#007987" text-anchor="middle">?</text>
+      <text x="64" y="72" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#22303F" text-anchor="middle">!</text>
+    </symbol>
+    <!-- 2: Schaukel (Wippe) -->
+    <symbol id="logo2" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="24" fill="#007987"/>
+      <path d="M50 54 L37 80 H63 Z" fill="#F59B15" stroke="#F59B15" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="16" y1="64" x2="84" y2="44" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="24" cy="45" r="10" fill="#fff"/>
+      <circle cx="77" cy="27" r="10" fill="#F59B15"/>
+    </symbol>
+    <!-- 3: N aus zwei Menschen -->
+    <symbol id="logo3" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="24" fill="#fff"/>
+      <rect x="1.5" y="1.5" width="97" height="97" rx="22.5" fill="none" stroke="#d9dee6" stroke-width="3"/>
+      <line x1="30" y1="42" x2="30" y2="80" stroke="#007987" stroke-width="13" stroke-linecap="round"/>
+      <line x1="70" y1="42" x2="70" y2="80" stroke="#31445E" stroke-width="13" stroke-linecap="round"/>
+      <line x1="30" y1="42" x2="70" y2="80" stroke="#F59B15" stroke-width="13" stroke-linecap="round"/>
+      <circle cx="30" cy="22" r="9" fill="#007987"/>
+      <circle cx="70" cy="22" r="9" fill="#31445E"/>
+    </symbol>
+    <!-- 4: Rauten wie im CHS-Logo -->
+    <symbol id="logo4" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="24" fill="#31445E"/>
+      <path d="M38 32 L64 58 L38 84 L12 58 Z" fill="#F59B15"/>
+      <path d="M62 32 L88 58 L62 84 L36 58 Z" fill="#008C9B"/>
+      <path d="M50 44 L64 58 L50 72 L36 58 Z" fill="#fff"/>
+      <path d="M50 10 L60 20 L50 30 L40 20 Z" fill="#E64132"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="raster">
+  <!-- Karten werden unten per Skript aus einer Liste gebaut, damit alle gleich aussehen -->
+</div>
+
+<div class="karte alt">
+  <h2>Der Spruch allein, zwei Arten</h2>
+  <p>Oben als hängende Schaukel (so steht er in den Entwürfen), unten als Wippe. Sag mir, welche du gemeint hast.</p>
+  <svg viewBox="0 0 360 150" class="wort" role="img" aria-label="Schüler-helfen-Schülern als Schaukel und als Wippe">
+    <g font-family="Open Sans,Segoe UI,sans-serif" font-weight="700" font-size="20" fill="#22303F">
+      <line x1="40" y1="6" x2="132" y2="52" stroke="#9aa6b8" stroke-width="2"/>
+      <line x1="320" y1="6" x2="228" y2="52" stroke="#9aa6b8" stroke-width="2"/>
+      <text x="138" y="52" text-anchor="end" transform="rotate(14 138 52)">Schüler-</text>
+      <text x="180" y="64" text-anchor="middle" fill="#007987">helfen</text>
+      <line x1="146" y1="70" x2="214" y2="70" stroke="#F59B15" stroke-width="4" stroke-linecap="round"/>
+      <text x="222" y="52" text-anchor="start" transform="rotate(-14 222 52)">-Schülern</text>
+      <g transform="rotate(-6 180 120)">
+        <text x="180" y="118" text-anchor="middle">Schüler-<tspan fill="#007987">helfen</tspan>-Schülern</text>
+        <line x1="150" y1="124" x2="210" y2="124" stroke="#F59B15" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path d="M180 128 L170 146 H190 Z" fill="#F59B15"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const entwuerfe = [
+    { id: "logo1", titel: "1 · Frage und Antwort", text: "Die Idee des jetzigen Logos, aber klarer: eine Blase fragt, eine antwortet. Auch ganz klein gut lesbar." },
+    { id: "logo2", titel: "2 · Schaukel", text: "Zwei Menschen auf einer Wippe: Einer hebt den anderen hoch. Passt direkt zum Spruch." },
+    { id: "logo3", titel: "3 · N wie Nachhilfe", text: "Zwei Menschen, verbunden durch eine orange Brücke. Zusammen ergeben sie ein N." },
+    { id: "logo4", titel: "4 · Rauten", text: "Die Rauten aus dem CHS-Logo: Zwei überschneiden sich, in der Mitte entsteht Verstehen, oben der Funke." },
+  ]
+  const wort = (farbe, unter) => `
+    <svg viewBox="0 0 360 120" class="wort" role="img" aria-label="Nachhilfe, Schüler-helfen-Schülern">
+      <g font-family="Open Sans,Segoe UI,sans-serif">
+        <text x="180" y="44" text-anchor="middle" font-weight="800" font-size="44" fill="${farbe}" letter-spacing="-1">Nachhilfe</text>
+        <g font-weight="700" font-size="17" fill="${unter}">
+          <text x="142" y="84" text-anchor="end" transform="rotate(12 142 84)">Schüler-</text>
+          <text x="180" y="96" text-anchor="middle" fill="${farbe}">helfen</text>
+          <line x1="152" y1="102" x2="208" y2="102" stroke="#F59B15" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="218" y="84" text-anchor="start" transform="rotate(-12 218 84)">-Schülern</text>
+        </g>
+      </g>
+    </svg>`
+  document.querySelector(".raster").innerHTML = entwuerfe.map((e) => `
+    <section class="karte">
+      <h2>${e.titel}</h2>
+      <p>${e.text}</p>
+      <div class="gross"><svg class="icon"><use href="#${e.id}"/></svg>${wort("#22303F", "#56637a")}</div>
+      <div class="klein"><svg width="48" height="48"><use href="#${e.id}"/></svg><svg width="32" height="32"><use href="#${e.id}"/></svg><svg width="16" height="16"><use href="#${e.id}"/></svg><span style="font-size:13px;color:#56637a">hell: 48, 32 und 16 Pixel</span></div>
+      <div class="klein dunkel"><svg width="48" height="48"><use href="#${e.id}"/></svg><svg width="32" height="32"><use href="#${e.id}"/></svg><svg width="16" height="16"><use href="#${e.id}"/></svg><span style="font-size:13px;color:#aeb9c9">dunkel</span></div>
+      <div class="dunkelfeld">${wort("#ffffff", "#c9d3e0")}</div>
+    </section>`).join("")
+</script>
+</body>
+</html>
