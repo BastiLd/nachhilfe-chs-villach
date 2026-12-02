@@ -860,7 +860,7 @@ function ProblemeKarte() {
             gleich den Chat.
           </p>
         </div>
-        <TeamsKnopf email={k.email} name={k.name} text={sie ? "Guten Tag, ich habe eine Frage zur Nachhilfe-Seite:" : "Hallo Bastian, ich habe eine Frage zur Nachhilfe-Seite:"} size="lg" className="shrink-0" />
+        <TeamsKnopf email={k.email} name={k.name} text={sie ? "Guten Tag, ich habe eine Frage zur Nachhilfe-Seite:" : `Hallo ${k.name.split(" ")[0]}, ich habe eine Frage zur Nachhilfe-Seite:`} size="lg" className="shrink-0" />
       </div>
     </section>
   )

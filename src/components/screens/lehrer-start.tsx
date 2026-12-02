@@ -132,7 +132,7 @@ export function LehrerStartScreen() {
               Die Nachhilfe ist ein Projekt der Schülervertretung. Ansprechperson ist {kontakt.name} ({kontakt.klasse}), am einfachsten über Teams.
             </p>
           </div>
-          <TeamsKnopf email={kontakt.email} name={kontakt.name} text="Hallo Bastian, ich habe eine Frage zur Nachhilfe-Seite." label={`${kontakt.name} in Teams schreiben`} className="self-start" />
+          <TeamsKnopf email={kontakt.email} name={kontakt.name} text={`Hallo ${kontakt.name.split(" ")[0]}, ich habe eine Frage zur Nachhilfe-Seite.`} label={`${kontakt.name} in Teams schreiben`} className="self-start" />
         </section>
       </div>
     </div>

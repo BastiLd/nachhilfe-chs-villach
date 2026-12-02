@@ -179,7 +179,7 @@ export function StartseiteEinfach() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <TeamsKnopf email={kontakt.email} name={kontakt.name} text="Hallo Bastian, ich habe ein Problem mit der Nachhilfe-Seite:" variant="outline" label={`${kontakt.name.split(" ")[0]} schreiben`} />
+          <TeamsKnopf email={kontakt.email} name={kontakt.name} text={`Hallo ${kontakt.name.split(" ")[0]}, ich habe ein Problem mit der Nachhilfe-Seite:`} variant="outline" label={`${kontakt.name.split(" ")[0]} schreiben`} />
           <Button asChild variant="ghost">
             <Link href="/hilfe">
               Zur Hilfe

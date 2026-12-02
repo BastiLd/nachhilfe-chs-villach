@@ -78,7 +78,7 @@ const vorname = (name: string) => name.split(" ")[0]
 const SCHUELER: Ansicht[] = ["schueler", "tutor"]
 const PRUEFEND: Ansicht[] = ["sv", "schuladmin", "plattform"]
 
-/** Antwort mit Kontakt-Knopf zum Plattform-Admin (Bastian) */
+/** Antwort mit Kontakt-Knopf zur Kontaktperson (stellt der Plattform-Admin unter Regeln & Benachrichtigungen ein) */
 function mitKontakt(k: BotKontext, text: string[], nachricht = "Hallo, ich habe eine Frage zur Nachhilfe-Seite:"): BotAntwort {
   const c = kontakt(k)
   return { text, teams: { email: c.email, name: c.name, text: nachricht } }
@@ -436,7 +436,7 @@ export const ABSICHTEN: Absicht[] = [
           "Oh, das sollte nicht sein. Probier zuerst: Seite **neu laden**. Hilft das nicht, schreib bitte kurz, **was du gemacht hast** und **was passiert ist** (ein Screenshot hilft sehr).",
           `${kontakt(k).name} (${kontakt(k).klasse}) kümmert sich darum.`,
         ],
-        "Hallo Bastian, auf der Nachhilfe-Seite funktioniert etwas nicht: "
+        `Hallo ${kontakt(k).name.split(" ")[0]}, auf der Nachhilfe-Seite funktioniert etwas nicht: `
       ),
   },
   {

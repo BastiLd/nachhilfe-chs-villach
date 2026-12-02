@@ -7,6 +7,8 @@ export const appConfig = {
   schoolName: "CHS Villach",
   schuljahr: "2026/27",
   providedBy: "Ein Projekt der Schülervertretung",
+  /** Wer die App entwickelt hat (steht in der Fußzeile) */
+  entwickler: "Bastian Klaus",
   timeZone: "Europe/Vienna",
   locale: "de-AT",
   /** Spruch der App (als Schaukel gesetzt in components/spruch.tsx) */

@@ -33,7 +33,7 @@ const schritte: Schritt[] = [
   { ziel: ['[data-tour="faecher"]'], titel: "Wobei brauchst du Hilfe?", text: "Tipp ein Fach an, und du siehst alle, die dir darin helfen können." },
   { ziel: ['[data-tour-nav="/tutoren"]'], titel: "Alle Tutoren auf einen Blick", text: "Wer hilft in welchem Fach, und wann hat die Person Zeit? Mit „In Teams schreiben“ meldest du dich direkt.", braucht: "/tutoren" },
   { ziel: ['[data-tour-nav="/tutor-werden"]'], titel: "Selbst Tutor werden", text: "Gut in einem Fach? Hier meldest du dich an. Deine Eingaben bleiben gespeichert, auch wenn du die App schließt.", braucht: "/tutor-werden" },
-  { ziel: ['[data-tour-nav="/hilfe"]', '[data-tour="bot"]'], titel: "Hilfe, wenn etwas unklar ist", text: "Dort erreichst du Bastian über Teams, und der Hilfe-Bot beantwortet Fragen sofort." },
+  { ziel: ['[data-tour-nav="/hilfe"]', '[data-tour="bot"]'], titel: "Hilfe, wenn etwas unklar ist", text: "Dort erreichst du {kontakt} über Teams, und der Hilfe-Bot beantwortet Fragen sofort." },
   { ziel: ['[data-tour="glocke"]'], titel: "Neuigkeiten", text: "Bei der Glocke erfährst du, wenn sich etwas tut, zum Beispiel wenn du als Tutor freigegeben wirst." },
 ]
 
@@ -58,7 +58,8 @@ export function Tour() {
   const [kasten, setKasten] = useState<Kasten | null>(null)
 
   const aktiv = bereit && !gesehen && bereich === "student" && pathname === "/" && d.begruesst && !wirdBegruesst(d.begruesst, pathname) && kenntnisAktuell(d, ich) && !kontoGesperrt(d, ich)
-  const liste = schritte.filter((s) => !s.braucht || tab(s.braucht))
+  // {kontakt} = Vorname der Kontaktperson (Plattform → Regeln & Benachrichtigungen), damit eine Übergabe keinen Code braucht
+  const liste = schritte.filter((s) => !s.braucht || tab(s.braucht)).map((s) => ({ ...s, text: s.text.replace("{kontakt}", d.plattform.kontakt.name.split(" ")[0]) }))
   const schritt = liste[Math.min(nr, liste.length - 1)]
 
   const beenden = useCallback(() => {
