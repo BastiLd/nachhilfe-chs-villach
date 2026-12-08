@@ -144,7 +144,7 @@ export function WerBistDu({
             Gespeichert. Du kannst es hier jederzeit ändern.
           </p>
         ) : (
-          <p className="text-xs text-tinte/60">Mit „Weiter“ wird es gespeichert. Es bleibt nur auf diesem Gerät.</p>
+          <p className="text-xs text-tinte/75">Mit „Weiter“ wird es gespeichert. Es bleibt nur auf diesem Gerät.</p>
         )}
       </form>
     </div>
