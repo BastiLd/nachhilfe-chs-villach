@@ -4,11 +4,15 @@
 // Sechs Schritte auf einer eigenen Seite ohne App-Hülle (/willkommen). Jeder lässt sich überspringen, und die ganze
 // Einführung kann man später jederzeit noch einmal ansehen (Konto-Menü oben rechts, Hilfe-Seite).
 // Die Begrüßung gilt der Person der Rolle, die zuletzt offen war (meist die Test-Schülerin).
-//  1. Begrüßung: Erst steht nur ein Satz da (einmal pro Besuch; Tippen, Enter oder „Weiter“ überspringen ihn).
-//     Dann erscheint eine glänzende Kugel mit dem Logo, um die Blasen mit Mitschülern und Fächern aufsteigen und
-//     schweben (Idee aus „Wabi“). Die Kugel neigt sich in 3D zur Maus, die Blasen folgen je nach Tiefe.
-//     Darüber liegt eine Glas-Ebene (willkommen/blasen-glas.tsx, WebGL): Sie rechnet echte Spiegelungen und das
-//     Schillern von Seifenblasen. Ohne WebGL bleiben die gemalten Glanzpunkte.
+//  1. Begrüßung: Erst läuft ein kurzer Vorspann (einmal pro Besuch; Tippen, Enter oder „Weiter“ überspringen ihn):
+//     Zum Satz „Lernen klappt besser zusammen.“ steigen zwei Seifenblasen auf und fließen beim letzten Wort zu
+//     einer zusammen. Sie wird zur Glaskugel mit dem Logo, um die dann Blasen mit Mitschülern und Fächern
+//     aufsteigen und schweben (Idee aus „Wabi“). Die Blasen folgen der Maus je nach Tiefe, wackeln beim Berühren
+//     und zerplatzen beim Antippen.
+//     Das Glas rechnet die Glas-Ebene (willkommen/glas-welt.tsx, WebGL): Spiegelungen, das Schillern der
+//     Seifenblasen, die Brechung in der Kugel. Sie liegt über der ganzen Seite und bleibt in ALLEN Schritten:
+//     Dort schweben Seifenblasen im Hintergrund, die beim Wechsel wie vom Wind zur Seite geweht werden.
+//     Ohne WebGL bleiben die gemalten Glanzpunkte und der Satz allein.
 //     Hier steht die Anmeldung („Mit dem Schulkonto anmelden“); „Weiter“ unten startet die kurze Tour.
 //  2. Wer bist du? Name und Klasse, solange es keine Anmeldung gibt (willkommen/wer-bist-du.tsx). „Weiter“
 //     speichert sie. „Überspringen“ und „Anmelden“ führen zuerst hierher, solange noch nichts eingetragen ist.
@@ -37,7 +41,7 @@
 import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { AnimatePresence, motion, useDragControls, useTransform, type MotionValue, type PanInfo, type Variants } from "motion/react"
+import { AnimatePresence, motion, useAnimationControls, useDragControls, useTransform, type MotionValue, type PanInfo, type Variants } from "motion/react"
 import { ArrowLeft, ArrowRight, Check, Globe, Landmark, Palette, PenLine, School, Sigma, Sun } from "lucide-react"
 
 import { AppLogo } from "@/components/app-logo"
@@ -46,8 +50,9 @@ import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { Hinweis } from "@/components/bausteine"
 import { elternOkOffen, kenntnisAktuell, KenntnisFormular } from "@/components/shell/datenschutz-wache"
 import { Button } from "@/components/ui/button"
-import { konfetti } from "@/components/willkommen/konfetti"
-import { BlasenGlas } from "@/components/willkommen/blasen-glas"
+import { konfetti, papierflieger } from "@/components/willkommen/konfetti"
+import { glasEreignis, VORSPANN } from "@/components/willkommen/glas-maschine"
+import { GlasWelt } from "@/components/willkommen/glas-welt"
 import { AlsApp, SelbstHelfen, SoGehts } from "@/components/willkommen/neue-schritte"
 import { SchrittPunkte } from "@/components/willkommen/schritt-punkte"
 import { spalten, Titel } from "@/components/willkommen/teile"
@@ -201,8 +206,10 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   // Der Glanz über „Weiter“ läuft einmal, wenn Schritt 1 zum ersten Mal ganz zu sehen ist
   const [glanzFertig, setGlanzFertig] = useState(false)
   const bestaetigt = kenntnisAktuell(d, ich)
-  // Maus-Neigung nur dort, wo sie etwas bewegt (Blasen und Kugel, Handy auf dem Schreibtisch)
-  const zeiger = useZeiger(!reduce && schritt === 0)
+  // Wohin die Maus zeigt: neigt die Blasen der Begrüßung und dreht in allen Schritten die Spiegelungen im Glas
+  const zeiger = useZeiger(!reduce)
+  // Läuft die Glas-Ebene (WebGL)? Dann malt sie Spiegelungen und Schillern, sonst bleiben die gemalten Glanzpunkte
+  const [glas, setGlas] = useState(false)
   const introLaeuft = schritt === 0 && bereit && !reduce && !introFertig
   const mitWeiter = schritt < LETZTER
   const farbe = schritte[schritt].farbe
@@ -286,8 +293,11 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
     // Die kurze Führung in der App beginnt nach jeder Einführung neu
     setTourGesehen(false)
     begruessungGesehen()
-    // Kleiner Abschluss: Konfetti aus dem Knopf, es fliegt über der Startseite zu Ende
-    if (knopf) konfetti(knopf)
+    // Kleiner Abschluss: Konfetti aus dem Knopf und ein Papierflieger, der abhebt. Beides fliegt über der Startseite zu Ende.
+    if (knopf) {
+      konfetti(knopf)
+      papierflieger(knopf)
+    }
     // Schritt 4 ist am Handy länger als der Bildschirm: Die App soll oben beginnen, nicht mitten auf der Seite
     window.scrollTo({ top: 0 })
     startTransition(() => {
@@ -305,6 +315,9 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
     >
       {/* Weiches Licht von oben: macht die Bühne plastischer, ohne ihre Farbe zu ändern */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_28%,rgb(255_255_255/0.55),transparent_72%)]" />
+
+      {/* Glas-Ebene über der ganzen Seite (Seifenblasen, Glaskugel, Vorspann). Sie sucht ihre Blasen in diesem Rahmen. */}
+      <GlasWelt reduce={reduce} zeiger={zeiger} schritt={schritt} richtung={richtung} farbe={farbe} vorspann={introLaeuft} ruhe={schritt === 0 && !reduce && !introFertig} onGlas={setGlas} />
 
       {/* Kopf: Schritt-Punkte und Überspringen (am quer gehaltenen Handy dazwischen die Rechts-Links). Kopf und Fuß
           stehen in derselben Spalte wie der Inhalt, damit „Weiter“ auf breiten Bildschirmen nicht in der Ecke landet. */}
@@ -338,6 +351,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                 onIntroFertig={setIntroFertig}
                 fokus={fokusSchritt === 0}
                 zeiger={zeiger}
+                glas={glas}
                 // Ohne echte Anmeldung: direkt zur Datenschutz-Info; ist sie schon bestätigt, gleich in die App
                 // (ohne Konfetti: Das gibt es nur zum Abschluss der Tour)
                 onAnmelden={() => (!angegeben ? gehe(WER) : bestaetigt ? fertig("/") : gehe(LETZTER))}
@@ -551,7 +565,8 @@ function WeiterKnopf({ onClick, glanz, onGlanzFertig }: { onClick: () => void; g
       className="group relative flex h-14 shrink-0 items-center gap-2 rounded-[16px] bg-tinte px-6 font-bold text-white shadow-[0_4px_0_rgb(0_0_0/0.28),inset_0_1.5px_0_rgb(255_255_255/0.18)] outline-none transition-[background-color,box-shadow,translate] duration-150 hover:bg-[#272c52] focus-visible:ring-3 focus-visible:ring-marke/60 active:translate-y-[3px] active:shadow-[0_1px_0_rgb(0_0_0/0.28),inset_0_1.5px_0_rgb(255_255_255/0.12)]"
     >
       Weiter
-      <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      {/* Der Pfeil stupst alle paar Sekunden nach rechts: zeigt, wo es weitergeht */}
+      <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5 motion-safe:animate-[stups_3.4s_ease-in-out_1.5s_infinite]" aria-hidden="true" />
       {/* Ein einziger schräger Glanz-Streifen zieht über den Knopf: zeigt Neuen, wo es weitergeht.
           Eigene AnimatePresence: Die Leiste lässt „Weiter“ ohne Auftritt erscheinen (initial={false}), und das
           gälte sonst auch für den Glanz, der erst später dazukommt. Die Schräge ist ein Motion-Wert, weil Motion
@@ -611,6 +626,7 @@ function Begruessung({
   onIntroFertig,
   fokus,
   zeiger,
+  glas,
   onAnmelden,
 }: {
   reduce: boolean
@@ -619,49 +635,60 @@ function Begruessung({
   onIntroFertig: (fertig: boolean) => void
   fokus: boolean
   zeiger: Zeiger
+  /** Die Glas-Ebene läuft: Dann zeigt der Vorspann zwei Blasen, die zu einer werden */
+  glas: boolean
   onAnmelden: () => void
 }) {
-  // Erst nur der Satz, dann die ganze Begrüßung. Vor dem Start im Browser steht noch nichts da
-  // (der Satz blendet ohnehin erst ein), so stimmt auch „weniger Bewegung“ vom ersten Bild an.
+  // Erst der Vorspann (der Satz, dazu die zwei Blasen der Glas-Ebene), dann die ganze Begrüßung. Sie steht von
+  // Anfang an unsichtbar an ihrem Platz: So weiß die Glas-Ebene, wo die Kugel hingehört, und nichts verschiebt sich.
+  // Vor dem Start im Browser steht noch nichts da, so stimmt auch „weniger Bewegung“ vom ersten Bild an.
   const zeigtSatz = bereit && !reduce && !introFertig
   const zeigtAlles = bereit && (reduce || introFertig)
+  // Lief der Vorspann bis zum Ende, hat die Glas-Ebene die Kugel schon gezeichnet: Sie steht dann einfach da,
+  // statt noch einmal hereinzufedern
+  const [uebergabe, setUebergabe] = useState(false)
 
-  // Der Satz steht 1,6 Sekunden da. Wer irgendwo hintippt oder klickt, überspringt ihn
-  // (Enter und „Weiter“ gehen auch, siehe oben).
+  // Der Vorspann dauert mit Glas 2,3 Sekunden, ohne (nur der Satz) 1,6. Wer irgendwo hintippt oder klickt,
+  // überspringt ihn (Enter und „Weiter“ gehen auch, siehe oben).
   useEffect(() => {
     if (!zeigtSatz) return
-    const weiter = () => onIntroFertig(true)
-    const t = window.setTimeout(weiter, 1600)
-    window.addEventListener("pointerdown", weiter)
+    const beginn = performance.now()
+    const zuEnde = () => {
+      setUebergabe(glas)
+      onIntroFertig(true)
+    }
+    const ueberspringen = () => {
+      // Erst wenn die Kugel schon steht, kann sie ohne Sprung übernommen werden
+      setUebergabe(glas && performance.now() - beginn > (VORSPANN.eins + 0.5) * 1000)
+      onIntroFertig(true)
+    }
+    const t = window.setTimeout(zuEnde, glas ? VORSPANN.fertig * 1000 : 1600)
+    window.addEventListener("pointerdown", ueberspringen)
     return () => {
       window.clearTimeout(t)
-      window.removeEventListener("pointerdown", weiter)
+      window.removeEventListener("pointerdown", ueberspringen)
     }
-  }, [zeigtSatz, onIntroFertig])
+  }, [zeigtSatz, onIntroFertig, glas])
 
   return (
     <div className={cn("flex flex-1 flex-col items-center", zeigtSatz && "cursor-pointer")}>
-      <AnimatePresence mode="wait">
-        {zeigtSatz ? <EinstiegsSatz key="satz" /> : null}
-        {zeigtAlles ? (
+      {bereit ? (
           // Hochkant untereinander: Die Blasen füllen den Platz, der über Text und Anmeldung frei bleibt (so passt
           // alles auch auf ein kleines Handy). Am quer gehaltenen Handy stehen Blasen und Text nebeneinander.
           <motion.div
-            key="alles"
             className="flex w-full flex-1 flex-col items-center [@media(orientation:landscape)_and_(max-height:31rem)]:flex-row"
             initial="aus"
-            animate="an"
+            animate={zeigtAlles ? "an" : "aus"}
           >
-            <BlasenFeld reduce={reduce} zeiger={zeiger} />
+            <BlasenFeld reduce={reduce} zeiger={zeiger} glas={glas} uebergabe={uebergabe} ruht={!zeigtAlles} />
 
             {/* Hochkant „unsichtbar“ (contents): Text und Anmeldung stehen dann direkt in der Spalte, die Anmeldung
                 rutscht nach unten. Quer ist es die rechte Spalte. */}
             <div className="contents [@media(orientation:landscape)_and_(max-height:31rem)]:flex [@media(orientation:landscape)_and_(max-height:31rem)]:flex-1 [@media(orientation:landscape)_and_(max-height:31rem)]:flex-col [@media(orientation:landscape)_and_(max-height:31rem)]:items-center [@media(orientation:landscape)_and_(max-height:31rem)]:justify-center">
-              <motion.div
-                className="mt-6 px-6 text-center [@media(orientation:landscape)_and_(max-height:31rem)]:mt-0 [@media(orientation:portrait)_and_(max-height:44rem)]:mt-3"
-                variants={{ aus: { opacity: 0, y: 16 }, an: { opacity: 1, y: 0 } }}
-                transition={{ delay: reduce ? 0 : 0.25, duration: 0.5 }}
-              >
+              <div className="relative mt-6 w-full px-6 text-center [@media(orientation:landscape)_and_(max-height:31rem)]:mt-0 [@media(orientation:portrait)_and_(max-height:44rem)]:mt-3">
+                {/* Vorspann: Der Satz steht genau dort, wo gleich die Begrüßung steht */}
+                <AnimatePresence>{zeigtSatz ? <EinstiegsSatz key="satz" film={glas} /> : null}</AnimatePresence>
+              <motion.div variants={{ aus: { opacity: 0, y: 16 }, an: { opacity: 1, y: 0 } }} transition={{ delay: reduce ? 0 : 0.3, duration: 0.5 }}>
                 <Titel schritt={0} fokus={fokus}>
                   Willkommen bei {appConfig.appName}.
                 </Titel>
@@ -670,10 +697,13 @@ function Begruessung({
                   Schüler helfen Schülern <span className="whitespace-nowrap">an der {appConfig.schoolName}</span>.
                 </p>
               </motion.div>
+              </div>
 
               {/* Anmeldung. „Weiter“ unten ist die kurze Tour für alle, die neu sind. */}
               <motion.div
                 className="mt-auto grid w-full max-w-sm grid-cols-1 gap-2.5 px-6 pt-6 pb-1 [@media(orientation:landscape)_and_(max-height:31rem)]:mt-0 [@media(orientation:landscape)_and_(max-height:31rem)]:pt-4 [@media(orientation:portrait)_and_(max-height:44rem)]:pt-4"
+                // Während des Vorspanns ist die Anmeldung noch nicht zu sehen und auch nicht zu bedienen
+                inert={!zeigtAlles}
                 variants={{ aus: { opacity: 0, y: 24 }, an: { opacity: 1, y: 0 } }}
                 transition={{ delay: reduce ? 0 : 0.45, type: "spring", stiffness: 200, damping: 24 }}
               >
@@ -689,33 +719,44 @@ function Begruessung({
               </motion.div>
             </div>
           </motion.div>
-        ) : null}
-      </AnimatePresence>
+      ) : null}
     </div>
   )
 }
 
-/** „Lernen klappt besser zusammen.“: Wort für Wort klappt der Satz in 3D nach vorne */
-function EinstiegsSatz() {
+/**
+ * „Lernen klappt besser zusammen.“: Wort für Wort klappt der Satz in 3D nach vorne. Das letzte Wort kommt genau
+ * dann, wenn die zwei Blasen der Glas-Ebene zu einer werden (`film`), ohne sie gleich nach den anderen.
+ * Der Satz liegt über dem Platz der Überschrift und nimmt selbst keinen Raum ein.
+ */
+function EinstiegsSatz({ film }: { film: boolean }) {
+  const [zusammen, setZusammen] = useState(false)
+  useEffect(() => {
+    const t = window.setTimeout(() => setZusammen(true), film ? VORSPANN.beruehren * 1000 + 140 : 370)
+    return () => window.clearTimeout(t)
+  }, [film])
   return (
     <motion.p
-      className="my-auto max-w-md px-6 text-center font-heading text-h2 perspective-[600px] md:text-h1"
+      className="absolute inset-x-0 top-0 mx-auto max-w-md px-6 text-center font-heading text-h2 perspective-[600px] md:text-h1"
       exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
-      transition={{ duration: 0.45 }}
+      transition={{ duration: 0.4 }}
     >
-      {EINSTIEG.map((wort, i) => (
-        <Fragment key={wort}>
-          {i > 0 ? " " : null}
-          <motion.span
-            className={cn("inline-block origin-bottom", i === EINSTIEG.length - 1 && "text-marke")}
-            initial={{ opacity: 0, y: 16, rotateX: -75 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            transition={{ type: "spring", stiffness: 240, damping: 20, delay: 0.1 + i * 0.09 }}
-          >
-            {wort}
-          </motion.span>
-        </Fragment>
-      ))}
+      {EINSTIEG.map((wort, i) => {
+        const letztes = i === EINSTIEG.length - 1
+        return (
+          <Fragment key={wort}>
+            {i > 0 ? " " : null}
+            <motion.span
+              className={cn("inline-block origin-bottom", letztes && "text-marke")}
+              initial={{ opacity: 0, y: 16, rotateX: -75 }}
+              animate={letztes && !zusammen ? { opacity: 0, y: 16, rotateX: -75 } : { opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ type: "spring", stiffness: letztes ? 320 : 240, damping: letztes ? 14 : 20, delay: letztes ? 0 : 0.1 + i * 0.12 }}
+            >
+              {wort}
+            </motion.span>
+          </Fragment>
+        )
+      })}
     </motion.p>
   )
 }
@@ -725,12 +766,13 @@ function EinstiegsSatz() {
  * höchstens 480 px); am quer gehaltenen Handy steht es links neben dem Text und ist so hoch wie der Platz zwischen
  * Kopf und Fuß. `--blase` ist die Größe von „1“ in px: am Handy 1 px, ab md 1,45 px, auf niedrigen Bildschirmen
  * weniger, damit die Blasen dort nicht ineinander laufen.
+ * Das Glas über den Blasen malt die Glas-Ebene der Seite (Elemente mit `data-glas`), wenn sie läuft (`glas`).
  */
-function BlasenFeld({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
-  // Läuft die Glas-Ebene (WebGL), malt sie Spiegelungen und Schillern; sonst bleiben die gemalten Glanzpunkte
-  const [glas, setGlas] = useState(false)
+function BlasenFeld({ reduce, zeiger, glas, uebergabe, ruht }: { reduce: boolean; zeiger: Zeiger; glas: boolean; uebergabe: boolean; ruht: boolean }) {
   return (
-    <div className="relative max-h-[480px] min-h-[180px] w-full flex-1 [--blase:min(1px,0.25dvh)] md:[--blase:min(1.45px,0.2dvh)] [@media(orientation:landscape)_and_(max-height:31rem)]:max-h-none [@media(orientation:landscape)_and_(max-height:31rem)]:min-h-0 [@media(orientation:landscape)_and_(max-height:31rem)]:w-1/2 [@media(orientation:landscape)_and_(max-height:31rem)]:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:self-stretch [@media(orientation:portrait)_and_(max-height:44rem)]:[--blase:0.9px]">
+    // `data-glas-feld`: Hier hält die Glas-Ebene ihre schwebenden Blasen klein. Während des Vorspanns ruht das Feld
+    // (unsichtbare Blasen sollen nicht zerplatzen können).
+    <div data-glas-feld="" inert={ruht} className="relative max-h-[480px] min-h-[180px] w-full flex-1 [--blase:min(1px,0.25dvh)] md:[--blase:min(1.45px,0.2dvh)] [@media(orientation:landscape)_and_(max-height:31rem)]:max-h-none [@media(orientation:landscape)_and_(max-height:31rem)]:min-h-0 [@media(orientation:landscape)_and_(max-height:31rem)]:w-1/2 [@media(orientation:landscape)_and_(max-height:31rem)]:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:self-stretch [@media(orientation:portrait)_and_(max-height:44rem)]:[--blase:0.9px]">
       <div className="pointer-events-none absolute inset-x-0 top-0 bottom-24" aria-hidden="true">
         {blasen.map((b, i) => (
           <SchwebeBlase key={i} blase={b} i={i} reduce={reduce} zeiger={zeiger} glas={glas} />
@@ -738,9 +780,8 @@ function BlasenFeld({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex justify-center" aria-hidden="true">
-        <Kugel reduce={reduce} zeiger={zeiger} glas={glas} />
+        <Kugel reduce={reduce} zeiger={zeiger} glas={glas} uebergabe={uebergabe} />
       </div>
-      <BlasenGlas reduce={reduce} zeiger={zeiger} onGlas={setGlas} />
     </div>
   )
 }
@@ -754,8 +795,10 @@ const platzen: Variants = {
 
 /**
  * Eine Blase: steigt auf, schwebt, und folgt der Maus je nach Tiefe (große Blasen sind näher und folgen stärker).
- * Antippen lässt sie zerplatzen, kurz darauf steigt sie neu auf (nur Spielerei: nichts hängt davon ab, darum auch
- * ohne Tastatur-Bedienung; bei „Weniger Bewegung“ aus). Ein Wisch zum nächsten Schritt zählt nicht als Tippen.
+ * Berührt man sie (Maus darüber oder Finger darauf), wackelt sie wie ein Wassertropfen. Antippen lässt sie
+ * zerplatzen (die Glas-Ebene lässt dazu Tropfen fliegen), kurz darauf steigt sie neu auf. Nur Spielerei: nichts
+ * hängt davon ab, darum auch ohne Tastatur-Bedienung; bei „Weniger Bewegung“ aus. Ein Wisch zum nächsten Schritt
+ * zählt nicht als Tippen.
  */
 function SchwebeBlase({ blase: b, i, reduce, zeiger, glas }: { blase: Blase; i: number; reduce: boolean; zeiger: Zeiger; glas: boolean }) {
   const [zustand, setZustand] = useState<"da" | "platzt" | "klein">("da")
@@ -767,7 +810,14 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger, glas }: { blase: Blase; i: 
     beginn.current = null
     if (reduce || zustand !== "da" || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return
     setZustand("platzt")
+    const ort = e.currentTarget.getBoundingClientRect()
+    glasEreignis({ art: "platzt", x: ort.left + ort.width / 2, y: ort.top + ort.height / 2, r: ort.width / 2 })
     uhren.current = [window.setTimeout(() => setZustand("klein"), 170), window.setTimeout(() => setZustand("da"), 1300 + i * 40)]
+  }
+  // Wackeln: kurz breit und flach, dann schmal und hoch, bis die Blase wieder rund ist
+  const wackeln = useAnimationControls()
+  function wackle() {
+    if (!reduce && zustand === "da") void wackeln.start({ scaleX: [1, 1.1, 0.94, 1.03, 1], scaleY: [1, 0.91, 1.06, 0.98, 1], transition: { duration: 0.6, ease: "easeOut" } })
   }
   const tiefe = (b.r - 14) / 24
   const x = useTransform(zeiger.x, (v) => v * 18 * tiefe)
@@ -803,10 +853,18 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger, glas }: { blase: Blase; i: 
             variants={platzen}
             initial={false}
             animate={zustand}
-            onPointerDown={(e) => (beginn.current = { x: e.clientX, y: e.clientY })}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") wackle()
+            }}
+            onPointerDown={(e) => {
+              beginn.current = { x: e.clientX, y: e.clientY }
+              wackle()
+            }}
             onPointerUp={tippen}
           >
-            <BlasenInhalt blase={b} glanz={glas ? null : glanz} />
+            <motion.div className="size-full" animate={wackeln}>
+              <BlasenInhalt blase={b} glanz={glas ? null : glanz} />
+            </motion.div>
           </motion.div>
         </motion.div>
       </motion.div>
@@ -814,34 +872,54 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger, glas }: { blase: Blase; i: 
   )
 }
 
-/** Kugel mit Logo: neigt sich in 3D zur Maus, das Logo schwebt dabei über der Oberfläche */
-function Kugel({ reduce, zeiger, glas }: { reduce: boolean; zeiger: Zeiger; glas: boolean }) {
+/**
+ * Kugel mit Logo. Läuft die Glas-Ebene, zeichnet sie an dieser Stelle eine echte Glaskugel (das Logo steckt in
+ * ihrer Mitte und wird vom Glas vergrößert): Dann bleibt hier nur der Platz, die Farben darunter sind verdeckt.
+ * Ohne Glas-Ebene neigt sich die gemalte Kugel in 3D zur Maus, das Logo schwebt dabei über der Oberfläche.
+ * Antippen lässt die Kugel kurz wackeln. `uebergabe`: Der Vorspann hat sie schon hingestellt, sie federt nicht mehr herein.
+ */
+function Kugel({ reduce, zeiger, glas, uebergabe }: { reduce: boolean; zeiger: Zeiger; glas: boolean; uebergabe: boolean }) {
   const x = useTransform(zeiger.x, (v) => v * 8)
   const y = useTransform(zeiger.y, (v) => v * 6)
   const rotateY = useTransform(zeiger.x, (v) => v * 22)
   const rotateX = useTransform(zeiger.y, (v) => v * -18)
   const lichtX = useTransform(zeiger.x, (v) => v * -9)
   const lichtY = useTransform(zeiger.y, (v) => v * -9)
+  const wackeln = useAnimationControls()
+  function wackle() {
+    if (!reduce) void wackeln.start({ scaleX: [1, 1.09, 0.95, 1.02, 1], scaleY: [1, 0.92, 1.05, 0.98, 1], transition: { duration: 0.65, ease: "easeOut" } })
+  }
   return (
-    <motion.div data-glas-huelle="" variants={{ aus: reduce ? { opacity: 0 } : { scale: 0.3, opacity: 0 }, an: { scale: 1, opacity: 1 } }} transition={{ type: "spring", stiffness: 200, damping: 14 }}>
-      <motion.div style={{ x, y, rotateX, rotateY, transformPerspective: 520, transformStyle: "preserve-3d" }}>
-        <motion.div
-          data-glas="kugel"
-          className="relative flex size-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#d5edef_35%,#c9c3ff_60%,#ffb48f_100%)] shadow-[0_18px_40px_rgb(91_91_247/0.28),inset_0_-8px_18px_rgb(255_122_69/0.25),inset_0_6px_10px_rgb(255_255_255/0.9)]"
-          style={{ transformStyle: "preserve-3d" }}
-          animate={reduce ? undefined : { y: [0, -6, 0], rotate: [0, 3, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {/* Glanzpunkt: wandert gegen die Neigung wie Licht auf einer echten Kugel (nur ohne Glas-Ebene, die malt echte Spiegelungen) */}
-          {glas ? null : (
-            <motion.span
-              className="pointer-events-none absolute top-[10%] left-[16%] size-[40%] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.9),transparent_68%)]"
-              style={{ x: lichtX, y: lichtY }}
-            />
-          )}
-          <motion.span className="relative" style={{ z: 26 }}>
-            <AppLogo className="size-12 drop-shadow-[0_3px_6px_rgb(91_91_247/0.35)]" />
-          </motion.span>
+    <motion.div
+      data-glas-huelle=""
+      variants={{ aus: reduce ? { opacity: 0 } : { scale: 0.3, opacity: 0 }, an: { scale: 1, opacity: 1 } }}
+      transition={uebergabe ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 14 }}
+    >
+      {/* Mit Glas-Ebene keine 3D-Neigung: Dort dreht sich der Blick im Glas, die Fläche hier muss rund bleiben */}
+      <motion.div style={glas ? { x, y } : { x, y, rotateX, rotateY, transformPerspective: 520, transformStyle: "preserve-3d" }}>
+        <motion.div animate={wackeln} onPointerDown={wackle} className={reduce ? undefined : "cursor-pointer"}>
+          <motion.div
+            data-glas="kugel"
+            className={cn(
+              "relative flex size-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#d5edef_35%,#c9c3ff_60%,#ffb48f_100%)]",
+              // Den Schatten malt mit Glas-Ebene sie selbst (samt hellem Lichtfleck)
+              !glas && "shadow-[0_18px_40px_rgb(91_91_247/0.28),inset_0_-8px_18px_rgb(255_122_69/0.25),inset_0_6px_10px_rgb(255_255_255/0.9)]"
+            )}
+            style={{ transformStyle: "preserve-3d" }}
+            animate={reduce ? undefined : glas ? { y: [0, -6, 0] } : { y: [0, -6, 0], rotate: [0, 3, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            {/* Glanzpunkt: wandert gegen die Neigung wie Licht auf einer echten Kugel (nur ohne Glas-Ebene, die malt echte Spiegelungen) */}
+            {glas ? null : (
+              <motion.span
+                className="pointer-events-none absolute top-[10%] left-[16%] size-[40%] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.9),transparent_68%)]"
+                style={{ x: lichtX, y: lichtY }}
+              />
+            )}
+            <motion.span className="relative" style={{ z: 26 }}>
+              <AppLogo className="size-12 drop-shadow-[0_3px_6px_rgb(91_91_247/0.35)]" />
+            </motion.span>
+          </motion.div>
         </motion.div>
       </motion.div>
     </motion.div>
@@ -923,7 +1001,12 @@ function DeineDaten({
   const vorher = useRef<boolean | null>(null)
   useEffect(() => {
     if (!bereit) return
-    if (vorher.current === false && bestaetigt) allesKlar.current?.focus()
+    if (vorher.current === false && bestaetigt) {
+      allesKlar.current?.focus()
+      // Geschafft: Ein Schwung Seifenblasen steigt von der Karte auf (Glas-Ebene, bei „Weniger Bewegung“ nichts)
+      const ort = allesKlar.current?.getBoundingClientRect()
+      if (ort) glasEreignis({ art: "feier", x: ort.left + ort.width / 2, y: ort.top + ort.height / 2 })
+    }
     vorher.current = bestaetigt
   }, [bereit, bestaetigt])
 
@@ -932,9 +1015,13 @@ function DeineDaten({
     // Am Computer Luft über und unter der Karte: Ist sie höher als das Fenster, stieß sie sonst direkt an die Schritt-Punkte
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:py-8 [@media(orientation:landscape)_and_(max-height:31rem)]:items-start [@media(orientation:landscape)_and_(max-height:31rem)]:pt-2")}>
       <div className="lg:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-xs [@media(orientation:landscape)_and_(max-height:31rem)]:shrink-0">
-        <Titel schritt={5} fokus={fokus}>
-          Deine Daten, <span className="text-gut-text">deine Regeln</span>.
-        </Titel>
+        {/* Am Handy steht das Schloss rechts neben der Überschrift, am Computer darüber (die Spalte ist dort schmal) */}
+        <div className="flex items-start justify-between gap-3 lg:flex-col-reverse lg:justify-start">
+          <Titel schritt={5} fokus={fokus}>
+            Deine Daten, <span className="markiert text-gut-text">deine Regeln</span>.
+          </Titel>
+          <Schloss zu={bereit && bestaetigt} />
+        </div>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">
           {bereit && bestaetigt ? "Du bestimmst, was andere von dir sehen. Das bleibt auch später so." : "Kurz und ehrlich: drei Dinge, die du wissen sollst, bevor es losgeht."}
         </p>
@@ -989,6 +1076,40 @@ function DeineDaten({
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * Kleines Vorhängeschloss neben der Überschrift: Es steht offen und schnappt zu, sobald die Datenschutz-Info
+ * bestätigt ist (dabei ruckt es kurz). Antippen lässt es wackeln. Nur Dekoration.
+ */
+function Schloss({ zu }: { zu: boolean }) {
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="mt-1 block h-12 w-10 shrink-0 cursor-pointer"
+      animate={zu ? { rotate: [0, -9, 7, -3, 0] } : { rotate: 0 }}
+      transition={{ duration: 0.45, delay: zu ? 0.1 : 0 }}
+      whileTap={{ scale: 0.9, rotate: -8 }}
+    >
+      <svg viewBox="0 0 40 48" className="size-full overflow-visible drop-shadow-[0_4px_6px_rgb(21_122_75/0.25)]">
+        {/* Der Bügel dreht sich um sein rechtes Bein: offen steht er angehoben schräg nach oben */}
+        <motion.path
+          d="M11 22v-7a9 9 0 0 1 18 0v7"
+          fill="none"
+          stroke="#11704a"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          style={{ originX: 1, originY: 1 }}
+          initial={false}
+          animate={zu ? { y: 0, rotate: 0 } : { y: -5, rotate: 26 }}
+          transition={{ type: "spring", stiffness: 520, damping: 15 }}
+        />
+        <rect x="5" y="20" width="30" height="24" rx="7" fill="#17804d" />
+        <circle cx="20" cy="30" r="3.4" fill="#fff" />
+        <rect x="18.4" y="31" width="3.2" height="7" rx="1.6" fill="#fff" />
+      </svg>
+    </motion.span>
   )
 }
 // ===== KI ENDE: Begrüßung (ganze Datei) =====

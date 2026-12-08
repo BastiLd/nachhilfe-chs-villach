@@ -216,12 +216,16 @@ Dazu am 8. Dezember 2026 (Branch `claude/pruefung-politur`):
 - [x] Kleinigkeiten: Hauptknopf überall genau #F59D15, Fokus nach der Führung auf der Überschrift, Werkzeugleiste im Editor mit Pfeiltasten, Werbung und Finanzen am Handy nicht mehr zu eng
 - [x] Frage „Bist du schon 14?“ entfernt: Die App fragt nicht mehr nach dem Alter (Begrüßung, Datenschutz-Dialog, Profil, Hilfe, Hilfe-Bot, Datenschutz-Seite, Beispieldaten). Die Regeln für Schulen mit jüngeren Kindern bleiben im Code und ruhen
 - [x] Blasen der Begrüßung als echte Seifenblasen und die Kugel als Glaskugel: eine WebGL-Ebene rechnet Spiegelung, Fenster-Reflexe und das Schillern des Seifenfilms. Ohne WebGL bleiben die gemalten Glanzpunkte, bei „Weniger Bewegung“ steht das Glas still. Tippt man eine Blase an, platzt sie und kommt gleich wieder
+- [x] Begrüßung als kleiner Film mit etwas zum Anfassen in jedem Schritt: Vorspann (zwei Seifenblasen werden eine und zur Glaskugel mit dem Logo), Ausweis am Haken, Handy-Film aus echten App-Bildern, Stempel zum Selbstdrücken, Hut zum Werfen, App-Kiste mit Physik (Matter.js), Schloss, Papierflieger. Seifenblasen schweben in allen Schritten, weichen aus und zerplatzen
+- [x] Kleine Bewegungen in der ganzen App: Symbole federn beim Zeigen und Drücken, Häkchen springen auf, Kennzahlen zählen hoch, die Glocke läutet bei Ungelesenem, Figuren nicken zu. Alles fällt bei „Weniger Bewegung“ weg
 - [x] Seltener Ladefehler behoben: Bei sehr schnellem Laden hat der Browser die fertige Seite manchmal verworfen und neu aufgebaut (kurzes Flackern, React-Fehler 418, am Testserver etwa jeder 15. Aufruf). Ursache war das kleine Start-Skript im `<head>`, das aus einer „use client“-Datei kam. Es steht jetzt in `src/lib/start-skript.ts`, danach 0 Fehler bei 400 Aufrufen
 - [x] Meldungen (z. B. „Wichtig: Mathe-Tutoren gesucht“) liegen nicht mehr über den drei Schaltern im Band „Design-Prototyp“, sie erscheinen knapp darunter
 
 Noch offen:
 
 - [ ] Scan der Handskizzen in den Styleguide einfügen (Seite 6, Platz ist vorbereitet)
+- [ ] Begrüßung auf echten Handys ansehen (läuft die Glas-Ebene flüssig, rutschen die Symbole beim Neigen?). Am iPhone gibt es das Neigen bewusst nicht, dort müsste man erst eine Erlaubnis abfragen
+- [ ] Handy-Film: Ändern sich Tutoren-Übersicht oder „Meine Buchungen“ deutlich, die drei Bilder neu aufnehmen (`node scripts/willkommen-film.mjs`)
 - [ ] Datenschutz-Info: In der App unterschreiben und „Wer bist du?“ sind beschrieben, die Fassung (2026-12) ist aber nicht erhöht. Vor echten Daten neu bestätigen lassen
 - [ ] Mit der Direktion klären: Gibt es Schülerinnen oder Schüler unter 14? Für sie müssten bei einer Einwilligung die Eltern zustimmen (§ 4 Abs. 4 DSG). Die App fragt nicht mehr danach 🏫
 - [ ] Werbevideos mit neuem Logo und echtem Link neu rendern

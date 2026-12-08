@@ -75,4 +75,45 @@ export function konfetti(quelle: Element, anzahl = 36) {
     flug.oncancel = () => weg(teil)
   }
 }
+
+/**
+ * Ein Papierflieger hebt vom Knopf ab, zieht einen Bogen und fliegt oben rechts aus dem Bild: „Los geht’s“.
+ * Wie das Konfetti läuft er in einer eigenen Ebene am <body> und damit über der Startseite zu Ende.
+ * „Weniger Bewegung“ am Gerät: kein Flieger. Nur aus Klick-Handlern aufrufen.
+ */
+export function papierflieger(quelle: Element) {
+  if (typeof window === "undefined" || typeof Element.prototype.animate !== "function") return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const box = quelle.getBoundingClientRect()
+  const x0 = box.left + box.width / 2
+  const y0 = box.top + box.height / 2
+  const ebene = document.createElement("div")
+  ebene.setAttribute("aria-hidden", "true")
+  ebene.style.cssText = "position:fixed;inset:0;z-index:2147483001;pointer-events:none;overflow:hidden"
+  const flieger = document.createElement("div")
+  flieger.style.cssText = `position:absolute;left:${x0 - 24}px;top:${y0 - 24}px;width:48px;height:48px;will-change:transform;filter:drop-shadow(0 6px 6px rgb(34 48 63 / 0.25))`
+  // Die Spitze des Fliegers zeigt im Bild nach rechts oben
+  flieger.innerHTML =
+    '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22 44 5 31 43 22 28Z" fill="#fff" stroke="#22303F" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 5 22 28v12l5-8" fill="#dfe6ee" stroke="#22303F" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+  ebene.appendChild(flieger)
+  document.body.appendChild(ebene)
+
+  // Bahn: eine Kurve vom Knopf erst nach links oben, dann weit nach rechts oben hinaus (Zielpunkte relativ zum Start)
+  const mitte = { x: -Math.min(200, window.innerWidth * 0.4), y: -Math.min(280, window.innerHeight * 0.32) }
+  const ziel = { x: window.innerWidth - x0 + 90, y: -y0 - 90 }
+  const bilder: Keyframe[] = []
+  const schritte = 24
+  for (let i = 0; i <= schritte; i++) {
+    const t = i / schritte
+    const x = 2 * (1 - t) * t * mitte.x + t * t * ziel.x
+    const y = 2 * (1 - t) * t * mitte.y + t * t * ziel.y
+    // Die Nase folgt der Flugrichtung (im Bild zeigt sie schon 43° nach oben)
+    const dx = 2 * (1 - t) * mitte.x + 2 * t * (ziel.x - mitte.x)
+    const dy = 2 * (1 - t) * mitte.y + 2 * t * (ziel.y - mitte.y)
+    const winkel = (Math.atan2(dy, dx) * 180) / Math.PI + 43
+    bilder.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${winkel.toFixed(1)}deg) scale(${(0.6 + 0.9 * t).toFixed(2)})`, opacity: i === 0 ? 0 : 1, offset: t })
+  }
+  flieger.animate(bilder, { duration: 1500, easing: "cubic-bezier(0.4, 0, 0.3, 1)", fill: "forwards" }).onfinish = () => ebene.remove()
+}
 // ===== KI ENDE: Konfetti zum Abschluss (ganze Datei) =====
