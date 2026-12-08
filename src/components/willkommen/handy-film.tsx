@@ -4,12 +4,13 @@
 // Schritt „So geht's“ als kleiner Film in einem Handy, zum Durchtippen wie Stories:
 //  1. Tutor finden: die echte Tutoren-Übersicht, dann die Suche „Jakob“, ein Finger tippt auf seine Karte.
 //  2. In Teams schreiben: eine kurze Unterhaltung, Nachricht für Nachricht.
-//  3. Gemeinsam lernen: die echte Seite „Meine Buchungen“ mit dem Termin, dazu ein grüner Haken.
+//  3. Gemeinsam lernen: Du und Jakob trefft euch (die Figuren der App winken). Kein Bild aus der App: Den Termin
+//     macht ihr euch in Teams aus, Buchungen gibt es in der App nicht.
 // Oben laufen drei Balken mit (einer je Kapitel). Tippen rechts im Handy springt weiter, links zurück.
 // Daneben stehen die drei Schritte als Liste: Der laufende ist hervorgehoben und zeigt seine Erklärung, ein Klick
 // springt zu seinem Kapitel. Die Liste trägt den Inhalt (auch für Vorlese-Programme), das Handy ist nur Bild.
 //
-// Die Bilder der App sind echte Aufnahmen (public/willkommen/, Beispieldaten, alle Personen erfunden).
+// Die zwei Bilder der App im ersten Kapitel sind echte Aufnahmen (public/willkommen/, Beispieldaten, alle Personen erfunden).
 // Neu aufnehmen mit `node scripts/willkommen-film.mjs`, wenn sich diese Seiten deutlich ändern.
 // „Weniger Bewegung“: Der Film läuft nicht von selbst, jedes Kapitel steht als fertiges Bild da.
 
@@ -17,7 +18,10 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { BookOpen, Check, MessagesSquare, Search, type LucideIcon } from "lucide-react"
 
+import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import { PersonAvatar } from "@/components/person-avatar"
+import { hintergrundFarbe, type AvatarConfig } from "@/lib/avatar"
+import { useAvatar } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 /** Unteradresse der Seite (auf GitHub Pages z. B. /nachhilfe-chs-villach), damit die Bilder überall gefunden werden */
@@ -71,7 +75,7 @@ export function HandyFilm({ reduce }: { reduce: boolean }) {
               exit={{ opacity: 0, x: -26 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              {nr === 0 ? <Suchen reduce={reduce} /> : nr === 1 ? <Chat reduce={reduce} /> : <Termin reduce={reduce} />}
+              {nr === 0 ? <Suchen reduce={reduce} /> : nr === 1 ? <Chat reduce={reduce} /> : <Treffen reduce={reduce} />}
             </motion.div>
           </AnimatePresence>
 
@@ -187,20 +191,48 @@ function Chat({ reduce }: { reduce: boolean }) {
   )
 }
 
-function Termin({ reduce }: { reduce: boolean }) {
+/**
+ * Kapitel 3: Die zwei treffen sich. Bewusst kein Bild aus der App: Den Termin macht ihr euch in Teams aus, und
+ * gelernt wird in der Schule oder online. Die Figuren sind die der App (du und Jakob, beide erfunden).
+ */
+function Treffen({ reduce }: { reduce: boolean }) {
+  const ich = useAvatar("lena-moser")
+  const jakob = useAvatar("jakob-wieser")
+  const figur = (config: AvatarConfig, seite: number, verzug: number) => (
+    <motion.span
+      className="block w-[46%] overflow-hidden rounded-[22%] shadow-[0_6px_14px_rgb(122_90_0/0.18)]"
+      style={{ background: hintergrundFarbe[config.hintergrund] }}
+      initial={reduce ? false : { x: seite * 60, opacity: 0, rotate: seite * 8 }}
+      animate={{ x: 0, opacity: 1, rotate: 0 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20, delay: reduce ? 0 : verzug }}
+    >
+      <AvatarFigure config={{ ...config, gesicht: "lachend" }} crop="buste" lebendig winken className="size-full" />
+    </motion.span>
+  )
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- fertiges kleines Bild aus public/ */}
-      <img src={bild("film-termin")} alt="" className="absolute inset-0 size-full object-cover" />
+    <div className="flex size-full flex-col items-center justify-center gap-[7%] bg-butter px-[7%] pt-[10%]">
+      <div className="flex w-full items-end justify-between">
+        {figur(ich, -1, 0.35)}
+        {figur(jakob, 1, 0.55)}
+      </div>
       <motion.span
-        className="absolute top-[44%] left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-[#17804d] text-white shadow-[0_8px_18px_rgb(23_128_77/0.4)] ring-4 ring-white lg:size-14"
+        className="flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[0.55rem] font-extrabold text-[#7a5a00] shadow-[0_3px_8px_rgb(122_90_0/0.16)] lg:text-xs"
+        initial={reduce ? false : { scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 420, damping: 18, delay: reduce ? 0 : 1.2 }}
+      >
+        <BookOpen className="size-3 lg:size-3.5" />
+        Dienstag, Bibliothek
+      </motion.span>
+      <motion.span
+        className="flex size-9 items-center justify-center rounded-full bg-[#17804d] text-white shadow-[0_6px_14px_rgb(23_128_77/0.4)] ring-4 ring-white lg:size-11"
         initial={reduce ? false : { scale: 0, rotate: -40 }}
         animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: "spring", stiffness: 420, damping: 14, delay: reduce ? 0 : 1.1 }}
+        transition={{ type: "spring", stiffness: 420, damping: 14, delay: reduce ? 0 : 1.8 }}
       >
-        <Check className="size-6" strokeWidth={3.2} />
+        <Check className="size-5" strokeWidth={3.2} />
       </motion.span>
-    </>
+    </div>
   )
 }
 // ===== KI ENDE: Handy-Film der Begrüßung (ganze Datei) =====

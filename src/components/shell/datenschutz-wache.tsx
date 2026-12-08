@@ -68,7 +68,8 @@ export function DatenschutzWache() {
         showCloseButton={false}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
+        // z-[56]: über jeder anderen Dialog-Schicht (z-50). Dieser Dialog lässt sich nicht wegklicken, er darf darum nie verdeckt sein.
+        className="z-[56] max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
       >
         <DialogHeader>
           <DialogTitle className="font-heading text-h2">Kurz zu deinen Daten</DialogTitle>

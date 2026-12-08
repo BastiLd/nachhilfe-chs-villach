@@ -44,12 +44,14 @@ export function GeheimerName({ children }: { children: ReactNode }) {
       >
         {children}
       </span>
-      <PasswortFenster offen={offen} onOffenChange={setOffen} />
+      {/* Nur da, solange es offen ist: Nach dem Passwort geht es sofort auf eine andere Seite. Ein Fenster, das dabei
+          noch ausblendet, könnte mit seiner Abdunkelung über der neuen Seite liegen bleiben. */}
+      {offen ? <PasswortFenster onZu={() => setOffen(false)} /> : null}
     </>
   )
 }
 
-function PasswortFenster({ offen, onOffenChange }: { offen: boolean; onOffenChange: (offen: boolean) => void }) {
+function PasswortFenster({ onZu }: { onZu: () => void }) {
   const router = useRouter()
   const reduce = useWenigerBewegung()
   const [passwort, setPasswort] = useState("")
@@ -57,11 +59,7 @@ function PasswortFenster({ offen, onOffenChange }: { offen: boolean; onOffenChan
   const [prueft, setPrueft] = useState(false)
   const [feld, wackeln] = useAnimate<HTMLDivElement>()
 
-  function schliessen() {
-    onOffenChange(false)
-    setPasswort("")
-    setFalsch(false)
-  }
+  const schliessen = onZu
 
   async function pruefen(e: FormEvent) {
     e.preventDefault()
@@ -80,7 +78,9 @@ function PasswortFenster({ offen, onOffenChange }: { offen: boolean; onOffenChan
   }
 
   return (
-    <Dialog open={offen} onOpenChange={(o) => (o ? onOffenChange(true) : schliessen())}>
+    <Dialog open onOpenChange={(o) => {
+      if (!o) schliessen()
+    }}>
       <DialogContent className="sm:max-w-xs" aria-describedby={undefined}>
         <DialogTitle className="sr-only">Passwort</DialogTitle>
         <form onSubmit={pruefen} className="grid grid-cols-1 gap-3 pt-6">

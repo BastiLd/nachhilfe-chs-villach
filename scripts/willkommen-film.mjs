@@ -1,6 +1,6 @@
-// Nimmt die drei Bilder für den Handy-Film der Begrüßung auf (Schritt „So geht's“): die Tutoren-Übersicht, dieselbe
-// Seite nach der Suche „Jakob“ und „Meine Buchungen“. Alle am Handy, hell, mit Beispieldaten. Die Bilder liegen
-// danach in public/willkommen/. Neu aufnehmen, wenn sich das Aussehen dieser Seiten deutlich ändert.
+// Nimmt die zwei Bilder für den Handy-Film der Begrüßung auf (Schritt „So geht's“): die Tutoren-Übersicht und
+// dieselbe Seite nach der Suche „Jakob“. Beide am Handy, hell, mit Beispieldaten. Die Bilder liegen danach in
+// public/willkommen/. Neu aufnehmen, wenn sich das Aussehen der Tutoren-Übersicht deutlich ändert.
 // Das Skript sagt am Ende, wo der Knopf „In Teams schreiben“ im zweiten Bild sitzt: Dorthin tippt der Finger im
 // Film (TIPP in src/components/willkommen/handy-film.tsx).
 //
@@ -52,8 +52,6 @@ try {
   await foto("film-jakob")
   const knopf = await seite.rechne(`(() => { const k = [...document.querySelectorAll("main a, main button")].find((e) => e.textContent.includes("In Teams schreiben")); if (!k) return null; const r = k.getBoundingClientRect(); return { x: Math.round(((r.left + r.width / 2) / 390) * 100), y: Math.round(((r.top + r.height / 2) / 844) * 100) } })()`)
   console.log("Knopf „In Teams schreiben“ (Prozent von links und oben):", JSON.stringify(knopf))
-  await oeffne("/buchungen/")
-  await foto("film-termin")
   await seite.schliessen()
 } finally {
   await chrome.schliessen()
