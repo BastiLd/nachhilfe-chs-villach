@@ -30,7 +30,8 @@ const FEDER = { type: "spring", stiffness: 260, damping: 22 } as const
 export function SoGehts({ schritt, reduce, fokus }: { schritt: number; reduce: boolean; fokus: boolean }) {
   return (
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0")}>
-      <div className="lg:max-w-sm">
+      {/* Am quer gehaltenen Handy bleibt der Text schmal, damit der Film daneben Platz hat */}
+      <div className="lg:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-xs [@media(orientation:landscape)_and_(max-height:31rem)]:shrink-0">
         <Titel schritt={schritt} fokus={fokus}>
           Drei Schritte zur <span className="markiert text-[#1d5a8a]">Nachhilfe</span>.
         </Titel>

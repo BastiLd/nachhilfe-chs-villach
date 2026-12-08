@@ -23,6 +23,7 @@ const programme: Eintrag[] = [
   { name: "next-themes", wozu: "helles und dunkles Design", von: "Paco Coursey", lizenz: "MIT", link: "https://github.com/pacocoursey/next-themes" },
   { name: "Sonner", wozu: "kurze Meldungen", von: "Emil Kowalski", lizenz: "MIT", link: "https://sonner.emilkowal.ski" },
   { name: "pdf-lib", wozu: "Blätter und Plakate als PDF", von: "Andrew Dillon", lizenz: "MIT", link: "https://pdf-lib.js.org" },
+  { name: "Matter.js", wozu: "Physik in der Begrüßung (App-Symbole zum Werfen)", von: "Liam Brummitt", lizenz: "MIT", link: "https://brm.io/matter-js" },
   { name: "qrcode-generator", wozu: "QR-Codes erzeugen", von: "Kazuhiko Arase", lizenz: "MIT", link: "https://github.com/kazuhikoarase/qrcode-generator" },
   { name: "jsQR", wozu: "QR-Codes zur Probe lesen", von: "Cosmo Wolfe", lizenz: "Apache 2.0", link: "https://github.com/cozmo/jsQR" },
   { name: "class-variance-authority", wozu: "Varianten von Knöpfen", von: "Joe Bell", lizenz: "Apache 2.0", link: "https://cva.style" },
