@@ -26,8 +26,8 @@ export function AmHaken({ className, children }: { className?: string; children:
     const el = huelle.current
     if (ruhig || !el) return
     // Winkel in Grad, Tempo in Grad je Sekunde. Start: leicht ausgelenkt, das Schild pendelt aus.
-    let winkel = -8
-    let tempo = 0
+    let winkel = -17
+    let tempo = 40
     let ruhelage = 0
     let still = false
     let griff: { zeiger: number; x: number; winkel: number; zeit: number } | null = null

@@ -575,6 +575,16 @@ html[data-aussehen] [data-app-huelle] {
     transform: rotate(-4deg);
   }
 }
+/* Das Handy mit dem Film in der Begrüßung wiegt sich in 3D hin und her */
+@keyframes wiegen {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-9deg) rotateX(3deg);
+  }
+  50% {
+    transform: perspective(900px) rotateY(9deg) rotateX(-2deg);
+  }
+}
 /* Symbol eines leeren Zustands: schwebt ganz leicht */
 @keyframes schweben {
   0%,

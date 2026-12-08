@@ -243,7 +243,7 @@ function Blatt({ reduce, name, onNochmal }: { reduce: boolean; name: string; onN
 
 export function AlsApp({ schritt, fokus }: { schritt: number; fokus: boolean }) {
   return (
-    // Am Handy untereinander: Text, Anleitung, zuletzt die App-Kiste (die Anleitung ist das Wichtige).
+    // Am Handy untereinander: Text, die App-Kiste zum Spielen, dann die Anleitung.
     // Am Computer steht die Kiste links unter dem Text, die Anleitung rechts daneben über beide Zeilen.
     <div className={cn(spalten, "gap-6 pt-4 lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,32rem)] lg:justify-center lg:gap-x-14 lg:gap-y-5 lg:pt-0")}>
       <div className="lg:max-w-sm lg:self-end">
@@ -258,10 +258,10 @@ export function AlsApp({ schritt, fokus }: { schritt: number; fokus: boolean }) 
           Später findest du die Anleitung im Menü oben rechts.
         </p>
       </div>
-      <div className="w-full rounded-[24px] bg-white/85 p-4 shadow-[0_18px_40px_rgb(59_58_166/0.12)] ring-1 ring-tinte/5 sm:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-lg">
+      <div className="w-full rounded-[24px] bg-white/85 p-4 shadow-[0_18px_40px_rgb(59_58_166/0.12)] ring-1 ring-tinte/5 sm:p-5 order-3 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-lg">
         <InstallAnleitung kompakt />
       </div>
-      <AppKiste className="lg:col-start-1 lg:row-start-2 lg:self-start [@media(orientation:landscape)_and_(max-height:31rem)]:hidden" />
+      <AppKiste className="order-2 lg:order-none lg:col-start-1 lg:row-start-2 lg:self-start [@media(orientation:landscape)_and_(max-height:31rem)]:hidden" />
     </div>
   )
 }

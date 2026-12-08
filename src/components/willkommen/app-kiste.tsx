@@ -50,7 +50,7 @@ export function AppKiste({ className }: { className?: string }) {
       let breite = feld.clientWidth
       let hoehe = feld.clientHeight
 
-      // Boden und Seitenwände (weit nach oben gezogen: Die Symbole fallen von oben herein, eine Decke gibt es nicht)
+      // Boden und Seitenwände (weit nach oben gezogen: Die Symbole fallen von oben herein, die Decke liegt weit darüber)
       let waende: Matter.Body[] = []
       const baueWaende = () => {
         if (waende.length) Composite.remove(engine.world, waende)
@@ -61,6 +61,8 @@ export function AppKiste({ className }: { className?: string }) {
           Bodies.rectangle(breite / 2, hoehe + 30, breite + 400, 60, fest),
           Bodies.rectangle(-30, hoehe / 2 - 600, 60, hoehe + 1600, fest),
           Bodies.rectangle(breite + 30, hoehe / 2 - 600, 60, hoehe + 1600, fest),
+          // Decke weit oben: Ein hochgeworfenes Symbol kommt nach einem Augenblick zurück
+          Bodies.rectangle(breite / 2, -520, breite + 400, 60, fest),
         ]
         Composite.add(engine.world, waende)
       }
@@ -207,7 +209,7 @@ export function AppKiste({ className }: { className?: string }) {
       <div
         ref={kiste}
         className={cn(
-          "relative h-36 w-full overflow-hidden rounded-[22px] bg-white/45 shadow-[inset_0_2px_10px_rgb(59_58_166/0.10)] ring-1 ring-tinte/8 lg:h-52",
+          "relative h-44 w-full overflow-hidden rounded-[22px] bg-white/45 shadow-[inset_0_2px_10px_rgb(59_58_166/0.10)] ring-1 ring-tinte/8 sm:h-56",
           ruhig && "flex flex-wrap content-end items-end gap-2.5 p-3"
         )}
       >

@@ -63,9 +63,10 @@ export function HandyFilm({ reduce }: { reduce: boolean }) {
   }, [nr, lauf, reduce])
 
   return (
-    <div className="flex w-full flex-1 items-center justify-center gap-3 sm:gap-4 lg:max-w-md lg:gap-6">
-      <div aria-hidden="true" className="relative w-[8.5rem] shrink-0 rounded-[1.7rem] bg-tinte p-[5px] shadow-[0_22px_44px_rgb(29_90_138/0.28)] sm:w-44 lg:w-52 [@media(orientation:landscape)_and_(max-height:31rem)]:w-28">
-        <div className="relative aspect-[390/844] overflow-hidden rounded-[1.4rem] bg-white">
+    <div className="flex w-full flex-1 items-center justify-center gap-3 sm:gap-4 lg:max-w-xl lg:gap-6">
+      {/* Das Handy wiegt sich leicht in 3D (globals.css, „wiegen“) */}
+      <div aria-hidden="true" className="relative w-40 shrink-0 rounded-[1.9rem] bg-tinte p-[5px] motion-safe:animate-[wiegen_7s_ease-in-out_infinite] shadow-[0_22px_44px_rgb(29_90_138/0.28)] sm:w-56 lg:w-64 [@media(orientation:landscape)_and_(max-height:31rem)]:w-28">
+        <div className="relative aspect-[390/844] overflow-hidden rounded-[1.6rem] bg-white">
           <AnimatePresence initial={false}>
             <motion.div
               key={`${nr}-${lauf}`}

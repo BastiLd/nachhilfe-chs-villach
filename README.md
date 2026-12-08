@@ -154,7 +154,7 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | Screens | `src/components/screens/`, `src/components/home/`, `src/components/tutors/` |
 | Finanzen: Rechnungen, Preise (Vorschläge) und Beispiele | `src/lib/finanzen-daten.ts` (Beträge in Cent) |
 | Finanzen: Rechnen und Aktionen; Screens; Diagramme, Rechnungsblatt, Liste | `src/lib/finanzen.ts`; `src/components/screens/finanzen-plattform.tsx`, `finanzen-schule.tsx`; `src/components/finanzen/` |
-| Erscheinungsbild: Farbrechnung (Kontrast, OKLCH), Vorlagen, Export/Import; Oberfläche der Einstellungen | `src/lib/design-vorlagen.ts`; `src/components/erscheinungsbild/` |
+| Erscheinungsbild: Farbrechnung (Kontrast, OKLCH), 18 Vorlagen (Designs), Export/Import; Oberfläche der Einstellungen | `src/lib/design-vorlagen.ts`; `src/components/erscheinungsbild/` |
 | Profilfotos: Anzeigen, Speichern, Entfernen; Bild mit Ersatz-Figur, Zuschneiden, Bereich „Profilfoto“ | `src/lib/fotos.ts`, `src/lib/fotos-beispiel.ts`; `src/components/avatar/foto-bild.tsx`, `foto-zuschnitt.tsx`, `foto-bereich.tsx` |
 | Effekte der Begrüßung (Glas-Ebene mit Vorspann, Ausweis am Haken, Handy-Film, Stempel, App-Kiste, Konfetti, Papierflieger, gleitende Schritt-Punkte) | `src/components/willkommen/` |
 | Bilder für den Handy-Film neu aufnehmen (wenn sich die Tutoren-Übersicht deutlich ändert) | App starten, dann `node scripts/willkommen-film.mjs`; die Bilder liegen in `public/willkommen/` |

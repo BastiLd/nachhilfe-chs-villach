@@ -56,6 +56,7 @@ import { GlasWelt } from "@/components/willkommen/glas-welt"
 import { AlsApp, SelbstHelfen, SoGehts } from "@/components/willkommen/neue-schritte"
 import { SchrittPunkte } from "@/components/willkommen/schritt-punkte"
 import { spalten, Titel } from "@/components/willkommen/teile"
+import { Tunnel } from "@/components/willkommen/tunnel"
 import { FORMULAR_ID as WER_FORMULAR, WerBistDu } from "@/components/willkommen/wer-bist-du"
 import { useZeiger, type Zeiger } from "@/components/willkommen/use-zeiger"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
@@ -315,6 +316,9 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
     >
       {/* Weiches Licht von oben: macht die Bühne plastischer, ohne ihre Farbe zu ändern */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_28%,rgb(255_255_255/0.55),transparent_72%)]" />
+
+      {/* Tunnel aus Punkt-Ringen hinter allem: Man fliegt hindurch, beim Wechsel des Schritts mit einem kurzen Rausch */}
+      <Tunnel reduce={reduce} zeiger={zeiger} schritt={schritt} ruhe={schritt === 0 && !reduce && !introFertig} />
 
       {/* Glas-Ebene über der ganzen Seite (Seifenblasen, Glaskugel, Vorspann). Sie sucht ihre Blasen in diesem Rahmen. */}
       <GlasWelt reduce={reduce} zeiger={zeiger} schritt={schritt} richtung={richtung} farbe={farbe} vorspann={introLaeuft} ruhe={schritt === 0 && !reduce && !introFertig} onGlas={setGlas} />
@@ -1087,7 +1091,7 @@ function Schloss({ zu }: { zu: boolean }) {
   return (
     <motion.span
       aria-hidden="true"
-      className="mt-1 block h-12 w-10 shrink-0 cursor-pointer"
+      className="mt-1 block h-16 w-14 shrink-0 cursor-pointer lg:h-24 lg:w-20"
       animate={zu ? { rotate: [0, -9, 7, -3, 0] } : { rotate: 0 }}
       transition={{ duration: 0.45, delay: zu ? 0.1 : 0 }}
       whileTap={{ scale: 0.9, rotate: -8 }}
