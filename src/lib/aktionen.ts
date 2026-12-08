@@ -1084,18 +1084,12 @@ export function privatsphaereSpeichern(personId: string, teil: Partial<Privatsph
   schreibe((g) => ({ ...g, privatsphaere: { ...g.privatsphaere, [personId]: { ...g.privatsphaere[personId], ...teil } } }))
 }
 
-/** Datenschutz-Info gelesen und eingewilligt (Name und Klasse zeigen; freiwillig: Profilbild, anonyme Statistik), samt Angabe „schon 14?“ */
-export function kenntnisnahmeSetzen(personId: string, ab14: boolean, einwilligung: Einwilligung = { foto: false, statistik: false }) {
-  schreibe((g) => {
-    let neu: Gespeichert = { ...g, kenntnisnahme: { ...g.kenntnisnahme, [personId]: { version: DATENSCHUTZ_VERSION, am: jetztZeit(), ab14, einwilligung } } }
-    // Unter 14: Die Zustimmung der Erziehungsberechtigten wird über die Verwaltung eingeholt
-    const offen = bestand().datenAnfragen.some((a) => a.personId === personId && a.art === "eltern" && a.status === "offen")
-    if (!ab14 && !offen) {
-      neu = fuegeHinzu(neu, "datenAnfragen", { id: neueId("da"), personId, art: "eltern", am: jetztZeit(), status: "offen" })
-      neu = meldeVerwaltung(neu, "daten", "Zustimmung der Erziehungsberechtigten offen.", "/admin/datenanfragen")
-    }
-    return neu
-  })
+/**
+ * Datenschutz-Info gelesen und eingewilligt (Name und Klasse zeigen; freiwillig: Profilbild, anonyme Statistik).
+ * Eine Frage nach dem Alter gibt es nicht mehr (Entscheidung vom 8.12.2026: An der CHS sind alle 14 oder älter).
+ */
+export function kenntnisnahmeSetzen(personId: string, einwilligung: Einwilligung = { foto: false, statistik: false }) {
+  schreibe((g) => ({ ...g, kenntnisnahme: { ...g.kenntnisnahme, [personId]: { version: DATENSCHUTZ_VERSION, am: jetztZeit(), einwilligung } } }))
 }
 
 /** Eine freiwillige Einwilligung später ändern (Profil & Privatsphäre) */
@@ -1178,14 +1172,13 @@ function protokollZurAnfrage(art: DatenAnfrageArt, name: string, erledigt: boole
 
 /**
  * Wird eine offene Anfrage „Zustimmung der Eltern“ noch gebraucht? Nicht mehr, wenn die Zustimmung schon
- * vorliegt oder die Person die Altersfrage inzwischen mit „14 oder älter“ beantwortet hat (und das
- * Schulkonto nichts anderes sagt). Eine zurückgenommene Kenntnisnahme zählt NICHT: Dann ist die Frage
- * offen, nicht beantwortet. Steht hier, damit Anzeige und Aktion dieselbe Regel verwenden.
+ * vorliegt oder die Person laut Schulkonto gar nicht unter 14 ist. Steht hier, damit Anzeige und Aktion
+ * dieselbe Regel verwenden.
  */
 export function elternAnfrageHinfaellig(d: Daten, personId: string) {
   const p = personVon(d, personId)
   if (!p) return false
-  return p.elternOk === true || (p.unter14 !== true && d.kenntnisnahme[personId]?.ab14 === true)
+  return p.elternOk === true || p.unter14 !== true
 }
 
 /**
@@ -1206,8 +1199,8 @@ export function datenAnfrageErledigen(id: string, status: "erledigt" | "abgelehn
   const p = personVon(d, a.personId)
   if (!p) return
   const erledigt = status === "erledigt"
-  // Zustimmung der Eltern, die niemand mehr braucht (liegt schon vor, oder die Altersfrage wurde inzwischen
-  // mit „14 oder älter“ beantwortet): Das ist keine Ablehnung, und so soll es auch nicht klingen.
+  // Zustimmung der Eltern, die niemand mehr braucht (liegt schon vor, oder die Person ist laut Schulkonto
+  // 14 oder älter): Das ist keine Ablehnung, und so soll es auch nicht klingen.
   const hinfaellig = !erledigt && a.art === "eltern" && elternAnfrageHinfaellig(d, p.id)
   schreibe((g) => {
     let neu = aendere(g, "datenAnfragen", id, { status, erledigtAm: jetztZeit(), notiz: notiz?.trim() || a.notiz, pruefung: pruefung ?? a.pruefung })

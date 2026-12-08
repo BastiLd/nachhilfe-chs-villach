@@ -7,6 +7,8 @@
 //  1. Begrüßung: Erst steht nur ein Satz da (einmal pro Besuch; Tippen, Enter oder „Weiter“ überspringen ihn).
 //     Dann erscheint eine glänzende Kugel mit dem Logo, um die Blasen mit Mitschülern und Fächern aufsteigen und
 //     schweben (Idee aus „Wabi“). Die Kugel neigt sich in 3D zur Maus, die Blasen folgen je nach Tiefe.
+//     Darüber liegt eine Glas-Ebene (willkommen/blasen-glas.tsx, WebGL): Sie rechnet echte Spiegelungen und das
+//     Schillern von Seifenblasen. Ohne WebGL bleiben die gemalten Glanzpunkte.
 //     Hier steht die Anmeldung („Mit dem Schulkonto anmelden“); „Weiter“ unten startet die kurze Tour.
 //  2. Wer bist du? Name und Klasse, solange es keine Anmeldung gibt (willkommen/wer-bist-du.tsx). „Weiter“
 //     speichert sie. „Überspringen“ und „Anmelden“ führen zuerst hierher, solange noch nichts eingetragen ist.
@@ -45,6 +47,7 @@ import { Hinweis } from "@/components/bausteine"
 import { elternOkOffen, kenntnisAktuell, KenntnisFormular } from "@/components/shell/datenschutz-wache"
 import { Button } from "@/components/ui/button"
 import { konfetti } from "@/components/willkommen/konfetti"
+import { BlasenGlas } from "@/components/willkommen/blasen-glas"
 import { AlsApp, SelbstHelfen, SoGehts } from "@/components/willkommen/neue-schritte"
 import { SchrittPunkte } from "@/components/willkommen/schritt-punkte"
 import { spalten, Titel } from "@/components/willkommen/teile"
@@ -185,7 +188,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   const bereich = useZuletztBereich()
   const ich = bereich === "student" ? TESTPERSONEN.schueler : TESTPERSONEN[bereich]
   const person = personVon(d, ich)
-  // Klasse und Altersfrage nur für Schülerinnen und Schüler (auch SV und Plattform-Admin sind Schüler)
+  // Die Klasse nur für Schülerinnen und Schüler (auch SV und Plattform-Admin sind Schüler)
   const istSchueler = bereich === "student" || bereich === "sv" || bereich === "plattform"
   const angegeben = useSelbstAngegeben(ich)
   const anfang = Number.isInteger(start) && start >= 0 && start <= LETZTER ? start : 0
@@ -233,7 +236,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   const ueberspringenZiel = !angegeben && schritt < WER ? WER : LETZTER
 
   // Tastatur: Pfeile links/rechts wechseln den Schritt, Enter geht weiter (oder überspringt den Einstiegssatz).
-  // Eine gedrückt gehaltene Taste zählt nur einmal. In Eingabefeldern (Name, Klassen-Liste, Altersfrage, Häkchen) und in einem offenen
+  // Eine gedrückt gehaltene Taste zählt nur einmal. In Eingabefeldern (Name, Klassen-Liste, Häkchen) und in einem offenen
   // Dialog (Foto zuschneiden) gehören die Tasten dem Feld bzw. dem Dialog, auf Knöpfen und Links löst Enter den
   // Knopf selbst aus. Mit Alt (Browser zurück) oder anderen Zusatztasten passiert hier nichts.
   useEffect(() => {
@@ -355,7 +358,6 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                 elternOffen={elternOkOffen(d, ich)}
                 vorname={person?.vorname ?? ""}
                 personId={ich}
-                mitAlter={istSchueler}
                 fokus={fokusSchritt === 5}
                 onLos={(knopf) => fertig("/", knopf)}
                 // „Dein Look“ gibt es nur, wenn der Plattform-Admin den Menüpunkt eingeschaltet hat
@@ -725,23 +727,48 @@ function EinstiegsSatz() {
  * weniger, damit die Blasen dort nicht ineinander laufen.
  */
 function BlasenFeld({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
+  // Läuft die Glas-Ebene (WebGL), malt sie Spiegelungen und Schillern; sonst bleiben die gemalten Glanzpunkte
+  const [glas, setGlas] = useState(false)
   return (
     <div className="relative max-h-[480px] min-h-[180px] w-full flex-1 [--blase:min(1px,0.25dvh)] md:[--blase:min(1.45px,0.2dvh)] [@media(orientation:landscape)_and_(max-height:31rem)]:max-h-none [@media(orientation:landscape)_and_(max-height:31rem)]:min-h-0 [@media(orientation:landscape)_and_(max-height:31rem)]:w-1/2 [@media(orientation:landscape)_and_(max-height:31rem)]:flex-none [@media(orientation:landscape)_and_(max-height:31rem)]:self-stretch [@media(orientation:portrait)_and_(max-height:44rem)]:[--blase:0.9px]">
       <div className="pointer-events-none absolute inset-x-0 top-0 bottom-24" aria-hidden="true">
         {blasen.map((b, i) => (
-          <SchwebeBlase key={i} blase={b} i={i} reduce={reduce} zeiger={zeiger} />
+          <SchwebeBlase key={i} blase={b} i={i} reduce={reduce} zeiger={zeiger} glas={glas} />
         ))}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex justify-center" aria-hidden="true">
-        <Kugel reduce={reduce} zeiger={zeiger} />
+        <Kugel reduce={reduce} zeiger={zeiger} glas={glas} />
       </div>
+      <BlasenGlas reduce={reduce} zeiger={zeiger} onGlas={setGlas} />
     </div>
   )
 }
 
-/** Eine Blase: steigt auf, schwebt, und folgt der Maus je nach Tiefe (große Blasen sind näher und folgen stärker) */
-function SchwebeBlase({ blase: b, i, reduce, zeiger }: { blase: Blase; i: number; reduce: boolean; zeiger: Zeiger }) {
+// Zerplatzen: Die Blase bläht sich kurz auf und ist weg, kommt klein wieder und federt auf ihre Größe zurück
+const platzen: Variants = {
+  da: { scale: 1, opacity: 1, transition: { type: "spring", stiffness: 220, damping: 13 } },
+  platzt: { scale: 1.28, opacity: 0, transition: { duration: 0.13, ease: "easeOut" } },
+  klein: { scale: 0.2, opacity: 0, transition: { duration: 0 } },
+}
+
+/**
+ * Eine Blase: steigt auf, schwebt, und folgt der Maus je nach Tiefe (große Blasen sind näher und folgen stärker).
+ * Antippen lässt sie zerplatzen, kurz darauf steigt sie neu auf (nur Spielerei: nichts hängt davon ab, darum auch
+ * ohne Tastatur-Bedienung; bei „Weniger Bewegung“ aus). Ein Wisch zum nächsten Schritt zählt nicht als Tippen.
+ */
+function SchwebeBlase({ blase: b, i, reduce, zeiger, glas }: { blase: Blase; i: number; reduce: boolean; zeiger: Zeiger; glas: boolean }) {
+  const [zustand, setZustand] = useState<"da" | "platzt" | "klein">("da")
+  const beginn = useRef<{ x: number; y: number } | null>(null)
+  const uhren = useRef<number[]>([])
+  useEffect(() => () => uhren.current.forEach((t) => window.clearTimeout(t)), [])
+  function tippen(e: React.PointerEvent) {
+    const start = beginn.current
+    beginn.current = null
+    if (reduce || zustand !== "da" || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return
+    setZustand("platzt")
+    uhren.current = [window.setTimeout(() => setZustand("klein"), 170), window.setTimeout(() => setZustand("da"), 1300 + i * 40)]
+  }
   const tiefe = (b.r - 14) / 24
   const x = useTransform(zeiger.x, (v) => v * 18 * tiefe)
   const y = useTransform(zeiger.y, (v) => v * 12 * tiefe)
@@ -749,6 +776,7 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger }: { blase: Blase; i: number
   const glanz = { x: useTransform(zeiger.x, (v) => v * -3), y: useTransform(zeiger.y, (v) => v * -3) }
   return (
     <motion.div
+      data-glas-huelle=""
       className="absolute"
       style={{
         left: `${b.x}%`,
@@ -769,7 +797,17 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger }: { blase: Blase; i: number
           animate={reduce ? undefined : { y: [0, -14, 0], x: [0, i % 2 ? 6 : -6, 0] }}
           transition={{ duration: b.dauer, repeat: Infinity, ease: "easeInOut", delay: b.verzug }}
         >
-          <BlasenInhalt blase={b} glanz={glanz} />
+          <motion.div
+            data-glas-huelle=""
+            className={cn("size-full rounded-full", !reduce && "pointer-events-auto cursor-pointer")}
+            variants={platzen}
+            initial={false}
+            animate={zustand}
+            onPointerDown={(e) => (beginn.current = { x: e.clientX, y: e.clientY })}
+            onPointerUp={tippen}
+          >
+            <BlasenInhalt blase={b} glanz={glas ? null : glanz} />
+          </motion.div>
         </motion.div>
       </motion.div>
     </motion.div>
@@ -777,7 +815,7 @@ function SchwebeBlase({ blase: b, i, reduce, zeiger }: { blase: Blase; i: number
 }
 
 /** Kugel mit Logo: neigt sich in 3D zur Maus, das Logo schwebt dabei über der Oberfläche */
-function Kugel({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
+function Kugel({ reduce, zeiger, glas }: { reduce: boolean; zeiger: Zeiger; glas: boolean }) {
   const x = useTransform(zeiger.x, (v) => v * 8)
   const y = useTransform(zeiger.y, (v) => v * 6)
   const rotateY = useTransform(zeiger.x, (v) => v * 22)
@@ -785,19 +823,22 @@ function Kugel({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
   const lichtX = useTransform(zeiger.x, (v) => v * -9)
   const lichtY = useTransform(zeiger.y, (v) => v * -9)
   return (
-    <motion.div variants={{ aus: reduce ? { opacity: 0 } : { scale: 0.3, opacity: 0 }, an: { scale: 1, opacity: 1 } }} transition={{ type: "spring", stiffness: 200, damping: 14 }}>
+    <motion.div data-glas-huelle="" variants={{ aus: reduce ? { opacity: 0 } : { scale: 0.3, opacity: 0 }, an: { scale: 1, opacity: 1 } }} transition={{ type: "spring", stiffness: 200, damping: 14 }}>
       <motion.div style={{ x, y, rotateX, rotateY, transformPerspective: 520, transformStyle: "preserve-3d" }}>
         <motion.div
+          data-glas="kugel"
           className="relative flex size-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#d5edef_35%,#c9c3ff_60%,#ffb48f_100%)] shadow-[0_18px_40px_rgb(91_91_247/0.28),inset_0_-8px_18px_rgb(255_122_69/0.25),inset_0_6px_10px_rgb(255_255_255/0.9)]"
           style={{ transformStyle: "preserve-3d" }}
           animate={reduce ? undefined : { y: [0, -6, 0], rotate: [0, 3, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         >
-          {/* Glanzpunkt: wandert gegen die Neigung wie Licht auf einer echten Kugel */}
-          <motion.span
-            className="pointer-events-none absolute top-[10%] left-[16%] size-[40%] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.9),transparent_68%)]"
-            style={{ x: lichtX, y: lichtY }}
-          />
+          {/* Glanzpunkt: wandert gegen die Neigung wie Licht auf einer echten Kugel (nur ohne Glas-Ebene, die malt echte Spiegelungen) */}
+          {glas ? null : (
+            <motion.span
+              className="pointer-events-none absolute top-[10%] left-[16%] size-[40%] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.9),transparent_68%)]"
+              style={{ x: lichtX, y: lichtY }}
+            />
+          )}
           <motion.span className="relative" style={{ z: 26 }}>
             <AppLogo className="size-12 drop-shadow-[0_3px_6px_rgb(91_91_247/0.35)]" />
           </motion.span>
@@ -807,33 +848,35 @@ function Kugel({ reduce, zeiger }: { reduce: boolean; zeiger: Zeiger }) {
   )
 }
 
-function BlasenInhalt({ blase, glanz }: { blase: Blase; glanz: Versatz }) {
+function BlasenInhalt({ blase, glanz }: { blase: Blase; glanz: Versatz | null }) {
   if (blase.art === "person") return <PersonBlase id={blase.id} glanz={glanz} />
   const i = Number(blase.id)
   const Icon = fachSymbole[i]
   return (
     <span
+      data-glas="blase"
       className="relative flex size-full items-center justify-center rounded-full shadow-[0_8px_18px_rgb(34_48_63/0.14),inset_0_-4px_10px_rgb(34_48_63/0.12)]"
       style={{ background: `radial-gradient(circle at 30% 25%, #fff 0%, ${fachFarben[i]} 55%, ${fachFarben[i]} 100%)` }}
     >
       <Icon className="size-[45%] text-tinte/80" />
-      <Glanz versatz={glanz} />
+      {glanz ? <Glanz versatz={glanz} /> : null}
     </span>
   )
 }
 
 /** Mitschülerin oder Mitschüler: Profilfoto, solange keins da ist (oder es nicht lädt) die gezeichnete Figur */
-function PersonBlase({ id, glanz }: { id: string; glanz: Versatz }) {
+function PersonBlase({ id, glanz }: { id: string; glanz: Versatz | null }) {
   const config = useAvatar(id)
   const { foto, fehler } = useAnzeigeFoto(id)
   return (
     <span
+      data-glas="blase"
       className="relative block size-full overflow-hidden rounded-full shadow-[0_8px_18px_rgb(34_48_63/0.18)]"
       style={{ background: hintergrundFarbe[config.hintergrund] }}
     >
       {foto ? <FotoBild src={foto} onFehler={fehler} /> : <AvatarFigure config={config} crop="buste" className="size-full" />}
       <span className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_-4px_10px_rgb(34_48_63/0.12)]" />
-      <Glanz versatz={glanz} />
+      {glanz ? <Glanz versatz={glanz} /> : null}
     </span>
   )
 }
@@ -861,7 +904,6 @@ function DeineDaten({
   elternOffen,
   vorname,
   personId,
-  mitAlter,
   fokus,
   onLos,
   onLook,
@@ -871,7 +913,6 @@ function DeineDaten({
   elternOffen: boolean
   vorname: string
   personId: string
-  mitAlter: boolean
   fokus: boolean
   onLos: (knopf: Element) => void
   onLook?: (knopf: Element) => void
@@ -944,7 +985,7 @@ function DeineDaten({
             <p className="text-xs text-tinte/75">Gleich zeigt dir eine kurze Führung die wichtigsten Stellen. Die kannst du auch überspringen.</p>
           </motion.div>
         ) : (
-          <KenntnisFormular personId={personId} mitAlter={mitAlter} hell />
+          <KenntnisFormular personId={personId} hell />
         )}
       </div>
     </div>

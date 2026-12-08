@@ -155,7 +155,7 @@ function personenOhneFoto(): Person[] {
     schueler("Ben Moritz", "3BKMD"),
     schueler("Clara Gasser", "2AHW"),
     schueler("Max Ebner", "1AHW"),
-    schueler("Emil Winkler", "1AHW", { unter14: true, elternOk: false }),
+    schueler("Emil Winkler", "1AHW"),
     schueler("Moritz Egger", "1BKMD", { status: "eingeladen" }),
     // Der einzige echte Mensch hier: der Entwickler und Plattform-Admin (3. Stellvertreter in der SV)
     schueler("Bastian Klaus", "2BKMD", { rollen: ["schueler", "sv", "plattform"], email: "klaus.bastian@edu.chs-villach.at" }),
@@ -681,7 +681,6 @@ function datenAnfragen(heute: ISODatum): DatenAnfrage[] {
   const zeit = (n: number, uhr: Uhrzeit) => `${geschehen(heute, n)}T${uhr}`
   return [
     { id: "da-1", personId: "tobias-url", art: "auskunft", am: zeit(-2, "11:00"), status: "offen" },
-    { id: "da-2", personId: "emil-winkler", art: "eltern", am: zeit(-4, "08:20"), status: "offen" },
     // Wie die Identität geprüft wurde, steht im eigenen Feld `pruefung` und nicht in der Notiz, die die Person liest
     { id: "da-3", personId: "ida-lang", art: "berichtigung", am: zeit(-12, "09:15"), status: "erledigt", erledigtAm: zeit(-10, "10:00"), notiz: "Klasse im Schulkonto korrigiert.", pruefung: "schulkonto" },
     // Art. 18 DSGVO: Clara möchte, dass ihre Daten ruhen, bis etwas geklärt ist

@@ -156,7 +156,7 @@ export function RegelnScreen() {
             />
             <SchalterZeile
               titel="Schülervertretung beantwortet Datenanfragen"
-              text="Auskunft, Löschung und Zustimmungen der Eltern. Du selbst kannst das immer (Plattform → Datenanfragen). Standard: nein"
+              text="Auskunft, Berichtigung und Löschung. Du selbst kannst das immer (Plattform → Datenanfragen). Standard: nein"
               an={p.verwaltung.datenanfragenSv}
               onChange={(datenanfragenSv) => plattformSpeichern({ verwaltung: { ...p.verwaltung, datenanfragenSv } })}
             />

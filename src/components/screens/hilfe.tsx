@@ -155,15 +155,6 @@ function schuelerFragen(d: Daten): Gruppe[] {
           ],
           link: { href: "/profil#daten", text: "Meine Daten" },
         },
-        {
-          id: "unter14",
-          frage: "Warum fragt die App, ob ich schon 14 bin?",
-          antwort: [
-            "Bis die Schule festgelegt hat, worauf sich die App stützt, gilt: Unter 14 braucht es das Okay deiner Eltern (so sieht es das österreichische Datenschutzgesetz bei einer Einwilligung vor). Die App speichert nur „14 oder älter: ja oder nein“, kein Geburtsdatum.",
-            "Bis die Zustimmung da ist, kannst du dich umsehen, aber noch nicht buchen, schreiben oder dich anmelden. Das Formular bekommst du von der Verwaltung.",
-          ],
-          link: { href: "/datenschutz#ds-unter-14", text: "Datenschutz: unter 14" },
-        },
       ],
     },
   ]
@@ -364,19 +355,10 @@ function adminFragen(d: Daten): Gruppe[] {
           id: "datenanfragen",
           frage: "Wie beantworte ich eine Datenanfrage, und welche Frist gilt?",
           antwort: [
-            "Unter „Datenanfragen“ stehen Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und die Zustimmungen der Eltern. Jede Anfrage braucht innerhalb eines Monats eine Antwort (Art. 12 Abs. 3 DSGVO). Die App zeigt, wie viele Tage noch bleiben.",
+            "Unter „Datenanfragen“ stehen Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch. Jede Anfrage braucht innerhalb eines Monats eine Antwort (Art. 12 Abs. 3 DSGVO). Die App zeigt, wie viele Tage noch bleiben.",
             "Prüf zuerst, ob die Anfrage wirklich von der Person kommt. Bei einer Auskunft siehst du eine Übersicht ohne den Wortlaut von Nachrichten. Bei einer Löschung zeigt die App vorher, was gelöscht wird und was bleibt. Offene Termine werden dabei abgesagt. Wie du die Identität geprüft hast, hältst du mit einem Klick fest: Das steht im Protokoll, nicht in der Notiz an die Person.",
           ],
           link: { href: "/admin/datenanfragen", text: "Zu den Datenanfragen" },
-        },
-        {
-          id: "eltern",
-          frage: "Ein Kind ist noch nicht 14. Was ist zu tun?",
-          antwort: [
-            "Die App legt automatisch eine Anfrage „Zustimmung der Eltern“ an. Gib dem Kind das Formular mit. Liegt es unterschrieben im Sekretariat, bestätigst du die Zustimmung unter „Datenanfragen“.",
-            "Bis dahin kann sich das Kind umsehen, aber nicht buchen, schreiben oder sich anmelden.",
-          ],
-          link: { href: "/admin/datenanfragen", text: "Zustimmungen ansehen" },
         },
         {
           id: "admin-nicht",

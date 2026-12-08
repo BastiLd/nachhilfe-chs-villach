@@ -469,7 +469,8 @@ export const DATENSCHUTZ_VERSION = "2026-12"
  */
 export type Einwilligung = { foto: boolean; statistik: boolean }
 
-export type Kenntnisnahme = { version: string; am: Zeit; ab14: boolean; einwilligung?: Einwilligung }
+/** `ab14` stammt aus der früheren Altersfrage: Alte Stände im Browser tragen es noch, gelesen wird es nicht mehr */
+export type Kenntnisnahme = { version: string; am: Zeit; ab14?: boolean; einwilligung?: Einwilligung }
 
 /**
  * Was jemand zu den eigenen Daten verlangen kann: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),

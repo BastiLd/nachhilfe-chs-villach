@@ -1,17 +1,17 @@
 "use client"
 
-// Datenschutz beim ersten Start: kurze Info in drei Punkten, Frage nach dem Alter (nur Schüler) und die
-// Einwilligung, aufgebaut wie ein ehrliches Cookie-Banner:
+// Datenschutz beim ersten Start: kurze Info in drei Punkten und die Einwilligung, aufgebaut wie ein ehrliches
+// Cookie-Banner (eine Frage nach dem Alter gibt es seit 8.12.2026 nicht mehr: An der CHS sind alle 14 oder älter):
 //   - Nötig (ohne das geht die App nicht): Name und Klasse werden Angemeldeten der Schule gezeigt.
 //   - Einzeln wählbar: Profilbild zeigen, anonyme Nutzungs-Statistik (vorangehakt, abwählbar: Entscheidung vom 2.12.2026).
 // „Alle akzeptieren“ und „Nur das Nötige“ sind gleich groß und gleich leicht zu erreichen. Jede Wahl lässt sich
 // später unter „Profil & Privatsphäre“ ändern. Ändert sich der Text (neue Version), wird neu gefragt.
 
-import { useEffect, useId, useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Check, EyeOff, IdCard, ShieldCheck, UsersRound } from "lucide-react"
+import { Check, EyeOff, IdCard, UsersRound } from "lucide-react"
 
-import { Hinweis, SchalterZeile } from "@/components/bausteine"
+import { SchalterZeile } from "@/components/bausteine"
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -29,7 +29,7 @@ export { elternOkOffen, kenntnisAktuell } from "@/lib/abfragen"
 
 /** Zeigt die Datenschutz-Info, solange sie für die aktuelle Testperson nicht bestätigt ist */
 export function DatenschutzWache() {
-  const { ich, bereich, pathname, daten } = useAnsicht()
+  const { ich, pathname, daten } = useAnsicht()
   const bereit = useBereit()
   // Der Dialog blendet beim Öffnen den Rest der Seite für Screenreader aus (aria-hidden). Geschieht das,
   // während React nachgeladene Teile der Seite noch übernimmt, meldet React einen Unterschied. Darum erst
@@ -73,9 +73,8 @@ export function DatenschutzWache() {
           <DialogTitle className="font-heading text-h2">Kurz zu deinen Daten</DialogTitle>
           <DialogDescription>Bevor es losgeht, drei Dinge, die du wissen sollst.</DialogDescription>
         </DialogHeader>
-        {/* Neu anfangen, wenn Person oder Altersfrage wechseln (z. B. nach dem Anmelden auf der Startseite geht es
-            gleich weiter in den Plattform-Bereich): Sonst bliebe eine ausgeblendete Altersfrage Pflicht */}
-        <KenntnisFormular key={`${ich}:${bereich === "student"}`} personId={ich} mitAlter={bereich === "student"} />
+        {/* Neu anfangen, wenn die Person wechselt (z. B. nach dem Anmelden auf der Startseite geht es gleich weiter in den Plattform-Bereich) */}
+        <KenntnisFormular key={ich} personId={ich} />
       </DialogContent>
     </Dialog>
   )
@@ -87,31 +86,22 @@ const punkte = [
   { icon: EyeOff, titel: "Niemand schaut mit", text: "Kein Tracking von Personen, keine Weitergabe an Werbung. Was ihr in Teams schreibt, sieht die App nie." },
 ]
 
-type Entwurf = { alter: "ja" | "nein" | null; gelesen: boolean }
+// Das Häkchen, solange das Formular noch nicht abgeschickt ist: Wer in der Begrüßung kurz zurückblättert, findet es so
+// vor, wie er es verlassen hat. Liegt nur im Speicher dieses Tabs, nie im Browser.
+const entwuerfe = new Map<string, boolean>()
 
-// Antworten, solange das Formular noch nicht abgeschickt ist: Wer in der Begrüßung von Schritt 4 kurz zurückblättert,
-// findet Altersfrage und Häkchen so vor, wie er sie verlassen hat. Liegt nur im Speicher dieses Tabs, nie im Browser.
-const entwuerfe = new Map<string, Entwurf>()
-
-/** Die drei Punkte, die Altersfrage und das Häkchen. Wird im Dialog und in der Begrüßung verwendet. */
-export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }: { personId: string; mitAlter: boolean; onFertig?: () => void; hell?: boolean }) {
-  const id = useId()
-  const [alter, setAlterRoh] = useState<Entwurf["alter"]>(() => (mitAlter ? (entwuerfe.get(personId)?.alter ?? null) : "ja"))
-  const [gelesen, setGelesenRoh] = useState(() => entwuerfe.get(personId)?.gelesen ?? false)
-  const setAlter = (wert: Entwurf["alter"]) => {
-    setAlterRoh(wert)
-    entwuerfe.set(personId, { alter: wert, gelesen })
-  }
+/** Die drei Punkte und die Häkchen. Wird im Dialog und in der Begrüßung verwendet. */
+export function KenntnisFormular({ personId, onFertig, hell = false }: { personId: string; onFertig?: () => void; hell?: boolean }) {
+  const [gelesen, setGelesenRoh] = useState(() => entwuerfe.get(personId) ?? false)
   const setGelesen = (wert: boolean) => {
     setGelesenRoh(wert)
-    entwuerfe.set(personId, { alter, gelesen: wert })
+    entwuerfe.set(personId, wert)
   }
   const [foto, setFoto] = useState(true)
   // Vorangehakt: Die Zählung ist anonym und hilft, die Seite zu verbessern. Abwählen geht hier und später im Profil.
   const [statistik, setStatistik] = useState(true)
-  const bereit = gelesen && alter !== null
   const fertig = (einwilligung: { foto: boolean; statistik: boolean }) => {
-    kenntnisnahmeSetzen(personId, alter !== "nein", einwilligung)
+    kenntnisnahmeSetzen(personId, einwilligung)
     entwuerfe.delete(personId)
     onFertig?.()
   }
@@ -141,42 +131,6 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
         (Datenschutz-Info, <span className="whitespace-nowrap">Stand {DATENSCHUTZ_VERSION}</span>)
       </p>
 
-      {mitAlter ? (
-        <fieldset className="grid grid-cols-1 gap-2">
-          <legend className="mb-2 font-bold">Bist du schon 14 Jahre alt?</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["ja", "Ja, 14 oder älter"],
-                ["nein", "Noch nicht"],
-              ] as const
-            ).map(([wert, text]) => (
-              <label
-                key={wert}
-                className={cn(
-                  "flex h-11 cursor-pointer items-center justify-center rounded-[12px] border-2 px-3 text-small font-bold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                  alter === wert ? "border-marke bg-marke-hell text-marke-tief" : hell ? "border-tinte/15 bg-white/60" : "border-linie bg-card"
-                )}
-              >
-                <input type="radio" name={`${id}-alter`} className="sr-only" checked={alter === wert} onChange={() => setAlter(wert)} />
-                {text}
-              </label>
-            ))}
-          </div>
-          <p className={cn("text-xs", hell ? "text-tinte/65" : "text-muted-foreground")}>
-            Unter 14 braucht es das Okay deiner Eltern. Wir speichern nur „14 oder älter: ja oder nein“, kein Geburtsdatum.
-          </p>
-          {alter === "nein" ? (
-            <Hinweis art="achtung" titel="Wir brauchen noch das Okay deiner Eltern">
-              <p>
-                Du kannst dich schon umsehen. Buchen und Schreiben geht, sobald deine Eltern im Sekretariat zugestimmt haben. Die Verwaltung bekommt jetzt Bescheid und
-                gibt dir das Formular mit.
-              </p>
-            </Hinweis>
-          ) : null}
-        </fieldset>
-      ) : null}
-
       <fieldset className="grid grid-cols-1 gap-2">
         <legend className="mb-2 font-bold">Dürfen wir das?</legend>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
@@ -203,23 +157,22 @@ export function KenntnisFormular({ personId, mitAlter, onFertig, hell = false }:
       </fieldset>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button size="lg" variant="outline" disabled={!bereit} onClick={() => fertig({ foto, statistik })}>
+        <Button size="lg" variant="outline" disabled={!gelesen} onClick={() => fertig({ foto, statistik })}>
           {foto || statistik ? "Auswahl speichern" : "Nur das Nötige"}
         </Button>
         <Button
           size="lg"
-          disabled={alter === null}
           onClick={() => {
             setGelesen(true)
             fertig({ foto: true, statistik: true })
           }}
         >
-          {alter === null ? <ShieldCheck /> : <Check />}
+          <Check />
           Alle akzeptieren
         </Button>
       </div>
       <p className={cn("text-xs", leise)}>
-        {alter === null ? "Beantworte zuerst die Frage nach dem Alter. " : !gelesen ? "Für „Auswahl speichern“ braucht es das Häkchen bei „nötig“. " : ""}
+        {!gelesen ? "Für „Auswahl speichern“ braucht es das Häkchen bei „nötig“. " : ""}
         Ändern oder zurücknehmen kannst du alles jederzeit unter „Profil &amp; Privatsphäre“.
       </p>
     </div>

@@ -470,7 +470,7 @@ function teileVon(roh: string | null) {
       text: "Fotos, die du hochgeladen hast, je 256 × 256 Pixel. Sie zählen unten auch bei den Änderungen mit.",
       wert: fotos.length === 0 ? "nichts" : `${anzahl(fotos.length, "Foto", "Fotos")}, ca. ${fotoKb} KB`,
     },
-    { name: "Kenntnisnahme der Datenschutz-Info", text: "Fassung, Zeitpunkt und „14 oder älter: ja oder nein“.", wert: anzahl(zahl(g.kenntnisnahme), "Testperson", "Testpersonen") },
+    { name: "Kenntnisnahme der Datenschutz-Info", text: "Fassung und Zeitpunkt.", wert: anzahl(zahl(g.kenntnisnahme), "Testperson", "Testpersonen") },
     { name: "Privatsphäre-Einstellungen", text: "Was du unter „Profil & Privatsphäre“ umgestellt hast.", wert: anzahl(zahl(g.privatsphaere), "Testperson", "Testpersonen") },
     {
       name: "Änderungen und neue Einträge",

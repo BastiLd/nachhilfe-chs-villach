@@ -362,7 +362,6 @@ export function DatenPaket({ paket }: { paket: DatenPaketInhalt }) {
             zeilen={[
               ["Fassung", kenntnis.version],
               ["Bestätigt am", `${datumOhneTag(kenntnis.am.slice(0, 10))}, ${kenntnis.am.slice(11, 16)} Uhr`],
-              ["14 oder älter", jaNein(kenntnis.ab14)],
             ]}
           />
         ) : (
@@ -1520,7 +1519,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
   const laeuft = (art: DatenAnfrageArt) => anfragen.some((a) => a.art === art && a.status === "offen")
   const zu = (art: DatenAnfrageArt) => geloescht || laeuft(art)
   const kenntnis = d.kenntnisnahme[ich]
-  const mitEltern = persona.person.unter14 === true || kenntnis?.ab14 === false
+  const mitEltern = persona.person.unter14 === true
   const elternFehlt = elternOkOffen(d, ich)
   const kommende = anstehende(d, ich).length
   const hatStunden = gegebeneMinuten(d, ich) > 0
@@ -1609,7 +1608,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
               {elternFehlt ? (
                 <>
                   <p>Du kannst dich umsehen. Buchen, Schreiben und Anmelden gehen, sobald deine Eltern im Sekretariat zugestimmt haben und die Verwaltung dich freischaltet.</p>
-                  <p>Falsch angetippt und doch schon 14? Nimm unten die Kenntnisnahme zurück und beantworte die Frage noch einmal.</p>
+                  <p>Stimmt das nicht? Dann melde dich bei der Verwaltung, sie korrigiert es im Schulkonto.</p>
                 </>
               ) : (
                 <p>Du kannst alles nutzen. Deine Eltern können ihre Zustimmung jederzeit im Sekretariat zurücknehmen.</p>
@@ -1624,7 +1623,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
                 {!bereit
                   ? "Wird nachgesehen …"
                   : kenntnis
-                    ? `Fassung ${kenntnis.version}, bestätigt am ${datumOhneTag(kenntnis.am.slice(0, 10))}.${bereich === "student" ? ` Deine Angabe: ${kenntnis.ab14 ? "14 oder älter" : "noch nicht 14"}.` : ""}${
+                    ? `Fassung ${kenntnis.version}, bestätigt am ${datumOhneTag(kenntnis.am.slice(0, 10))}.${
                         kenntnis.version !== DATENSCHUTZ_VERSION ? " Es gibt eine neuere Fassung." : ""
                       }`
                     : "Noch nicht bestätigt."}{" "}

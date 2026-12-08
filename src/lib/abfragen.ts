@@ -75,14 +75,15 @@ export function kenntnisAktuell(d: Daten, personId: string) {
 }
 
 /**
- * Fehlt noch die Zustimmung der Erziehungsberechtigten? Gilt für alle unter 14 (laut Schulkonto oder
- * eigener Angabe). Solange sie fehlt, kann man sich umsehen, aber nicht buchen, schreiben, sich für
- * Kurse anmelden oder sich als Tutor bewerben: Die Screens sperren das, und die Aktionen lehnen es ab.
+ * Fehlt noch die Zustimmung der Erziehungsberechtigten? Gilt nur für Personen, die das Schulkonto als unter 14
+ * kennzeichnet. An der CHS gibt es das nicht (alle sind 14 oder älter), und die App fragt auch nicht mehr nach dem
+ * Alter: Die Regel ruht, bleibt aber für Schulen mit jüngeren Kindern. Solange die Zustimmung fehlt, kann man sich
+ * umsehen, aber nicht buchen, schreiben, sich für Kurse anmelden oder sich als Tutor bewerben.
  */
 export function elternOkOffen(d: Daten, personId: string) {
   const person = personVon(d, personId)
   if (!person || person.elternOk) return false
-  return person.unter14 === true || d.kenntnisnahme[personId]?.ab14 === false
+  return person.unter14 === true
 }
 
 /** Konto gesperrt (z. B. nach einer erledigten Löschung): Die Person kann nichts mehr tun und ist für andere nicht mehr da */
@@ -598,7 +599,7 @@ export function eigeneSchule(d: Daten) {
 export function meineDaten(d: Daten, personId: string, fuer: "person" | "verwaltung" = "person") {
   const mitInhalt = fuer === "person"
   const p = personVon(d, personId)
-  const brauchtEltern = p?.unter14 === true || d.kenntnisnahme[personId]?.ab14 === false
+  const brauchtEltern = p?.unter14 === true
   const andere = (u: Unterhaltung) => u.teilnehmer.find((t) => t !== personId) ?? personId
   // Dieselben Unterhaltungen wie in der eigenen Liste: Ein leerer Chat, den jemand anderer begonnen hat, zählt nicht
   const chats = unterhaltungenVon(d, personId).map((c) => ({ unterhaltung: c.unterhaltung, eigene: nachrichtenIn(d, c.unterhaltung.id).filter((n) => n.von === personId) }))

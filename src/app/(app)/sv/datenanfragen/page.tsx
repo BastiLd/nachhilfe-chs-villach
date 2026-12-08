@@ -11,7 +11,7 @@ export default function Page() {
       <PageHeader
         eyebrow="Schülervertretung"
         title="Datenanfragen"
-        description="Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Zustimmungen der Eltern. Jede Anfrage braucht innerhalb eines Monats eine Antwort."
+        description="Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch. Jede Anfrage braucht innerhalb eines Monats eine Antwort."
       />
       <DatenanfragenScreen />
     </div>

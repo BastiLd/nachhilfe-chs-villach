@@ -1040,11 +1040,11 @@ export const ABSICHTEN: Absicht[] = [
   {
     id: "unter14",
     thema: "Profil & Daten",
-    beispiele: ["ich bin unter 14", "eltern zustimmung", "warum fragt die app nach dem alter", "meine eltern müssen zustimmen", "bin 13", "einverständnis der eltern"],
+    beispiele: ["ich bin unter 14", "eltern zustimmung", "fragt die app nach dem alter", "müssen meine eltern zustimmen", "bin 13", "einverständnis der eltern", "wie alt muss ich sein"],
     stichwoerter: ["eltern", "14", "alter"],
     antwort: () => ({
-      text: ["Unter 14 brauchst du für manche Dinge das **Okay deiner Eltern** (so will es das Gesetz). Umsehen geht trotzdem. Das Formular dafür gibt es im **Sekretariat**."],
-      links: [{ href: "/profil", text: "Mehr dazu im Profil" }],
+      text: ["Die App fragt **nicht nach deinem Alter** und speichert kein Geburtsdatum. An der CHS darfst du selbst über deine Daten entscheiden, deine Eltern müssen nichts unterschreiben."],
+      links: [{ href: "/datenschutz#ds-alter", text: "Datenschutz: Dein Alter" }],
     }),
   },
   {

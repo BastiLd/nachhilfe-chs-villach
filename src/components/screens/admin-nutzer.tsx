@@ -221,7 +221,10 @@ export function NutzerScreen() {
               <SelectValue>{statusText[status]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(statusText) as StatusFilter[]).map((s) => (
+              {/* „Zustimmung der Eltern offen“ nur, wenn es so jemanden gibt (an der CHS nie: alle sind 14 oder älter) */}
+              {(Object.keys(statusText) as StatusFilter[])
+                .filter((s) => s !== "eltern" || d.personen.some((x) => elternOkOffen(d, x.id)))
+                .map((s) => (
                 <SelectItem key={s} value={s} className="min-h-10">
                   {statusText[s]}
                 </SelectItem>

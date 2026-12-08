@@ -360,7 +360,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
   const person = personVon(d, a.personId)
   const name = vollerName(person)
   const eltern = a.art === "eltern"
-  // Die Person hat die Altersfrage inzwischen anders beantwortet (oder ist schon freigeschaltet):
+  // Die Person ist laut Schulkonto doch 14 oder älter (oder ist schon freigeschaltet):
   // Dann wartet niemand mehr auf ein Formular, und die Anfrage lässt sich ohne Zustimmung schließen.
   const hinfaellig = eltern && elternAnfrageHinfaellig(d, a.personId)
   const kommende = anstehende(d, a.personId)
@@ -386,7 +386,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
   }
 
   function schliessen() {
-    datenAnfrageErledigen(a.id, "abgelehnt", admin, person?.elternOk ? "Nicht mehr nötig: Die Zustimmung liegt schon vor." : "Nicht mehr nötig: Die Altersfrage wurde inzwischen mit „14 oder älter“ beantwortet.")
+    datenAnfrageErledigen(a.id, "abgelehnt", admin, person?.elternOk ? "Nicht mehr nötig: Die Zustimmung liegt schon vor." : "Nicht mehr nötig: Laut Schulkonto ist die Person 14 oder älter.")
     toast("Anfrage geschlossen", { description: `Für ${name} ändert sich nichts. Der Vorgang steht im Protokoll.` })
   }
 
@@ -403,7 +403,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
             <p>
               {person?.elternOk
                 ? `Für ${name} liegt die Zustimmung der Erziehungsberechtigten schon vor.`
-                : `${name} hat die Altersfrage inzwischen mit „14 oder älter“ beantwortet und kann die App normal nutzen. Prüf im Schulkonto, ob das stimmt.`}{" "}
+                : `${name} ist laut Schulkonto 14 oder älter und kann die App normal nutzen.`}{" "}
               Du kannst die Anfrage schließen, ohne eine Zustimmung einzutragen.
             </p>
             <div>
@@ -418,8 +418,8 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
           <>
             <p className="text-small text-muted-foreground">
               {hinfaellig
-                ? `Als die Anfrage entstand, hat ${name} angegeben, noch nicht 14 zu sein.`
-                : `${name} hat angegeben, noch nicht 14 zu sein. Buchen, Schreiben und Anmelden bleiben gesperrt, bis die Erziehungsberechtigten zugestimmt haben.`}
+                ? `Als die Anfrage entstand, galt ${name} laut Schulkonto als unter 14.`
+                : `${name} ist laut Schulkonto unter 14. Buchen, Schreiben und Anmelden bleiben gesperrt, bis die Erziehungsberechtigten zugestimmt haben.`}
             </p>
             <label className="flex cursor-pointer items-start gap-3 rounded-tile bg-vertieft/70 p-3.5 ring-1 ring-linie/70 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
               <input type="checkbox" checked={geprueft === "formular"} onChange={(e) => setGeprueft(e.target.checked ? "formular" : null)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />

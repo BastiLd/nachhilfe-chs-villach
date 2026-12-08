@@ -37,8 +37,8 @@ export function AdSlot() {
   const schule = eigeneSchule(d)
   const stufe = lizenzStufen[schule.lizenz]
   const person = personVon(d, ich)
-  // Im Zweifel keine Werbung: Nur wer bestätigt hat, 14 oder älter zu sein, sieht Anzeigen
-  const ab14 = d.kenntnisnahme[ich]?.ab14 === true && person?.unter14 !== true && !elternOkOffen(d, ich)
+  // Im Zweifel keine Werbung: nie für Personen unter 14 und erst, wenn die Datenschutz-Info bestätigt ist
+  const ab14 = !!d.kenntnisnahme[ich] && person?.unter14 !== true && !elternOkOffen(d, ich)
   // Standard: Werbung ist für alle ganz aus, bis der Plattform-Admin sie freischaltet
   if (!werbungAn(d)) return null
   if (!stufe.mitWerbung || schule.unter14 || !ab14) return null

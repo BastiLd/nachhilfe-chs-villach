@@ -69,7 +69,7 @@ const dsKapitel = nummeriere(
     ["nachrichten", "Nachrichten in der App (nur wenn eingeschaltet)"],
     ["werbung", "Werbung"],
     ["dauer", "Wie lange wir speichern"],
-    ["unter-14", "Wenn du noch nicht 14 bist"],
+    ["alter", "Dein Alter"],
     ["rechte", "Deine Rechte"],
     ["beschwerde", "Beschwerde"],
     ["speicher", "Cookies und Speicher im Browser"],
@@ -211,7 +211,6 @@ export function DatenschutzText() {
               "Damit „In Teams schreiben“ den Chat mit der richtigen Person öffnet. Sie kommt vom Schulkonto, du tippst sie nicht ein.",
               "Bei Tutorinnen und Tutoren alle, die auf „In Teams schreiben“ tippen (die Adresse steckt im Link zu Teams). Sonst nur Verwaltung, Schülervertretung und Plattform-Admin.",
             ],
-            ["„14 oder älter: ja oder nein“", "Damit klar ist, ob deine Eltern zustimmen müssen. Kein Geburtsdatum.", "Die Verwaltung."],
             [
               "Tutor-Profil: Fächer, Sprachen, Beschreibung, freie Zeiten",
               "Damit dich andere finden und buchen können. Freiwillig: Du legst es selbst an und kannst es pausieren oder zurückgeben.",
@@ -315,7 +314,7 @@ export function DatenschutzText() {
           <p>Es gibt zwei Möglichkeiten, und die Schule muss vor dem Start eine wählen:</p>
           <Punkte>
             <li>
-              <b>Einwilligung:</b> Du (oder unter 14 deine Eltern) stimmst ausdrücklich zu. Dann kannst du die Zustimmung jederzeit zurücknehmen (Art. 7 Abs. 3 DSGVO).
+              <b>Einwilligung:</b> Du stimmst ausdrücklich zu. Dann kannst du die Zustimmung jederzeit zurücknehmen (Art. 7 Abs. 3 DSGVO).
             </li>
             <li>
               <b>Aufgabe der Schule:</b> Die Schule bietet die Nachhilfe als Teil ihrer Arbeit an. Dann brauchst du nicht zuzustimmen, kannst aber widersprechen (Art. 21 DSGVO).
@@ -332,7 +331,7 @@ export function DatenschutzText() {
           <li>
             <b>Profilfoto:</b> Lädst du eins hoch, zeigt die App überall dein Foto statt deiner Figur. Entfernst du es, ist sofort wieder die Figur da. Die Schule kann
             Fotos für alle ausschalten (im Prototyp eingestellt: <SchulWert was="fotos" />
-            ) und ein unpassendes Foto entfernen; dann bekommst du Bescheid. Wer noch nicht 14 ist, kann ein Foto erst mit dem Okay der Eltern hochladen.
+            ) und ein unpassendes Foto entfernen; dann bekommst du Bescheid.
           </li>
           <li>
             <b>Online-Status:</b> der grüne Punkt neben deinem Namen. Zusätzlich muss die Schule ihn zulassen (im Prototyp eingestellt: <SchulWert was="onlineStatus" />
@@ -404,7 +403,7 @@ export function DatenschutzText() {
             ],
             [
               "Schuladmin (Verwaltung)",
-              "Zum Start gibt es keine Schuladmins: Ihre Aufgaben (Konten, Datenanfragen, Zustimmung der Eltern) übernimmt der Plattform-Admin. Vergibt die Schule die Rolle später, sind Schuladmins erwachsene Mitarbeiterinnen und Mitarbeiter der Schule, und jede Entscheidung steht im Protokoll.",
+              "Zum Start gibt es keine Schuladmins: Ihre Aufgaben (Konten, Datenanfragen) übernimmt der Plattform-Admin. Vergibt die Schule die Rolle später, sind Schuladmins erwachsene Mitarbeiterinnen und Mitarbeiter der Schule, und jede Entscheidung steht im Protokoll.",
               "Unterhaltungen, und wer mit wem schreibt. Den Grund einer Absage und das Thema eines Termins. Zeiten im Session-Raum, außer in einem offenen Klärungsfall.",
             ],
             [
@@ -702,30 +701,14 @@ export function DatenschutzText() {
         </Offen>
       </Abschnitt>
 
-      <Abschnitt {...ds("unter-14")}>
+      <Abschnitt {...ds("alter")}>
         <p>
-          Stützt sich die App auf eine Einwilligung, gilt in Österreich: Ab 14 entscheidest du selbst (§ 4 Abs. 4 Datenschutzgesetz), bist du jünger, müssen deine Eltern zustimmen.
-          Welche Grundlage gilt, legt die Schule noch fest (siehe „Wozu und auf welcher Grundlage“). Bis dahin gilt im Prototyp vorsichtshalber: unter 14 nur mit dem Okay deiner Eltern. So
-          läuft das:
+          Die App fragt nicht nach deinem Alter und speichert kein Geburtsdatum. An der CHS sind Schülerinnen und Schüler alt genug, um selbst über ihre Daten zu entscheiden: Das darf man
+          in Österreich ab dem 14. Geburtstag (§ 4 Abs. 4 Datenschutzgesetz).
         </p>
-        <ol className="grid list-decimal grid-cols-1 gap-1.5 pl-5 marker:font-bold marker:text-marke">
-          <li>Beim ersten Start fragt die App: „Bist du schon 14 Jahre alt?“ Gespeichert wird nur ja oder nein, kein Geburtsdatum.</li>
-          <li>Antwortest du „Noch nicht“, kannst du dich in Ruhe umsehen. Termine buchen, Nachrichten schreiben, dich für Kurse anmelden und dich als Tutorin oder Tutor anmelden geht noch nicht.</li>
-          <li>Die Verwaltung bekommt Bescheid und gibt dir ein Formular für deine Eltern mit.</li>
-          <li>Liegt das unterschriebene Formular im Sekretariat, schaltet die Verwaltung dich frei.</li>
-        </ol>
-        <p>Deine Eltern können ihre Zustimmung jederzeit zurücknehmen (Art. 7 Abs. 3 DSGVO). </p>
-        <Heute>
-          <p>
-            Die Sperre sitzt im Prototyp an zwei Stellen: Die Knöpfe sind gesperrt, und zusätzlich lehnt die App die Aktion selbst ab (buchen, schreiben, anmelden, bewerben), falls doch
-            jemand an einem Knopf vorbeikommt. In der echten App prüft das der Server.
-          </p>
-          <p>Die Verwaltung im Prototyp ist eine Testperson: Wechsle auf die Ansicht „Schuladmin“ und öffne „Datenanfragen“, um die Zustimmung einzutragen oder abzulehnen.</p>
-        </Heute>
         <Offen wer="Direktion und Schul-IT">
           <Punkte>
-            <li>Kommt die Altersangabe von dir selbst (wie im Prototyp) oder vom Schulkonto?</li>
-            <li>Wie sieht das Formular für die Eltern aus, und wo wird es aufbewahrt?</li>
+            <li>Gibt es an der Schule jemanden, der jünger ist? Stützt sich die App auf eine Einwilligung, müssten dann die Eltern zustimmen. Wie das abläuft, legt die Schule fest.</li>
           </Punkte>
         </Offen>
       </Abschnitt>
@@ -753,8 +736,7 @@ export function DatenschutzText() {
         </dl>
         <p>
           Das alles geht direkt in der App unter „Meine Daten“: Ansehen und Mitnehmen sofort, Auskunft, Berichtigung, Einschränkung, Widerspruch und Löschung als Anfrage an die
-          Verwaltung. Du musst dafür nichts eintippen. Nur beim Widerspruch fragt die Verwaltung nach deinem Grund, weil das Gesetz ihn verlangt (Art. 21). Lehnt die Verwaltung eine Anfrage ab, muss sie dir den Grund schreiben. Eine Zustimmung deiner Eltern nehmen
-          deine Eltern im Sekretariat zurück.
+          Verwaltung. Du musst dafür nichts eintippen. Nur beim Widerspruch fragt die Verwaltung nach deinem Grund, weil das Gesetz ihn verlangt (Art. 21). Lehnt die Verwaltung eine Anfrage ab, muss sie dir den Grund schreiben.
         </p>
         <Heute>
           <p>
@@ -942,7 +924,7 @@ export function CookiesText() {
             auch hier weg.
           </li>
           <li>
-            <b>Deine Einwilligung:</b> welche Fassung der Datenschutz-Info du wann bestätigt hast, „14 oder älter: ja oder nein“, und ob du Profilbild und anonyme Statistik erlaubt hast.
+            <b>Deine Einwilligung:</b> welche Fassung der Datenschutz-Info du wann bestätigt hast, und ob du Profilbild und anonyme Statistik erlaubt hast.
           </li>
           <li>
             <b>Privatsphäre-Einstellungen:</b> was du unter „Profil & Privatsphäre“ umgestellt hast.
