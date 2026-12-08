@@ -56,6 +56,8 @@ export type Gespeichert = {
   begruesst: boolean
   /** Die kurze Führung durch die App (nach der Begrüßung) wurde gesehen oder übersprungen */
   tourGesehen?: boolean
+  /** Testpersonen, bei denen man in der Begrüßung „Wer bist du?“ selbst Name (und Klasse) eingetragen hat */
+  angegeben?: string[]
   /** Einstellungen des Plattform-Admins: nur was vom Standard abweicht (siehe `plattformStandard`) */
   plattform: Partial<PlattformEinstellungen>
   /** Angefangene Tutor-Anmeldungen je Person: bei jeder Eingabe gespeichert */
@@ -135,6 +137,7 @@ function pruefe(roh: unknown): Gespeichert {
       roh.zuletztBereich === "sv" || roh.zuletztBereich === "lehrperson" || roh.zuletztBereich === "schuladmin" || roh.zuletztBereich === "plattform" ? roh.zuletztBereich : undefined,
     begruesst: roh.begruesst === true,
     tourGesehen: roh.tourGesehen === true ? true : undefined,
+    angegeben: Array.isArray(roh.angegeben) && roh.angegeben.length && roh.angegeben.every((x) => typeof x === "string") ? (roh.angegeben as string[]) : undefined,
     plattform: objekt(roh.plattform) as Gespeichert["plattform"],
     entwuerfe: objekt(roh.entwuerfe) as Gespeichert["entwuerfe"],
     avatare: objekt(roh.avatare) as Gespeichert["avatare"],
@@ -311,6 +314,15 @@ export function plattformMitStandard(p: Partial<PlattformEinstellungen>): Plattf
 const beispielSchulIds = new Set(["bg-lindenweg", "htl-drauufer", "ms-seebach", "hlw-kreuzberg"])
 const istBeispielSchule = (id: string) => beispielSchulIds.has(id)
 
+/**
+ * Bis Dezember 2026 war das Orange der App #F59B15, jetzt ist es genau das CHS-Orange #F59D15. Ein früher
+ * gespeichertes Erscheinungsbild mit dem alten Wert gilt darum als Standard und nicht als eigene Farbe.
+ */
+export const ALTES_ORANGE = "#F59B15"
+function mitNeuemOrange<T extends { akzentfarbe: string }>(a: T): T {
+  return a.akzentfarbe.toUpperCase() === ALTES_ORANGE ? { ...a, akzentfarbe: einstellungenStandard.aussehen.akzentfarbe } : a
+}
+
 export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
   if (letzter && letzter.g === g && letzter.heute === heute) return letzter.daten
   const plattform = plattformMitStandard(g.plattform)
@@ -376,7 +388,7 @@ export function baueDaten(g: Gespeichert, heute: ISODatum): Daten {
       klassen: [...(g.einstellungen.klassen ?? einstellungenStandard.klassen)].sort(klassenFolge.compare),
       regeln: { ...einstellungenStandard.regeln, ...g.einstellungen.regeln },
       module: { ...einstellungenStandard.module, ...g.einstellungen.module },
-      aussehen: { ...einstellungenStandard.aussehen, ...g.einstellungen.aussehen },
+      aussehen: mitNeuemOrange({ ...einstellungenStandard.aussehen, ...g.einstellungen.aussehen }),
       datenschutz: { ...einstellungenStandard.datenschutz, ...g.einstellungen.datenschutz },
     },
     privatsphaere,
@@ -464,6 +476,11 @@ export function anmelden(schluessel: string) {
 /** Abmelden: Schuladmin und Plattform-Admin sind wieder zu, man ist wieder die Test-Schülerin */
 export function abmelden() {
   schreibe((g) => ({ ...g, schluessel: undefined, zuletztBereich: g.zuletztBereich === "plattform" || g.zuletztBereich === "schuladmin" ? undefined : g.zuletztBereich }))
+}
+
+/** Hat man bei dieser Testperson in der Begrüßung selbst Name (und Klasse) eingetragen? */
+export function useSelbstAngegeben(personId: string) {
+  return useGespeichert().angegeben?.includes(personId) === true
 }
 
 /** Wurde die kurze Führung durch die App schon gesehen (oder übersprungen)? */

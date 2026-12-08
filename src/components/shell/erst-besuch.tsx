@@ -21,7 +21,7 @@ import { useEffect, useLayoutEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import { einstellungenStandard } from "@/lib/beispiel"
-import { SPEICHER_NAME, useBereit, useDaten } from "@/lib/prototype-store"
+import { ALTES_ORANGE, SPEICHER_NAME, useBereit, useDaten } from "@/lib/prototype-store"
 
 const ERSTBESUCH = "data-erstbesuch"
 const LOKAL = "data-lokal"
@@ -35,7 +35,7 @@ const standard = einstellungenStandard.aussehen
  * Eigenes Aussehen = andere Haupt- oder Akzentfarbe, andere Rundung oder Experten-Einstellungen (gespeichert wird
  * aufgeräumt, „experte“ gibt es also nur, wenn etwas vom Standard abweicht).
  */
-export const START_SKRIPT = `(function(){try{var h=document.documentElement,r=localStorage.getItem(${JSON.stringify(SPEICHER_NAME)}),g=r?JSON.parse(r):null;var b=${JSON.stringify(process.env.NEXT_PUBLIC_BASIS ?? "")},p=location.pathname;if((p==="/"||p===b||p===b+"/")&&(!g||g.begruesst!==true))h.setAttribute("${ERSTBESUCH}","");if(g)h.setAttribute("${LOKAL}","");var a=g&&g.einstellungen&&g.einstellungen.aussehen,o=(b&&p.indexOf(b)===0?p.slice(b.length):p).split("/")[1],f=function(w,s){return typeof w==="string"&&w.toUpperCase()!==s};if(a&&typeof a==="object"&&o!=="plattform"&&o!=="willkommen"&&(a.experte||f(a.hauptfarbe,${JSON.stringify(standard.hauptfarbe.toUpperCase())})||f(a.akzentfarbe,${JSON.stringify(standard.akzentfarbe.toUpperCase())})||(typeof a.radius==="number"&&a.radius!==${standard.radius})))h.setAttribute("${AUSSEHEN_MERKMAL}","")}catch(e){}})()`
+export const START_SKRIPT = `(function(){try{var h=document.documentElement,r=localStorage.getItem(${JSON.stringify(SPEICHER_NAME)}),g=r?JSON.parse(r):null;var b=${JSON.stringify(process.env.NEXT_PUBLIC_BASIS ?? "")},p=location.pathname;if((p==="/"||p===b||p===b+"/")&&(!g||g.begruesst!==true))h.setAttribute("${ERSTBESUCH}","");if(g)h.setAttribute("${LOKAL}","");var a=g&&g.einstellungen&&g.einstellungen.aussehen,o=(b&&p.indexOf(b)===0?p.slice(b.length):p).split("/")[1],f=function(w,s){return typeof w==="string"&&w.toUpperCase()!==s};if(a&&typeof a==="object"&&o!=="plattform"&&o!=="willkommen"&&(a.experte||f(a.hauptfarbe,${JSON.stringify(standard.hauptfarbe.toUpperCase())})||(f(a.akzentfarbe,${JSON.stringify(standard.akzentfarbe.toUpperCase())})&&f(a.akzentfarbe,${JSON.stringify(ALTES_ORANGE)}))||(typeof a.radius==="number"&&a.radius!==${standard.radius})))h.setAttribute("${AUSSEHEN_MERKMAL}","")}catch(e){}})()`
 
 /** Steht die Weiterleitung zur Begrüßung an? (Dann soll auch kein Dialog davor aufgehen.) */
 export function wirdBegruesst(begruesst: boolean, pathname: string) {

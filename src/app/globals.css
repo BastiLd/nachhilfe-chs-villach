@@ -215,7 +215,7 @@
   --ds-primaer-hell: #d5edef;
   --ds-primaer-tief: #005b66;
   /* Akzent: CHS-Orange (:kunst), nur für die Hauptaktion */
-  --ds-akzent: #f59b15;
+  --ds-akzent: #f59d15;
   --ds-akzent-hell: #fdebcb;
   --ds-akzent-tief: #935600;
   --ds-auf-akzent: #22303f;
@@ -271,7 +271,7 @@
   /* Diagrammfarben fest (geprüft auf Farbfehlsichtigkeit): bewusst NICHT an Haupt- und Akzentfarbe der Schule gekoppelt,
      sonst lägen z. B. bei Herbst (Gold) oder Frühling (Grün) zwei Stücke im Ring fast gleich */
   --chart-1: #007987;
-  --chart-2: #f59b15;
+  --chart-2: #f59d15;
   --chart-3: var(--ds-gut);
   --chart-4: #e74131;
   --chart-5: #5a6fb8;

@@ -128,7 +128,9 @@ function Zeile({
         <StandText r={r} heute={d.heute} />
       </Zelle>
 
-      <Zelle label="Rechnung" className="@4xl:col-start-2 @4xl:row-start-1">
+      {/* Am Handy (schmaler als 28rem) bekommen Rechnungsnummer und Knöpfe je eine eigene Zeile: Teilten sie sich die
+          rechte Spalte mit dem Betrag, bliebe für den Namen zu wenig Platz und er bräche mitten im Wort um */}
+      <Zelle label="Rechnung" className="col-span-2 @md:col-span-1 @4xl:col-start-2 @4xl:row-start-1">
         {/* Nummer und Datum brechen nie in sich um, nur dazwischen (der Punkt bleibt an der Nummer) */}
         <span className="text-small">
           <span className="whitespace-nowrap">
@@ -139,7 +141,7 @@ function Zeile({
         </span>
       </Zelle>
 
-      <div className="flex items-center justify-end gap-1.5 @4xl:col-start-5 @4xl:row-start-1">
+      <div className="col-span-2 flex items-center justify-end gap-1.5 @md:col-span-1 @4xl:col-start-5 @4xl:row-start-1">
         <Button variant="outline" size="sm" className="h-10" data-ansehen={r.id} onClick={() => onAnsehen(r)}>
           <Eye />
           Ansehen

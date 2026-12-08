@@ -717,7 +717,7 @@ export const einstellungenStandard: SchulEinstellungen = {
   klassen: klassenListe,
   regeln: { absageFristStunden: 24, kurseSichtbarTage: 7, nachZweiMal: "hinweis", maxOffeneAnfragen: 5 },
   module: { foerderkurse: true, online: true, zertifikat: true, chat: true },
-  aussehen: { hauptfarbe: "#007987", akzentfarbe: "#F59B15", radius: 10 },
+  aussehen: { hauptfarbe: "#007987", akzentfarbe: "#F59D15", radius: 10 },
   werbeKategorien: ["Schulbedarf", "Bücher", "Sport & Freizeit"],
   // Profilfotos sind Standard (freiwillig für jede Person); die Schule kann sie unter Datenschutz ausschalten
   datenschutz: { nachrichtenTage: 30, onlineStatusErlaubt: true, fotosErlaubt: true, kontakt: "datenschutz@chs.example" },

@@ -29,7 +29,7 @@ const gespraech = [
   { ich: true, text: "Perfekt, danke!" },
 ]
 
-export function SoGehts({ reduce, fokus }: { reduce: boolean; fokus: boolean }) {
+export function SoGehts({ schritt, reduce, fokus }: { schritt: number; reduce: boolean; fokus: boolean }) {
   const karte = (i: number, drehung: number) => ({
     initial: reduce ? false : { opacity: 0, y: -40, rotate: drehung * 3 },
     animate: { opacity: 1, y: 0, rotate: drehung },
@@ -39,7 +39,7 @@ export function SoGehts({ reduce, fokus }: { reduce: boolean; fokus: boolean }) 
   return (
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0")}>
       <div className="lg:max-w-sm">
-        <Titel schritt={1} fokus={fokus}>
+        <Titel schritt={schritt} fokus={fokus}>
           Drei Schritte zur <span className="text-[#1d5a8a]">Nachhilfe</span>.
         </Titel>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">Kein Formular, keine Wartezeit: Du suchst dir jemanden aus und schreibst die Person einfach in Teams an. Kostet nichts.</p>
@@ -113,12 +113,12 @@ export function SoGehts({ reduce, fokus }: { reduce: boolean; fokus: boolean }) 
 // 3. Selbst helfen (Tutor werden)
 // ---------------------------------------------------------------------------
 
-export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; fokus: boolean; abStufe: number }) {
+export function SelbstHelfen({ schritt, reduce, fokus, abStufe, name }: { schritt: number; reduce: boolean; fokus: boolean; abStufe: number; name: string }) {
   const zeichnen = (verzug: number, dauer = 0.5) => (reduce ? {} : { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: dauer, delay: verzug, ease: "easeOut" as const } })
   return (
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0")}>
       <div className="lg:max-w-sm">
-        <Titel schritt={2} fokus={fokus}>
+        <Titel schritt={schritt} fokus={fokus}>
           Gut in einem Fach? <span className="text-[#935600]">Hilf mit!</span>
         </Titel>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">
@@ -151,7 +151,7 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
           </span>
           <p className="text-[0.65rem] font-bold tracking-wide text-tinte/55 uppercase">Nachhilfe CHS Villach</p>
           <p className="mt-1 font-heading text-[1.05rem] leading-tight font-extrabold">Bestätigung der Lehrperson</p>
-          <p className="mt-2 text-xs text-tinte/70">Lena Moser · 4AHK</p>
+          <p className="mt-2 text-xs text-tinte/70">{name}</p>
 
           <div className="mt-3 grid grid-cols-1 gap-2">
             {["Mathematik", "Rechnungswesen"].map((fach, i) => (
@@ -195,7 +195,7 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
           initial={reduce ? false : { opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...FEDER, delay: reduce ? 0 : 0.5 }}
-          className="absolute top-0 right-2 flex size-14 items-center justify-center rounded-[18px] bg-[#f59b15] text-tinte shadow-[0_5px_0_rgb(147_86_0/0.45)] lg:right-6"
+          className="absolute top-0 right-2 flex size-14 items-center justify-center rounded-[18px] bg-[#f59d15] text-tinte shadow-[0_5px_0_rgb(147_86_0/0.45)] lg:right-6"
         >
           <GraduationCap className="size-7" />
         </motion.span>
@@ -208,11 +208,11 @@ export function SelbstHelfen({ reduce, fokus, abStufe }: { reduce: boolean; foku
 // 4. Als App installieren (freiwillig)
 // ---------------------------------------------------------------------------
 
-export function AlsApp({ fokus }: { fokus: boolean }) {
+export function AlsApp({ schritt, fokus }: { schritt: number; fokus: boolean }) {
   return (
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:pt-0")}>
       <div className="lg:max-w-sm">
-        <Titel schritt={3} fokus={fokus}>
+        <Titel schritt={schritt} fokus={fokus}>
           Wie eine <span className="text-[#3b3aa6]">echte App</span>.
         </Titel>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">

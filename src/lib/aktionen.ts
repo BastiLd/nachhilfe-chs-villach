@@ -103,6 +103,21 @@ function meldeVerwaltung(g: Gespeichert, art: BenachrichtigungArt, text: string,
 // Allgemeines
 // ---------------------------------------------------------------------------
 
+/**
+ * „Wer bist du?“ in der Begrüßung: Solange es keine Anmeldung mit dem Schulkonto gibt, trägt man hier Name und
+ * Klasse selbst ein. Sie ersetzen Name und Klasse der Testperson (überall in der App, auch auf dem Tutor-Blatt).
+ */
+export function selbstAngeben(personId: string, e: { vorname: string; nachname: string; klasse?: string }) {
+  const vorname = e.vorname.trim().replace(/\s+/g, " ")
+  const nachname = e.nachname.trim().replace(/\s+/g, " ")
+  if (!vorname || !nachname || !personVon(bestand(), personId)) return false
+  schreibe((g) => ({
+    ...aendere(g, "personen", personId, { vorname, nachname, ...(e.klasse ? { klasse: e.klasse } : {}) }),
+    angegeben: [...new Set([...(g.angegeben ?? []), personId])],
+  }))
+  return true
+}
+
 export function begruessungGesehen() {
   schreibe((g) => ({ ...g, begruesst: true }))
 }

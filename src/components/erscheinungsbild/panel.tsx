@@ -52,7 +52,7 @@ const hauptfarben = [
 
 // Jede Akzentfarbe trägt dunkle Schrift (Tinte) mit mindestens 4,5 : 1
 const akzentfarben = [
-  { wert: "#F59B15", name: "Marille" },
+  { wert: "#F59D15", name: "Marille" },
   { wert: "#F2B62B", name: "Honig" },
   { wert: "#4CC38A", name: "Minze" },
   { wert: "#F27BA0", name: "Himbeere" },

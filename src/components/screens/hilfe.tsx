@@ -799,7 +799,7 @@ function NochmalAnsehen() {
   const router = useRouter()
   const { bereich } = useAnsicht()
   const karten = [
-    { icon: Sparkles, titel: "Einführung", text: "Die Begrüßung in fünf Schritten, zum Durchblättern.", knopf: "Noch einmal ansehen", href: "/willkommen" },
+    { icon: Sparkles, titel: "Einführung", text: "Die Begrüßung in sechs Schritten, zum Durchblättern.", knopf: "Noch einmal ansehen", href: "/willkommen" },
     ...(bereich === "student" ? [{ icon: Route, titel: "Kurze Führung", text: "Zeigt dir die wichtigsten Stellen direkt in der App.", knopf: "Führung starten", href: null }] : []),
     { icon: Smartphone, titel: "Als App", text: "Die Seite auf den Startbildschirm legen, mit Bildern.", knopf: "Anleitung öffnen", href: "/app-installieren" },
   ]

@@ -371,18 +371,43 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
     else einfuegen(k.stueck)
   }
 
+  // Welcher Knopf der Leiste mit Tab erreichbar ist (der zuletzt benutzte)
+  const [leisteFokus, setLeisteFokus] = useState(0)
+  function leistePfeile(e: React.KeyboardEvent<HTMLDivElement>) {
+    const knoepfe = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"))
+    const jetzt = knoepfe.indexOf(document.activeElement as HTMLButtonElement)
+    if (jetzt === -1) return
+    const ziel =
+      e.key === "ArrowRight" || e.key === "ArrowDown" ? (jetzt + 1) % knoepfe.length
+      : e.key === "ArrowLeft" || e.key === "ArrowUp" ? (jetzt - 1 + knoepfe.length) % knoepfe.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? knoepfe.length - 1
+      : null
+    if (ziel === null) return
+    e.preventDefault()
+    knoepfe[ziel].focus()
+  }
+
   return (
     <Panel title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
       <div className="grid grid-cols-1 gap-3">
         {/* Klebt unter der Kopfzeile: Das Textfeld wächst mit dem Text, sonst wären die Knöpfe beim Schreiben unten weg */}
-        <div role="toolbar" aria-label="Formatierung" className="sticky top-[4.5rem] z-10 flex flex-wrap gap-1 rounded-[12px] bg-vertieft p-1 shadow-[0_6px_14px_-8px_rgb(34_48_63/0.35)] md:top-[5rem]">
-          {formatKnoepfe.map((k) => (
+        {/* Tastatur: Die Leiste ist ein einziger Tab-Schritt, darin wandert man mit den Pfeiltasten (Pos1 und Ende springen an die Ränder) */}
+        <div
+          role="toolbar"
+          aria-label="Formatierung"
+          onKeyDown={leistePfeile}
+          className="sticky top-[4.5rem] z-10 flex flex-wrap gap-1 rounded-[12px] bg-vertieft p-1 shadow-[0_6px_14px_-8px_rgb(34_48_63/0.35)] md:top-[5rem]"
+        >
+          {formatKnoepfe.map((k, i) => (
             <motion.button
               key={k.name}
               type="button"
               whileTap={{ scale: 0.9 }}
               aria-label={k.name}
               title={k.name}
+              tabIndex={i === leisteFokus ? 0 : -1}
+              onFocus={() => setLeisteFokus(i)}
               onClick={() => tun(k)}
               className="flex size-10 items-center justify-center rounded-[9px] text-muted-foreground transition-colors outline-none hover:bg-card hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
             >

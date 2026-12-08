@@ -155,7 +155,8 @@ function LizenzWahl({ schule, id, className }: { schule: Schule; id?: string; cl
         })
       }}
     >
-      <SelectTrigger id={id} aria-label={id ? undefined : `Lizenz für ${schule.name}`} className={cn("w-full", className)}>
+      {/* Am Handy ist die Spalte schmal: Name und Preis brechen dann in eine zweite Zeile um, statt abgeschnitten zu werden */}
+      <SelectTrigger id={id} aria-label={id ? undefined : `Lizenz für ${schule.name}`} className={cn("w-full text-left whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-10 *:data-[slot=select-value]:line-clamp-2", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

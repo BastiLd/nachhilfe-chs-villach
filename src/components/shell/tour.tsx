@@ -70,7 +70,16 @@ export function Tour() {
   const beenden = useCallback(() => {
     setTourGesehen(true)
     setNr(0)
-  }, [])
+    // Die Karte verschwindet samt Fokus: Er springt auf die Überschrift der Seite, nicht zurück an den Seitenanfang
+    window.requestAnimationFrame(() => {
+      const ziel = document.querySelector<HTMLElement>("main h1") ?? document.getElementById("inhalt")
+      if (!ziel) return
+      if (!ziel.hasAttribute("tabindex")) ziel.setAttribute("tabindex", "-1")
+      ziel.focus({ preventScroll: true })
+      // Mittig statt ganz oben: Oben läge die Überschrift sonst unter der festen Kopfleiste
+      ziel.scrollIntoView({ block: "center", behavior: ruhig ? "auto" : "smooth" })
+    })
+  }, [ruhig])
 
   // Ziel suchen und vermessen (auch nach Scrollen und Größenänderung)
   useLayoutEffect(() => {

@@ -1,16 +1,19 @@
 "use client"
 
 // ===== KI START: Begrüßung (ganze Datei) =====
-// Fünf Schritte auf einer eigenen Seite ohne App-Hülle (/willkommen). Jeder lässt sich überspringen, und die ganze
+// Sechs Schritte auf einer eigenen Seite ohne App-Hülle (/willkommen). Jeder lässt sich überspringen, und die ganze
 // Einführung kann man später jederzeit noch einmal ansehen (Konto-Menü oben rechts, Hilfe-Seite).
+// Die Begrüßung gilt der Person der Rolle, die zuletzt offen war (meist die Test-Schülerin).
 //  1. Begrüßung: Erst steht nur ein Satz da (einmal pro Besuch; Tippen, Enter oder „Weiter“ überspringen ihn).
 //     Dann erscheint eine glänzende Kugel mit dem Logo, um die Blasen mit Mitschülern und Fächern aufsteigen und
 //     schweben (Idee aus „Wabi“). Die Kugel neigt sich in 3D zur Maus, die Blasen folgen je nach Tiefe.
 //     Hier steht die Anmeldung („Mit dem Schulkonto anmelden“); „Weiter“ unten startet die kurze Tour.
-//  2. So geht's: Tutor finden, in Teams schreiben, gemeinsam lernen (willkommen/neue-schritte.tsx).
-//  3. Selbst helfen: Tutor werden mit dem Blatt für die Lehrperson und der Freigabe durch die SV.
-//  4. Als App: die Seite auf den Startbildschirm legen, mit Anleitung für genau dieses Gerät (freiwillig).
-//  5. Deine Daten: die Datenschutz-Info mit Kenntnisnahme. „Überspringen“ führt immer HIERHER,
+//  2. Wer bist du? Name und Klasse, solange es keine Anmeldung gibt (willkommen/wer-bist-du.tsx). „Weiter“
+//     speichert sie. „Überspringen“ und „Anmelden“ führen zuerst hierher, solange noch nichts eingetragen ist.
+//  3. So geht's: Tutor finden, in Teams schreiben, gemeinsam lernen (willkommen/neue-schritte.tsx).
+//  4. Selbst helfen: Tutor werden mit dem Blatt für die Lehrperson und der Freigabe durch die SV.
+//  5. Als App: die Seite auf den Startbildschirm legen, mit Anleitung für genau dieses Gerät (freiwillig).
+//  6. Deine Daten: die Datenschutz-Info mit Kenntnisnahme. „Überspringen“ führt am Ende immer HIERHER,
 //     nie daran vorbei. Erst danach geht es in die App (mit einem kurzen Konfetti-Wurf), wo beim ersten Mal
 //     eine kurze Führung die wichtigsten Stellen zeigt (shell/tour.tsx).
 // Oben Schritt-Punkte (echte Knöpfe, die Markierung gleitet) und „Überspringen“. Unten „Zurück“ und „Weiter“
@@ -45,6 +48,7 @@ import { konfetti } from "@/components/willkommen/konfetti"
 import { AlsApp, SelbstHelfen, SoGehts } from "@/components/willkommen/neue-schritte"
 import { SchrittPunkte } from "@/components/willkommen/schritt-punkte"
 import { spalten, Titel } from "@/components/willkommen/teile"
+import { FORMULAR_ID as WER_FORMULAR, WerBistDu } from "@/components/willkommen/wer-bist-du"
 import { useZeiger, type Zeiger } from "@/components/willkommen/use-zeiger"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { personVon } from "@/lib/abfragen"
@@ -53,11 +57,12 @@ import { hintergrundFarbe } from "@/lib/avatar"
 import { appConfig } from "@/lib/config"
 import { DATENSCHUTZ_VERSION, SCHULE_ID, TESTPERSONEN } from "@/lib/modell"
 import { footerLinks, tabAn } from "@/lib/nav"
-import { setTourGesehen, useAvatar, useBereit, useDaten } from "@/lib/prototype-store"
+import { setTourGesehen, useAvatar, useBereit, useDaten, useSelbstAngegeben, useZuletztBereich } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 const schritte = [
   { titel: "Willkommen", farbe: "#EEF2F5" },
+  { titel: "Wer bist du?", farbe: "#F9E1E2" },
   { titel: "So geht's", farbe: "#D5ECF7" },
   { titel: "Selbst helfen", farbe: "#FCE3BD" },
   { titel: "Als App", farbe: "#DCDCF8" },
@@ -65,6 +70,8 @@ const schritte = [
 ] as const
 
 const LETZTER = schritte.length - 1
+/** Der Schritt „Wer bist du?“ */
+const WER = 1
 const SCHRITT_TITEL = schritte.map((s) => s.titel)
 
 /** Helle Farbwerte fest für diese Seite (gleich wie `:root` in globals.css), unabhängig vom Design */
@@ -79,7 +86,7 @@ const HELL = {
   "--ds-primaer": "#007987",
   "--ds-primaer-hell": "#d5edef",
   "--ds-primaer-tief": "#005b66",
-  "--ds-akzent": "#f59b15",
+  "--ds-akzent": "#f59d15",
   "--ds-akzent-hell": "#fdebcb",
   "--ds-akzent-tief": "#935600",
   "--ds-auf-akzent": "#22303f",
@@ -174,7 +181,13 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
   const reduce = useWenigerBewegung()
   const bereit = useBereit()
   const d = useDaten()
-  const ich = TESTPERSONEN.schueler
+  // Die Person der Rolle, die zuletzt offen war: Wer die Einführung als Lehrperson noch einmal ansieht, ist nicht Lena
+  const bereich = useZuletztBereich()
+  const ich = bereich === "student" ? TESTPERSONEN.schueler : TESTPERSONEN[bereich]
+  const person = personVon(d, ich)
+  // Klasse und Altersfrage nur für Schülerinnen und Schüler (auch SV und Plattform-Admin sind Schüler)
+  const istSchueler = bereich === "student" || bereich === "sv" || bereich === "plattform"
+  const angegeben = useSelbstAngegeben(ich)
   const anfang = Number.isInteger(start) && start >= 0 && start <= LETZTER ? start : 0
   const [schritt, setSchritt] = useState(anfang)
   const [richtung, setRichtung] = useState(1)
@@ -207,8 +220,20 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
     [schritt]
   )
 
+  /** „Weiter“ (Knopf oder Enter): Auf „Wer bist du?“ wird erst das Formular geprüft und gespeichert, es geht dann selbst weiter */
+  const weiter = useCallback(() => {
+    if (schritt === WER) {
+      const formular = document.getElementById(WER_FORMULAR)
+      if (formular instanceof HTMLFormElement) return formular.requestSubmit()
+    }
+    gehe(schritt + 1)
+  }, [gehe, schritt])
+
+  // Solange Name und Klasse fehlen, führen „Überspringen“ und „Anmelden“ zuerst zu „Wer bist du?“
+  const ueberspringenZiel = !angegeben && schritt < WER ? WER : LETZTER
+
   // Tastatur: Pfeile links/rechts wechseln den Schritt, Enter geht weiter (oder überspringt den Einstiegssatz).
-  // Eine gedrückt gehaltene Taste zählt nur einmal. In Eingabefeldern (Altersfrage, Häkchen) und in einem offenen
+  // Eine gedrückt gehaltene Taste zählt nur einmal. In Eingabefeldern (Name, Klassen-Liste, Altersfrage, Häkchen) und in einem offenen
   // Dialog (Foto zuschneiden) gehören die Tasten dem Feld bzw. dem Dialog, auf Knöpfen und Links löst Enter den
   // Knopf selbst aus. Mit Alt (Browser zurück) oder anderen Zusatztasten passiert hier nichts.
   useEffect(() => {
@@ -216,21 +241,21 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
       if (e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return
       if (document.querySelector("[role='dialog'], [role='alertdialog']")) return
       const ziel = e.target instanceof Element ? e.target : null
-      if (ziel?.closest("input, textarea, select, [contenteditable]")) return
+      if (ziel?.closest("input, textarea, select, [contenteditable], [role='listbox'], [role='option'], [role='combobox']")) return
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault()
         gehe(schritt + (e.key === "ArrowRight" ? 1 : -1))
       } else if (e.key === "Enter") {
         if (ziel?.closest("a, button, summary, label, [role='button']")) return
         if (introLaeuft) setIntroFertig(true)
-        else if (schritt < LETZTER) gehe(schritt + 1)
+        else if (schritt < LETZTER) weiter()
         else return
         e.preventDefault()
       }
     }
     window.addEventListener("keydown", taste)
     return () => window.removeEventListener("keydown", taste)
-  }, [gehe, introLaeuft, schritt])
+  }, [gehe, weiter, introLaeuft, schritt])
 
   /** Wischen nach links = weiter, nach rechts = zurück (wie Umblättern) */
   function gewischt(info: PanInfo) {
@@ -286,7 +311,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
         {schritt < LETZTER ? (
           <button
             type="button"
-            onClick={() => gehe(LETZTER)}
+            onClick={() => gehe(ueberspringenZiel)}
             className="h-10 rounded-[10px] px-3 text-small font-bold text-tinte/70 outline-none hover:bg-tinte/5 hover:text-tinte focus-visible:ring-3 focus-visible:ring-marke/60"
           >
             Überspringen
@@ -312,19 +337,26 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                 zeiger={zeiger}
                 // Ohne echte Anmeldung: direkt zur Datenschutz-Info; ist sie schon bestätigt, gleich in die App
                 // (ohne Konfetti: Das gibt es nur zum Abschluss der Tour)
-                onAnmelden={() => (bestaetigt ? fertig("/") : gehe(LETZTER))}
+                onAnmelden={() => (!angegeben ? gehe(WER) : bestaetigt ? fertig("/") : gehe(LETZTER))}
               />
             ) : null}
-            {schritt === 1 ? <SoGehts reduce={reduce} fokus={fokusSchritt === 1} /> : null}
-            {schritt === 2 ? <SelbstHelfen reduce={reduce} fokus={fokusSchritt === 2} abStufe={d.plattform.tutorAbStufe} /> : null}
-            {schritt === 3 ? <AlsApp fokus={fokusSchritt === 3} /> : null}
-            {schritt === 4 ? (
+            {schritt === WER && person ? (
+              <WerBistDu schritt={WER} fokus={fokusSchritt === WER} person={person} angegeben={angegeben} mitKlasse={istSchueler} klassen={d.einstellungen.klassen} onWeiter={() => gehe(WER + 1)} />
+            ) : null}
+            {schritt === 2 ? <SoGehts schritt={2} reduce={reduce} fokus={fokusSchritt === 2} /> : null}
+            {schritt === 3 ? (
+              <SelbstHelfen schritt={3} reduce={reduce} fokus={fokusSchritt === 3} abStufe={d.plattform.tutorAbStufe} name={[person ? `${person.vorname} ${person.nachname}` : "", person?.klasse].filter(Boolean).join(" · ")} />
+            ) : null}
+            {schritt === 4 ? <AlsApp schritt={4} fokus={fokusSchritt === 4} /> : null}
+            {schritt === 5 ? (
               <DeineDaten
                 bereit={bereit}
                 bestaetigt={bestaetigt}
                 elternOffen={elternOkOffen(d, ich)}
-                vorname={personVon(d, ich)?.vorname ?? ""}
-                fokus={fokusSchritt === 4}
+                vorname={person?.vorname ?? ""}
+                personId={ich}
+                mitAlter={istSchueler}
+                fokus={fokusSchritt === 5}
                 onLos={(knopf) => fertig("/", knopf)}
                 // „Dein Look“ gibt es nur, wenn der Plattform-Admin den Menüpunkt eingeschaltet hat
                 onLook={tabAn(d.plattform, SCHULE_ID, "schueler", "/look") ? (knopf) => fertig("/look", knopf) : undefined}
@@ -381,7 +413,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                     className="min-w-0 text-right text-small leading-snug font-semibold text-pretty max-[23rem]:text-[0.8125rem]"
                   >
                     <span className="block text-tinte/70">Neu hier?</span>
-                    <span className="block">Noch vier kurze Schritte.</span>
+                    <span className="block">Noch fünf kurze Schritte.</span>
                   </motion.p>
                 ) : null}
               </AnimatePresence>
@@ -389,7 +421,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                 {mitWeiter ? (
                   <WeiterKnopf
                     key="weiter"
-                    onClick={() => gehe(schritt + 1)}
+                    onClick={weiter}
                     glanz={schritt === 0 && bereit && !reduce && introFertig && !glanzFertig}
                     onGlanzFertig={() => setGlanzFertig(true)}
                   />
@@ -828,6 +860,8 @@ function DeineDaten({
   bestaetigt,
   elternOffen,
   vorname,
+  personId,
+  mitAlter,
   fokus,
   onLos,
   onLook,
@@ -836,6 +870,8 @@ function DeineDaten({
   bestaetigt: boolean
   elternOffen: boolean
   vorname: string
+  personId: string
+  mitAlter: boolean
   fokus: boolean
   onLos: (knopf: Element) => void
   onLook?: (knopf: Element) => void
@@ -855,7 +891,7 @@ function DeineDaten({
     // Am Computer Luft über und unter der Karte: Ist sie höher als das Fenster, stieß sie sonst direkt an die Schritt-Punkte
     <div className={cn(spalten, "gap-6 pt-4 lg:gap-14 lg:py-8 [@media(orientation:landscape)_and_(max-height:31rem)]:items-start [@media(orientation:landscape)_and_(max-height:31rem)]:pt-2")}>
       <div className="lg:max-w-sm [@media(orientation:landscape)_and_(max-height:31rem)]:max-w-xs [@media(orientation:landscape)_and_(max-height:31rem)]:shrink-0">
-        <Titel schritt={4} fokus={fokus}>
+        <Titel schritt={5} fokus={fokus}>
           Deine Daten, <span className="text-gut-text">deine Regeln</span>.
         </Titel>
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">
@@ -908,7 +944,7 @@ function DeineDaten({
             <p className="text-xs text-tinte/60">Gleich zeigt dir eine kurze Führung die wichtigsten Stellen. Die kannst du auch überspringen.</p>
           </motion.div>
         ) : (
-          <KenntnisFormular personId={TESTPERSONEN.schueler} mitAlter hell />
+          <KenntnisFormular personId={personId} mitAlter={mitAlter} hell />
         )}
       </div>
     </div>
