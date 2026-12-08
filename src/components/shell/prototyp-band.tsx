@@ -55,7 +55,11 @@ export function PrototypBand() {
         <p className="flex min-w-0 flex-[1_1_22rem] flex-wrap items-center gap-x-2 gap-y-0.5">
           <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="font-bold">Design-Prototyp</span>
-          <span className="text-foreground/80">
+          {/* Am Handy kurz (sonst wäre das Band fünf Zeilen hoch), ab sm der ganze Satz */}
+          <span className="text-foreground/80 sm:hidden">
+            Testperson <b>{persona.name}</b>
+          </span>
+          <span className="hidden text-foreground/80 sm:inline">
             Alle Personen sind erfunden, nichts verlässt dein Gerät. Du siehst die App als Testperson <b>{persona.name}</b> ({persona.rolleLabel}).
           </span>
           <Link
@@ -72,7 +76,7 @@ export function PrototypBand() {
             <button type="button" onClick={designWechseln} className={knopf} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
               <Palette className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
               Design: {aktuell?.name ?? "eigenes"}
-              <span className="font-normal text-foreground/70 tabular-nums" aria-hidden="true">
+              <span className="hidden font-normal text-foreground/90 tabular-nums sm:inline" aria-hidden="true">
                 {nr + 1}/{vorlagen.length}
               </span>
             </button>
