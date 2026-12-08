@@ -72,7 +72,8 @@ function Kennzahl({ label, wert, hinweis, icon: Icon, farbe, className }: { labe
       <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <p className="text-label text-muted-foreground uppercase">{label}</p>
         <p className="font-heading text-[1.625rem] leading-8 font-extrabold tracking-tight tabular-nums">{wert}</p>
-        {hinweis ? <p className="truncate text-xs text-muted-foreground">{hinweis}</p> : null}
+        {/* Bis zu zwei Zeilen: Beim nächsten Termin steht dort der ganze Kurstitel */}
+        {hinweis ? <p className="line-clamp-2 text-xs text-pretty text-muted-foreground">{hinweis}</p> : null}
       </div>
     </li>
   )

@@ -205,10 +205,20 @@ Erledigt, ohne Server:
 - [x] Handtests: Regeln-Seite mit Editor, Tutor-Blatt als PDF, QR-Code mit Nachhilfe-Zeichen und Probe-Scan, Begrüßung bis zum Ende (Statistik vorangehakt)
 - [x] Styleguide und Logo-Dateien in `styleguide/` auf das neue Logo, die genauen CHS-Farben und Open Sans gebracht (Version 2.0); das Logo nutzt jetzt überall genau CHS-Orange #F59D15
 
+Dazu am 8. Dezember 2026 (Branch `claude/pruefung-politur`):
+
+- [x] Begrüßung fragt „Wer bist du?“: Vorname, Nachname und Klasse, solange es keine Anmeldung mit dem Schulkonto gibt. Sie ersetzen die Testperson überall (Tutor-Blatt, Klassenliste); die Begrüßung nennt nie mehr „Lena“, wenn man in einer anderen Rolle ist
+- [x] Tutor-Blatt in der App unterschreiben: Das Blatt kommt bei der genannten Lehrperson an (Startseite „Ansehen und unterschreiben“), sie kreuzt Fächer an und unterschreibt mit Finger, Stift oder Maus (oder mit ihrem Namen, z. B. nur mit der Tastatur). Daraus wird das unterschriebene PDF. Oder „Nicht unterschreiben“ mit Grund. Ein Foto vom Papier zählt ohne weiteren Schritt der Lehrperson, die SV prüft
+- [x] Plattform-Admin stellt ein, wer unterschreibt: Lehrperson im Fach (Standard) oder Klassenvorstand, und ob in der App unterschrieben werden darf
+- [x] Neue Seite Klassenlisten (Plattform-Admin): Klassen mit Schülerinnen und Schülern, Klassenvorstand je Klasse, eine oder alle Klassen drucken
+- [x] Neues Design „CHS-Zweige“ mit den Farben der vier Schulzweige (Wimpel und Rauten in den genauen Farben, Schrift und Knöpfe in Mode-Blau, Hauptaktion in Kunst-Orange). Das bisherige Aussehen bleibt Standard
+- [x] Im Band „Design-Prototyp“ drei Schalter zum Ausprobieren: Design (springt durch alle neun), Beispiele an/aus, Hell/Dunkel
+- [x] Kleinigkeiten: Hauptknopf überall genau #F59D15, Fokus nach der Führung auf der Überschrift, Werkzeugleiste im Editor mit Pfeiltasten, Werbung und Finanzen am Handy nicht mehr zu eng
+
 Noch offen:
 
 - [ ] Scan der Handskizzen in den Styleguide einfügen (Seite 6, Platz ist vorbereitet)
-- [ ] Vor dem Einschalten von Werbung oder Finanzen: diese ausgeblendeten Seiten am Handy noch polieren (einzelne Auswahlfelder und Zeilen sind dort zu eng)
+- [ ] Datenschutz-Info: In der App unterschreiben und „Wer bist du?“ sind beschrieben, die Fassung (2026-12) ist aber nicht erhöht. Vor echten Daten neu bestätigen lassen
 - [ ] Werbevideos mit neuem Logo und echtem Link neu rendern
 - [ ] Gespräch mit dem IT-Admin, danach Schritt B (Server, Anmeldung mit dem Schulkonto)
 - [ ] Offenlegung und Datenschutz auf die Schule umstellen, sobald sie zugestimmt hat
@@ -236,3 +246,6 @@ Bastian hat alle Fragen beantwortet. Wo eine Antwort von der Empfehlung abweicht
 | 16 | Name bleibt „Nachhilfe“. Spruch: „Schüler-helfen-Schülern“, gesetzt wie eine Schaukel, „helfen“ unterstrichen |
 | Logo | Vier neue Entwürfe zur Auswahl (`styleguide/entwuerfe/logo-entwuerfe.html`) |
 | Reihenfolge | Zuerst alles, was ohne Server geht. Der Server kommt nach dem Gespräch mit dem IT-Admin |
+| 5 (8. Dez.) | Es unterschreibt die Lehrperson, die das Fach unterrichtet; der Ober-Admin kann auf Klassenvorstand umstellen. Das Blatt geht in ihr Konto, sie unterschreibt dort. Ein hochgeladenes Foto muss sie nicht extra bestätigen, das prüft die SV |
+| 17 (8. Dez.) | Solange es keine Anmeldung gibt, fragt die Begrüßung nach Name und Klasse. Der Ober-Admin sieht Klassenlisten und kann sie drucken |
+| 18 (8. Dez.) | Das bisherige Aussehen bleibt Standard; dazu das Design „CHS-Zweige“ mit den Farben der vier Zweige. Die SV bekommt einen Link und kann Designs mit einem Schalter durchschalten |

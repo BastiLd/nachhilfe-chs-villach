@@ -312,7 +312,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
           <button
             type="button"
             onClick={() => gehe(ueberspringenZiel)}
-            className="h-10 rounded-[10px] px-3 text-small font-bold text-tinte/70 outline-none hover:bg-tinte/5 hover:text-tinte focus-visible:ring-3 focus-visible:ring-marke/60"
+            className="h-10 rounded-[10px] px-3 text-small font-bold text-tinte/80 outline-none hover:bg-tinte/5 hover:text-tinte focus-visible:ring-3 focus-visible:ring-marke/60"
           >
             Überspringen
           </button>
@@ -412,7 +412,7 @@ function WillkommenSeite({ start, onFertig }: { start: number; onFertig: () => v
                     transition={{ duration: 0.15 }}
                     className="min-w-0 text-right text-small leading-snug font-semibold text-pretty max-[23rem]:text-[0.8125rem]"
                   >
-                    <span className="block text-tinte/70">Neu hier?</span>
+                    <span className="block text-tinte/80">Neu hier?</span>
                     <span className="block">Noch fünf kurze Schritte.</span>
                   </motion.p>
                 ) : null}
@@ -479,7 +479,7 @@ function RechtsLinks({ className }: { className?: string }) {
           key={link.href}
           href={link.href}
           // Ganz schmale Handys (320 px): etwas weniger Rand, damit die drei Links in einer Zeile bleiben
-          className="flex h-10 items-center rounded-[8px] px-3 text-small font-semibold text-tinte/70 underline-offset-2 outline-none hover:text-tinte hover:underline focus-visible:ring-3 focus-visible:ring-marke/60 max-[23rem]:px-2"
+          className="flex h-10 items-center rounded-[8px] px-3 text-small font-semibold text-tinte/80 underline-offset-2 outline-none hover:text-tinte hover:underline focus-visible:ring-3 focus-visible:ring-marke/60 max-[23rem]:px-2"
         >
           {link.title}
         </Link>
@@ -663,7 +663,7 @@ function Begruessung({
                 <Titel schritt={0} fokus={fokus}>
                   Willkommen bei {appConfig.appName}.
                 </Titel>
-                <p className="mt-2 font-heading text-h3 text-balance text-tinte/70 md:text-h2 [@media(orientation:landscape)_and_(max-height:31rem)]:text-h3">
+                <p className="mt-2 font-heading text-h3 text-balance text-tinte/80 md:text-h2 [@media(orientation:landscape)_and_(max-height:31rem)]:text-h3">
                   {/* Ohne Gedankenstrich (einfache Sprache); „an der CHS Villach“ bleibt beim Umbruch zusammen */}
                   Schüler helfen Schülern <span className="whitespace-nowrap">an der {appConfig.schoolName}</span>.
                 </p>
@@ -683,7 +683,7 @@ function Begruessung({
                   <School className="size-5 text-marke" aria-hidden="true" />
                   Mit dem Schulkonto anmelden
                 </button>
-                <p className="text-center text-xs text-balance text-tinte/70">Im Prototyp gibt es noch keine Anmeldung: Du schaust als Testperson herein.</p>
+                <p className="text-center text-xs text-balance text-tinte/80">Im Prototyp gibt es noch keine Anmeldung: Du schaust als Testperson herein.</p>
               </motion.div>
             </div>
           </motion.div>
@@ -816,7 +816,7 @@ function BlasenInhalt({ blase, glanz }: { blase: Blase; glanz: Versatz }) {
       className="relative flex size-full items-center justify-center rounded-full shadow-[0_8px_18px_rgb(34_48_63/0.14),inset_0_-4px_10px_rgb(34_48_63/0.12)]"
       style={{ background: `radial-gradient(circle at 30% 25%, #fff 0%, ${fachFarben[i]} 55%, ${fachFarben[i]} 100%)` }}
     >
-      <Icon className="size-[45%] text-tinte/70" />
+      <Icon className="size-[45%] text-tinte/80" />
       <Glanz versatz={glanz} />
     </span>
   )
@@ -941,7 +941,7 @@ function DeineDaten({
                 </Button>
               ) : null}
             </div>
-            <p className="text-xs text-tinte/60">Gleich zeigt dir eine kurze Führung die wichtigsten Stellen. Die kannst du auch überspringen.</p>
+            <p className="text-xs text-tinte/75">Gleich zeigt dir eine kurze Führung die wichtigsten Stellen. Die kannst du auch überspringen.</p>
           </motion.div>
         ) : (
           <KenntnisFormular personId={personId} mitAlter={mitAlter} hell />

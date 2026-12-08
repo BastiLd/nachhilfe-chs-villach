@@ -24,9 +24,9 @@ export const schattenArten = ["weich", "flach", "kraeftig"] as const
 export type SchattenArt = (typeof schattenArten)[number]
 export const knopfArten = ["3d", "flach"] as const
 export type KnopfArt = (typeof knopfArten)[number]
-export const dekoArten = ["keine", "halloween", "winter", "fruehling", "sommer", "herbst"] as const
+export const dekoArten = ["keine", "zweige", "halloween", "winter", "fruehling", "sommer", "herbst"] as const
 export type DekoArt = (typeof dekoArten)[number]
-export const vorlagenIds = ["standard", "klassik", "halloween", "winter", "fruehling", "sommer", "herbst", "kontrast"] as const
+export const vorlagenIds = ["standard", "zweige", "klassik", "halloween", "winter", "fruehling", "sommer", "herbst", "kontrast"] as const
 export type VorlageId = (typeof vorlagenIds)[number]
 
 /** Zusätzliche Einstellungen aus dem Experten-Menü. Alles freiwillig: Was fehlt, bleibt beim Standard. */
@@ -839,6 +839,26 @@ export const vorlagen: Vorlage[] = [
     dunkel: {},
   },
   {
+    // Die vier Farben der Schulzweige von chs-villach.at, so genau wie möglich: Mode-Blau #32435D für Schrift, Knöpfe
+    // und Links, Kunst-Orange #F59D15 für die Hauptaktion, Wimpel in allen vier Farben oben. Wirtschaft-Türkis #008C9D
+    // und Medien-Rot #E74131 sind mittelhelle Töne: Weiße Schrift darauf hat nur 4 : 1. Deshalb ist die Seitenleiste
+    // ein dunkles Wirtschaft-Petrol (auch die gedämpfte Menüschrift hat dort 4,5 : 1, die orange Markierung 5 : 1),
+    // und Rot steht nur im Schmuck. Geprüft mit kontrastPruefungen: alles grün, hell und dunkel.
+    id: "zweige",
+    name: "CHS-Zweige",
+    text: "Mode-Blau, Wirtschaft-Türkis, Medien-Rot und Kunst-Orange der vier Schulzweige",
+    hauptfarbe: "#32435D",
+    akzentfarbe: "#F59D15",
+    hauptName: "Mode-Blau",
+    akzentName: "Kunst-Orange",
+    radius: 10,
+    hell: { papier: "#F7F8FA", karte: "#FFFFFF", vertieft: "#EBEFF3", linie: "#D8DEE5", seitenleiste: "#004149", seitenleisteAkzent: "#F59D15" },
+    dunkel: { seitenleiste: "#06313A", seitenleisteAkzent: "#F59D15" },
+    schrift: { hell: { tinte: "#32435D", gedaempft: "#566376" }, dunkel: { tinte: "#EEF2F6", gedaempft: "#A3AEBB" } },
+    schriftPflicht: true,
+    deko: "zweige",
+  },
+  {
     // Das ursprüngliche Aussehen der App (vor dem Umstieg auf die Farben der Schule), siehe Styleguide
     id: "klassik",
     name: "Klassik",
@@ -1034,7 +1054,7 @@ const bekannteAussehen = ["hauptfarbe", "akzentfarbe", "radius", "experte"]
 const bekannteExperte = ["vorlage", "hell", "dunkel", "titelSchrift", "schatten", "knoepfe", "deko"]
 
 /** Namen der Auswahlwerte, wie sie in der Oberfläche heißen (für Meldungen beim Import) */
-export const dekoNamen: Record<DekoArt, string> = { keine: "Keine", halloween: "Halloween", winter: "Winter", fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst" }
+export const dekoNamen: Record<DekoArt, string> = { keine: "Keine", zweige: "CHS-Zweige", halloween: "Halloween", winter: "Winter", fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst" }
 const schattenNamen: Record<SchattenArt, string> = { weich: "Weich", flach: "Flach", kraeftig: "Kräftig" }
 const knopfNamen: Record<KnopfArt, string> = { "3d": "3D mit Kante", flach: "Flach" }
 

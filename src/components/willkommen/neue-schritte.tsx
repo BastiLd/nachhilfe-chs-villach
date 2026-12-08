@@ -52,13 +52,13 @@ export function SoGehts({ schritt, reduce, fokus }: { schritt: number; reduce: b
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-heading text-h3">1. Tutor finden</p>
-            <p className="text-small text-tinte/70">Wer hilft in deinem Fach, und wann?</p>
+            <p className="text-small text-tinte/80">Wer hilft in deinem Fach, und wann?</p>
           </div>
           <span className="flex shrink-0 items-center gap-2 rounded-[14px] bg-vertieft py-1.5 pr-3 pl-1.5">
             <PersonAvatar id="jakob-wieser" size="sm" />
             <span className="text-xs leading-tight font-bold">
               Jakob
-              <span className="block font-medium text-tinte/60">Mathe</span>
+              <span className="block font-medium text-tinte/75">Mathe</span>
             </span>
           </span>
         </motion.li>
@@ -70,7 +70,7 @@ export function SoGehts({ schritt, reduce, fokus }: { schritt: number; reduce: b
             </span>
             <div>
               <p className="font-heading text-h3">2. In Teams schreiben</p>
-              <p className="text-small text-tinte/70">Ein Knopf öffnet den richtigen Chat.</p>
+              <p className="text-small text-tinte/80">Ein Knopf öffnet den richtigen Chat.</p>
             </div>
           </div>
           <div className="grid min-h-[6.75rem] grid-cols-1 content-start gap-1.5 rounded-[14px] bg-vertieft/70 p-2.5" aria-hidden="true">
@@ -97,7 +97,7 @@ export function SoGehts({ schritt, reduce, fokus }: { schritt: number; reduce: b
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-heading text-h3">3. Gemeinsam lernen</p>
-            <p className="text-small text-tinte/70">In der Schule oder online, wie es euch passt.</p>
+            <p className="text-small text-tinte/80">In der Schule oder online, wie es euch passt.</p>
           </div>
           <span className="flex shrink-0 -space-x-2">
             <PersonAvatar id="lena-moser" size="sm" className="ring-2 ring-white" />
@@ -149,9 +149,9 @@ export function SelbstHelfen({ schritt, reduce, fokus, abStufe, name }: { schrit
             <span className="flex-1 bg-[#f59d15]" />
             <span className="flex-1 bg-[#32435d]" />
           </span>
-          <p className="text-[0.65rem] font-bold tracking-wide text-tinte/55 uppercase">Nachhilfe CHS Villach</p>
+          <p className="text-[0.65rem] font-bold tracking-wide text-tinte/70 uppercase">Nachhilfe CHS Villach</p>
           <p className="mt-1 font-heading text-[1.05rem] leading-tight font-extrabold">Bestätigung der Lehrperson</p>
-          <p className="mt-2 text-xs text-tinte/70">{name}</p>
+          <p className="mt-2 text-xs text-tinte/80">{name}</p>
 
           <div className="mt-3 grid grid-cols-1 gap-2">
             {["Mathematik", "Rechnungswesen"].map((fach, i) => (
@@ -177,7 +177,7 @@ export function SelbstHelfen({ schritt, reduce, fokus, abStufe, name }: { schrit
               />
               <line x1="4" y1="40" x2="216" y2="40" stroke="#22303f" strokeWidth="1.2" />
             </svg>
-            <p className="text-[0.65rem] text-tinte/55">Unterschrift der Lehrperson</p>
+            <p className="text-[0.65rem] text-tinte/70">Unterschrift der Lehrperson</p>
           </div>
 
           {/* Stempel der Schülervertretung */}
@@ -218,7 +218,7 @@ export function AlsApp({ schritt, fokus }: { schritt: number; fokus: boolean }) 
         <p className="mt-3 max-w-xl text-body text-pretty text-tinte/80">
           Du kannst die Seite auf deinen Startbildschirm legen, ganz ohne App Store. Dann öffnest du sie mit einem Tipp. <b>Musst du aber nicht:</b> Mit „Weiter“ geht es einfach weiter.
         </p>
-        <p className="mt-3 flex items-center gap-2 text-small font-semibold text-tinte/70">
+        <p className="mt-3 flex items-center gap-2 text-small font-semibold text-tinte/80">
           <Smartphone className="size-4 shrink-0" aria-hidden="true" />
           Später findest du die Anleitung im Menü oben rechts.
         </p>

@@ -1,5 +1,5 @@
 // ===== KI START: Saison-Girlande (ganze Datei) =====
-// Dekoration der Schule (Halloween, Winter, Frühling, Sommer, Herbst): eine Girlande wie im Klassenzimmer, oben an der
+// Dekoration der Schule (CHS-Zweige, Halloween, Winter, Frühling, Sommer, Herbst): eine Girlande wie im Klassenzimmer, oben an der
 // Kopfzeile. Sie hängt nur im schmalen freien Streifen über den Knöpfen der Kopfzeile (am Computer 15 px) und verdeckt
 // deshalb nie Inhalt. Am Computer baumelt zusätzlich ein Anhänger im freien Rand rechts. Am Handy ist über den Knöpfen
 // kaum Platz: Dort hängt eine kurze Girlande in der Ecke, mit zwei größeren Teilen über dem Titel (dort ist es frei).
@@ -26,13 +26,18 @@ type Teil =
   | "wimpel-tuerkis"
   | "wimpel-koralle"
   | "wimpel-gruen"
+  | "wimpel-mode"
+  | "wimpel-wirtschaft"
+  | "wimpel-medien"
+  | "wimpel-kunst"
   | "ahorn-orange"
   | "ahorn-rot"
   | "ahorn-gelb"
 
-type Anhaenger = "spinne" | "flocke" | "bluete" | "sonne" | "eichel"
+type Anhaenger = "spinne" | "flocke" | "bluete" | "sonne" | "eichel" | "rauten"
 
 export const dekoInfo: Record<Exclude<DekoArt, "keine">, { name: string; text: string; teile: Teil[]; anhaenger: Anhaenger; winkel: number }> = {
+  zweige: { name: dekoNamen.zweige, text: "Wimpel in den vier Farben der Schulzweige und die Rauten aus dem Logo der CHS", teile: ["wimpel-wirtschaft", "wimpel-medien", "wimpel-kunst", "wimpel-mode"], anhaenger: "rauten", winkel: 3 },
   halloween: { name: dekoNamen.halloween, text: "Fledermäuse, Kürbisse und eine Spinne", teile: ["fledermaus", "kuerbis"], anhaenger: "spinne", winkel: 7 },
   winter: { name: dekoNamen.winter, text: "Schneeflocken und eine Lichterkette", teile: ["flocke", "lampe-gelb", "flocke", "lampe-rot", "flocke", "lampe-gruen", "flocke", "lampe-blau"], anhaenger: "flocke", winkel: 5 },
   fruehling: { name: dekoNamen.fruehling, text: "Blüten und frische Blätter", teile: ["blatt", "bluete-rosa", "blatt", "bluete-weiss"], anhaenger: "bluete", winkel: 6 },
@@ -114,6 +119,11 @@ const teile: Record<Teil, { b: number; h: number; box: string; inhalt: ReactNode
   "wimpel-tuerkis": wimpel("#2BB3C0"),
   "wimpel-koralle": wimpel("#FF7A6B"),
   "wimpel-gruen": wimpel("#7BC67E"),
+  // Die vier Schulzweige der CHS (genau die Farben von chs-villach.at)
+  "wimpel-mode": wimpel("#32435D"),
+  "wimpel-wirtschaft": wimpel("#008C9D"),
+  "wimpel-medien": wimpel("#E74131"),
+  "wimpel-kunst": wimpel("#F59D15"),
   "ahorn-orange": ahorn("#E8762B"),
   "ahorn-rot": ahorn("#C8402F"),
   "ahorn-gelb": ahorn("#E2B12A"),
@@ -187,6 +197,19 @@ function ahorn(farbe: string) {
 }
 
 const anhaenger: Record<Anhaenger, { b: number; box: string; drehen?: boolean; inhalt: ReactNode }> = {
+  // Die vier Rauten aus dem Logo der CHS: oben Kunst und Medien, unten Mode und Wirtschaft
+  rauten: {
+    b: 22,
+    box: "0 0 22 22",
+    inhalt: (
+      <>
+        <rect x="3.2" y="2.2" width="6" height="6" fill="#F59D15" transform="rotate(45 6.2 5.2)" />
+        <rect x="12.8" y="2.2" width="6" height="6" fill="#E74131" transform="rotate(45 15.8 5.2)" />
+        <rect x="3.2" y="11.8" width="6" height="6" fill="#32435D" transform="rotate(45 6.2 14.8)" />
+        <rect x="12.8" y="11.8" width="6" height="6" fill="#008C9D" transform="rotate(45 15.8 14.8)" />
+      </>
+    ),
+  },
   spinne: {
     b: 20,
     box: "0 0 20 20",
@@ -377,7 +400,7 @@ export function MiniGirlande({ art, dunkel, className }: { art: Exclude<DekoArt,
 
 /** Symbol einer Dekoration für die Auswahl (ein typisches Teil, groß; Farben folgen dem Modus der App) */
 export function DekoSymbol({ art, className }: { art: Exclude<DekoArt, "keine">; className?: string }) {
-  const symbol: Record<Exclude<DekoArt, "keine">, Teil> = { halloween: "fledermaus", winter: "flocke", fruehling: "bluete-rosa", sommer: "wimpel-tuerkis", herbst: "ahorn-orange" }
+  const symbol: Record<Exclude<DekoArt, "keine">, Teil> = { zweige: "wimpel-medien", halloween: "fledermaus", winter: "flocke", fruehling: "bluete-rosa", sommer: "wimpel-tuerkis", herbst: "ahorn-orange" }
   const t = teile[symbol[art]]
   return (
     <svg

@@ -1,35 +1,116 @@
 "use client"
 
 import Link from "next/link"
-import { FlaskConical } from "lucide-react"
+import { useTheme } from "next-themes"
+import { FlaskConical, Moon, Palette, Sun, Users } from "lucide-react"
+import { useState } from "react"
 
+import { Rueckfrage } from "@/components/bausteine"
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { beispieldatenSetzen, einstellungenSpeichern } from "@/lib/aktionen"
+import { einstellungenStandard } from "@/lib/beispiel"
+import { passendeVorlage, vorlageAnwenden, vorlagen } from "@/lib/design-vorlagen"
 import { ECHT } from "@/lib/fassung"
+import { useBereit } from "@/lib/prototype-store"
+
+const knopf =
+  "relative inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-card/80 px-2.5 font-bold text-foreground ring-1 ring-linie outline-none transition-[background-color,scale] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-card active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50"
 
 /**
  * Schmales Band unter der Kopfzeile: Auf jeder Seite steht, dass dies ein Prototyp mit erfundenen
  * Personen ist und als wen man die App gerade sieht (Testperson, kein echtes Konto).
+ * Zum Ausprobieren (z. B. für die Schülervertretung) stehen rechts zwei Schalter:
+ *  „Design“ springt mit jedem Klick zum nächsten Design (Standard, CHS-Zweige, Klassik …), „Hell/Dunkel“ wechselt den Modus,
+ *  „Beispiele“ blendet die erfundenen Schülerinnen, Tutoren und Termine ein oder aus (die öffentliche Vorschau startet
+ *  ohne, wie am ersten Tag). Beim Umschalten gehen eigene Änderungen verloren, nur der eigene Name bleibt.
+ * Beides gilt nur auf diesem Gerät. Dieselben Designs stellt die Verwaltung unter Einstellungen → Erscheinungsbild ein.
+ * Der Knopf zeigt den Namen des Designs; eine Meldung gibt es bewusst nicht (sie läge beim Durchschalten über dem Knopf).
  */
 export function PrototypBand() {
-  const { persona } = useAnsicht()
+  const { persona, daten: d, bereich } = useAnsicht()
+  const bereit = useBereit()
+  const { resolvedTheme, setTheme } = useTheme()
+  // Ansage für Vorlese-Programme nach einem Wechsel (eine Meldung oben würde den Knopf beim schnellen Durchschalten verdecken)
+  const [ansage, setAnsage] = useState("")
+  const [beispielFrage, setBeispielFrage] = useState(false)
   // Die echte App hat keine Testpersonen und ist kein Prototyp mehr
   if (ECHT) return null
+
+  const basis = einstellungenStandard.aussehen
+  const jetzt = passendeVorlage(d.einstellungen.aussehen, basis)
+  const aktuell = vorlagen.find((v) => v.id === jetzt?.id)
+  const nr = aktuell ? vorlagen.indexOf(aktuell) : -1
+  const naechste = vorlagen[(nr + 1) % vorlagen.length]
+  const dunkel = bereit && resolvedTheme === "dark"
+
+  function designWechseln() {
+    einstellungenSpeichern({ aussehen: vorlageAnwenden(naechste, false, basis) })
+    setAnsage(`Design: ${naechste.name}. ${naechste.text}.`)
+  }
+
   return (
     // Eigener Bereich für Vorlese-Programme (sonst stünde der Hinweis außerhalb aller Bereiche der Seite)
     <aside aria-label="Hinweis zum Prototyp" className="nicht-drucken border-b border-linie/80 bg-butter/50 px-4 py-1.5 text-xs text-foreground md:px-rand dark:bg-butter/40">
-      <p className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-2 gap-y-0.5">
-        <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="font-bold">Design-Prototyp</span>
-        <span className="text-foreground/80">
-          Alle Personen sind erfunden, nichts verlässt dein Gerät. Du siehst die App als Testperson <b>{persona.name}</b> ({persona.rolleLabel}).
-        </span>
-        <Link
-          href="/datenschutz"
-          className="relative rounded-[4px] font-bold underline underline-offset-2 outline-none transition-colors before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:text-marke-tief hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Mehr dazu
-        </Link>
-      </p>
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+        <p className="flex min-w-0 flex-[1_1_22rem] flex-wrap items-center gap-x-2 gap-y-0.5">
+          <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="font-bold">Design-Prototyp</span>
+          <span className="text-foreground/80">
+            Alle Personen sind erfunden, nichts verlässt dein Gerät. Du siehst die App als Testperson <b>{persona.name}</b> ({persona.rolleLabel}).
+          </span>
+          <Link
+            href="/datenschutz"
+            className="relative rounded-[4px] font-bold underline underline-offset-2 outline-none transition-colors before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:text-marke-tief hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Mehr dazu
+          </Link>
+        </p>
+        {bereit ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5" role="group" aria-label="Aussehen ausprobieren">
+            {/* Im Plattform-Bereich gilt immer das Standard-Aussehen (shell/erscheinungsbild.tsx): Das steht dann dabei */}
+            {bereich === "plattform" ? <span className="text-foreground/75">Gilt für die Seiten der Schule.</span> : null}
+            <button type="button" onClick={designWechseln} className={knopf} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
+              <Palette className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
+              Design: {aktuell?.name ?? "eigenes"}
+              <span className="font-normal text-foreground/70 tabular-nums" aria-hidden="true">
+                {nr + 1}/{vorlagen.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBeispielFrage(true)}
+              className={knopf}
+              aria-pressed={d.plattform.beispieldaten}
+            >
+              <Users className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
+              Beispiele: {d.plattform.beispieldaten ? "an" : "aus"}
+            </button>
+            <button type="button" onClick={() => setTheme(dunkel ? "light" : "dark")} className={knopf} aria-label={dunkel ? "Zum hellen Modus wechseln" : "Zum dunklen Modus wechseln"}>
+              {dunkel ? <Sun className="size-3.5 shrink-0" aria-hidden="true" /> : <Moon className="size-3.5 shrink-0" aria-hidden="true" />}
+              {dunkel ? "Hell" : "Dunkel"}
+            </button>
+          </div>
+        ) : null}
+        <p className="sr-only" aria-live="polite">
+          {ansage}
+        </p>
+        <Rueckfrage
+          open={beispielFrage}
+          onOpenChange={setBeispielFrage}
+          titel={d.plattform.beispieldaten ? "Beispiele ausblenden?" : "Beispiele einblenden?"}
+          text={
+            (d.plattform.beispieldaten
+              ? "Dann gibt es nur noch die Testpersonen, so sieht die App am ersten Tag aus."
+              : "Dann zeigt die App erfundene Schülerinnen, Tutoren, Termine und Anmeldungen zum Ausprobieren.") +
+            " Was du auf diesem Gerät schon ausprobiert hast, wird dabei zurückgesetzt. Dein Name bleibt."
+          }
+          bestaetigen={d.plattform.beispieldaten ? "Ausblenden" : "Einblenden"}
+          onBestaetigen={() => {
+            beispieldatenSetzen(!d.plattform.beispieldaten)
+            setAnsage(d.plattform.beispieldaten ? "Beispiele ausgeblendet" : "Beispiele eingeblendet")
+          }}
+        />
+      </div>
     </aside>
   )
 }

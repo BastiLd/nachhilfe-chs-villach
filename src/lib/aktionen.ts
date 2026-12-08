@@ -1311,7 +1311,11 @@ export function tabsUebernehmen(vonSchule: string, nachSchule: string) {
  * Einstellungen, Menüs und der Stand der Begrüßung bleiben.
  */
 export function beispieldatenSetzen(an: boolean) {
-  schreibe((g) => ({ ...g, aenderungen: {}, neu: {}, geloescht: {}, entwuerfe: {}, nurSchueler: false, plattform: { ...g.plattform, beispieldaten: an } }))
+  schreibe((g) => {
+    // Was man bei „Wer bist du?“ selbst eingetragen hat (Name, Klasse der Testpersonen), bleibt: Die Testpersonen gibt es in beiden Fassungen
+    const selbst = Object.fromEntries(Object.entries(g.aenderungen.personen ?? {}).filter(([id]) => g.angegeben?.includes(id)))
+    return { ...g, aenderungen: Object.keys(selbst).length ? { personen: selbst } : {}, neu: {}, geloescht: {}, entwuerfe: {}, nurSchueler: false, plattform: { ...g.plattform, beispieldaten: an } }
+  })
 }
 
 /**
