@@ -253,7 +253,7 @@ function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: 
     >
       <span className="relative flex h-8 w-12 items-center justify-center">
         {active ? <motion.span layoutId="tab-markierung" className="absolute inset-0 rounded-[10px] bg-white/14" transition={{ type: "spring", stiffness: 500, damping: 34 }} /> : null}
-        <tab.icon className="relative size-5" aria-hidden="true" />
+        <tab.icon className={cn("relative size-5", active && "motion-safe:animate-[plopp_0.42s_cubic-bezier(0.34,1.56,0.64,1)]")} aria-hidden="true" />
         {zahl ? (
           <span className="absolute top-0 right-1 flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-gefahr px-1 text-[0.6rem] text-white">
             {zahl}

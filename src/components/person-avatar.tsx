@@ -38,7 +38,7 @@ export function PersonAvatar({ id, size = "default", crop, lebendig, online, cla
   const { foto, fehler } = useAnzeigeFoto(id)
   const ausschnitt = crop ?? (size === "xs" || size === "sm" || size === "default" ? "kopf" : "buste")
   return (
-    <span className={cn("relative inline-flex shrink-0", className)}>
+    <span data-figur="" className={cn("relative inline-flex shrink-0", className)}>
       <span
         className={cn("relative inline-flex overflow-hidden shadow-[inset_0_-2px_0_rgb(34_48_63/0.06)]", sizes[size])}
         style={{ background: `radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.55), transparent 62%), ${hintergrundFarbe[config.hintergrund]}` }}

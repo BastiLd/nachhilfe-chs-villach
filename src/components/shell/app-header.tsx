@@ -32,6 +32,7 @@ import { alleBenachrichtigungenGelesen, benachrichtigungGelesen } from "@/lib/ak
 import { relativeZeit } from "@/lib/dates"
 import { abmelden as abmeldenAusSchloss, allesLoeschen, useAngemeldet, useBereit } from "@/lib/prototype-store"
 import { OEFFENTLICH } from "@/lib/schloss"
+import { cn } from "@/lib/utils"
 
 export function AppHeader() {
   const { persona } = useAnsicht()
@@ -78,7 +79,8 @@ function NotificationMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" data-tour="glocke" aria-label={neu ? `Benachrichtigungen, ${neu} neu` : "Benachrichtigungen"}>
-          <Bell className="size-5" />
+          {/* Solange etwas ungelesen ist, läutet die Glocke alle paar Sekunden kurz */}
+          <Bell className={cn("size-5 origin-[50%_10%]", neu > 0 && "motion-safe:animate-[glocke_5s_ease-in-out_1.2s_infinite]")} />
           <AnimatePresence>
             {neu ? (
               <motion.span

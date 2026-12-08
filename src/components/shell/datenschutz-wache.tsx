@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { motion } from "motion/react"
 import { Check, EyeOff, IdCard, UsersRound } from "lucide-react"
 
 import { SchalterZeile } from "@/components/bausteine"
@@ -111,16 +112,22 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
   return (
     <div className={cn("grid grid-cols-1 gap-4", hell && "text-tinte")}>
       <ul className="grid grid-cols-1 gap-3">
-        {punkte.map((p) => (
-          <li key={p.titel} className="flex gap-3">
-            <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-minze text-gut-text", !hell && "dark:bg-vertieft dark:text-foreground")}>
+        {/* Die drei Punkte kommen nacheinander, jedes Symbol springt dabei kurz auf */}
+        {punkte.map((p, i) => (
+          <motion.li key={p.titel} className="flex gap-3" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 300, damping: 26, delay: 0.1 + i * 0.1 }}>
+            <motion.span
+              initial={{ scale: 0.5, rotate: -12 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 460, damping: 14, delay: 0.16 + i * 0.1 }}
+              className={cn("flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-minze text-gut-text", !hell && "dark:bg-vertieft dark:text-foreground")}
+            >
               <p.icon className="size-5" aria-hidden="true" />
-            </span>
+            </motion.span>
             <span className="grid grid-cols-1 gap-0.5">
               <span className="font-bold">{p.titel}</span>
               <span className={cn("text-small", hell ? "text-tinte/70" : "text-muted-foreground")}>{p.text}</span>
             </span>
-          </li>
+          </motion.li>
         ))}
       </ul>
 

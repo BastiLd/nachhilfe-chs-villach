@@ -404,6 +404,212 @@ html[data-aussehen] [data-app-huelle] {
   animation: erstbesuch-zeigen 0s linear 2s forwards;
 }
 
+/* ===== KI START: Kleine Bewegungen in der ganzen App =====
+   Alles hier reagiert nur auf Zeigen, Drücken oder einen Wechsel und ist nach einem Augenblick vorbei. Nichts davon
+   trägt Bedeutung: Mit „Weniger Bewegung“ am Gerät fällt es ersatzlos weg (Rahmen prefers-reduced-motion).
+   Die Regeln liegen in der Ebene „components“: Tailwind-Klassen am Element (Ebene „utilities“) gehen immer vor.
+   Bewegt wird über `transform`; die Tailwind-Klassen für Verschieben, Drehen und Größe nutzen eigene Eigenschaften
+   (translate, rotate, scale). Beides addiert sich, nichts überschreibt sich.
+   Zeigen (hover) gilt nur für Geräte mit Maus: Am Handy bliebe der Zustand sonst nach dem Tippen hängen. */
+@layer components {
+  /* Markierstrich unter den farbigen Wörtern einer Überschrift (Begrüßung). Er steht immer da, nur das Zeichnen ist Bewegung. */
+  .markiert {
+    background-image: linear-gradient(color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 22%, transparent));
+    background-repeat: no-repeat;
+    background-position: 0 92%;
+    background-size: 100% 0.28em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .markiert {
+      animation: marker 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards;
+    }
+
+    /* Symbole (Lucide) in allem, was man anklicken kann: Sie federn in ihre Lage zurück */
+    :where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) svg.lucide {
+      transition-property: transform, translate, rotate, scale, color, opacity;
+      transition-duration: 0.32s;
+      transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (hover: hover) {
+      :where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"]):hover {
+        & svg.lucide {
+          transform: scale(1.1);
+        }
+        /* Pfeile zeigen, wohin es geht */
+        & svg.lucide:where(.lucide-arrow-right, .lucide-chevron-right, .lucide-chevrons-right, .lucide-move-right, .lucide-log-out, .lucide-log-in) {
+          transform: translateX(3px);
+        }
+        & svg.lucide:where(.lucide-arrow-left, .lucide-chevron-left, .lucide-chevrons-left, .lucide-undo-2) {
+          transform: translateX(-3px);
+        }
+        & svg.lucide:where(.lucide-arrow-up-right, .lucide-external-link, .lucide-send) {
+          transform: translate(2px, -2px);
+        }
+        & svg.lucide:where(.lucide-arrow-down, .lucide-chevron-down, .lucide-download, .lucide-printer) {
+          transform: translateY(2px);
+        }
+        & svg.lucide:where(.lucide-arrow-up, .lucide-chevron-up, .lucide-upload, .lucide-house, .lucide-home) {
+          transform: translateY(-2px);
+        }
+        /* Drehen: Plus wird fast ein Kreuz, das Zahnrad dreht ein Stück, Neu-Laden eine halbe Runde */
+        & svg.lucide:where(.lucide-plus, .lucide-x) {
+          transform: rotate(90deg);
+        }
+        & svg.lucide:where(.lucide-settings, .lucide-settings-2, .lucide-user-round-cog, .lucide-sun) {
+          transform: rotate(50deg);
+        }
+        & svg.lucide:where(.lucide-refresh-cw, .lucide-rotate-cw) {
+          transform: rotate(180deg);
+        }
+        & svg.lucide:where(.lucide-rotate-ccw, .lucide-undo) {
+          transform: rotate(-120deg);
+        }
+        /* Kippen: Stift, Lupe, Mond, Kalender, Hut */
+        & svg.lucide:where(.lucide-search, .lucide-pen-line, .lucide-pencil, .lucide-pen, .lucide-moon, .lucide-palette, .lucide-trash-2, .lucide-graduation-cap) {
+          transform: rotate(-12deg) scale(1.1);
+        }
+        & svg.lucide:where(.lucide-calendar, .lucide-calendar-days, .lucide-calendar-check, .lucide-clock, .lucide-circle-question-mark, .lucide-info, .lucide-sparkles) {
+          transform: rotate(10deg) scale(1.1);
+        }
+        & svg.lucide:where(.lucide-heart, .lucide-star, .lucide-check, .lucide-check-check, .lucide-copy, .lucide-thumbs-up) {
+          transform: scale(1.22);
+        }
+        /* Die Glocke läutet */
+        & svg.lucide.lucide-bell {
+          transform: none;
+          transform-origin: 50% 10%;
+          animation: glocke-kurz 0.7s ease-in-out;
+        }
+      }
+
+      /* Figuren und Fotos in etwas Anklickbarem nicken kurz zu */
+      :where(a, button, [role="button"]):hover [data-figur] > span:first-child {
+        transform: scale(1.07) rotate(-3deg);
+      }
+    }
+
+    /* Drücken (auch am Handy): Das Symbol gibt kurz nach */
+    :where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"]):active svg.lucide {
+      transform: scale(0.85);
+      transition-duration: 0.09s;
+    }
+    [data-figur] > span:first-child {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    :where(a, button, [role="button"]):active [data-figur] > span:first-child {
+      transform: scale(0.94);
+      transition-duration: 0.09s;
+    }
+
+    /* Häkchen und Auswahlpunkte: beim Drücken kleiner, beim Setzen springen sie kurz auf */
+    input:where([type="checkbox"], [type="radio"]) {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    input:where([type="checkbox"], [type="radio"]):active {
+      transform: scale(0.84);
+    }
+    input:where([type="checkbox"], [type="radio"]):checked {
+      animation: haken 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+}
+
+@keyframes marker {
+  from {
+    background-size: 0% 0.28em;
+  }
+}
+/* „Weiter“ in der Begrüßung: Der Pfeil stupst alle paar Sekunden nach rechts */
+@keyframes stups {
+  0%,
+  62%,
+  100% {
+    translate: 0 0;
+  }
+  74% {
+    translate: 5px 0;
+  }
+  86% {
+    translate: -1px 0;
+  }
+}
+/* Glocke mit ungelesenen Meldungen: läutet kurz und ruht dann wieder (die meiste Zeit der Runde passiert nichts) */
+@keyframes glocke {
+  0%,
+  16%,
+  100% {
+    rotate: 0deg;
+  }
+  3% {
+    rotate: 15deg;
+  }
+  6% {
+    rotate: -13deg;
+  }
+  9% {
+    rotate: 9deg;
+  }
+  12% {
+    rotate: -5deg;
+  }
+}
+@keyframes glocke-kurz {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+  45% {
+    transform: rotate(-13deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+  85% {
+    transform: rotate(-4deg);
+  }
+}
+/* Symbol eines leeren Zustands: schwebt ganz leicht */
+@keyframes schweben {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+/* Etwas ist gerade aktiv geworden (Symbol in der Leiste): springt kurz auf */
+@keyframes plopp {
+  0% {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.18;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes haken {
+  0% {
+    transform: scale(0.78);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* ===== KI ENDE: Kleine Bewegungen in der ganzen App ===== */
+
 /* Drucken (Zertifikat, Klassenlisten): nur der Inhalt, ohne Hülle */
 @page {
   size: A4 portrait;

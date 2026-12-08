@@ -169,7 +169,7 @@ export function Leer({ icon: Icon, titel, text, children, className, ebene = "p"
   const Titel = ebene
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-card border-2 border-dashed border-linie px-6 py-12 text-center", className)}>
-      {Icon ? <Icon className="size-8 text-muted-foreground" aria-hidden="true" /> : null}
+      {Icon ? <Icon className="size-8 text-muted-foreground motion-safe:animate-[schweben_3.6s_ease-in-out_infinite]" aria-hidden="true" /> : null}
       <Titel className="font-heading text-h3">{titel}</Titel>
       {text ? <p className="max-w-md text-small text-muted-foreground">{text}</p> : null}
       {children ? <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div> : null}

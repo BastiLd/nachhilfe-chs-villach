@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 // Knöpfe laut Design-System: Radius 12 px, Schrift „Button“ 15/20 Bold.
 // Gefüllte Knöpfe sind leicht dreidimensional (Schatten „3D-Knopf“) und sinken beim Drücken ein.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-bold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-bold whitespace-nowrap transition-[background-color,color,box-shadow,transform,translate,scale] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -15,10 +15,10 @@ const buttonVariants = cva(
         cta: "bg-cta text-auf-cta shadow-knopf hover:bg-[color-mix(in_oklch,var(--ds-akzent),white_8%)] active:not-aria-[haspopup]:translate-y-[3px] active:not-aria-[haspopup]:shadow-knopf-gedrueckt",
         outline:
           "border-border bg-card text-foreground shadow-[0_2px_0_var(--ds-linie)] hover:bg-muted active:not-aria-[haspopup]:translate-y-[2px] active:not-aria-[haspopup]:shadow-none aria-expanded:bg-muted",
-        // Knöpfe ohne 3D-Kante zeigen das Drücken über die Farbe (etwas kräftiger als beim Zeigen)
+        // Knöpfe ohne 3D-Kante zeigen das Drücken über die Farbe (etwas kräftiger als beim Zeigen) und geben ein wenig nach
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_10%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_18%)] aria-expanded:bg-secondary",
-        ghost: "text-foreground hover:bg-muted active:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_8%)] aria-expanded:bg-muted",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_10%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_18%)] motion-safe:active:scale-[0.97] aria-expanded:bg-secondary",
+        ghost: "text-foreground hover:bg-muted active:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_8%)] motion-safe:active:scale-[0.96] aria-expanded:bg-muted",
         destructive:
           "bg-destructive/10 text-schlecht-text hover:bg-destructive/20 active:bg-destructive/30 focus-visible:ring-destructive/20 dark:bg-destructive/20",
         success: "bg-gut-flaeche text-white shadow-knopf hover:brightness-110 active:translate-y-[3px] active:shadow-knopf-gedrueckt",

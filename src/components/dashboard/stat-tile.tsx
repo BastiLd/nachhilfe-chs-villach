@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 
+import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
 import { Erscheinen } from "@/components/erscheinen"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +27,7 @@ const farben = {
   rosa: "bg-rosa text-[#a3304f]",
 } as const
 
-/** Kennzahl-Kachel (Radius 16 px, weicher Schatten). `nr`: Platz in der Reihe, damit die Kacheln leicht gestaffelt erscheinen. */
+/** Kennzahl-Kachel (Radius 16 px, weicher Schatten). `nr`: Platz in der Reihe, damit die Kacheln leicht gestaffelt erscheinen. Eine Zahl zählt beim Erscheinen hoch. */
 export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", children, emphasis, className, nr = 0 }: Props & { nr?: number }) {
   return (
     <Erscheinen
@@ -50,7 +51,7 @@ export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", child
         </span>
       </div>
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <p className="min-w-0 font-heading text-[2.5rem] leading-none font-extrabold tracking-tight tabular-nums">{value}</p>
+        <p className="min-w-0 font-heading text-[2.5rem] leading-none font-extrabold tracking-tight tabular-nums">{typeof value === "number" ? <Hochzaehlen ziel={value} /> : value}</p>
         {children}
       </div>
       {hint ? <div className="text-small text-muted-foreground">{hint}</div> : null}
