@@ -62,15 +62,16 @@ export function AppKiste({ className }: { className?: string }) {
           Bodies.rectangle(-30, hoehe / 2 - 600, 60, hoehe + 1600, fest),
           Bodies.rectangle(breite + 30, hoehe / 2 - 600, 60, hoehe + 1600, fest),
           // Decke weit oben: Ein hochgeworfenes Symbol kommt nach einem Augenblick zurück
-          Bodies.rectangle(breite / 2, -520, breite + 400, 60, fest),
+          Bodies.rectangle(breite / 2, -330, breite + 400, 60, fest),
         ]
         Composite.add(engine.world, waende)
       }
       baueWaende()
 
+      // Start über der Kiste, aber unter der Decke (sonst blieben die obersten auf der Decke liegen)
       const teile = elemente.map((el, i) => {
         const seite = el.offsetWidth
-        const koerper = Bodies.rectangle(breite * (0.14 + 0.72 * Math.random()), -50 - i * 62, seite, seite, {
+        const koerper = Bodies.rectangle(breite * (0.14 + 0.72 * Math.random()), -40 - i * 32, seite, seite, {
           chamfer: { radius: seite * 0.28 },
           restitution: 0.42,
           friction: 0.3,
@@ -101,8 +102,11 @@ export function AppKiste({ className }: { className?: string }) {
           rest -= SCHRITT
         }
         for (const t of teile) {
+          // Nicht schneller als ein kräftiger Wurf: So bleibt ein Symbol nur kurz außer Sicht und fliegt nie durch eine Wand
+          const tempo = Math.hypot(t.koerper.velocity.x, t.koerper.velocity.y)
+          if (tempo > 11) Body.setVelocity(t.koerper, { x: (t.koerper.velocity.x / tempo) * 11, y: (t.koerper.velocity.y / tempo) * 11 })
           // Was aus der Kiste geflogen ist, kommt von oben zurück
-          if (t.koerper.position.y > hoehe + 200 || t.koerper.position.x < -200 || t.koerper.position.x > breite + 200) {
+          if (t.koerper.position.y > hoehe + 200 || t.koerper.position.y < -700 || t.koerper.position.x < -200 || t.koerper.position.x > breite + 200) {
             Body.setPosition(t.koerper, { x: breite * (0.2 + 0.6 * Math.random()), y: -60 })
             Body.setVelocity(t.koerper, { x: 0, y: 0 })
           }
@@ -168,7 +172,8 @@ export function AppKiste({ className }: { className?: string }) {
       const neigen = (e: DeviceOrientationEvent) => {
         if (e.gamma === null || e.beta === null) return
         engine.gravity.x = begrenze(e.gamma / 35, -1, 1)
-        engine.gravity.y = begrenze(e.beta / 35, -0.35, 1)
+        // Auch flach auf dem Tisch bleibt ein wenig Zug nach unten: Sonst schwebten die Symbole ohne Halt davon
+        engine.gravity.y = begrenze(e.beta / 35, 0.3, 1)
         weckeAlle()
       }
       window.addEventListener("deviceorientation", neigen)
