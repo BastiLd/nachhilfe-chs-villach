@@ -18,6 +18,7 @@ import { beispielDaten, einstellungenStandard, leereDaten, plattformStandard } f
 import { seiteMitStandard } from "@/lib/seite"
 import { plusTage, schultag, tageZwischen, type ISODatum } from "@/lib/dates"
 import { OEFFENTLICH, schluesselGueltig } from "@/lib/schloss"
+import { ALTES_ORANGE, SPEICHER_NAME } from "@/lib/start-skript"
 import { deutsch } from "@/lib/suche"
 import {
   privatsphaereStandard,
@@ -81,7 +82,9 @@ export type Gespeichert = {
   schluessel?: string
 }
 
-export const SPEICHER_NAME = "nachhilfe-prototyp-v3"
+// Name des Eintrags im localStorage und das frühere Orange stehen in lib/start-skript.ts (ohne "use client"),
+// weil auch das Skript im <head> sie braucht. Von hier aus bleiben sie wie bisher erreichbar.
+export { ALTES_ORANGE, SPEICHER_NAME }
 /** So viele Tage bleiben die Minuten im Session-Raum gespeichert */
 export const RAUMZEIT_TAGE = 14
 const ALTE_NAMEN = ["nachhilfe-prototyp-v2", "nachhilfe-prototyp-v1", "nachhilfe-prototyp"]
@@ -315,11 +318,7 @@ export function plattformMitStandard(p: Partial<PlattformEinstellungen>): Plattf
 const beispielSchulIds = new Set(["bg-lindenweg", "htl-drauufer", "ms-seebach", "hlw-kreuzberg"])
 const istBeispielSchule = (id: string) => beispielSchulIds.has(id)
 
-/**
- * Bis Dezember 2026 war das Orange der App #F59B15, jetzt ist es genau das CHS-Orange #F59D15. Ein früher
- * gespeichertes Erscheinungsbild mit dem alten Wert gilt darum als Standard und nicht als eigene Farbe.
- */
-export const ALTES_ORANGE = "#F59B15"
+/** Früher gespeichertes Orange gilt als Standard (ALTES_ORANGE, siehe lib/start-skript.ts) */
 function mitNeuemOrange<T extends { akzentfarbe: string }>(a: T): T {
   return a.akzentfarbe.toUpperCase() === ALTES_ORANGE ? { ...a, akzentfarbe: einstellungenStandard.aussehen.akzentfarbe } : a
 }

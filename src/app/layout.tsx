@@ -3,13 +3,13 @@ import { Bricolage_Grotesque, Open_Sans, Plus_Jakarta_Sans } from "next/font/goo
 
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
-import { START_SKRIPT } from "@/components/shell/erst-besuch"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { appConfig } from "@/lib/config"
 import { ECHT } from "@/lib/fassung"
 import { heuteServer } from "@/lib/heute-server"
+import { START_SKRIPT } from "@/lib/start-skript"
 import "./globals.css"
 
 // Schrift: Open Sans, wie auf der Seite der CHS Villach, für Text und Überschriften.
@@ -73,8 +73,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <HeuteProvider heute={heute}>
               <TooltipProvider delayDuration={300}>
                 {children}
-                {/* Oben, damit Meldungen am Handy nicht über der unteren Leiste liegen */}
-                <Toaster position="top-center" offset={84} mobileOffset={{ top: 76 }} />
+                {/* Oben, damit Meldungen am Handy nicht über der unteren Leiste liegen. Im Prototyp rücken sie unter das
+                    Band mit den Schaltern (shell/prototyp-band.tsx setzt --meldung-oben), sonst knapp unter die Kopfzeile. */}
+                <Toaster
+                  position="top-center"
+                  offset={{ top: "var(--meldung-oben, 84px)", right: 84, bottom: 84, left: 84 }}
+                  mobileOffset={{ top: "var(--meldung-oben, 76px)" }}
+                />
               </TooltipProvider>
             </HeuteProvider>
           </MotionProvider>

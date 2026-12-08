@@ -11,11 +11,11 @@
 import { useLayoutEffect, useMemo } from "react"
 
 import { Girlande } from "@/components/erscheinungsbild/girlande"
-import { AUSSEHEN_MERKMAL } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { einstellungenStandard } from "@/lib/beispiel"
 import { aufraeumen, aussehenCss } from "@/lib/design-vorlagen"
 import { useBereit } from "@/lib/prototype-store"
+import { AUSSEHEN_MERKMAL } from "@/lib/start-skript"
 
 export function Erscheinungsbild() {
   const { bereich, daten } = useAnsicht()

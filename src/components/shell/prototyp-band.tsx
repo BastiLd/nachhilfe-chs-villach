@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { FlaskConical, Moon, Palette, Sun, Users } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Rueckfrage } from "@/components/bausteine"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -25,6 +25,8 @@ const knopf =
  *  ohne, wie am ersten Tag). Beim Umschalten gehen eigene Änderungen verloren, nur der eigene Name bleibt.
  * Beides gilt nur auf diesem Gerät. Dieselben Designs stellt die Verwaltung unter Einstellungen → Erscheinungsbild ein.
  * Der Knopf zeigt den Namen des Designs; eine Meldung gibt es bewusst nicht (sie läge beim Durchschalten über dem Knopf).
+ * Andere Meldungen (z. B. „Wichtig: …“ aus den Neuigkeiten, 9 Sekunden lang) rücken unter das Band: Es meldet seine
+ * Unterkante als --meldung-oben am <html>, die Meldungen (Toaster in app/layout.tsx) richten sich danach.
  */
 export function PrototypBand() {
   const { persona, daten: d, bereich } = useAnsicht()
@@ -33,6 +35,39 @@ export function PrototypBand() {
   // Ansage für Vorlese-Programme nach einem Wechsel (eine Meldung oben würde den Knopf beim schnellen Durchschalten verdecken)
   const [ansage, setAnsage] = useState("")
   const [beispielFrage, setBeispielFrage] = useState(false)
+  const band = useRef<HTMLElement>(null)
+
+  // Meldungen sollen die Schalter nicht verdecken: Solange das Band unter der Kopfzeile zu sehen ist, beginnen sie
+  // knapp darunter. Ist es weggescrollt (oder gibt es kein Band), gilt wieder der normale Abstand.
+  useEffect(() => {
+    const el = band.current
+    if (!el) return
+    const html = document.documentElement
+    let bild = 0
+    const messen = () => {
+      bild = 0
+      const unten = el.getBoundingClientRect().bottom
+      const kopf = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0
+      if (unten > kopf) html.style.setProperty("--meldung-oben", `${Math.round(unten) + 12}px`)
+      else html.style.removeProperty("--meldung-oben")
+    }
+    const planen = () => {
+      if (!bild) bild = requestAnimationFrame(messen)
+    }
+    messen()
+    const groesse = new ResizeObserver(planen)
+    groesse.observe(el)
+    window.addEventListener("resize", planen)
+    document.addEventListener("scroll", planen, { passive: true, capture: true })
+    return () => {
+      if (bild) cancelAnimationFrame(bild)
+      groesse.disconnect()
+      window.removeEventListener("resize", planen)
+      document.removeEventListener("scroll", planen, { capture: true })
+      html.style.removeProperty("--meldung-oben")
+    }
+  }, [])
+
   // Die echte App hat keine Testpersonen und ist kein Prototyp mehr
   if (ECHT) return null
 
@@ -50,7 +85,7 @@ export function PrototypBand() {
 
   return (
     // Eigener Bereich für Vorlese-Programme (sonst stünde der Hinweis außerhalb aller Bereiche der Seite)
-    <aside aria-label="Hinweis zum Prototyp" className="nicht-drucken border-b border-linie/80 bg-butter/50 px-4 py-1.5 text-xs text-foreground md:px-rand dark:bg-butter/40">
+    <aside ref={band} aria-label="Hinweis zum Prototyp" className="nicht-drucken border-b border-linie/80 bg-butter/50 px-4 py-1.5 text-xs text-foreground md:px-rand dark:bg-butter/40">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <p className="flex min-w-0 flex-[1_1_22rem] flex-wrap items-center gap-x-2 gap-y-0.5">
           <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />

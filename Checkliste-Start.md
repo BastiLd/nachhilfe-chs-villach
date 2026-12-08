@@ -214,11 +214,16 @@ Dazu am 8. Dezember 2026 (Branch `claude/pruefung-politur`):
 - [x] Neues Design „CHS-Zweige“ mit den Farben der vier Schulzweige (Wimpel und Rauten in den genauen Farben, Schrift und Knöpfe in Mode-Blau, Hauptaktion in Kunst-Orange). Das bisherige Aussehen bleibt Standard
 - [x] Im Band „Design-Prototyp“ drei Schalter zum Ausprobieren: Design (springt durch alle neun), Beispiele an/aus, Hell/Dunkel
 - [x] Kleinigkeiten: Hauptknopf überall genau #F59D15, Fokus nach der Führung auf der Überschrift, Werkzeugleiste im Editor mit Pfeiltasten, Werbung und Finanzen am Handy nicht mehr zu eng
+- [x] Frage „Bist du schon 14?“ entfernt: Die App fragt nicht mehr nach dem Alter (Begrüßung, Datenschutz-Dialog, Profil, Hilfe, Hilfe-Bot, Datenschutz-Seite, Beispieldaten). Die Regeln für Schulen mit jüngeren Kindern bleiben im Code und ruhen
+- [x] Blasen der Begrüßung als echte Seifenblasen und die Kugel als Glaskugel: eine WebGL-Ebene rechnet Spiegelung, Fenster-Reflexe und das Schillern des Seifenfilms. Ohne WebGL bleiben die gemalten Glanzpunkte, bei „Weniger Bewegung“ steht das Glas still. Tippt man eine Blase an, platzt sie und kommt gleich wieder
+- [x] Seltener Ladefehler behoben: Bei sehr schnellem Laden hat der Browser die fertige Seite manchmal verworfen und neu aufgebaut (kurzes Flackern, React-Fehler 418, am Testserver etwa jeder 15. Aufruf). Ursache war das kleine Start-Skript im `<head>`, das aus einer „use client“-Datei kam. Es steht jetzt in `src/lib/start-skript.ts`, danach 0 Fehler bei 400 Aufrufen
+- [x] Meldungen (z. B. „Wichtig: Mathe-Tutoren gesucht“) liegen nicht mehr über den drei Schaltern im Band „Design-Prototyp“, sie erscheinen knapp darunter
 
 Noch offen:
 
 - [ ] Scan der Handskizzen in den Styleguide einfügen (Seite 6, Platz ist vorbereitet)
 - [ ] Datenschutz-Info: In der App unterschreiben und „Wer bist du?“ sind beschrieben, die Fassung (2026-12) ist aber nicht erhöht. Vor echten Daten neu bestätigen lassen
+- [ ] Mit der Direktion klären: Gibt es Schülerinnen oder Schüler unter 14? Für sie müssten bei einer Einwilligung die Eltern zustimmen (§ 4 Abs. 4 DSG). Die App fragt nicht mehr danach 🏫
 - [ ] Werbevideos mit neuem Logo und echtem Link neu rendern
 - [ ] Gespräch mit dem IT-Admin, danach Schritt B (Server, Anmeldung mit dem Schulkonto)
 - [ ] Offenlegung und Datenschutz auf die Schule umstellen, sobald sie zugestimmt hat
@@ -248,4 +253,5 @@ Bastian hat alle Fragen beantwortet. Wo eine Antwort von der Empfehlung abweicht
 | Reihenfolge | Zuerst alles, was ohne Server geht. Der Server kommt nach dem Gespräch mit dem IT-Admin |
 | 5 (8. Dez.) | Es unterschreibt die Lehrperson, die das Fach unterrichtet; der Ober-Admin kann auf Klassenvorstand umstellen. Das Blatt geht in ihr Konto, sie unterschreibt dort. Ein hochgeladenes Foto muss sie nicht extra bestätigen, das prüft die SV |
 | 17 (8. Dez.) | Solange es keine Anmeldung gibt, fragt die Begrüßung nach Name und Klasse. Der Ober-Admin sieht Klassenlisten und kann sie drucken |
+| 19 (8. Dez.) | Keine Frage nach dem Alter mehr („das mit 14“ ist weg). An der CHS sind die Schülerinnen und Schüler alt genug, um selbst zuzustimmen |
 | 18 (8. Dez.) | Das bisherige Aussehen bleibt Standard; dazu das Design „CHS-Zweige“ mit den Farben der vier Zweige. Die SV bekommt einen Link und kann Designs mit einem Schalter durchschalten |

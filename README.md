@@ -73,7 +73,7 @@ Das Ergebnis liegt in `out/`. Ohne `PAGES_BASIS` baut `next build` wie gewohnt. 
 
 | Bereich | Adressen |
 |---|---|
-| Begrüßung | `/willkommen` (5 Schritte: Willkommen, So geht's, Selbst helfen, Als App, Deine Daten; jeder überspringbar, `?schritt=2` springt direkt). Danach zeigt eine kurze Führung die wichtigsten Stellen in der App |
+| Begrüßung | `/willkommen` (6 Schritte: Willkommen, Wer bist du?, So geht's, Selbst helfen, Als App, Deine Daten; jeder überspringbar, `?schritt=2` springt direkt). Die Blasen im ersten Schritt sind echte Seifenblasen: Eine WebGL-Ebene (`src/components/willkommen/blasen-glas.tsx`) rechnet Spiegelung und Schillern, ohne WebGL bleiben gemalte Glanzpunkte. Danach zeigt eine kurze Führung die wichtigsten Stellen in der App |
 | Schüler (Standard) | `/` (Startseite), `/tutoren` (`?fach=…`), `/tutor-werden`, `/profil`, `/hilfe`, `/app-installieren` |
 | Schüler (einschaltbar) | `/meine-tutoren`, `/buchungen`, `/kurse`, `/kalender`, `/nachrichten`, `/session-raum`, `/look`; für Tutoren `/meine-schueler`, `/sessions`, `/zertifikat` |
 | Schülervertretung | Alle Schüler-Seiten (SV-Mitglieder und der Plattform-Admin nutzen die App auch ganz normal als Schüler), dazu `/sv` (Tutor-Anmeldungen freigeben), `/sv/tutoren` (Tutoren pausieren und fortsetzen), `/sv/datenanfragen` (nur wenn erlaubt), `/team-chat` (wenn eingeschaltet) |
@@ -109,15 +109,14 @@ Datenschutz ist in die App eingebaut, nicht nur beschrieben:
 
 | Was | Wo |
 |---|---|
-| Einwilligung beim ersten Start: Name und Klasse zeigen (nötig), Profilbild (für Tutoren Pflicht) und anonyme Statistik (vorangehakt, weil sie hilft, die Seite zu verbessern; abwählbar und später änderbar); beide Knöpfe gleich groß | Begrüßung Schritt 5, `/profil` |
+| Einwilligung beim ersten Start: Name und Klasse zeigen (nötig), Profilbild (für Tutoren Pflicht) und anonyme Statistik (vorangehakt, weil sie hilft, die Seite zu verbessern; abwählbar und später änderbar); beide Knöpfe gleich groß | Begrüßung Schritt 6, `/profil` |
 | Anonyme Statistik, abschaltbar: Summen je Tag, keine Personen, keine Cookies, höchstens 120 Tage. In der echten App zählt der Server, auf dem Gerät wird dafür nichts gespeichert | `src/lib/statistik.ts`, `/datenschutz` → „Anonyme Statistik“ |
-| Frage „schon 14?“ (nur ja/nein, kein Geburtsdatum) | Begrüßung Schritt 5, sonst Dialog „Kurz zu deinen Daten“ |
-| Unter 14: Umsehen geht, Tutor werden (und, falls eingeschaltet, Buchen und Schreiben) erst nach dem Okay der Eltern (Verwaltung schaltet frei) | `/admin/datenanfragen` |
+| Keine Frage nach dem Alter, kein Geburtsdatum (an der CHS sind alle alt genug, um selbst zuzustimmen). Die Regeln für Schulen mit Kindern unter 14 (Okay der Eltern über die Verwaltung) bleiben im Code und ruhen | `/datenschutz` → „Dein Alter“, `src/lib/abfragen.ts` (`elternOkOffen`) |
 | Kontakt über Teams: Die App öffnet nur einen Link, sie liest und speichert nichts von dem, was in Teams geschrieben wird | `/datenschutz` → „Kontakt über Microsoft Teams“ |
 | Unterschriebenes Blatt: sehen nur die Person selbst, wer freigibt, und die Lehrperson für ihre eigenen Blätter; Fotos werden vor dem Speichern verkleinert | `/tutor-werden`, `/sv`, `/lehrer` |
 | Pausen nur mit Begründung, die betroffene Person liest den Grund | `/sv/tutoren`, `/plattform/personen` |
 | Privatsphäre-Schalter, alle mit sparsamem Startwert (gekürzter Name, wer schreiben darf, Online-Status, Lesebestätigung …) | `/profil` |
-| Profilfoto freiwillig, jederzeit entfernbar; die Schule kann Fotos ganz ausschalten und ein unpassendes Foto entfernen; unter 14 erst mit dem Okay der Eltern; nach einer Löschung ist auch das Foto weg | `/profil`, `/look`, Verwaltung → Einstellungen → Datenschutz, `/admin/nutzer` |
+| Profilfoto freiwillig, jederzeit entfernbar; die Schule kann Fotos ganz ausschalten und ein unpassendes Foto entfernen; nach einer Löschung ist auch das Foto weg | `/profil`, `/look`, Verwaltung → Einstellungen → Datenschutz, `/admin/nutzer` |
 | Eigene Daten ansehen, als Datei mitnehmen, Auskunft, Berichtigung und Löschung anfragen | `/profil` → „Meine Daten“ |
 | Anfragen mit Monatsfrist für die Verwaltung; Nachrichten zeigt das Datenpaket der Verwaltung nur als Zahl | `/admin/datenanfragen` |
 | Nach einer Löschung ist das Konto sofort gesperrt (die App lässt nichts mehr zu), Termine sind abgesagt, Kursplätze frei; endgültig weg nach 30 Tagen | `src/components/shell/konto-sperre.tsx` |
@@ -157,7 +156,7 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | Finanzen: Rechnen und Aktionen; Screens; Diagramme, Rechnungsblatt, Liste | `src/lib/finanzen.ts`; `src/components/screens/finanzen-plattform.tsx`, `finanzen-schule.tsx`; `src/components/finanzen/` |
 | Erscheinungsbild: Farbrechnung (Kontrast, OKLCH), Vorlagen, Export/Import; Oberfläche der Einstellungen | `src/lib/design-vorlagen.ts`; `src/components/erscheinungsbild/` |
 | Profilfotos: Anzeigen, Speichern, Entfernen; Bild mit Ersatz-Figur, Zuschneiden, Bereich „Profilfoto“ | `src/lib/fotos.ts`, `src/lib/fotos-beispiel.ts`; `src/components/avatar/foto-bild.tsx`, `foto-zuschnitt.tsx`, `foto-bereich.tsx` |
-| Effekte der Begrüßung (Konfetti, gleitende Schritt-Punkte, Neigen zur Maus) | `src/components/willkommen/` |
+| Effekte der Begrüßung (Konfetti, gleitende Schritt-Punkte, Neigen zur Maus, Glas-Ebene der Blasen) | `src/components/willkommen/` |
 | Wiederverwendbare Bausteine (Schalter, Hinweis, Rückfrage, Leer-Zustand …) | `src/components/bausteine.tsx`, `src/components/ds.tsx` |
 | Design-Tokens | `src/app/globals.css` |
 | Logo (zwei Sprechblasen: eine fragt, eine antwortet) und Spruch „Schüler-helfen-Schülern“ als Schaukel; `node scripts/logo-icons.cjs` erzeugt die App-Symbole neu | `src/components/app-logo.tsx`, `src/components/spruch.tsx`, `src/app/icon.svg` |
@@ -165,7 +164,7 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 
 Seiten mit Hülle liegen in `src/app/(app)/`, die Begrüßung ohne Hülle in `src/app/(pur)/`.
 
-**Warum nichts aufblitzt:** Der Server kennt nur die Beispieldaten, der eigene Stand liegt im Browser. Ein kleines Skript im `<head>` (`START_SKRIPT` in `src/components/shell/erst-besuch.tsx`) stellt vor dem ersten Zeichnen fest, ob es ein Erstbesuch ist oder ob gespeicherte Änderungen da sind. Der Seiteninhalt erscheint dann erst, wenn der Browser den Stand eingelesen hat. Hat die Schule ein eigenes Aussehen gespeichert, setzt das Skript `data-aussehen` und verdeckt die Hülle kurz, bis die Schulfarben gelten (nicht im Plattform-Bereich und in der Begrüßung, die bleiben im Standard-Aussehen). Das Skript liest nur, es speichert nichts.
+**Warum nichts aufblitzt:** Der Server kennt nur die Beispieldaten, der eigene Stand liegt im Browser. Ein kleines Skript im `<head>` (`START_SKRIPT` in `src/lib/start-skript.ts`; die Datei hat bewusst kein „use client“, sonst muss der Browser beim Einlesen der Seite darauf warten und baut sie manchmal neu auf) stellt vor dem ersten Zeichnen fest, ob es ein Erstbesuch ist oder ob gespeicherte Änderungen da sind. Der Seiteninhalt erscheint dann erst, wenn der Browser den Stand eingelesen hat. Hat die Schule ein eigenes Aussehen gespeichert, setzt das Skript `data-aussehen` und verdeckt die Hülle kurz, bis die Schulfarben gelten (nicht im Plattform-Bereich und in der Begrüßung, die bleiben im Standard-Aussehen). Das Skript liest nur, es speichert nichts.
 
 **Beispieldaten prüfen:** Dieser Lauf rechnet die Beispieldaten für mehrere Tage im Jahr (auch Ferien und Wochenende) und meldet Widersprüche, zum Beispiel einen Termin an einem schulfreien Tag oder eine Kursanmeldung aus der falschen Klasse:
 

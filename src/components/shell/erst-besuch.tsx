@@ -12,30 +12,16 @@
 //     das CSS der Schule eingesetzt hat (es löst das Merkmal selbst). Im Plattform-Bereich gilt das Aussehen der
 //     Schule nicht, dort wird nichts verdeckt.
 //
-// Alles stellt ein kleines Skript im <head> fest, noch bevor der Browser zeichnet (START_SKRIPT, siehe
-// die Next-Anleitung „Preventing flash before hydration“). Es setzt nur Merkmale am <html>-Element; die
-// Regeln dazu stehen in globals.css. Dieses Bauteil löst 1 und 2 wieder. Sicherheitsnetz in der CSS: Nach
-// kurzer Zeit wird in jedem Fall alles sichtbar.
+// Alles stellt ein kleines Skript im <head> fest, noch bevor der Browser zeichnet (START_SKRIPT in
+// lib/start-skript.ts, siehe die Next-Anleitung „Preventing flash before hydration“). Es setzt nur Merkmale am
+// <html>-Element; die Regeln dazu stehen in globals.css. Dieses Bauteil löst 1 und 2 wieder. Sicherheitsnetz in
+// der CSS: Nach kurzer Zeit wird in jedem Fall alles sichtbar.
 
 import { useEffect, useLayoutEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
-import { einstellungenStandard } from "@/lib/beispiel"
-import { ALTES_ORANGE, SPEICHER_NAME, useBereit, useDaten } from "@/lib/prototype-store"
-
-const ERSTBESUCH = "data-erstbesuch"
-const LOKAL = "data-lokal"
-/** Merkmal „eigenes Erscheinungsbild gespeichert“ (gelöst von shell/erscheinungsbild.tsx) */
-export const AUSSEHEN_MERKMAL = "data-aussehen"
-
-const standard = einstellungenStandard.aussehen
-
-/**
- * Läuft beim Laden der Seite, bevor etwas gezeichnet wird. Liest nur, schreibt nichts in den Speicher.
- * Eigenes Aussehen = andere Haupt- oder Akzentfarbe, andere Rundung oder Experten-Einstellungen (gespeichert wird
- * aufgeräumt, „experte“ gibt es also nur, wenn etwas vom Standard abweicht).
- */
-export const START_SKRIPT = `(function(){try{var h=document.documentElement,r=localStorage.getItem(${JSON.stringify(SPEICHER_NAME)}),g=r?JSON.parse(r):null;var b=${JSON.stringify(process.env.NEXT_PUBLIC_BASIS ?? "")},p=location.pathname;if((p==="/"||p===b||p===b+"/")&&(!g||g.begruesst!==true))h.setAttribute("${ERSTBESUCH}","");if(g)h.setAttribute("${LOKAL}","");var a=g&&g.einstellungen&&g.einstellungen.aussehen,o=(b&&p.indexOf(b)===0?p.slice(b.length):p).split("/")[1],f=function(w,s){return typeof w==="string"&&w.toUpperCase()!==s};if(a&&typeof a==="object"&&o!=="plattform"&&o!=="willkommen"&&(a.experte||f(a.hauptfarbe,${JSON.stringify(standard.hauptfarbe.toUpperCase())})||(f(a.akzentfarbe,${JSON.stringify(standard.akzentfarbe.toUpperCase())})&&f(a.akzentfarbe,${JSON.stringify(ALTES_ORANGE)}))||(typeof a.radius==="number"&&a.radius!==${standard.radius})))h.setAttribute("${AUSSEHEN_MERKMAL}","")}catch(e){}})()`
+import { useBereit, useDaten } from "@/lib/prototype-store"
+import { ERSTBESUCH, LOKAL } from "@/lib/start-skript"
 
 /** Steht die Weiterleitung zur Begrüßung an? (Dann soll auch kein Dialog davor aufgehen.) */
 export function wirdBegruesst(begruesst: boolean, pathname: string) {
