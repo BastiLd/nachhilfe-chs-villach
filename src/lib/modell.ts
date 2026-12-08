@@ -201,8 +201,15 @@ export type Bestaetigungsblatt = {
   id: string
   lehrperson: string
   faecher: string[]
-  /** Das unterschriebene Blatt als Foto oder PDF (data:-Adresse). Fehlt es, ist noch nichts hochgeladen. */
+  /**
+   * Das unterschriebene Blatt als Foto oder PDF (data:-Adresse). Fehlt es, ist noch nichts hochgeladen. Unterschreibt
+   * die Lehrperson in der App, entsteht hier das unterschriebene PDF von selbst (siehe `unterschrift`).
+   */
   upload?: { name: string; art: "bild" | "pdf"; daten: string; am: Zeit }
+  /** Die Lehrperson hat in ihrem Konto unterschrieben: wer, wann und welche Fächer sie angekreuzt hat */
+  unterschrift?: { von: string; am: Zeit; faecher: string[] }
+  /** Die Lehrperson hat in ihrem Konto nicht unterschrieben, mit kurzem Grund (die Schülerin oder der Schüler sieht ihn) */
+  abgelehnt?: { von: string; am: Zeit; grund: string }
 }
 
 /**
@@ -328,6 +335,8 @@ export type Schule = {
 export type SchulEinstellungen = {
   faecher: string[]
   klassen: string[]
+  /** Klassenvorstand je Klasse (Klasse → Lehrperson), eingetragen unter Plattform → Klassenlisten */
+  klassenvorstaende: Record<string, string>
   regeln: {
     absageFristStunden: 12 | 24 | 48
     kurseSichtbarTage: 3 | 7 | 14
@@ -375,6 +384,11 @@ export type PlattformEinstellungen = {
   tutorAbStufe: number
   /** Wer Tutor-Anmeldungen freigeben, ablehnen und pausieren darf. Der Plattform-Admin darf es immer. */
   freigabeDurch: { sv: boolean; schuladmin: boolean }
+  /**
+   * Wer das Blatt einer Tutor-Anmeldung unterschreibt: die Lehrperson, die das Fach unterrichtet (Standard), oder der
+   * Klassenvorstand für alle Fächer. `inApp`: Die Lehrperson bekommt das Blatt in ihr Konto und kann dort unterschreiben.
+   */
+  unterschrift: { durch: "fach" | "klassenvorstand"; inApp: boolean }
   /** Wer wann Bescheid bekommt: sobald die Blätter erstellt sind, und sobald sie unterschrieben gesendet wurden */
   melden: { blatt: MeldeEmpfaenger[]; eingereicht: MeldeEmpfaenger[] }
   /**

@@ -83,6 +83,38 @@ export function passtZuLehrperson(eingabe: string, person: Pick<Person, "vorname
   return rest.every((r) => vor.some((v) => v === r || (r.length === 1 && v.startsWith(r))))
 }
 
+const istLehrperson = (p: Person) => p.rollen.includes("lehrperson") && p.status !== "deaktiviert"
+
+/** Das Konto der Lehrperson zu einem eingetippten Namen, aber nur, wenn genau eine passt (sonst ginge das Blatt vielleicht an die Falsche) */
+export function lehrpersonZuName(d: Daten, name: string): Person | undefined {
+  const passend = d.personen.filter((p) => istLehrperson(p) && passtZuLehrperson(name, p))
+  return passend.length === 1 ? passend[0] : undefined
+}
+
+/** Klassenvorstand einer Klasse (eingetragen unter Plattform → Klassenlisten), falls es die Lehrperson noch gibt */
+export function klassenvorstandVon(d: Daten, klasse: string | undefined): Person | undefined {
+  const id = klasse ? d.einstellungen.klassenvorstaende[klasse] : undefined
+  const p = id ? d.personen.find((x) => x.id === id) : undefined
+  return p && istLehrperson(p) ? p : undefined
+}
+
+/** Wie weit ein einzelnes Blatt ist: in der App unterschrieben, auf Papier hochgeladen, von der Lehrperson abgelehnt, offen */
+export function blattStand(blatt: Bestaetigungsblatt): "app" | "papier" | "abgelehnt" | "offen" {
+  if (blatt.unterschrift) return "app"
+  if (blatt.upload) return "papier"
+  return blatt.abgelehnt ? "abgelehnt" : "offen"
+}
+
+/**
+ * Darf diese Lehrperson das Blatt jetzt in ihrem Konto unterschreiben? Nur wenn der Plattform-Admin es erlaubt, die
+ * Anmeldung noch bei den Blättern steht (oder die SV nachgefragt hat), das Blatt noch nicht unterschrieben ist und
+ * der Name auf dem Blatt zu ihr passt. Hat sie vorher abgelehnt, darf sie es sich anders überlegen.
+ */
+export function darfInAppUnterschreiben(d: Daten, b: Bewerbung, blatt: Bestaetigungsblatt, lehrpersonId: string) {
+  const l = d.personen.find((p) => p.id === lehrpersonId)
+  return !!l && l.status === "aktiv" && istLehrperson(l) && d.plattform.unterschrift.inApp && (b.status === "blatt" || b.status === "rueckfrage") && !blatt.upload && passtZuLehrperson(blatt.lehrperson, l)
+}
+
 /** Blätter, auf denen diese Lehrperson genannt ist (laufende Anmeldungen und Freigegebene) */
 export function blaetterFuerLehrperson(d: Daten, lehrpersonId: string) {
   const person = d.personen.find((p) => p.id === lehrpersonId)

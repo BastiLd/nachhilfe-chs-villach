@@ -23,7 +23,7 @@ import { BlattMiniatur } from "@/components/tutors/blatt-vorschau"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { elternOkOffen, personVon } from "@/lib/abfragen"
+import { elternOkOffen, personVon, vollerName } from "@/lib/abfragen"
 import { bewerbungAblehnen, bewerbungFreigeben, bewerbungNachricht, tutorFortsetzen, tutorPausieren } from "@/lib/aktionen"
 import { datumKurz, relativeZeit } from "@/lib/dates"
 import type { Bewerbung, Daten, MeldeEmpfaenger } from "@/lib/modell"
@@ -403,7 +403,15 @@ function AnmeldungsKarte({
                   <span className="grid grid-cols-1 leading-tight">
                     <span className="font-bold">{blatt.lehrperson || "ohne Namen"}</span>
                     <span className="text-small text-muted-foreground">{blatt.faecher.join(", ")}</span>
-                    {blatt.upload ? <span className="text-xs text-muted-foreground">hochgeladen {relativeZeit(blatt.upload.am, d.heute)}</span> : null}
+                    {/* In der App unterschrieben (mit Konto der Lehrperson) oder auf Papier unterschrieben und hochgeladen */}
+                    {blatt.unterschrift ? (
+                      <span className="text-xs text-muted-foreground">
+                        in der App unterschrieben von {vollerName(personVon(d, blatt.unterschrift.von))}, {relativeZeit(blatt.unterschrift.am, d.heute)}
+                        {blatt.unterschrift.faecher.length < blatt.faecher.length ? ` (angekreuzt: ${blatt.unterschrift.faecher.join(", ")})` : ""}
+                      </span>
+                    ) : blatt.upload ? (
+                      <span className="text-xs text-muted-foreground">auf Papier, hochgeladen {relativeZeit(blatt.upload.am, d.heute)}</span>
+                    ) : null}
                   </span>
                 </li>
               ))}

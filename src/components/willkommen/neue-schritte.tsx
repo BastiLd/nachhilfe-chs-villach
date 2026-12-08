@@ -126,7 +126,7 @@ export function SelbstHelfen({ schritt, reduce, fokus, abStufe, name }: { schrit
           Schülervertretung frei.
         </p>
         <ol className="mt-4 grid grid-cols-1 gap-1.5 text-small font-semibold text-tinte/85">
-          {["Fächer wählen (wird automatisch gespeichert)", "Blatt ausdrucken und unterschreiben lassen", "Foto hochladen und senden"].map((t, i) => (
+          {["Fächer wählen (wird automatisch gespeichert)", "Lehrperson unterschreibt, in der App oder auf Papier", "Senden, die SV gibt dich frei"].map((t, i) => (
             <li key={t} className="flex items-center gap-2.5">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] bg-white font-heading text-xs font-extrabold text-[#935600]">{i + 1}</span>
               {t}

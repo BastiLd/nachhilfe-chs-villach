@@ -23,6 +23,23 @@ export type BlattAngaben = {
   kontakt: string
 }
 
+/**
+ * Unterschrift aus der App (die Lehrperson unterschreibt in ihrem Konto): Die angekreuzten Fächer bekommen ein
+ * Häkchen, dazu Datum und Unterschrift. Die Unterschrift ist entweder mit Finger oder Maus gezeichnet (SVG-Pfad in
+ * einem Feld von `breite` × `hoehe`) oder, ohne Zeichnen (z. B. nur mit der Tastatur), der Name in Schreibschrift-Art.
+ */
+export type AppUnterschrift = {
+  faecher: string[]
+  /** „8.12.2026“ */
+  datum: string
+  /** Wer unterschrieben hat (voller Name mit Titel) */
+  name: string
+  zeichnung?: { pfad: string; breite: number; hoehe: number }
+}
+
+/** Häkchen in einem Kästchen, im Raster des Kästchens (17 × 17) */
+const HAEKCHEN = "M3.5 9l4 4.5 7-10"
+
 // Zeichen, die die eingebaute Schrift außer Latin-1 noch kann (Windows-1252)
 const EXTRA = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"
 
@@ -57,7 +74,7 @@ const BLAU: Farbe = [0.196, 0.263, 0.365]
 const HELL: Farbe = [0.953, 0.957, 0.961]
 
 /** Alle Blätter einer Anmeldung als ein PDF (eine Seite je Lehrperson). Ein einzelnes Blatt: `nur` = seine Kennung. */
-export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8Array> {
+export async function blaetterPdf(a: BlattAngaben, nur?: string, unterschrift?: AppUnterschrift): Promise<Uint8Array> {
   const [{ PDFDocument, StandardFonts, rgb, LineCapStyle }, { default: qrcode }] = await Promise.all([import("pdf-lib"), import("qrcode-generator")])
   const pdf = await PDFDocument.create()
   pdf.setTitle(pdfText(`Bestätigung der Lehrperson für ${a.name}`))
@@ -66,6 +83,7 @@ export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8A
   pdf.setLanguage("de-AT")
   const normal = await pdf.embedFont(StandardFonts.Helvetica)
   const fett = await pdf.embedFont(StandardFonts.HelveticaBold)
+  const schraeg = await pdf.embedFont(StandardFonts.HelveticaOblique)
   const farbe = (f: Farbe) => rgb(f[0], f[1], f[2])
   const [breite, hoehe] = A4
   const innen = breite - 2 * RAND
@@ -80,8 +98,8 @@ export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8A
     const seite = pdf.addPage(A4)
     let y = hoehe
 
-    const text = (inhalt: string, x: number, yy: number, groesse: number, opt: { fett?: boolean; farbe?: Farbe } = {}) =>
-      seite.drawText(pdfText(inhalt), { x, y: yy, size: groesse, font: opt.fett ? fett : normal, color: farbe(opt.farbe ?? TINTE) })
+    const text = (inhalt: string, x: number, yy: number, groesse: number, opt: { fett?: boolean; schraeg?: boolean; farbe?: Farbe } = {}) =>
+      seite.drawText(pdfText(inhalt), { x, y: yy, size: groesse, font: opt.fett ? fett : opt.schraeg ? schraeg : normal, color: farbe(opt.farbe ?? TINTE) })
     const rechts = (inhalt: string, yy: number, groesse: number, opt: { fett?: boolean; farbe?: Farbe } = {}) => {
       const sauber = pdfText(inhalt)
       text(sauber, breite - RAND - (opt.fett ? fett : normal).widthOfTextAtSize(sauber, groesse), yy, groesse, opt)
@@ -155,10 +173,13 @@ export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8A
     for (const fach of blatt.faecher) {
       y -= zeile
       seite.drawRectangle({ x: RAND + 2, y: y - 4, width: 17, height: 17, borderColor: farbe(TINTE), borderWidth: 1.2 })
+      if (unterschrift?.faecher.includes(fach)) {
+        seite.drawSvgPath(HAEKCHEN, { x: RAND + 2, y: y + 13, borderColor: farbe(TUERKIS), borderWidth: 2.2, borderLineCap: LineCapStyle.Round })
+      }
       text(fach, RAND + 32, y, 14)
     }
     y -= 20
-    text("Bitte jedes Fach ankreuzen, das Sie bestätigen.", RAND, y, 9.5, { farbe: GRAU })
+    text(unterschrift ? "Angekreuzt sind die Fächer, die die Lehrperson bestätigt." : "Bitte jedes Fach ankreuzen, das Sie bestätigen.", RAND, y, 9.5, { farbe: GRAU })
 
     // Bestätigung
     y -= 34
@@ -182,16 +203,29 @@ export async function blaetterPdf(a: BlattAngaben, nur?: string): Promise<Uint8A
     if (blatt.lehrperson) text(blatt.lehrperson, RAND, y + 4, 13, { fett: true })
     strich(RAND, y, RAND + 230)
     y -= 56
+    if (unterschrift) {
+      text(unterschrift.datum, RAND, y + 6, 13)
+      const feld = { x: RAND + 196, breite: breite - RAND - (RAND + 196), hoehe: 50 }
+      const z = unterschrift.zeichnung
+      if (z) {
+        // Die Zeichnung füllt das Feld über der Linie, ohne verzerrt zu werden
+        const mass = Math.min(feld.breite / z.breite, feld.hoehe / z.hoehe)
+        seite.drawSvgPath(z.pfad, { x: feld.x, y: y + 4 + z.hoehe * mass, scale: mass, borderColor: rgb(0.11, 0.25, 0.56), borderWidth: 2.4 / mass, borderLineCap: LineCapStyle.Round })
+      } else text(unterschrift.name, feld.x, y + 8, 20, { farbe: [0.11, 0.25, 0.56], schraeg: true })
+    }
     strich(RAND, y, RAND + 150)
     strich(RAND + 190, y, breite - RAND)
     text("Datum", RAND, y - 13, 9, { farbe: GRAU })
     text("Unterschrift der Lehrperson", RAND + 190, y - 13, 9, { farbe: GRAU })
+    if (unterschrift) text(`In der App unterschrieben von ${unterschrift.name} am ${unterschrift.datum}`, RAND + 190, y - 25, 8, { farbe: GRAU })
 
     seite.drawRectangle({ x: RAND, y: unten, width: innen, height: kasten, borderColor: farbe(LINIE), borderWidth: 1 })
     seite.drawRectangle({ x: RAND, y: unten, width: 5, height: kasten, color: farbe(ORANGE) })
     let k = unten + kasten - 22
     text("So geht es weiter", RAND + 20, k, 12, { fett: true })
-    const schritte = ["Dieses Blatt ausdrucken.", "Der Lehrperson geben und unterschreiben lassen.", "Das unterschriebene Blatt fotografieren oder scannen.", "In der App bei „Tutor werden“ hochladen und auf „Senden“ drücken."]
+    const schritte = unterschrift
+      ? ["Die Lehrperson hat dieses Blatt in der App unterschrieben.", "Es liegt schon bei deiner Anmeldung, du musst nichts hochladen.", "Sind alle Blätter fertig: in der App auf „Senden“ drücken."]
+      : ["Dieses Blatt ausdrucken.", "Der Lehrperson geben und unterschreiben lassen.", "Das unterschriebene Blatt fotografieren oder scannen.", "In der App bei „Tutor werden“ hochladen und auf „Senden“ drücken."]
     schritte.forEach((s, i) => {
       k -= 17
       text(`${i + 1}.`, RAND + 20, k, 10.5, { fett: true, farbe: TUERKIS })

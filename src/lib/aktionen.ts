@@ -10,7 +10,7 @@ import { isoTag, jetztZeit, stundenText, tageZwischen, datumKurz, datumZahlen, t
 import { euro, lizenzErgebnis, lizenzWechselPlanen, summeCent, type LizenzErgebnis } from "@/lib/finanzen-daten"
 import { kursTabs } from "@/lib/funktionen"
 import { alleTabs, tabSchule } from "@/lib/nav"
-import { alleHochgeladen, blaetterAus, darfFreigeben, darfTutorWerden, freigabeEmpfaenger, istTeamMitglied, passtZuLehrperson, teamMitglieder } from "@/lib/tutor-anmeldung"
+import { alleHochgeladen, blaetterAus, darfFreigeben, darfInAppUnterschreiben, darfTutorWerden, freigabeEmpfaenger, istTeamMitglied, passtZuLehrperson, teamMitglieder } from "@/lib/tutor-anmeldung"
 import {
   DATENSCHUTZ_VERSION,
   type Neuigkeit,
@@ -671,7 +671,8 @@ export function anmeldungSpeichern(personId: string, e: AnmeldungEingabe): strin
     neu = meldeFreigabe(neu, d, d.plattform.melden.blatt, `${name} hat ${blaetter} für die Lehrperson erstellt (${e.faecher.join(", ")}). Jetzt fehlt noch die Unterschrift.`)
     for (const blatt of bewerbung.blaetter) {
       for (const l of d.personen.filter((x) => x.rollen.includes("lehrperson") && x.status === "aktiv" && passtZuLehrperson(blatt.lehrperson, x))) {
-        neu = melde(neu, l.id, "bewerbung", `${name} hat Sie auf dem Bestätigungsblatt für ${blatt.faecher.join(" und ")} genannt.`, "/lehrer")
+        const inApp = d.plattform.unterschrift.inApp ? " Sie können es gleich hier in der App unterschreiben." : ""
+        neu = melde(neu, l.id, "bewerbung", `${name} hat Sie auf dem Bestätigungsblatt für ${blatt.faecher.join(" und ")} genannt.${inApp}`, "/lehrer")
       }
     }
     return neu
@@ -698,12 +699,15 @@ export function anmeldungAendern(id: string) {
 export function blattHochladen(bewerbungId: string, blattId: string, upload: { name: string; art: "bild" | "pdf"; daten: string }) {
   const b = bestand().bewerbungen.find((x) => x.id === bewerbungId)
   if (!b || (b.status !== "blatt" && b.status !== "rueckfrage")) return
+  // In der App unterschrieben: Dieses Blatt ist fertig und wird nicht durch ein Foto ersetzt
+  if (b.blaetter.find((x) => x.id === blattId)?.unterschrift) return
   schreibe((g) => aendere(g, "bewerbungen", bewerbungId, { blaetter: b.blaetter.map((x) => (x.id === blattId ? { ...x, upload: { ...upload, am: jetztZeit() } } : x)) }))
 }
 
 export function blattUploadEntfernen(bewerbungId: string, blattId: string) {
   const b = bestand().bewerbungen.find((x) => x.id === bewerbungId)
   if (!b || (b.status !== "blatt" && b.status !== "rueckfrage")) return
+  if (b.blaetter.find((x) => x.id === blattId)?.unterschrift) return
   schreibe((g) =>
     aendere(g, "bewerbungen", bewerbungId, {
       blaetter: b.blaetter.map((x) => {
@@ -714,6 +718,45 @@ export function blattUploadEntfernen(bewerbungId: string, blattId: string) {
       }),
     })
   )
+}
+
+/**
+ * Die Lehrperson unterschreibt das Blatt in ihrem Konto. Das unterschriebene PDF (im Browser erstellt, siehe
+ * blatt-pdf.ts) gilt dann als hochgeladen: Die Schülerin oder der Schüler muss nichts mehr ausdrucken. `faecher` sind
+ * die Fächer, die sie angekreuzt hat (mindestens eines).
+ */
+export function blattUnterschreiben(bewerbungId: string, blattId: string, lehrpersonId: string, faecher: string[], pdf: { name: string; daten: string }) {
+  const d = bestand()
+  const b = d.bewerbungen.find((x) => x.id === bewerbungId)
+  const blatt = b?.blaetter.find((x) => x.id === blattId)
+  const l = personVon(d, lehrpersonId)
+  if (!b || !blatt || !l || !darfInAppUnterschreiben(d, b, blatt, lehrpersonId)) return false
+  const bestaetigt = blatt.faecher.filter((f) => faecher.includes(f))
+  if (!bestaetigt.length) return false
+  const offen = blatt.faecher.filter((f) => !bestaetigt.includes(f))
+  const am = jetztZeit()
+  const blaetter = b.blaetter.map((x) => {
+    if (x.id !== blattId) return x
+    const neu = { ...x, upload: { name: pdf.name, art: "pdf" as const, daten: pdf.daten, am }, unterschrift: { von: lehrpersonId, am, faecher: bestaetigt } }
+    delete neu.abgelehnt
+    return neu
+  })
+  const text = `${vollerName(l)} hat dein Blatt in der App unterschrieben (${bestaetigt.join(", ")}).${offen.length ? ` Nicht angekreuzt: ${offen.join(", ")}.` : ""}`
+  schreibe((g) => melde(aendere(g, "bewerbungen", bewerbungId, { blaetter }), b.personId, "bewerbung", text, "/tutor-werden"))
+  return true
+}
+
+/** Die Lehrperson unterschreibt das Blatt nicht. Der kurze Grund geht an die Schülerin oder den Schüler. */
+export function blattNichtUnterschreiben(bewerbungId: string, blattId: string, lehrpersonId: string, grund: string) {
+  const d = bestand()
+  const b = d.bewerbungen.find((x) => x.id === bewerbungId)
+  const blatt = b?.blaetter.find((x) => x.id === blattId)
+  const l = personVon(d, lehrpersonId)
+  const sauber = grund.trim()
+  if (!b || !blatt || !l || !sauber || !darfInAppUnterschreiben(d, b, blatt, lehrpersonId)) return false
+  const blaetter = b.blaetter.map((x) => (x.id === blattId ? { ...x, abgelehnt: { von: lehrpersonId, am: jetztZeit(), grund: sauber } } : x))
+  schreibe((g) => melde(aendere(g, "bewerbungen", bewerbungId, { blaetter }), b.personId, "bewerbung", `${vollerName(l)} hat dein Blatt nicht unterschrieben: ${sauber}`, "/tutor-werden"))
+  return true
 }
 
 /** Schritt „Senden“: Erst wenn jedes Blatt hochgeladen ist. Jetzt bekommen alle Bescheid, die freigeben. */
@@ -939,6 +982,7 @@ export function profilfotoEntfernenDurchVerwaltung(id: string, adminId: string) 
 const einstellungsName: Record<keyof SchulEinstellungen, string> = {
   faecher: "Fächer",
   klassen: "Klassen",
+  klassenvorstaende: "Klassenvorstände",
   regeln: "Regeln",
   module: "Module",
   aussehen: "Erscheinungsbild",

@@ -715,6 +715,8 @@ export const einstellungenStandard: SchulEinstellungen = {
     "Naturwissenschaften",
   ],
   klassen: klassenListe,
+  // Beispiel: Die Test-Lehrperson ist Klassenvorstand der 4AHK (die Klasse der Test-Schülerin)
+  klassenvorstaende: { "4AHK": "petra-url" },
   regeln: { absageFristStunden: 24, kurseSichtbarTage: 7, nachZweiMal: "hinweis", maxOffeneAnfragen: 5 },
   module: { foerderkurse: true, online: true, zertifikat: true, chat: true },
   aussehen: { hauptfarbe: "#007987", akzentfarbe: "#F59D15", radius: 10 },
@@ -730,6 +732,8 @@ export const einstellungenStandard: SchulEinstellungen = {
 export const plattformStandard: PlattformEinstellungen = {
   tutorAbStufe: 3,
   freigabeDurch: { sv: true, schuladmin: true },
+  // Es unterschreibt die Lehrperson, die das Fach unterrichtet, auf Papier oder gleich in ihrem Konto
+  unterschrift: { durch: "fach", inApp: true },
   // Stufe 1 (Blätter erstellt): nur der Plattform-Admin. Stufe 2 (unterschrieben gesendet): alle, die freigeben.
   melden: { blatt: ["plattform"], eingereicht: ["plattform", "sv", "schuladmin"] },
   tabs: {},

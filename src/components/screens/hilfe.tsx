@@ -581,7 +581,7 @@ function tutorAnmeldungFragen(d: Daten, wer: "selbst" | "pruefen"): Gruppe {
             frage: "Wie werde ich selbst Tutorin oder Tutor?",
             antwort: [
               `Ab der ${ab}. Klasse: Unter „Tutor werden“ wählst du deine Fächer, trägst je Fach deine Lehrperson ein und schreibst ein paar Sätze über dich. Alles wird sofort gespeichert, du kannst also jederzeit aufhören und später weitermachen.`,
-              "Mit „Speichern“ bekommst du für jede Lehrperson ein Blatt als PDF. Ausdrucken, unterschreiben lassen, ein Foto davon hochladen und „Senden“. Dann gibt dich die Schülervertretung frei.",
+              "Mit „Speichern“ bekommst du für jede Lehrperson ein Blatt als PDF. Hat deine Lehrperson ein Konto in der App, kann sie gleich dort unterschreiben. Sonst: ausdrucken, unterschreiben lassen, ein Foto davon hochladen. Dann „Senden“, und die Schülervertretung gibt dich frei.",
             ],
             link: { href: "/tutor-werden", text: "Tutor werden" },
           },

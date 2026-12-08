@@ -404,7 +404,7 @@ html[data-aussehen] [data-app-huelle] {
   animation: erstbesuch-zeigen 0s linear 2s forwards;
 }
 
-/* Drucken (Zertifikat): nur der Inhalt, ohne Hülle */
+/* Drucken (Zertifikat, Klassenlisten): nur der Inhalt, ohne Hülle */
 @page {
   size: A4 portrait;
   margin: 14mm;
@@ -419,7 +419,11 @@ html[data-aussehen] [data-app-huelle] {
   .nicht-drucken {
     display: none !important;
   }
-  body {
+  /* Auch im dunklen Design weißes Papier: Seite, Hülle und Inhalt ohne dunklen Hintergrund */
+  html,
+  body,
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"] {
     background: #fff !important;
   }
   main {

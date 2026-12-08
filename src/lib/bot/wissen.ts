@@ -679,7 +679,9 @@ export const ABSICHTEN: Absicht[] = [
             : [
                 "1. Unter **Tutor werden** Fächer wählen, je Fach deine Lehrperson eintragen, ein paar Sätze über dich schreiben. Alles wird automatisch gespeichert.",
                 "2. **Speichern** → du bekommst ein Blatt als PDF (eins je Lehrperson).",
-                "3. Ausdrucken, von der Lehrperson **unterschreiben** lassen, Foto davon **hochladen**, **Senden**.",
+                k.d.plattform.unterschrift.inApp
+                  ? "3. Die Lehrperson **unterschreibt** gleich in der App (oder auf dem ausgedruckten Blatt, dann ein Foto davon **hochladen**). Dann **Senden**."
+                  : "3. Ausdrucken, von der Lehrperson **unterschreiben** lassen, Foto davon **hochladen**, **Senden**.",
                 "4. Die **Schülervertretung** prüft und gibt dich frei. Dann stehst du in der Übersicht.",
               ]),
         ],
@@ -783,10 +785,13 @@ export const ABSICHTEN: Absicht[] = [
     thema: "Tutor werden",
     beispiele: ["wie drucke ich", "ich habe keinen drucker", "wo kann ich drucken", "drucker geht nicht", "kann ich das blatt am handy zeigen", "muss ich ausdrucken", "drucken in der schule"],
     stichwoerter: ["druck"],
-    antwort: () => ({
+    antwort: (k) => ({
       text: [
+        ...(k.d.plattform.unterschrift.inApp
+          ? ["Oft musst du gar nicht drucken: Hat deine Lehrperson ein Konto in der App, bekommt sie das Blatt dort und kann gleich in der App unterschreiben. Unter **Tutor werden** steht bei jedem Blatt, ob es auch in der App angekommen ist."]
+          : []),
         "Kein Drucker daheim? Kein Problem: **In der Schule** kannst du drucken (frag im Sekretariat, in der Bibliothek oder deine Klassenvorständin bzw. deinen Klassenvorstand).",
-        "Zur Not: Schick das PDF jemandem mit Drucker oder frag die Schülervertretung. Die Lehrperson muss auf Papier unterschreiben.",
+        "Zur Not: Schick das PDF jemandem mit Drucker oder frag die Schülervertretung.",
       ],
     }),
   },
@@ -858,7 +863,7 @@ export const ABSICHTEN: Absicht[] = [
     beispiele: ["senden geht nicht", "senden knopf grau", "kann nicht senden", "senden ist ausgegraut", "wo ist senden", "abschicken geht nicht", "wie schicke ich die anmeldung ab"],
     stichwoerter: ["send", "abschick"],
     antwort: () => ({
-      text: ["**Senden** geht erst, wenn für **jedes Blatt** ein unterschriebenes Foto oder PDF hochgeladen ist. Neben jedem Blatt steht, ob es noch fehlt („Unterschrift fehlt noch“)."],
+      text: ["**Senden** geht erst, wenn **jedes Blatt** unterschrieben ist: in der App oder als Foto oder PDF hochgeladen. Neben jedem Blatt steht, ob es noch fehlt („Unterschrift fehlt noch“)."],
       links: [{ href: "/tutor-werden", text: "Zu meinen Blättern" }],
     }),
   },
@@ -1095,11 +1100,13 @@ export const ABSICHTEN: Absicht[] = [
     beispiele: ["was muss ich als lehrer tun", "was ist meine aufgabe", "schüler will unterschrift", "soll ich das unterschreiben", "was unterschreibe ich da", "was bedeutet meine unterschrift", "bin ich verantwortlich"],
     stichwoerter: ["lehrperson", "unterschrift", "aufgab"],
     fuer: ["lehrperson"],
-    antwort: () => ({
+    antwort: (k) => ({
       text: [
-        "Sie müssen nur eines tun: Wenn Schülerinnen oder Schüler mit dem **Bestätigungsblatt** kommen, die passenden Fächer **ankreuzen und unterschreiben**, sofern die Leistungen reichen.",
+        "Sie müssen nur eines tun: Nennt Sie jemand auf dem **Bestätigungsblatt**, die passenden Fächer **ankreuzen und unterschreiben**, sofern die Leistungen reichen.",
         "Damit bestätigen Sie nur, dass die Person fachlich gut genug ist. Für die Nachhilfe selbst sind Sie nicht verantwortlich, die organisieren die Schüler selbst.",
-        "Auf Ihrer Startseite sehen Sie, wer Sie auf einem Blatt genannt hat.",
+        k.d.plattform.unterschrift.inApp
+          ? "Auf Ihrer Startseite sehen Sie, wer Sie genannt hat. Dort unterschreiben Sie gleich in der App („Ansehen und unterschreiben“), oder Sie unterschreiben das ausgedruckte Blatt."
+          : "Auf Ihrer Startseite sehen Sie, wer Sie auf einem Blatt genannt hat.",
       ],
       links: [{ href: "/lehrer", text: "Zu meiner Startseite" }],
     }),

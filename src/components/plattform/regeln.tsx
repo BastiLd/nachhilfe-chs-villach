@@ -4,7 +4,8 @@
 //
 //  1. Wer gibt Tutor-Anmeldungen frei (SV, Schuladmins; der Plattform-Admin immer)?
 //  2. Wer bekommt wann Bescheid (sobald die Blätter erstellt sind / sobald sie unterschrieben gesendet sind)?
-//  3. Ab welcher Klasse darf man Tutor werden?
+//  3. Ab welcher Klasse darf man Tutor werden? Wer unterschreibt das Blatt (Lehrperson im Fach oder Klassenvorstand),
+//     und darf die Lehrperson gleich in der App unterschreiben?
 //  4. Kontakt bei Problemen (steht ganz oben auf der Hilfe-Seite) und Endung der Schul-Adressen.
 //  5. Hilfe-Bot ein/aus, auch als Knopf auf jeder Seite.
 //  6. Beispieldaten und Beispiel-Schulen ein/aus.
@@ -12,7 +13,7 @@
 // Jede Karte speichert für sich, sofort beim Umschalten (Schalter) oder mit „Speichern“ (Textfelder).
 
 import { useState } from "react"
-import { BellRing, Bot, Building2, Database, GraduationCap, Mail, ShieldCheck } from "lucide-react"
+import { BellRing, Bot, Building2, Database, FileSignature, GraduationCap, Mail, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis, radioPfeile, Rueckfrage, SchalterZeile } from "@/components/bausteine"
@@ -97,6 +98,49 @@ export function RegelnScreen() {
                 </button>
               )
             })}
+          </div>
+        </Panel>
+
+        <Panel title="Wer unterschreibt das Blatt?" description="Die Bestätigung für Tutor-Anmeldungen. Gilt ab der nächsten Anmeldung." action={<Symbol icon={FileSignature} />}>
+          <div className="grid grid-cols-1 gap-4">
+            <div role="radiogroup" aria-label="Wer unterschreibt das Blatt" onKeyDown={radioPfeile} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(
+                [
+                  { wert: "fach", titel: "Lehrperson im Fach", text: "Wer das Fach unterrichtet, ein Blatt je Lehrperson (Standard)" },
+                  { wert: "klassenvorstand", titel: "Klassenvorstand", text: "Ein Blatt für alle Fächer, eingetragen unter Klassenlisten" },
+                ] as const
+              ).map((o) => {
+                const an = p.unterschrift.durch === o.wert
+                return (
+                  <button
+                    key={o.wert}
+                    type="button"
+                    role="radio"
+                    aria-checked={an}
+                    tabIndex={an ? 0 : -1}
+                    onClick={() => plattformSpeichern({ unterschrift: { ...p.unterschrift, durch: o.wert } })}
+                    className={cn(
+                      "flex min-h-16 flex-col items-start justify-center gap-0.5 rounded-ctl px-4 py-2.5 text-left ring-2 outline-none transition-colors focus-visible:ring-ring",
+                      an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
+                    )}
+                  >
+                    <span className="font-bold">{o.titel}</span>
+                    <span className="text-xs">{o.text}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <SchalterZeile
+              titel="In der App unterschreiben"
+              text="Die Lehrperson bekommt das Blatt in ihr Konto und unterschreibt dort mit Finger oder Maus. Auf Papier geht es immer. Standard: ja"
+              an={p.unterschrift.inApp}
+              onChange={(inApp) => plattformSpeichern({ unterschrift: { ...p.unterschrift, inApp } })}
+            />
+            {p.unterschrift.durch === "klassenvorstand" && !Object.keys(d.einstellungen.klassenvorstaende).length ? (
+              <Hinweis art="achtung">
+                <p>Es ist noch kein Klassenvorstand eingetragen. Bis dahin tragen die Schülerinnen und Schüler die Lehrperson selbst ein.</p>
+              </Hinweis>
+            ) : null}
           </div>
         </Panel>
 

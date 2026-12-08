@@ -34,6 +34,7 @@ import {
   Save,
   Search,
   Send,
+  Smartphone,
   Trash2,
   Undo2,
   Upload,
@@ -62,7 +63,7 @@ import { datumZahlen, relativeZeit, tageZwischen, zeitspanne, type Uhrzeit } fro
 import type { Bestaetigungsblatt, Bewerbung, Daten, FreieZeit, TutorEntwurf, Wochentag } from "@/lib/modell"
 import { speicherOk, useBereit } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
-import { alleHochgeladen, blaetterAus, darfTutorWerden, lehrerSchluessel, letzteAnmeldung } from "@/lib/tutor-anmeldung"
+import { alleHochgeladen, blaetterAus, blattStand, darfTutorWerden, klassenvorstandVon, lehrerSchluessel, lehrpersonZuName, letzteAnmeldung } from "@/lib/tutor-anmeldung"
 import { cn } from "@/lib/utils"
 
 const sprachenListe = ["Bosnisch/Kroatisch/Serbisch", "Deutsch", "Englisch", "Italienisch", "Slowenisch", "Spanisch", "Türkisch"] as const
@@ -163,7 +164,7 @@ export function TutorWerdenScreen() {
 const schritte = [
   { titel: "Angaben", text: "Fächer, Lehrperson, über dich", icon: PencilLine },
   { titel: "Blatt drucken", text: "ein PDF je Lehrperson", icon: Printer },
-  { titel: "Unterschrift hochladen", text: "Foto oder Scan, dann senden", icon: FileSignature },
+  { titel: "Unterschrift", text: "in der App oder als Foto, dann senden", icon: FileSignature },
   { titel: "Freigabe", text: "durch die Schülervertretung", icon: CircleCheck },
 ]
 
@@ -365,8 +366,15 @@ function AnmeldeFormular({
   )
 
   const gewaehlt = alleFaecher.filter((f) => faecher.includes(f))
-  const blaetter = blaetterAus(gewaehlt, lehrpersonen, "vorschau")
-  const ohneLehrperson = gewaehlt.filter((f) => (lehrpersonen[f] ?? "").trim().length < 2)
+  // Wer unterschreibt, stellt der Plattform-Admin ein: die Lehrperson im Fach (Standard) oder der Klassenvorstand.
+  // Ist für die Klasse kein Klassenvorstand eingetragen, trägt man die Lehrperson wie sonst selbst ein.
+  const nachKlasse = d.plattform.unterschrift.durch === "klassenvorstand"
+  const kv = nachKlasse ? klassenvorstandVon(d, personVon(d, ich)?.klasse) : undefined
+  const kvName = kv ? vollerName(kv) : ""
+  const eingetragen: Record<string, string> = kv ? Object.fromEntries(gewaehlt.map((f) => [f, kvName])) : lehrpersonen
+  const blaetter = blaetterAus(gewaehlt, eingetragen, "vorschau")
+  const ohneLehrperson = gewaehlt.filter((f) => (eingetragen[f] ?? "").trim().length < 2)
+  const inApp = d.plattform.unterschrift.inApp
 
   const laenge = beschreibung.trim().length
   const ueberschneidung = zeiten.some((a) => zeiten.some((b) => a.nr !== b.nr && a.tag === b.tag && a.von < b.bis && b.von < a.bis))
@@ -413,7 +421,7 @@ function AnmeldeFormular({
     fertig.current = true
     const ok = anmeldungSpeichern(ich, {
       faecher: gewaehlt,
-      lehrpersonen,
+      lehrpersonen: eingetragen,
       sprachen: sprachenListe.filter((s) => sprachen.includes(s)),
       beschreibung,
       freieZeiten: [...zeiten].sort((a, b) => wochentage.indexOf(a.tag) - wochentage.indexOf(b.tag) || a.von.localeCompare(b.von)).map(({ tag, von, bis }) => ({ tag, von, bis })),
@@ -486,11 +494,27 @@ function AnmeldeFormular({
         {gewaehlt.length ? (
           <div className="grid grid-cols-1 gap-3">
             <div className="grid grid-cols-1 gap-1">
-              <h3 className="font-heading text-h3">2. Wer unterrichtet dich in {gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?</h3>
+              <h3 className="font-heading text-h3">{kv ? "2. Wer unterschreibt?" : `2. Wer unterrichtet dich in ${gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?`}</h3>
               <p className="text-small text-muted-foreground">
-                Diese Lehrperson bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Hast du in mehreren Fächern dieselbe Lehrperson, reicht ein gemeinsames Blatt.
+                {kv
+                  ? "An der CHS bestätigt dein Klassenvorstand mit einer Unterschrift, dass du die Fächer gut kannst."
+                  : "Diese Lehrperson bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Hast du in mehreren Fächern dieselbe Lehrperson, reicht ein gemeinsames Blatt."}
               </p>
             </div>
+            {nachKlasse && !kv ? (
+              <Hinweis art="info">
+                <p>Für deine Klasse ist noch kein Klassenvorstand eingetragen. Trag darum bitte selbst ein, wer dich im Fach unterrichtet.</p>
+              </Hinweis>
+            ) : null}
+            {kv ? (
+              <div className="flex items-start gap-3 rounded-tile bg-vertieft/70 p-3.5">
+                <UserRoundCog className="mt-0.5 size-5 shrink-0 text-marke" aria-hidden="true" />
+                <p className="text-small">
+                  Dein Klassenvorstand <b>{kvName}</b> unterschreibt für {gewaehlt.length === 1 ? "dein Fach" : "alle deine Fächer"} auf einem Blatt.
+                  {inApp ? " Das Blatt kommt auch in der App an und kann gleich dort unterschrieben werden." : ""}
+                </p>
+              </div>
+            ) : (
             <ul className="grid grid-cols-1 gap-2">
               {gewaehlt.map((fach) => {
                 // Andere Fächer mit einer anderen Lehrperson (gleiche Person in anderer Schreibweise zählt nicht als andere)
@@ -512,6 +536,7 @@ function AnmeldeFormular({
                         placeholder={`Deine Lehrperson in ${fach}`}
                         aria-invalid={versucht && (lehrpersonen[fach] ?? "").trim().length < 2}
                       />
+                      <AppHinweis d={d} name={lehrpersonen[fach] ?? ""} inApp={inApp} />
                       {namen.length ? (
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                           <span>Dieselbe wie in:</span>
@@ -532,6 +557,7 @@ function AnmeldeFormular({
                 )
               })}
             </ul>
+            )}
             <datalist id={`${id}-lehrpersonen`}>
               {vorschlaege.map((v) => (
                 <option key={v} value={v} />
@@ -748,6 +774,23 @@ function AnmeldeFormular({
   )
 }
 
+/**
+ * Unter dem Namen der Lehrperson: Passt er zu genau einem Konto, bekommt sie das Blatt auch in die App (wenn erlaubt).
+ * Passt er zu keinem, unterschreibt sie eben auf Papier. Erst ab drei Buchstaben, damit es beim Tippen nicht flackert.
+ */
+function AppHinweis({ d, name, inApp }: { d: Daten; name: string; inApp: boolean }) {
+  if (!inApp || name.trim().length < 3) return null
+  const konto = lehrpersonZuName(d, name)
+  return konto ? (
+    <p className="flex items-center gap-1.5 text-xs font-semibold text-gut-text">
+      <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
+      {vollerName(konto)} bekommt das Blatt auch in der App.
+    </p>
+  ) : (
+    <p className="text-xs text-muted-foreground">Nicht in der App gefunden. Dann unterschreibt die Lehrperson auf dem ausgedruckten Blatt.</p>
+  )
+}
+
 function FeldFehler({ text, id }: { text?: string; id?: string }) {
   if (!text) return null
   return (
@@ -824,15 +867,20 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
   const hochgeladen = b.blaetter.filter((x) => x.upload).length
   const alle = alleHochgeladen(b)
   const mehrere = b.blaetter.length > 1
+  // Bekommt mindestens eine Lehrperson das Blatt auch in ihr Konto? Dann steht das gleich oben dabei.
+  const inApp = d.plattform.unterschrift.inApp && b.blaetter.some((x) => !x.upload && lehrpersonZuName(d, x.lehrperson))
 
   return (
     <div className="grid grid-cols-1 gap-gross">
       <Panel
         title={mehrere ? `Schritt 2: Deine ${b.blaetter.length} Blätter` : "Schritt 2: Dein Blatt"}
         description={
-          mehrere
+          alle
+            ? `${mehrere ? "Alle Blätter sind" : "Dein Blatt ist"} unterschrieben. Jetzt fehlt nur noch „Senden“.`
+            : (mehrere
             ? "Für jede Lehrperson gibt es ein eigenes Blatt. Bitte ausdrucken, unterschreiben lassen und hier wieder hochladen."
-            : "Bitte ausdrucken, von deiner Lehrperson unterschreiben lassen und hier wieder hochladen."
+            : "Bitte ausdrucken, von deiner Lehrperson unterschreiben lassen und hier wieder hochladen.") +
+          (inApp ? " Oder einfacher: Deine Lehrperson unterschreibt gleich in der App." : "")
         }
         action={
           adressen?.alle ? (
@@ -846,6 +894,8 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
         }
         contentClassName="grid grid-cols-1 gap-4"
       >
+        {/* Die drei Schritte nur, solange noch ein Blatt fehlt */}
+        {alle ? null : (
         <ol className="grid grid-cols-1 gap-2 text-small sm:grid-cols-3">
           {[
             { icon: Printer, text: "Blatt herunterladen und ausdrucken (zu Hause oder in der Schule)." },
@@ -860,6 +910,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
             </li>
           ))}
         </ol>
+        )}
 
         {fehler ? (
           <Hinweis art="achtung" titel="Das PDF ließ sich nicht erstellen">
@@ -869,14 +920,14 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
 
         <ul className="grid grid-cols-1 gap-3">
           {b.blaetter.map((blatt, i) => (
-            <BlattKarte key={blatt.id} b={b} blatt={blatt} nr={i + 1} name={name} klasse={person?.klasse ?? ""} pdf={adressen?.einzeln[blatt.id]} gesperrt={gesperrt} />
+            <BlattKarte key={blatt.id} d={d} b={b} blatt={blatt} nr={i + 1} name={name} klasse={person?.klasse ?? ""} pdf={adressen?.einzeln[blatt.id]} gesperrt={gesperrt} />
           ))}
         </ul>
       </Panel>
 
       <Panel
         title="Schritt 3: Senden"
-        description={alle ? "Alles da. Mit „Senden“ geht deine Anmeldung an die Schülervertretung." : `${hochgeladen} von ${b.blaetter.length} ${mehrere ? "Blättern" : "Blatt"} hochgeladen. Senden geht, sobald ${mehrere ? "alle Blätter" : "das Blatt"} da ${mehrere ? "sind" : "ist"}.`}
+        description={alle ? "Alles da. Mit „Senden“ geht deine Anmeldung an die Schülervertretung." : `${hochgeladen} von ${b.blaetter.length} ${mehrere ? "Blättern" : "Blatt"} unterschrieben. Senden geht, sobald ${mehrere ? "alle Blätter" : "das Blatt"} da ${mehrere ? "sind" : "ist"}.`}
         contentClassName="grid grid-cols-1 gap-4"
       >
         {!personVon(d, b.personId)?.foto ? (
@@ -913,7 +964,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
         </div>
         <Hinweis art="datenschutz">
           <p>
-            Die unterschriebenen Blätter sehen nur die Personen, die deine Anmeldung prüfen (Schülervertretung, Verwaltung, {d.plattform.kontakt.name}). Sie werden nur dafür verwendet.
+            Die unterschriebenen Blätter sehen nur die Personen, die deine Anmeldung prüfen (Schülervertretung, Verwaltung, {d.plattform.kontakt.name}), und die Lehrperson ihr eigenes Blatt. Sie werden nur dafür verwendet.
           </p>
         </Hinweis>
       </Panel>
@@ -946,10 +997,17 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
   )
 }
 
-function BlattKarte({ b, blatt, nr, name, klasse, pdf, gesperrt }: { b: Bewerbung; blatt: Bestaetigungsblatt; nr: number; name: string; klasse: string; pdf?: string; gesperrt: boolean }) {
+function BlattKarte({ d, b, blatt, nr, name, klasse, pdf, gesperrt }: { d: Daten; b: Bewerbung; blatt: Bestaetigungsblatt; nr: number; name: string; klasse: string; pdf?: string; gesperrt: boolean }) {
   const eingabe = useRef<HTMLInputElement>(null)
   const [laedt, setLaedt] = useState(false)
   const titel = `Blatt ${nr}${blatt.lehrperson ? ` · ${blatt.lehrperson}` : ""}`
+  const st = blattStand(blatt)
+  // Die Lehrperson mit Konto: Sie bekommt das Blatt auch in die App (wenn der Plattform-Admin das erlaubt)
+  const lehrer = lehrpersonZuName(d, blatt.lehrperson)
+  const inApp = d.plattform.unterschrift.inApp && !!lehrer
+  const unterschrieben = blatt.unterschrift ? vollerName(personVon(d, blatt.unterschrift.von)) : ""
+  const nichtAngekreuzt = blatt.unterschrift ? blatt.faecher.filter((f) => !blatt.unterschrift!.faecher.includes(f)) : []
+  const abgelehntVon = blatt.abgelehnt ? vollerName(personVon(d, blatt.abgelehnt.von)) : ""
 
   async function gewaehlt(e: React.ChangeEvent<HTMLInputElement>) {
     const datei = e.target.files?.[0]
@@ -969,7 +1027,7 @@ function BlattKarte({ b, blatt, nr, name, klasse, pdf, gesperrt }: { b: Bewerbun
   }
 
   return (
-    <li className={cn("grid grid-cols-1 gap-4 rounded-tile p-4 ring-1 @container sm:grid-cols-[1fr_auto]", blatt.upload ? "bg-gut/8 ring-gut/40" : "bg-card ring-linie")}>
+    <li className={cn("grid grid-cols-1 gap-4 rounded-tile p-4 ring-1 @container", st !== "app" && "sm:grid-cols-[1fr_auto]", blatt.upload ? "bg-gut/8 ring-gut/40" : st === "abgelehnt" ? "bg-schlecht/6 ring-schlecht/30" : "bg-card ring-linie")}>
       <div className="flex items-start gap-3.5">
         {blatt.upload ? (
           <BlattMiniatur upload={blatt.upload} titel={titel} />
@@ -983,12 +1041,37 @@ function BlattKarte({ b, blatt, nr, name, klasse, pdf, gesperrt }: { b: Bewerbun
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-heading text-h3">{titel}</h3>
             {/* Am Handy ist die Spalte neben dem Blatt schmal: Dann bricht die Marke in die zweite Zeile um */}
-            {blatt.upload ? <StatusBadge status="erledigt" label="Hochgeladen" /> : <StatusBadge status="offen" label="Unterschrift fehlt noch" className="h-auto min-h-6 max-w-full py-0.5 text-balance whitespace-normal" />}
+            {st === "app" ? (
+              <StatusBadge status="erledigt" label="In der App unterschrieben" className="h-auto min-h-6 max-w-full py-0.5 text-balance whitespace-normal" />
+            ) : st === "papier" ? (
+              <StatusBadge status="erledigt" label="Hochgeladen" />
+            ) : st === "abgelehnt" ? (
+              <StatusBadge status="abgelehnt" label="Nicht unterschrieben" />
+            ) : (
+              <StatusBadge status="offen" label="Unterschrift fehlt noch" className="h-auto min-h-6 max-w-full py-0.5 text-balance whitespace-normal" />
+            )}
           </div>
           <FachTags faecher={blatt.faecher} />
-          {blatt.upload ? <p className="text-xs break-all text-muted-foreground">{blatt.upload.name}</p> : null}
+          {st === "app" && blatt.unterschrift ? (
+            <p className="text-small text-muted-foreground">
+              {unterschrieben} hat am {datumZahlen(blatt.unterschrift.am.slice(0, 10))} in der App unterschrieben. Du musst dafür nichts hochladen.
+              {nichtAngekreuzt.length ? ` Nicht angekreuzt: ${nichtAngekreuzt.join(", ")}.` : ""}
+            </p>
+          ) : st === "papier" && blatt.upload ? (
+            <p className="text-xs break-all text-muted-foreground">{blatt.upload.name}</p>
+          ) : st === "abgelehnt" && blatt.abgelehnt ? (
+            <p className="text-small">
+              <b>{abgelehntVon} hat nicht unterschrieben:</b> {blatt.abgelehnt.grund} Mit „Angaben ändern“ kannst du eine andere Lehrperson eintragen.
+            </p>
+          ) : inApp && lehrer ? (
+            <p className="flex items-start gap-1.5 text-small text-muted-foreground">
+              <Smartphone className="mt-0.5 size-4 shrink-0 text-marke" aria-hidden="true" />
+              <span>Liegt auch bei {vollerName(lehrer)} in der App. Wird es dort unterschrieben, musst du nichts ausdrucken.</span>
+            </p>
+          ) : null}
         </div>
       </div>
+      {st === "app" ? null : (
       <div className="grid grid-cols-1 content-start gap-2 @md:grid-cols-2 sm:w-56 sm:@md:grid-cols-1">
         {pdf ? (
           <>
@@ -1033,6 +1116,7 @@ function BlattKarte({ b, blatt, nr, name, klasse, pdf, gesperrt }: { b: Bewerbun
           </button>
         )}
       </div>
+      )}
     </li>
   )
 }

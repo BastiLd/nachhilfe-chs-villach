@@ -239,7 +239,7 @@ export function DatenschutzText() {
             [
               "Anmeldung als Tutorin oder Tutor: Fächer, dein Text über dich, die Lehrperson je Fach",
               "Damit du freigegeben werden kannst.",
-              "Solange das Blatt noch fehlt: nur du und der Plattform-Admin. Nach dem Senden: wer freigibt (Schülervertretung und Verwaltung, die Schule kann das ändern).",
+              "Solange das Blatt noch fehlt: nur du, der Plattform-Admin und die Lehrperson, die du auf dem Blatt nennst (nur ihr Blatt). Nach dem Senden: wer freigibt (Schülervertretung und Verwaltung, die Schule kann das ändern).",
             ],
             [
               "Unterschriebenes Blatt der Lehrperson (Foto oder PDF)",
@@ -466,10 +466,10 @@ export function DatenschutzText() {
             <b>Blatt:</b> Die App erzeugt je Lehrperson ein Blatt (PDF) mit deinem Namen, deiner Klasse und den Fächern. Das PDF entsteht auf deinem Gerät.
           </li>
           <li>
-            <b>Unterschrift:</b> Du druckst das Blatt aus und lässt es unterschreiben. Auf dem Blatt stehen keine Noten, die Lehrperson kreuzt nur an, ob sie einverstanden ist.
+            <b>Unterschrift:</b> Hat deine Lehrperson ein Konto in der App, sieht sie das Blatt dort und unterschreibt mit Finger oder Maus. Sonst druckst du das Blatt aus und lässt es unterschreiben. Auf dem Blatt stehen keine Noten, die Lehrperson kreuzt nur an, ob sie einverstanden ist.
           </li>
           <li>
-            <b>Hochladen und senden:</b> Du lädst ein Foto oder PDF des unterschriebenen Blatts hoch. Erst mit „Senden“ sehen es die Personen, die freigeben.
+            <b>Hochladen und senden:</b> Ein in der App unterschriebenes Blatt liegt gleich bei deiner Anmeldung. Ein Blatt auf Papier lädst du als Foto oder PDF hoch. Erst mit „Senden“ sehen es die Personen, die freigeben.
           </li>
           <li>
             <b>Freigabe:</b> Die Schülervertretung oder die Verwaltung gibt dich frei, fragt nach oder lehnt ab. Eine Ablehnung geht nur mit Begründung, und die liest du bei „Tutor
