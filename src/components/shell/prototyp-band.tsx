@@ -14,7 +14,7 @@ import { ECHT } from "@/lib/fassung"
 import { useBereit } from "@/lib/prototype-store"
 
 const knopf =
-  "relative inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-card/80 px-2.5 font-bold text-foreground ring-1 ring-linie outline-none transition-[background-color,scale] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-card active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50"
+  "relative inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-card/80 px-2 font-bold sm:px-2.5 text-foreground ring-1 ring-linie outline-none transition-[background-color,scale] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-card active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50"
 
 /**
  * Schmales Band unter der Kopfzeile: Auf jeder Seite steht, dass dies ein Prototyp mit erfundenen
@@ -70,7 +70,7 @@ export function PrototypBand() {
           </Link>
         </p>
         {bereit ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5" role="group" aria-label="Aussehen ausprobieren">
+          <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5" role="group" aria-label="Aussehen ausprobieren">
             {/* Im Plattform-Bereich gilt immer das Standard-Aussehen (shell/erscheinungsbild.tsx): Das steht dann dabei */}
             {bereich === "plattform" ? <span className="text-foreground/75">Gilt für die Seiten der Schule.</span> : null}
             <button type="button" onClick={designWechseln} className={knopf} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
@@ -91,7 +91,8 @@ export function PrototypBand() {
             </button>
             <button type="button" onClick={() => setTheme(dunkel ? "light" : "dark")} className={knopf} aria-label={dunkel ? "Zum hellen Modus wechseln" : "Zum dunklen Modus wechseln"}>
               {dunkel ? <Sun className="size-3.5 shrink-0" aria-hidden="true" /> : <Moon className="size-3.5 shrink-0" aria-hidden="true" />}
-              {dunkel ? "Hell" : "Dunkel"}
+              {/* Am Handy nur Sonne oder Mond (der Name steht im aria-label), sonst passen die drei Schalter nicht in eine Zeile */}
+              <span className="hidden sm:inline">{dunkel ? "Hell" : "Dunkel"}</span>
             </button>
           </div>
         ) : null}
