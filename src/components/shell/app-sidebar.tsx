@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sidebar"
 import { zaehler } from "@/lib/abfragen"
 import { appConfig } from "@/lib/config"
-import { ansichten, footerLinks } from "@/lib/nav"
+import { aktiverEintrag, ansichten, footerLinks } from "@/lib/nav"
 import { useBereit } from "@/lib/prototype-store"
 
 const untertitel = {
@@ -45,7 +45,7 @@ export function AppSidebar() {
 
   // Aktiv ist der längste passende Eintrag (z. B. /admin/nutzer statt /admin)
   const alle = nav.flatMap((g) => g.items.map((i) => i.href))
-  const aktiv = alle.filter((href) => pathname === href || (href !== home && pathname.startsWith(`${href}/`))).sort((a, b) => b.length - a.length)[0]
+  const aktiv = aktiverEintrag(alle, pathname, home)
 
   return (
     // Am Computer ein eigener Bereich für Vorlese-Programme: Logo, Menü und Projekt-Hinweis stehen darin
