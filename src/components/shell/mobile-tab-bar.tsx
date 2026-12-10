@@ -27,7 +27,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useHuepfen } from "@/hooks/use-huepfen"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { ungelesenGesamt, zaehler } from "@/lib/abfragen"
-import { footerLinks } from "@/lib/nav"
+import { aktiverEintrag, ansichten, footerLinks } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 const BREITE = 136 // Breite des Mittelstücks
@@ -73,7 +73,10 @@ export function MobileTabBar() {
 }
 
 function Leiste() {
-  const { pathname, ich, daten, tab, istTutor, nav, persona, wer } = useAnsicht()
+  const { pathname, ich, daten, tab, istTutor, nav, persona, wer, ansicht } = useAnsicht()
+  // Im Blatt „Mehr“ ist nur der längste passende Eintrag markiert (sonst leuchtet z. B. „Übersicht“ mit)
+  const aktivImMehr = aktiverEintrag(nav.flatMap((g) => g.items.map((i) => i.href)), pathname, ansichten[ansicht].home)
+  const unter = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
   const [mehr, setMehr] = useState(false)
   const offen = zaehler(daten, ich)
   const buchen = tab("/buchungen")
@@ -128,7 +131,7 @@ function Leiste() {
       <div className="relative grid grid-cols-[1fr_auto_1fr] items-end">
         <div className="grid grid-cols-2 rounded-tl-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           <TabLink tab={start} active={pathname === start.href} />
-          <TabLink tab={zweiter} active={pathname.startsWith(zweiter.href)} zahl={zweiter.zahl} />
+          <TabLink tab={zweiter} active={unter(zweiter.href)} zahl={zweiter.zahl} />
         </div>
         <svg width={BREITE} height={HUB + LEISTE} viewBox={`0 0 ${BREITE} ${HUB + LEISTE}`} className="-mx-px mb-[env(safe-area-inset-bottom)] block overflow-visible" aria-hidden="true">
           {/* Rille zwischen Fassung und Knopf: gefüllt, nicht durchsichtig (etwas größer als das Loch, damit kein Haarspalt bleibt) */}
@@ -136,7 +139,7 @@ function Leiste() {
           <motion.path d={d} fillRule="evenodd" className="fill-(--ds-leiste)" />
         </svg>
         <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
-          <TabLink tab={dritter} active={pathname.startsWith(dritter.href)} zahl={dritter.zahl} />
+          <TabLink tab={dritter} active={unter(dritter.href)} zahl={dritter.zahl} />
           <button type="button" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className={tabKlasse("text-white/70 hover:text-white")} style={{ height: LEISTE }}>
             <span className="relative flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden="true" />
@@ -192,7 +195,7 @@ function Leiste() {
                 {gruppe.label ? <p className="px-1 text-label tracking-[0.08em] text-muted-foreground uppercase">{gruppe.label}</p> : null}
                 <ul className="grid grid-cols-2 gap-2">
                   {gruppe.items.map((item, j) => {
-                    const aktiv = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+                    const aktiv = item.href === aktivImMehr
                     const zahl = offen[item.href] ?? 0
                     return (
                       <li key={item.href} data-mehr-kachel="" style={{ "--nr": vorher(i) + j } as React.CSSProperties}>

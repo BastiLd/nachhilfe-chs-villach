@@ -306,5 +306,13 @@ export function bereichFuer(pathname: string): Bereich | "gemeinsam" {
   return "student"
 }
 
+/**
+ * Welcher Menüeintrag ist gerade aktiv? Der längste passende (z. B. /plattform/nachrichten statt /plattform),
+ * damit nie zwei Einträge gleichzeitig markiert sind. Die Startseite gilt nur, wenn man genau dort ist.
+ */
+export function aktiverEintrag(hrefs: string[], pathname: string, home: string): string | undefined {
+  return hrefs.filter((href) => pathname === href || (href !== home && href !== "/" && pathname.startsWith(`${href}/`))).sort((a, b) => b.length - a.length)[0]
+}
+
 /** Seiten nur für Tutoren */
 export const tutorSeiten = ["/meine-schueler", "/sessions", "/zertifikat"]
