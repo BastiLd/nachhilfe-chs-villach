@@ -1,4 +1,7 @@
+import { execSync } from "node:child_process";
 import { createHash, pbkdf2Sync } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type { NextConfig } from "next";
 
@@ -26,6 +29,31 @@ function schlossWert(): string {
   return JSON.stringify({ n, salz, pruef: createHash("sha256").update(schluessel).digest("hex") });
 }
 
+/**
+ * Fassung der App: der Git-Stand, aus dem gebaut wird. Steht in der Seite (NEXT_PUBLIC_FASSUNG) und als
+ * public/version.json daneben. Zieht man am Handy oben herunter, vergleicht die App beides (shell/neu-laden.tsx):
+ * Ist die Datei neuer als die geladene Seite, gibt es eine neue Version. Kein Zeitstempel, weil Next diese Datei
+ * beim Bauen in mehreren Vorgängen liest und alle denselben Wert brauchen.
+ */
+function appFassung(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 12);
+  try {
+    return execSync("git rev-parse --short=12 HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "";
+  }
+}
+const fassung = appFassung();
+const fassungDatei = join(process.cwd(), "public", "version.json");
+const fassungInhalt = JSON.stringify({ fassung }) + "\n";
+try {
+  let alt = "";
+  try {
+    alt = readFileSync(fassungDatei, "utf8");
+  } catch {}
+  if (alt !== fassungInhalt) writeFileSync(fassungDatei, fassungInhalt);
+} catch {}
+
 const nextConfig: NextConfig = {
   /* config options here */
   // Eigener Ordner, damit Vorschau und echte App beim Entwickeln nebeneinander laufen können
@@ -45,6 +73,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_OEFFENTLICH: oeffentlich ? "1" : "",
     NEXT_PUBLIC_ECHT: echt ? "1" : "",
     NEXT_PUBLIC_SCHLOSS: oeffentlich ? schlossWert() : "",
+    NEXT_PUBLIC_FASSUNG: fassung,
   },
   // Next.js-Symbol beim Entwickeln nach rechts unten, damit es die Seitenleiste nicht verdeckt
   devIndicators: { position: "bottom-right" },

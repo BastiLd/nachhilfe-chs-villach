@@ -335,6 +335,12 @@
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Kein Gummiband oben und unten (am iPhone sonst ein großer leerer Streifen über der Kopfzeile). Herunterziehen
+     prüft stattdessen auf eine neue Version und lädt neu (components/shell/neu-laden.tsx). */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
   body {
     @apply bg-background text-body text-foreground;
   }

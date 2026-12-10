@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next"
+import { Suspense } from "react"
 import { Bricolage_Grotesque, Open_Sans, Plus_Jakarta_Sans } from "next/font/google"
 
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
+import { NeuLaden } from "@/components/shell/neu-laden"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -73,6 +75,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <HeuteProvider heute={heute}>
               <TooltipProvider delayDuration={300}>
                 {children}
+                {/* Herunterziehen am Handy: prüft auf eine neue Version und lädt neu */}
+                <Suspense fallback={null}>
+                  <NeuLaden />
+                </Suspense>
                 {/* Oben, damit Meldungen am Handy nicht über der unteren Leiste liegen. Im Prototyp rücken sie unter das
                     Band mit den Schaltern (shell/prototyp-band.tsx setzt --meldung-oben), sonst knapp unter die Kopfzeile. */}
                 <Toaster
