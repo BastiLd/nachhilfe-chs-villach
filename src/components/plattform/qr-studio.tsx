@@ -12,10 +12,10 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, CircleCheck, Copy, Download, FileImage, FileText, Heart, Link2, Palette, RotateCcw, ScanLine, Search, Store, TriangleAlert } from "lucide-react"
+import { Check, CircleCheck, Download, FileImage, FileText, Heart, Link2, Palette, RotateCcw, ScanLine, Search, Store, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Segmente } from "@/components/bausteine"
+import { Feld, Hinweis, KopierSymbol, Segmente, useKurzeMarke } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -569,6 +569,7 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
 // ---------------------------------------------------------------------------
 
 function TeilenTexte({ link, ab, name }: { link: string; ab: number; name: string }) {
+  const [kopiert, setKopiert] = useKurzeMarke<string>()
   const texte = [
     {
       titel: "Instagram & TikTok (Beschreibung)",
@@ -597,14 +598,15 @@ function TeilenTexte({ link, ab, name }: { link: string; ab: number; name: strin
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(t.text)
+                    setKopiert(t.titel)
                     toast.success("Kopiert", { description: t.titel })
                   } catch {
                     toast.error("Kopieren ging nicht", { description: "Bitte den Text markieren und selbst kopieren." })
                   }
                 }}
               >
-                <Copy />
-                Kopieren
+                <KopierSymbol kopiert={kopiert === t.titel} />
+                {kopiert === t.titel ? "Kopiert" : "Kopieren"}
               </Button>
             </div>
             <p className="text-small whitespace-pre-line text-foreground/85">{t.text}</p>

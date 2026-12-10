@@ -521,6 +521,48 @@ html[data-aussehen] [data-app-huelle] {
     input:where([type="checkbox"], [type="radio"]):checked {
       animation: haken 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+
+    /* Aufklapper (<details>): Der Inhalt gleitet ein kleines Stück herunter und blendet ein, statt hart aufzuspringen */
+    details[open] > :not(summary) {
+      animation: aufklappen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Ein Feld wird als falsch markiert: Es schüttelt einmal kurz den Kopf. Die Fehlermeldung darunter rutscht herein. */
+    :where(input, textarea, button, [role="combobox"])[aria-invalid="true"] {
+      animation: wackeln 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    [data-feld-fehler] {
+      animation: aufklappen 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Auswahlpunkt (Radix-Radio): springt beim Wählen auf wie die Häkchen */
+    [data-slot="radio-group-indicator"] {
+      animation: plopp 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Meldungen unten (Sonner): Das Symbol springt beim Erscheinen kurz auf, das Häkchen bei „Gespeichert“ am deutlichsten */
+    [data-sonner-toast] [data-icon] svg {
+      animation: plopp 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s backwards;
+    }
+
+    /* Rote Zähler (ungelesen, offen): Kommt einer dazu, hüpft die Zahl (siehe data-zaehler, neuer key bei jeder Änderung) */
+    [data-zaehler] {
+      animation: plopp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Ladeplatzhalter: ein heller Schimmer läuft darüber statt des Pulsierens */
+    [data-slot="skeleton"] {
+      background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ds-karte) 55%, transparent) 50%, transparent 70%);
+      background-size: 220% 100%;
+      background-repeat: no-repeat;
+      animation: schimmer 1.4s ease-in-out infinite;
+    }
+
+    /* Kacheln im Blatt „Mehr“ (Handy): fallen nacheinander von unten ein (--nr setzt die Leiste) */
+    [data-mehr-kachel] {
+      animation: hochkommen 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(min(var(--nr, 0), 10) * 22ms + 60ms);
+    }
   }
 }
 
@@ -622,6 +664,45 @@ html[data-aussehen] [data-app-huelle] {
   }
   100% {
     transform: scale(1);
+  }
+}
+@keyframes aufklappen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes hochkommen {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+/* Kopfschütteln eines falschen Feldes: klein, damit es nicht ruckelt (nur zur Seite) */
+@keyframes wackeln {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -5px 0;
+  }
+  40% {
+    translate: 4px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes schimmer {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
   }
 }
 /* ===== KI ENDE: Kleine Bewegungen in der ganzen App ===== */
