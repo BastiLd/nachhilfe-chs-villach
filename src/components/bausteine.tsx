@@ -5,10 +5,11 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { motion } from "motion/react"
-import { Info, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react"
+import { Check, Copy, Info, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useHuepfen } from "@/hooks/use-huepfen"
 import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
@@ -81,12 +82,20 @@ export function Segmente<T extends string>({
             <motion.span layoutId={`segment-${id}`} className="absolute inset-0 rounded-[12px] bg-card shadow-weich" transition={{ type: "spring", stiffness: 480, damping: 34 }} />
           ) : null}
           <span className="relative">{w.label}</span>
-          {w.zahl !== undefined ? (
-            <span className="relative rounded-[5px] bg-marke-hell px-1.5 text-xs text-marke-tief tabular-nums">{w.zahl}</span>
-          ) : null}
+          {w.zahl !== undefined ? <SegmentZahl zahl={w.zahl} /> : null}
         </button>
       ))}
     </div>
+  )
+}
+
+/** Zahl neben einem Filter (z. B. „Offen 3“): hüpft kurz, wenn sie sich ändert */
+function SegmentZahl({ zahl }: { zahl: number }) {
+  const huepfen = useHuepfen(zahl)
+  return (
+    <span key={zahl} {...huepfen} className="relative rounded-[5px] bg-marke-hell px-1.5 text-xs text-marke-tief tabular-nums">
+      {zahl}
+    </span>
   )
 }
 
@@ -122,12 +131,13 @@ export function Schalter({ an, onChange, label, disabled }: { an: boolean; onCha
       onClick={() => onChange(!an)}
       className={cn(
         // Die unsichtbare Fläche davor macht die Tippfläche 48 px hoch; sichtbar bleibt der Schalter 32 px
-        "relative flex h-8 w-14 shrink-0 items-center rounded-[10px] p-1 transition-colors outline-none before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
+        "group/schalter relative flex h-8 w-14 shrink-0 items-center rounded-[10px] p-1 transition-colors outline-none before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
         // „Aus“ muss sich klar vom Hintergrund abheben (mindestens 3 : 1), darum kein blasses Grau
         an ? "justify-end bg-marke enabled:hover:bg-[color-mix(in_oklch,var(--ds-primaer),white_12%)]" : "justify-start bg-gedaempft/80 enabled:hover:bg-gedaempft"
       )}
     >
-      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)]" />
+      {/* Beim Drücken zieht sich der Knopf etwas in die Breite, als ob er gleich losrutscht */}
+      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)] transition-[scale] duration-150 motion-safe:group-enabled/schalter:group-active/schalter:scale-x-[1.22] motion-safe:group-enabled/schalter:group-active/schalter:scale-y-[0.9]" />
     </button>
   )
 }
@@ -285,7 +295,7 @@ export function Feld({ label, hinweis, fehler, children, className }: { label: s
       </label>
       {children(id)}
       {fehler ? (
-        <p className="text-small font-bold text-schlecht-text" role="alert">
+        <p key={fehler} data-feld-fehler="" className="text-small font-bold text-schlecht-text" role="alert">
           {fehler}
         </p>
       ) : hinweis ? (
@@ -318,4 +328,29 @@ export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: reado
       })}
     </div>
   )
+}
+
+// ---------------------------------------------------------------------------
+// Rückmeldung „Kopiert“
+// ---------------------------------------------------------------------------
+
+/**
+ * Merkt sich kurz (1,6 s), was gerade erledigt wurde, z. B. welcher Text kopiert ist. Danach wieder null.
+ * `[marke, setzen] = useKurzeMarke<string>()`; `setzen("Titel")` nach dem Kopieren.
+ */
+export function useKurzeMarke<T>(dauer = 1600) {
+  const [marke, setMarke] = useState<T | null>(null)
+  const uhr = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(uhr.current), [])
+  function setzen(wert: T) {
+    window.clearTimeout(uhr.current)
+    setMarke(wert)
+    uhr.current = window.setTimeout(() => setMarke(null), dauer)
+  }
+  return [marke, setzen] as const
+}
+
+/** Symbol für „Kopieren“-Knöpfe: Nach dem Kopieren springt kurz ein Häkchen an seine Stelle */
+export function KopierSymbol({ kopiert }: { kopiert: boolean }) {
+  return kopiert ? <Check aria-hidden="true" className="motion-safe:animate-[plopp_0.4s_cubic-bezier(0.34,1.56,0.64,1)]" /> : <Copy aria-hidden="true" />
 }

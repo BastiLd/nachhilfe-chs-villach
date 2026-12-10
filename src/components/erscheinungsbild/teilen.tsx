@@ -6,10 +6,10 @@
 // „Übernehmen“ oder weiteren Änderungen verschwindet sie).
 
 import { useId, useRef, useState } from "react"
-import { ClipboardPaste, Copy, FileDown, FileUp } from "lucide-react"
+import { ClipboardPaste, FileDown, FileUp } from "lucide-react"
 import { toast } from "sonner"
 
-import { Hinweis } from "@/components/bausteine"
+import { Hinweis, KopierSymbol, useKurzeMarke } from "@/components/bausteine"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { designAlsText, designLesen, gleichesAussehen, type Aussehen, type AussehenBasis } from "@/lib/design-vorlagen"
@@ -25,6 +25,7 @@ export function DesignTeilen({ a, basis, geaendert, heute, vorlageName, onEinles
   const [text, setText] = useState("")
   const [meldung, setMeldung] = useState<Meldung>(null)
   const [kopie, setKopie] = useState<string | null>(null)
+  const [kopiert, setKopiert] = useKurzeMarke<true>()
 
   const dateiName = `erscheinungsbild-${vorlageName ? `${vorlageName.toLowerCase().replace(/ä/g, "ae").replace(/ü/g, "ue").replace(/ö/g, "oe").replace(/[^a-z0-9]+/g, "-")}-` : ""}${heute}.json`
 
@@ -44,6 +45,7 @@ export function DesignTeilen({ a, basis, geaendert, heute, vorlageName, onEinles
     try {
       await navigator.clipboard.writeText(inhalt)
       setKopie(null)
+      setKopiert(true)
       toast.success("Design kopiert", { description: "Jetzt lässt es sich bei einer anderen Schule einfügen." })
     } catch {
       // Ohne Erlaubnis für die Zwischenablage: Text zum Markieren zeigen
@@ -81,8 +83,8 @@ export function DesignTeilen({ a, basis, geaendert, heute, vorlageName, onEinles
             Als Datei speichern
           </Button>
           <Button type="button" variant="outline" onClick={kopieren}>
-            <Copy />
-            Kopieren
+            <KopierSymbol kopiert={!!kopiert} />
+            {kopiert ? "Kopiert" : "Kopieren"}
           </Button>
         </div>
         {kopie ? (

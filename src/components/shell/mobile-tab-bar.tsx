@@ -24,6 +24,7 @@ import { CalendarDays, CalendarPlus, CircleQuestionMark, ClipboardCheck, Graduat
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useHuepfen } from "@/hooks/use-huepfen"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { ungelesenGesamt, zaehler } from "@/lib/abfragen"
 import { footerLinks } from "@/lib/nav"
@@ -104,6 +105,8 @@ function Leiste() {
   const HauptSymbol = haupt ? haupt.icon : buchen ? CalendarPlus : Search
   const hauptHref = haupt ? haupt.href : "/tutoren"
   const ruhig = useWenigerBewegung()
+  // Platz einer Kachel im Blatt „Mehr“ über alle Gruppen hinweg (staffelt ihr Erscheinen, siehe globals.css)
+  const vorher = (gruppe: number) => nav.slice(0, gruppe).reduce((summe, g) => summe + g.items.length, 0)
 
   const welle = useMotionValue(0)
   const neigung = useMotionValue(0)
@@ -188,11 +191,11 @@ function Leiste() {
               <div key={gruppe.label ?? i} className="grid grid-cols-1 gap-2">
                 {gruppe.label ? <p className="px-1 text-label tracking-[0.08em] text-muted-foreground uppercase">{gruppe.label}</p> : null}
                 <ul className="grid grid-cols-2 gap-2">
-                  {gruppe.items.map((item) => {
+                  {gruppe.items.map((item, j) => {
                     const aktiv = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`)
                     const zahl = offen[item.href] ?? 0
                     return (
-                      <li key={item.href}>
+                      <li key={item.href} data-mehr-kachel="" style={{ "--nr": vorher(i) + j } as React.CSSProperties}>
                         <Link
                           href={item.href}
                           onClick={() => setMehr(false)}
@@ -243,6 +246,7 @@ function tabKlasse(farbe: string) {
 }
 
 function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: number }) {
+  const huepfen = useHuepfen(zahl)
   return (
     <Link
       href={tab.href}
@@ -255,7 +259,7 @@ function TabLink({ tab, active, zahl = 0 }: { tab: Tab; active: boolean; zahl?: 
         {active ? <motion.span layoutId="tab-markierung" className="absolute inset-0 rounded-[10px] bg-white/14" transition={{ type: "spring", stiffness: 500, damping: 34 }} /> : null}
         <tab.icon className={cn("relative size-5", active && "motion-safe:animate-[plopp_0.42s_cubic-bezier(0.34,1.56,0.64,1)]")} aria-hidden="true" />
         {zahl ? (
-          <span className="absolute top-0 right-1 flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-gefahr px-1 text-[0.6rem] text-white">
+          <span key={zahl} {...huepfen} className="absolute top-0 right-1 flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-gefahr px-1 text-[0.6rem] text-white">
             {zahl}
             <span className="sr-only"> ungelesen</span>
           </span>
