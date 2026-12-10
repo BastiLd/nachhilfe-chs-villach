@@ -18,6 +18,9 @@
 /.next-echt/
 /out/
 
+# Fassung der App, entsteht beim Bauen (next.config.ts)
+/public/version.json
+
 # production
 /build
 
