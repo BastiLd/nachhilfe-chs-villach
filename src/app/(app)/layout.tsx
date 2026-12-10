@@ -14,6 +14,7 @@ import { NeuigkeitenMelder } from "@/components/neuigkeiten/start-karte"
 import { MobileTabBar } from "@/components/shell/mobile-tab-bar"
 import { PrototypBand } from "@/components/shell/prototyp-band"
 import { Sperre } from "@/components/shell/sperre"
+import { StatusleisteFarbe } from "@/components/shell/statusleiste-farbe"
 import { StatistikErfassung } from "@/components/shell/statistik-erfassung"
 import { Tour } from "@/components/shell/tour"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -33,6 +34,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     return (
       <Suspense fallback={null}>
         <EchtTor>{children}</EchtTor>
+        <StatusleisteFarbe />
       </Suspense>
     )
   }
@@ -63,6 +65,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </SidebarInset>
         <Suspense fallback={null}>
+          <StatusleisteFarbe />
           <MobileTabBar />
           <DatenschutzWache />
           <KontoSperre />
