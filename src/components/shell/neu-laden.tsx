@@ -23,15 +23,20 @@ type Stand = "ruhe" | "ziehen" | "pruefen" | "neu" | "aktuell"
 const FASSUNG = process.env.NEXT_PUBLIC_FASSUNG ?? ""
 const BASIS = process.env.NEXT_PUBLIC_BASIS ?? ""
 
-/** Liegt der Finger in etwas, das selbst nach oben scrollen kann, einem Dialog oder etwas zum Ziehen? Dann nicht eingreifen. */
+/**
+ * Liegt der Finger in etwas mit eigenem Wischen? Dann nicht eingreifen:
+ * - Dialog, Blatt, Meldung (Meldungen wischt man selbst weg) oder ausdrücklich ausgenommen
+ * - eine eigene Liste, die scrollen kann (z. B. der Chat-Verlauf): Dort scrollt man, auch wenn sie gerade oben steht
+ * - etwas zum Zeichnen oder Ziehen (Unterschrift, Whiteboard, Griffe): erkennbar an touch-action ohne pan-y
+ */
 function gehoertWoandersHin(ziel: EventTarget | null): boolean {
   let el = ziel instanceof Element ? ziel : null
+  if (el?.closest("[role=dialog],[role=alertdialog],[data-sonner-toaster],[data-kein-neuladen]")) return true
   while (el && el !== document.body && el !== document.documentElement) {
-    if (el.closest("[role=dialog],[role=alertdialog],[data-kein-neuladen]")) return true
-    if (el instanceof HTMLElement && el.scrollTop > 0) {
-      const oy = getComputedStyle(el).overflowY
-      if (oy === "auto" || oy === "scroll") return true
-    }
+    const stil = getComputedStyle(el)
+    const ta = stil.touchAction
+    if (ta !== "auto" && ta !== "manipulation" && !ta.includes("pan-y")) return true
+    if ((stil.overflowY === "auto" || stil.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 1) return true
     el = el.parentElement
   }
   // Offenes Menü oder Blatt (Radix sperrt dann das Scrollen der Seite)

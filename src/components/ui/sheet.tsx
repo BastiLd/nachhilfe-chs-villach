@@ -47,6 +47,119 @@ function SheetOverlay({
   )
 }
 
+/**
+ * Wegwischen wie bei einer echten App: Ein Blatt von unten zieht man nach unten weg, eines von links nach links,
+ * eines von rechts nach rechts. Das Blatt folgt dem Finger; weit genug (ein Drittel) oder schnell losgelassen geht
+ * es zu, sonst federt es zurück. Liegt der Finger in einer Liste, die selbst noch scrollen kann, oder auf etwas zum
+ * Zeichnen oder Ziehen (touch-action), scrollt bzw. zeichnet es dort wie gewohnt.
+ */
+function useWegwischen(side: "top" | "right" | "bottom" | "left", schliessen: React.RefObject<HTMLButtonElement | null>) {
+  // Als Zustand statt useRef: Der Inhalt erscheint erst beim Öffnen, dann muss der Effekt neu laufen
+  const [el, setEl] = React.useState<HTMLDivElement | null>(null)
+  React.useEffect(() => {
+    if (!el || side === "top") return
+    const senkrecht = side === "bottom"
+    const richtung = side === "left" ? -1 : 1
+    let start: { x: number; y: number } | null = null
+    let aktiv = false
+    let weg = 0
+    let letzte = { t: 0, weg: 0 }
+    let tempo = 0
+
+    /** Gehört die Bewegung etwas im Blatt (Liste, die noch scrollen kann, Zeichenfläche)? */
+    const gehoertInnen = (ziel: EventTarget | null) => {
+      let k = ziel instanceof Element ? ziel : null
+      while (k) {
+        const stil = getComputedStyle(k)
+        const ta = stil.touchAction
+        if (ta !== "auto" && ta !== "manipulation" && !ta.includes(senkrecht ? "pan-y" : "pan-x")) return true
+        if (senkrecht) {
+          if (k.scrollTop > 0 && /auto|scroll/.test(stil.overflowY)) return true
+        } else if (k.scrollWidth > k.clientWidth && /auto|scroll/.test(stil.overflowX)) return true
+        if (k === el) break
+        k = k.parentElement
+      }
+      return false
+    }
+
+    const setze = (px: number) => {
+      el.style.transform = senkrecht ? `translateY(${px}px)` : `translateX(${px * richtung}px)`
+    }
+
+    const beginn = (e: TouchEvent) => {
+      start = null
+      aktiv = false
+      if (e.touches.length !== 1 || gehoertInnen(e.target)) return
+      start = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    }
+
+    const bewegen = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 1) return
+      const dx = e.touches[0].clientX - start.x
+      const dy = e.touches[0].clientY - start.y
+      const haupt = (senkrecht ? dy : dx) * richtung
+      const quer = senkrecht ? dx : dy
+      if (!aktiv) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        // In die andere Richtung oder eher quer: normal scrollen lassen
+        if (haupt <= 0 || Math.abs(quer) > haupt) {
+          start = null
+          return
+        }
+        aktiv = true
+        el.style.transition = "none"
+        letzte = { t: e.timeStamp, weg: 0 }
+      }
+      if (e.cancelable) e.preventDefault()
+      weg = Math.max(0, haupt)
+      const dt = e.timeStamp - letzte.t
+      if (dt > 0) tempo = (weg - letzte.weg) / dt
+      letzte = { t: e.timeStamp, weg }
+      setze(weg)
+    }
+
+    const ende = () => {
+      if (!aktiv) {
+        start = null
+        return
+      }
+      start = null
+      aktiv = false
+      const groesse = senkrecht ? el.offsetHeight : el.offsetWidth
+      const zu = weg > groesse / 3 || (tempo > 0.5 && weg > 24)
+      const dauer = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180
+      el.style.transition = `transform ${dauer}ms cubic-bezier(0.2, 0, 0, 1)`
+      if (zu) {
+        setze(groesse + 24)
+        window.setTimeout(() => {
+          // Schon draußen: keine eigene Schließ-Animation mehr, sonst spränge das Blatt kurz zurück
+          el.style.animation = "none"
+          schliessen.current?.click()
+        }, dauer)
+      } else {
+        el.style.transform = ""
+        window.setTimeout(() => {
+          if (!aktiv) el.style.transition = ""
+        }, dauer)
+      }
+      weg = 0
+      tempo = 0
+    }
+
+    el.addEventListener("touchstart", beginn, { passive: true })
+    el.addEventListener("touchmove", bewegen, { passive: false })
+    el.addEventListener("touchend", ende)
+    el.addEventListener("touchcancel", ende)
+    return () => {
+      el.removeEventListener("touchstart", beginn)
+      el.removeEventListener("touchmove", bewegen)
+      el.removeEventListener("touchend", ende)
+      el.removeEventListener("touchcancel", ende)
+    }
+  }, [el, side, schliessen])
+  return setEl
+}
+
 function SheetContent({
   className,
   children,
@@ -60,10 +173,13 @@ function SheetContent({
   showCloseButton?: boolean
 }) {
   const fokus = useFokusZurueck(onOpenAutoFocus, onCloseAutoFocus)
+  const schliessen = React.useRef<HTMLButtonElement>(null)
+  const wisch = useWegwischen(side, schliessen)
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
+        ref={wisch}
         data-slot="sheet-content"
         data-side={side}
         className={cn(
@@ -74,6 +190,8 @@ function SheetContent({
         {...fokus}
       >
         {children}
+        {/* Unsichtbar: Wegwischen schließt darüber, wie ein Tipp auf „Schließen“ */}
+        <SheetPrimitive.Close ref={schliessen} hidden tabIndex={-1} aria-hidden="true" />
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button

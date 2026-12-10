@@ -16,6 +16,7 @@ import { PrototypBand } from "@/components/shell/prototyp-band"
 import { Sperre } from "@/components/shell/sperre"
 import { StatistikErfassung } from "@/components/shell/statistik-erfassung"
 import { Tour } from "@/components/shell/tour"
+import { ZurueckWischen } from "@/components/shell/zurueck-wischen"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ECHT } from "@/lib/fassung"
 
@@ -72,6 +73,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Tour />
           <StatistikErfassung />
           <NeuigkeitenMelder />
+          <ZurueckWischen />
         </Suspense>
       </SidebarProvider>
     </Sperre>
