@@ -11,7 +11,8 @@ export function FachTag({ fach, className }: { fach: string; className?: string 
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap text-tinte dark:text-foreground",
+        // Unter der Maus springt das Schild kurz vor (auch dort, wo man es nicht anklicken kann)
+        "inline-flex h-6 items-center rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap text-tinte transition-[scale,rotate] duration-300 ease-feder motion-safe:hover:scale-108 motion-safe:hover:-rotate-2 dark:text-foreground",
         fachFarbKlasse[fachFarbe(fach)],
         className
       )}
@@ -82,7 +83,7 @@ const statusStil: Record<StatusArt, { label: string; className: string; icon: ty
 export function StatusBadge({ status, label, className }: { status: StatusArt; label?: string; className?: string }) {
   const s = statusStil[status]
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", s.className, className)}>
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap transition-[scale,rotate] duration-300 ease-feder motion-safe:hover:scale-108 motion-safe:hover:rotate-2", s.className, className)}>
       <s.icon className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0">{label ?? s.label}</span>
     </span>

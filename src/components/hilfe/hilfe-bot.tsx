@@ -117,7 +117,8 @@ function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSch
         const antwort = antworte(f, k, verlauf.current)
         setEintraege((alt) => [...alt, { id: naechste.current++, von: "bot", text: "", antwort }])
         setSchreibt(false)
-        feld.current?.focus()
+        // Weiterschreiben können, ohne dass die Seite zum Feld springt: Man liest gerade die Antwort
+        feld.current?.focus({ preventScroll: true })
       },
       ruhig ? 50 : 380 + Math.min(600, f.length * 8)
     )

@@ -6,7 +6,7 @@
 // nur der Rahmen und die kleinen Teile, die den Speicher im Browser lesen (Fristen der Schule,
 // eigene Kenntnisnahme, was gerade auf dem Gerät liegt).
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { Check, ClipboardList, CircleHelp, Cookie, Database, FlaskConical, ListOrdered, School, Trash2 } from "lucide-react"
@@ -15,6 +15,7 @@ import { toast } from "sonner"
 import { Rueckfrage } from "@/components/bausteine"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
+import { useAktiverAbschnitt } from "@/hooks/use-aktiver-abschnitt"
 import { eigeneSchule } from "@/lib/abfragen"
 import { datumOhneTag } from "@/lib/dates"
 import { ECHT } from "@/lib/fassung"
@@ -67,39 +68,9 @@ function Verzeichnis({ kapitel, aktiv, onWahl }: { kapitel: Kapitel[]; aktiv?: s
  * (der gerade gelesene Abschnitt ist markiert), am Handy oben zum Aufklappen.
  */
 export function Rechtstext({ kapitel, children }: { kapitel: Kapitel[]; children: React.ReactNode }) {
-  const [aktiv, setAktiv] = useState<string | undefined>(kapitel[0]?.id)
-
   // Markiert im Verzeichnis den Abschnitt, der gerade im oberen Teil des Fensters steht
-  useEffect(() => {
-    if (!("IntersectionObserver" in window)) return
-    const sichtbar = new Set<string>()
-    // Ganz unten angekommen gilt der letzte Abschnitt: Kurze Abschnitte am Ende erreichen den oberen Teil
-    // des Fensters sonst nie und würden im Verzeichnis nie markiert.
-    const waehle = () => {
-      const ganzUnten = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-      const treffer = ganzUnten ? kapitel.at(-1) : kapitel.find((k) => sichtbar.has(k.id))
-      if (treffer) setAktiv(treffer.id)
-    }
-    const beobachter = new IntersectionObserver(
-      (eintraege) => {
-        for (const e of eintraege) {
-          if (e.isIntersecting) sichtbar.add(e.target.id)
-          else sichtbar.delete(e.target.id)
-        }
-        waehle()
-      },
-      { rootMargin: "-96px 0px -55% 0px" }
-    )
-    for (const k of kapitel) {
-      const element = document.getElementById(k.id)
-      if (element) beobachter.observe(element)
-    }
-    window.addEventListener("scroll", waehle, { passive: true })
-    return () => {
-      beobachter.disconnect()
-      window.removeEventListener("scroll", waehle)
-    }
-  }, [kapitel])
+  const ids = useMemo(() => kapitel.map((k) => k.id), [kapitel])
+  const [aktiv, setAktiv] = useAktiverAbschnitt(ids)
 
   // Spalten nach der Breite des Inhalts, nicht des Fensters: Mit offener Seitenleiste ist der Inhalt bei 1024 px
   // schmal. Das Verzeichnis rechts kommt erst, wenn daneben noch genug Platz für den Text bleibt.

@@ -29,6 +29,8 @@ const knopf =
  * Der Knopf zeigt den Namen des Designs; eine Meldung gibt es bewusst nicht (sie läge beim Durchschalten über dem Knopf).
  * Andere Meldungen (z. B. „Gespeichert“) rücken unter das Band: Es meldet seine
  * Unterkante als --meldung-oben am <html>, die Meldungen (Toaster in app/layout.tsx) richten sich danach.
+ * Dasselbe gilt für Leisten, die unter der Kopfzeile kleben (Sprungmarken auf „Profil & Privatsphäre“): Sie tragen
+ * `data-meldung-darunter`. Das gilt auch in der echten App, in der es das Band nicht gibt.
  */
 export function PrototypBand() {
   const { persona, daten: d, bereich } = useAnsicht()
@@ -40,16 +42,21 @@ export function PrototypBand() {
   const band = useRef<HTMLElement>(null)
 
   // Meldungen sollen die Schalter nicht verdecken: Solange das Band unter der Kopfzeile zu sehen ist, beginnen sie
-  // knapp darunter. Ist es weggescrollt (oder gibt es kein Band), gilt wieder der normale Abstand.
+  // knapp darunter. Ebenso unter jeder Leiste, die gerade unter der Kopfzeile klebt (data-meldung-darunter).
+  // Ist beides weg, gilt wieder der normale Abstand.
   useEffect(() => {
     const el = band.current
-    if (!el) return
     const html = document.documentElement
     let bild = 0
     const messen = () => {
       bild = 0
-      const unten = el.getBoundingClientRect().bottom
       const kopf = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0
+      let unten = el?.getBoundingClientRect().bottom ?? 0
+      for (const leiste of document.querySelectorAll("[data-meldung-darunter]")) {
+        const r = leiste.getBoundingClientRect()
+        // Nur was wirklich oben klebt: Weiter unten auf der Seite steht die Leiste den Meldungen nicht im Weg
+        if (r.height && r.top < kopf + 24 && r.bottom > kopf) unten = Math.max(unten, r.bottom)
+      }
       if (unten > kopf) html.style.setProperty("--meldung-oben", `${Math.round(unten) + 12}px`)
       else html.style.removeProperty("--meldung-oben")
     }
@@ -58,7 +65,7 @@ export function PrototypBand() {
     }
     messen()
     const groesse = new ResizeObserver(planen)
-    groesse.observe(el)
+    if (el) groesse.observe(el)
     window.addEventListener("resize", planen)
     document.addEventListener("scroll", planen, { passive: true, capture: true })
     return () => {

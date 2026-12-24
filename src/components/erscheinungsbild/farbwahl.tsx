@@ -95,7 +95,7 @@ export function Farbwahl({
               aria-pressed={an}
               onClick={() => onChange(f.wert)}
               className={cn(
-                "flex size-10 items-center justify-center rounded-[12px] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-offset-2 ring-offset-card transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-0.5 sm:size-11",
+                "flex size-10 items-center justify-center rounded-[12px] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-offset-2 ring-offset-card transition-transform duration-300 ease-feder outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-0.5 motion-safe:hover:scale-110 sm:size-11",
                 an && "ring-3 ring-foreground/70"
               )}
               style={{ background: f.wert }}
@@ -114,7 +114,7 @@ export function Farbwahl({
           aria-controls={`${id}-eigen`}
           onClick={() => setAufgeklappt((o) => (eigen ? true : !o))}
           className={cn(
-            "flex size-10 items-center justify-center rounded-[12px] bg-[conic-gradient(from_200deg,#ff6b6b,#ffc94a,#5ccb8a,#4cc3ff,#8b7bff,#ff6bd5,#ff6b6b)] p-[3px] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-offset-2 ring-offset-card transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-0.5 sm:size-11",
+            "flex size-10 items-center justify-center rounded-[12px] bg-[conic-gradient(from_200deg,#ff6b6b,#ffc94a,#5ccb8a,#4cc3ff,#8b7bff,#ff6bd5,#ff6b6b)] p-[3px] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-offset-2 ring-offset-card transition-transform duration-300 ease-feder outline-none focus-visible:ring-3 focus-visible:ring-ring active:translate-y-0.5 motion-safe:hover:scale-110 sm:size-11",
             !gewaehlt && "ring-3 ring-foreground/70"
           )}
         >
@@ -163,7 +163,7 @@ export function FarbEingabe({ label, wert, onChange, disabled }: { label: string
             setText(null)
             onChange(ev.target.value.toUpperCase())
           }}
-          className="size-10 shrink-0 cursor-pointer appearance-none rounded-[10px] border-0 bg-transparent p-0 shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-1 ring-black/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:ring-white/15 [&::-moz-color-swatch]:rounded-[10px] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-[10px] [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+          className="size-10 shrink-0 cursor-pointer appearance-none rounded-[10px] border-0 bg-transparent p-0 shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] ring-1 ring-black/10 transition-[scale] duration-300 ease-feder outline-none motion-safe:enabled:hover:scale-108 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:ring-white/15 [&::-moz-color-swatch]:rounded-[10px] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-[10px] [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
         />
         <Input
           value={anzeige}

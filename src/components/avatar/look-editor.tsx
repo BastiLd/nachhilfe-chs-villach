@@ -185,6 +185,8 @@ export function LookEditor() {
   const eigeneKleidung = vorOutfit ? kleidungVon(vorOutfit) : null
   const [hupf, setHupf] = useState(0)
   const [gespeichert, setGespeichert] = useState(0)
+  // Bis zu welcher Änderung die Marke „Gespeichert“ auf der Bühne schon fertig gezeigt ist (siehe unten)
+  const [markeFertig, setMarkeFertig] = useState(0)
   const [anfangOffen, setAnfangOffen] = useState(false)
   const gemeldet = useRef(false)
 
@@ -211,10 +213,15 @@ export function LookEditor() {
     if (!gemeldet.current) {
       gemeldet.current = true
       jubeln()
-      toast.success("Dein Look ist gespeichert", {
-        id: "look-gespeichert",
-        description: mitFoto ? "Gerade sehen andere dein Foto. Deine Figur erscheint wieder, sobald du das Foto entfernst." : `Er erscheint ${wo}. Jede weitere Änderung wird sofort gespeichert.`,
-      })
+      // Nur wo die Bühne neben der Liste steht (ab lg). Darunter klebt sie oben am Bildschirm, genau dort, wo die Meldung
+      // erschiene: Sie läge über dem Kopf der Figur und über „Rückgängig“. Dort sagt es die Marke auf der Bühne, und
+      // wo der Look erscheint, steht in der Karte unter der Bühne.
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        toast.success("Dein Look ist gespeichert", {
+          id: "look-gespeichert",
+          description: mitFoto ? "Gerade sehen andere dein Foto. Deine Figur erscheint wieder, sobald du das Foto entfernst." : `Er erscheint ${wo}. Jede weitere Änderung wird sofort gespeichert.`,
+        })
+      }
     }
   }
 
@@ -279,7 +286,29 @@ export function LookEditor() {
         {/* Bühne: am Handy kompakt und beim Scrollen fest unter der Kopfzeile, damit man die Figur beim Wählen sieht */}
         <div className="sticky top-16 z-20 -mx-1 grid grid-cols-1 gap-3 bg-background px-1 pt-1 pb-3 max-lg:[@media(max-height:540px)]:static md:top-kopf lg:top-24 lg:z-auto lg:mx-0 lg:self-start lg:bg-transparent lg:p-0">
           {bereit ? (
-            <Buehne config={config} hupf={hupf} />
+            <div className="relative">
+              <Buehne config={config} hupf={hupf} />
+              {/* Am Handy und Tablet ist die Zeile „Gespeichert“ oben außer Sicht, sobald man in der Liste ist: Dann sagt
+                  es die Bühne selbst, nach jeder Änderung kurz (Auftritt und Abgang in globals.css). Der Schlüssel lässt
+                  die Marke bei jeder Änderung neu auftreten. Danach verschwindet sie ganz: Bliebe sie unsichtbar stehen,
+                  träte sie noch einmal auf, wenn man von einer anderen Seite zurückkommt (die Seite bleibt im Hintergrund
+                  erhalten). Vorgelesen wird die Zeile oben, nicht die Marke. */}
+              {gespeichert !== markeFertig ? (
+                <span
+                  key={gespeichert}
+                  aria-hidden="true"
+                  onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) setMarkeFertig(gespeichert)
+                  }}
+                  className="gespeichert-marke pointer-events-none absolute top-2.5 left-2.5 flex h-7 items-center gap-1.5 rounded-full bg-card/95 pr-3 pl-1.5 text-[0.75rem] leading-4 font-bold text-gut-text shadow-weich ring-1 ring-linie/70 lg:hidden"
+                >
+                  <span className="flex size-[1.125rem] items-center justify-center rounded-full bg-gut/15">
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  Gespeichert
+                </span>
+              ) : null}
+            </div>
           ) : (
             // Erst im Browser zeichnen: Sonst stünde kurz die Beispiel-Figur da, bevor die gespeicherte kommt
             <div className="h-(--buehne) w-full rounded-band bg-vertieft ring-1 ring-linie/70" aria-hidden="true" />
@@ -707,7 +736,7 @@ function Laden({
                       >
                         <span
                           className={cn(
-                            "flex aspect-square w-full items-center justify-center rounded-[14px] text-foreground shadow-[inset_0_-3px_0_rgb(27_31_59/0.1),inset_0_2px_0_rgb(255_255_255/0.3)] group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-marke/60",
+                            "flex aspect-square w-full items-center justify-center rounded-[14px] text-foreground shadow-[inset_0_-3px_0_rgb(27_31_59/0.1),inset_0_2px_0_rgb(255_255_255/0.3)] transition-[scale,translate] duration-300 ease-feder group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-marke/60 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:scale-106",
                             gewaehlt ? "ring-3 ring-marke ring-offset-2 ring-offset-card" : "ring-1 ring-foreground/10"
                           )}
                           style={{ background: hintergrundFarbe[h] }}
@@ -856,7 +885,7 @@ function FarbKacheln({
             onClick={() => onWahl(i)}
             whileTap={gesperrt ? undefined : { scale: 0.9 }}
             className={cn(
-              "relative flex size-10 items-center justify-center rounded-[12px] shadow-[inset_0_-3px_0_rgb(27_31_59/0.12),inset_0_2px_0_rgb(255_255_255/0.35)] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marke/60 disabled:cursor-not-allowed",
+              "relative flex size-10 items-center justify-center rounded-[12px] shadow-[inset_0_-3px_0_rgb(27_31_59/0.12),inset_0_2px_0_rgb(255_255_255/0.35)] transition-[scale,translate] duration-300 ease-feder outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marke/60 disabled:cursor-not-allowed motion-safe:enabled:hover:-translate-y-0.5 motion-safe:enabled:hover:scale-112",
               rollRand,
               gewaehlt ? "ring-3 ring-marke ring-offset-2 ring-offset-card" : "ring-1 ring-foreground/15"
             )}

@@ -13,6 +13,7 @@ import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, SchalterZeile } from "@/components/bausteine"
 import { Abflug } from "@/components/bewegung/abflug"
+import { wenigerBewegung } from "@/components/bewegung/feder"
 import { Panel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -155,8 +156,11 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
   const unten = useRef<HTMLDivElement>(null)
   const liste = [...d.teamNachrichten].sort((a, b) => a.zeit.localeCompare(b.zeit))
   const anzahl = liste.length
+  // Beim Öffnen steht der Chat gleich unten; kommt später eine Nachricht dazu, rollt er weich nach
+  const offen = useRef(false)
   useEffect(() => {
-    unten.current?.scrollIntoView({ block: "nearest" })
+    unten.current?.scrollIntoView({ block: "nearest", behavior: offen.current && !wenigerBewegung() ? "smooth" : "instant" })
+    offen.current = true
   }, [anzahl])
 
   function senden() {

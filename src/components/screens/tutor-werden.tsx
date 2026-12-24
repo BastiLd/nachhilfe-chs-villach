@@ -44,6 +44,7 @@ import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
 import { abheben, jubeln } from "@/components/bewegung/jubel"
+import { gleiteZu, zeige as zeigeStelle } from "@/components/bewegung/sprung"
 import { FachTag, FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -415,7 +416,7 @@ function AnmeldeFormular({
     if (!gueltig) {
       // Zur ersten Fehlermeldung springen, sobald sie gezeichnet ist
       const form = e.currentTarget as HTMLFormElement
-      requestAnimationFrame(() => form.querySelector('[role="alert"]')?.scrollIntoView({ block: "center" }))
+      requestAnimationFrame(() => zeigeStelle(form.querySelector<HTMLElement>('[role="alert"]')))
       return
     }
     if (gesperrt) return
@@ -434,7 +435,7 @@ function AnmeldeFormular({
     }
     toast.success(blaetter.length === 1 ? "Gespeichert. Dein Blatt ist fertig!" : `Gespeichert. Deine ${blaetter.length} Blätter sind fertig!`, { description: "Jetzt ausdrucken und unterschreiben lassen." })
     onFertig()
-    window.scrollTo({ top: 0 })
+    gleiteZu(0)
   }
 
   return (
@@ -949,7 +950,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
                 jubeln(36)
                 abheben()
                 toast.success("Gesendet!", { description: "Die Schülervertretung sieht sich deine Anmeldung an. Du bekommst hier und bei der Glocke Bescheid." })
-                window.scrollTo({ top: 0 })
+                gleiteZu(0)
               }
             }}
           >

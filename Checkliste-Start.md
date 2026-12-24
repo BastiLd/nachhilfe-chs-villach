@@ -237,6 +237,12 @@ Dazu am 24. Dezember 2026 (Pull Request 8 und Branch `claude/project-thread-gkvy
 - [x] Statistik und Finanzen am Handy: Schrift im Liniendiagramm gut lesbar, die Tabelle „Angebot und Nachfrage“ passt ganz hinein, die Monatstabelle lässt sich wischen und der Monat bleibt dabei stehen
 - [x] Drucken repariert: Die Klassenliste kommt auch mit Strg+P (vorher leere Seite), Diagramme und Tabellen stehen vollständig auf dem Papier
 - [x] Jeder Knopf einmal gedrückt und 14 ganze Abläufe (buchen, absagen, chatten, freigeben …) am Handy und am Computer durchgespielt
+- [x] Alles reagiert auf die Maus: Karten heben ihren Schatten und ein Licht wandert mit, Karten in Listen heben sich ein Stück, Zeilen tönen sich, Felder leuchten am Rand, Symbole, Schilder und Bilder machen einen kleinen Satz, ein Klick ins Leere wirft einen Ring
+- [x] Kein Teleportieren mehr: Sprungmarken wie „Mein Konto“ gleiten weich zur Stelle, das Ziel leuchtet kurz auf. Auf „Profil & Privatsphäre“ bleibt die Leiste mit den Marken oben stehen und zeigt, in welchem Abschnitt man ist
+- [x] Fällt weit unten in einer Liste ein Eintrag weg (zum Beispiel beim Freigeben am Handy), rückt die Seite in einer einzigen weichen Bewegung nach. Vorher ruckte sie erst ein Stück und sank dann noch einmal
+- [x] Begrüßung neu geladen (mit gespeichertem Stand): Die kleinen Bewegungen laufen wieder, zum Beispiel der Marker in der Überschrift und das wiegende Handy. Vorher standen sie still, weil ein Merkmal vom Laden auf Seiten ohne Menü nie gelöst wurde
+- [x] „Dein Look“ am Handy und Tablet: Die Meldung „Dein Look ist gespeichert“ lag über dem Kopf der Figur und über „Rückgängig“. Dort sagt jetzt eine kleine Marke auf der Bühne nach jeder Änderung „Gespeichert“. Am Computer bleibt die Meldung
+- [x] Meldungen liegen nicht mehr über Leisten, die oben kleben (Sprungmarken auf „Profil & Privatsphäre“, Formatknöpfe im Seiten-Editor): Sie erscheinen knapp darunter
 
 Noch offen:
 

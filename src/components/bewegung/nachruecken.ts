@@ -62,6 +62,8 @@ export function nachruecker(bereich: HTMLElement, stuecke: () => Map<HTMLElement
   let bis = 0
   let bild = 0
   const hoehen = new WeakMap<HTMLElement, Animation>()
+  /** Der leere Rest, der unten gerade zusammengeht: seine Animation, das eigene Polster des Bereichs und die Höhe der Seite, auf die er zuläuft */
+  let polster: { lauf: Animation; basis: number; fluss: number } | null = null
   const imBild = (o: Ort) => fenster || (o.y + o.h > window.scrollY - 80 && o.y < window.scrollY + window.innerHeight + 80)
 
   const merke = () => {
@@ -150,14 +152,58 @@ export function nachruecker(bereich: HTMLElement, stuecke: () => Map<HTMLElement
 
   /**
    * Man steht weit unten, und die Seite ist jetzt kürzer: Der Browser spränge sofort ans neue Ende. Stattdessen bleibt unten
-   * kurz ein leerer Rest, der zusammengeht, und die Seite rollt dabei von selbst mit.
+   * kurz ein leerer Rest, der zusammengeht, und die Seite rollt dabei von selbst mit. Das läuft im selben Takt wie
+   * `gleiten`: Zusammen ist es eine einzige Bewegung, und was unter der Lücke stand, kommt auf geradem Weg an.
+   *
+   * Gemessen wird die Seite ohne alles, was unten nur noch hinausragt: eine Karte, die Motion an ihrem alten Platz
+   * ausblendet, oder Stücke, die gerade vom alten Platz herlaufen. So ein Überhang hielte die Seite sonst noch lang,
+   * und sie ruckte erst ein Stück und später, wenn er weg ist, noch einmal. Solange das Polster läuft, schneidet der
+   * Bereich darum unten ab. Zu sehen ist das nicht: Die Kante liegt am unteren Rand des Bildschirms.
    */
   const auslaufen = (altRoll: number) => {
+    if (fenster) return
     const wurzel = document.documentElement
-    const ende = wurzel.scrollHeight - window.innerHeight
-    if (fenster || window.scrollY >= altRoll - 1 || window.scrollY < ende - 1) return
-    bereich.animate([{ paddingBottom: `${altRoll - Math.max(0, ende)}px` }, { paddingBottom: "0px" }], { duration: DAUER, easing: feder("feder-satt") })
-    window.scrollTo({ top: altRoll, behavior: "instant" })
+    const hoch = window.innerHeight
+    const jetzt = window.scrollY
+    // Der Browser hat die Seite schon ans neue Ende gesetzt (gezeichnet ist das noch nicht)
+    const geklemmt = jetzt < altRoll - 1 && jetzt >= wurzel.scrollHeight - hoch - 1
+    const schnitt = { overflowY: "clip" }
+    const takt = { duration: DAUER, easing: feder("feder-weich") }
+    let basis: number
+    let fluss: number
+    let lauf: Animation | null = null
+    if (polster) {
+      basis = polster.basis
+      fluss = wurzel.scrollHeight - Math.max(0, (Number.parseFloat(getComputedStyle(bereich).paddingBottom) || 0) - basis)
+      // Nichts Neues: Das Polster läuft schon auf diese Höhe zu
+      if (Math.abs(fluss - polster.fluss) < 2) return
+    } else {
+      basis = Number.parseFloat(getComputedStyle(bereich).paddingBottom) || 0
+      // Erst nur abschneiden und messen, wie hoch die Seite ohne Überhang ist
+      lauf = bereich.animate([{ paddingBottom: `${basis}px`, ...schnitt }, { paddingBottom: `${basis}px`, ...schnitt }], takt)
+      fluss = wurzel.scrollHeight
+    }
+    const start = geklemmt ? altRoll : jetzt
+    const noetig = start - Math.max(0, fluss - hoch)
+    if (noetig < 2) {
+      lauf?.cancel()
+      // Das Messen kann die Seite um einen Hauch gesetzt haben
+      if (Math.abs(window.scrollY - jetzt) > 1) window.scrollTo({ top: jetzt, behavior: "instant" })
+      return
+    }
+    const bilder = [
+      { paddingBottom: `${basis + noetig}px`, ...schnitt },
+      { paddingBottom: `${basis}px`, ...schnitt },
+    ]
+    if (lauf) (lauf.effect as KeyframeEffect).setKeyframes(bilder)
+    const neu = lauf ?? bereich.animate(bilder, takt)
+    const bisher = polster
+    polster = { lauf: neu, basis, fluss }
+    bisher?.lauf.cancel()
+    neu.onfinish = neu.oncancel = () => {
+      if (polster?.lauf === neu) polster = null
+    }
+    if (Math.abs(window.scrollY - start) > 1) window.scrollTo({ top: start, behavior: "instant" })
   }
 
   /** Kopien von allem, was gerade weggefallen ist: Sie blenden an der alten Stelle aus */
@@ -214,6 +260,7 @@ export function nachruecker(bereich: HTMLElement, stuecke: () => Map<HTMLElement
     ende: () => {
       for (const a of arten) window.removeEventListener(a, bedient, auf)
       cancelAnimationFrame(bild)
+      polster?.lauf.cancel()
       vorher = null
     },
   }

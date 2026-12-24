@@ -16,13 +16,16 @@
 // lib/start-skript.ts, siehe die Next-Anleitung „Preventing flash before hydration“). Es setzt nur Merkmale am
 // <html>-Element; die Regeln dazu stehen in globals.css. Dieses Bauteil löst 1 und 2 wieder. Sicherheitsnetz in
 // der CSS: Nach kurzer Zeit wird in jedem Fall alles sichtbar.
+//
+// Seiten ohne App-Hülle (Begrüßung, „Seite nicht gefunden“) verdecken nichts. Dort löst <MerkmaleOhneHuelle /> aus dem
+// Root-Layout alle drei Merkmale sofort.
 
 import { useEffect, useLayoutEffect } from "react"
 import { useRouter } from "next/navigation"
 
 import { usePfad } from "@/hooks/use-pfad"
 import { useBereit, useDaten } from "@/lib/prototype-store"
-import { ERSTBESUCH, LOKAL } from "@/lib/start-skript"
+import { AUSSEHEN_MERKMAL, ERSTBESUCH, LOKAL } from "@/lib/start-skript"
 
 /** Steht die Weiterleitung zur Begrüßung an? (Dann soll auch kein Dialog davor aufgehen.) */
 export function wirdBegruesst(begruesst: boolean, pathname: string) {
@@ -76,5 +79,19 @@ export function ErstBesuch() {
     if (weiter) router.replace("/willkommen")
   }, [weiter, router])
 
+  return null
+}
+
+/**
+ * Für Seiten ohne App-Hülle (Begrüßung, „Seite nicht gefunden“): Dort gibt es <ErstBesuch /> nicht, und verdeckt wird
+ * dort auch nichts. Die Merkmale vom Laden blieben sonst für immer stehen, und alles, was auf sie wartet, käme nie:
+ * Lud man die Begrüßung mit einem gespeicherten Stand neu, standen ihre kleinen Bewegungen still (der Marker in der
+ * Überschrift, das wiegende Handy).
+ */
+export function MerkmaleOhneHuelle() {
+  useLayoutEffect(() => {
+    if (document.querySelector("[data-app-huelle]")) return
+    for (const merkmal of [ERSTBESUCH, LOKAL, AUSSEHEN_MERKMAL]) document.documentElement.removeAttribute(merkmal)
+  }, [])
   return null
 }

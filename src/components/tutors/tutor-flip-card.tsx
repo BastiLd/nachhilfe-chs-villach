@@ -26,6 +26,7 @@ import { CalendarClock, CalendarPlus, Clock, Languages, MapPin, MessageCircle, R
 
 import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
+import { fokusZeigen } from "@/components/bewegung/sprung"
 import { FachTags } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -123,8 +124,9 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
   useEffect(() => {
     const target = pendingFocus.current
     pendingFocus.current = null
-    if (target === "back") backFace.current?.focus()
-    if (target === "front") frontToggle.current?.focus()
+    // Ohne Sprung: Ragt die Karte aus dem Bild, rückt die Seite weich nur so weit, bis man sie ganz sieht
+    if (target === "back") fokusZeigen(backFace.current)
+    if (target === "front") fokusZeigen(frontToggle.current)
   }, [flipped])
 
   useEffect(() => {
