@@ -12,7 +12,7 @@ import { toast } from "sonner"
 
 import { useAdmin, useZiel } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
-import { Panel } from "@/components/ds"
+import { type KachelTon, Panel, SymbolKachel } from "@/components/ds"
 import { RechnungDialog } from "@/components/finanzen/rechnung-dialog"
 import { RechnungenListe } from "@/components/finanzen/rechnungen-liste"
 import { FIN_FARBEN, LizenzBadge, stufenSymbol, ZaehlZahl } from "@/components/finanzen/teile"
@@ -109,17 +109,16 @@ const preisGross: Record<Schule["lizenz"], { betrag: string; zusatz: string }> =
   freigestellt: { betrag: euro(0), zusatz: "von der Plattform freigeschaltet" },
 }
 
-const stufenFarbe: Record<Schule["lizenz"], string> = {
-  "werbung-wenig": "bg-pfirsich text-[#9a3a12]",
-  "werbung-normal": "bg-pfirsich text-[#9a3a12]",
-  jaehrlich: "bg-himmel text-[#1f5d99]",
-  einmalig: "bg-lila text-marke-tief",
-  freigestellt: "bg-minze text-gut-text",
+const stufenTon: Record<Schule["lizenz"], KachelTon> = {
+  "werbung-wenig": "pfirsich",
+  "werbung-normal": "pfirsich",
+  jaehrlich: "himmel",
+  einmalig: "lila",
+  freigestellt: "minze",
 }
 
 function LizenzPanel({ d, schule, onAnsehen, className }: { d: Daten; schule: Schule; onAnsehen: (r: Rechnung) => void; className?: string }) {
   const s = lizenzStufen[schule.lizenz]
-  const Icon = stufenSymbol[schule.lizenz]
   const stand = lizenzStand(d, schule)
   const rotation = werbeplaetze(d).find((p) => p.schule.id === schule.id)
   const name = (id: string) => werbepartner.find((w) => w.id === id)?.name
@@ -177,9 +176,7 @@ function LizenzPanel({ d, schule, onAnsehen, className }: { d: Daten; schule: Sc
     <Panel className={className} title="Eure Lizenz" description={s.mitWerbung && !schule.unter14 ? "Legt die Plattform fest. Werbefrei könnt ihr weiter unten anfragen." : "Legt die Plattform fest."}>
       <div className="grid grid-cols-1 gap-5">
         <div className="flex items-center gap-4">
-          <span aria-hidden="true" className={cn("flex size-14 shrink-0 items-center justify-center rounded-tile shadow-[inset_0_-4px_0_rgb(34_48_63/0.08)] dark:bg-vertieft dark:text-foreground", stufenFarbe[schule.lizenz])}>
-            <Icon className="size-6" />
-          </span>
+          <SymbolKachel icon={stufenSymbol[schule.lizenz]} ton={stufenTon[schule.lizenz]} mass="gross" />
           <div className="grid min-w-0 grid-cols-1 gap-1">
             <LizenzBadge stufe={schule.lizenz} />
             <p className="flex flex-wrap items-baseline gap-x-2">
@@ -357,7 +354,6 @@ function WerbefreiPanel({ d, ich, schule, onAnsehen, onZurueckziehen }: { d: Dat
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8">
         <ul className="grid grid-cols-1 content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {optionen.map((o) => {
-            const Icon = stufenSymbol[o.stufe]
             const besser = v.guenstiger === o.stufe
             return (
               <li
@@ -368,9 +364,7 @@ function WerbefreiPanel({ d, ich, schule, onAnsehen, onZurueckziehen }: { d: Dat
                   besser ? "-translate-y-0.5 bg-card shadow-[0_4px_0_var(--ds-primaer-hell)] ring-2 ring-marke/60" : "bg-vertieft/60 ring-linie"
                 )}
               >
-                <span aria-hidden="true" className={cn("row-span-3 flex size-11 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", stufenFarbe[o.stufe])}>
-                  <Icon className="size-5" />
-                </span>
+                <SymbolKachel icon={stufenSymbol[o.stufe]} ton={stufenTon[o.stufe]} className="row-span-3" />
                 <p className="flex flex-wrap items-center gap-x-2 font-heading text-h3">
                   {o.titel}
                   {besser ? (
@@ -488,7 +482,6 @@ function AnfrageDialog({ offen, start, onOpenChange, onSenden }: { offen: boolea
         <fieldset className="grid grid-cols-1 gap-2">
           <legend className="mb-2 text-label text-muted-foreground uppercase">Welche Lizenz?</legend>
           {wahl.map((w) => {
-            const Icon = stufenSymbol[w.key]
             const an = stufe === w.key
             return (
               <label
@@ -499,9 +492,7 @@ function AnfrageDialog({ offen, start, onOpenChange, onSenden }: { offen: boolea
                 )}
               >
                 <input type="radio" name="lizenz-wahl" className="sr-only" checked={an} onChange={() => setStufe(w.key)} />
-                <span aria-hidden="true" className={cn("flex size-10 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", stufenFarbe[w.key])}>
-                  <Icon className="size-5" />
-                </span>
+                <SymbolKachel icon={stufenSymbol[w.key]} ton={stufenTon[w.key]} />
                 <span className="grid min-w-0 flex-1 grid-cols-1">
                   <span className="font-bold">
                     {w.titel}

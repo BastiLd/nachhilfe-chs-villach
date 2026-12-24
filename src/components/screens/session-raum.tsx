@@ -322,7 +322,7 @@ function Raum({
           </h1>
           {t.thema ? <p className="text-small text-muted-foreground">{t.thema}</p> : null}
         </div>
-        <p className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-card px-3 text-small font-bold shadow-weich ring-1 ring-linie/70">
+        <p className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-card px-3 text-small font-bold shadow-klein ring-1 ring-linie/70">
           <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
           <span>läuft</span>
           <span className="sr-only">seit</span>
@@ -557,7 +557,7 @@ function Kachel({ id, name, kamera, mikro, hand = false }: { id: string; name: s
             exit={{ opacity: 0, scale: 0.6 }}
             // Das Winken hat mehrere Stationen, deshalb läuft die Drehung ohne Feder
             transition={{ type: "spring", stiffness: 420, damping: 22, rotate: { type: "tween", duration: 0.5, ease: "easeInOut" } }}
-            className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-[8px] bg-butter px-2 py-1 text-xs font-bold text-[#7a5a00] dark:text-foreground"
+            className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-[8px] bg-butter px-2 py-1 text-xs font-bold text-auf-butter"
           >
             <Hand className="size-3.5" aria-hidden="true" />
             <span role="status">Hand gehoben</span>

@@ -39,13 +39,14 @@ import {
   Undo2,
   Upload,
   UserRoundCog,
+  type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
 import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { gleiteZu, zeige as zeigeStelle } from "@/components/bewegung/sprung"
-import { FachTag, FachTags, Panel, StatusBadge } from "@/components/ds"
+import { FachTag, FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -82,10 +83,10 @@ const uhrzeiten: Uhrzeit[] = Array.from({ length: 22 }, (_, i) => {
   return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`
 })
 
-const punkte = [
-  { icon: Lightbulb, farbe: "bg-rosa text-[#a3304f]", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
-  { icon: Clock, farbe: "bg-himmel text-[#1f5d99]", titel: "Du bestimmst die Zeiten", text: "Du trägst ein, wann du Zeit hast. Wer Hilfe braucht, schreibt dir in Teams, und ihr macht euch den Termin selbst aus." },
-  { icon: Award, farbe: "bg-butter text-[#7a5a00]", titel: "Deine Lehrperson steht hinter dir", text: "Sie bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Danach gibt dich die Schülervertretung frei." },
+const punkte: { icon: LucideIcon; ton: KachelTon; titel: string; text: string }[] = [
+  { icon: Lightbulb, ton: "rosa", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
+  { icon: Clock, ton: "himmel", titel: "Du bestimmst die Zeiten", text: "Du trägst ein, wann du Zeit hast. Wer Hilfe braucht, schreibt dir in Teams, und ihr macht euch den Termin selbst aus." },
+  { icon: Award, ton: "butter", titel: "Deine Lehrperson steht hinter dir", text: "Sie bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Danach gibt dich die Schülervertretung frei." },
 ]
 
 type Stufe = 0 | 1 | 2 | 3
@@ -123,10 +124,7 @@ export function TutorWerdenScreen() {
           <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
             {punkte.map((p) => (
               <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
-                {/* Die Pastelltöne haben eine dunkle Fassung: Im dunklen Design bleibt die Farbe, nur das Symbol wird hell */}
-                <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground", p.farbe)}>
-                  <p.icon className="size-6" aria-hidden="true" />
-                </span>
+                <SymbolKachel icon={p.icon} ton={p.ton} mass="gross" />
                 <div className="grid grid-cols-1 gap-1">
                   <h3 className="font-heading text-h3">{p.titel}</h3>
                   <p className="text-small text-muted-foreground">{p.text}</p>
@@ -218,9 +216,7 @@ function Ablauf({ stufe }: { stufe: Stufe }) {
 function NochNicht({ klasse, ab }: { klasse?: string; ab: number }) {
   return (
     <section className="flex flex-col items-center gap-4 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:p-10">
-      <span className="flex size-14 items-center justify-center rounded-tile bg-butter text-[#7a5a00] dark:text-foreground">
-        <Hourglass className="size-7" aria-hidden="true" />
-      </span>
+      <SymbolKachel icon={Hourglass} ton="butter" mass="gross" />
       <div className="grid max-w-xl grid-cols-1 gap-2">
         <h2 className="font-heading text-h2">Tutor werden kannst du ab der {ab}. Klasse</h2>
         <p className="text-muted-foreground">

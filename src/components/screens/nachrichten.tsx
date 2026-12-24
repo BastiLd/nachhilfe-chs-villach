@@ -228,7 +228,7 @@ export function NachrichtenScreen() {
 
           {chats.length === 0 ? (
             <div className="px-3 pb-4">
-              <Leer icon={MessageCircle} titel="Noch keine Chats" text="Sobald du jemandem schreibst oder jemand dir schreibt, steht der Chat hier." className="py-8" />
+              <Leer icon={MessageCircle} titel="Noch keine Chats" text="Sobald du jemandem schreibst oder jemand dir schreibt, steht der Chat hier." klein />
             </div>
           ) : sichtbar.length === 0 ? (
             <p className="px-4 pb-6 text-small text-muted-foreground" role="status">
@@ -717,7 +717,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
                       {n.vorschlag ? (
                         <VorschlagKarte d={d} ich={ich} n={n} gesperrt={gesperrt || blockiert} />
                       ) : (
-                        <div className={cn("rounded-[18px] px-3.5 py-2", eigene ? "rounded-br-[6px] bg-marke text-primary-foreground" : "rounded-bl-[6px] bg-card shadow-weich ring-1 ring-linie/70")}>
+                        <div className={cn("rounded-[18px] px-3.5 py-2", eigene ? "rounded-br-[6px] bg-marke text-primary-foreground" : "rounded-bl-[6px] bg-card shadow-klein ring-1 ring-linie/70")}>
                           {n.datei ? (
                             <p className={cn("inline-flex max-w-full items-center gap-1.5 rounded-[8px] px-2 py-1 text-small font-bold", eigene ? "bg-black/15" : "bg-vertieft")}>
                               <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
@@ -948,7 +948,7 @@ function VorschlagKarte({ d, ich, n, gesperrt }: { d: Daten; ich: string; n: Nac
   const belegt = !eigene && v.status === "offen" && istBelegt(d, ich, v.datum, v.von, v.bis)
 
   return (
-    <div className="grid w-full min-w-[13.5rem] grid-cols-1 gap-2 rounded-tile bg-card p-3 text-foreground shadow-weich ring-1 ring-linie/70">
+    <div className="grid w-full min-w-[13.5rem] grid-cols-1 gap-2 rounded-tile bg-card p-3 text-foreground shadow-klein ring-1 ring-linie/70">
       {/* In der schmalen Chat-Spalte rutscht das Fach unter die Zeile, statt aus der Karte zu ragen */}
       <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-label text-muted-foreground uppercase">Terminvorschlag</span>

@@ -15,7 +15,7 @@ import { Copy, Eye, Lock, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
 import { Hinweis, Schalter, SchalterZeile, Segmente } from "@/components/bausteine"
-import { Panel } from "@/components/ds"
+import { Panel, SymbolKachel } from "@/components/ds"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { foerderkurseSetzen, tabsUebernehmen, tabSetzen, tabsZuruecksetzen } from "@/lib/aktionen"
@@ -141,14 +141,12 @@ export function TabsVerwaltung() {
                       const abweichend = !t.fest && an !== t.standard
                       return (
                         <li key={t.href} className={cn("flex items-center gap-3 px-3.5 py-3", abweichend && "bg-butter/30")}>
-                          <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", an ? "bg-marke-hell text-marke-tief" : "bg-vertieft text-muted-foreground")}>
-                            <t.icon className="size-[18px]" aria-hidden="true" />
-                          </span>
+                          <SymbolKachel icon={t.icon} ton={an ? "minze" : "ruhig"} mass="klein" />
                           <div className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
                             <p className="flex flex-wrap items-center gap-x-2 font-bold">
                               {t.title}
                               {t.titelTutor ? <span className="text-xs font-normal text-muted-foreground">(für Tutoren: „{t.titelTutor}“)</span> : null}
-                              {abweichend ? <span className="rounded-[6px] bg-butter px-1.5 text-[0.7rem] text-[#7a5a00] dark:text-foreground">geändert</span> : null}
+                              {abweichend ? <span className="rounded-[6px] bg-butter px-1.5 text-[0.7rem] text-auf-butter">geändert</span> : null}
                             </p>
                             <p className="text-small text-muted-foreground">{t.info}</p>
                           </div>

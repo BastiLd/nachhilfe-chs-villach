@@ -241,7 +241,7 @@ export function TutorFinder() {
             </Button>
           ) : null}
           <div className="relative flex rounded-[12px] bg-vertieft p-1" role="group" aria-label="Darstellung">
-            <GleitMarke className="rounded-[9px] bg-card shadow-weich" />
+            <GleitMarke className="rounded-[9px] bg-card shadow-klein" />
             {(
               [
                 ["raster", LayoutGrid, "Als Karten zeigen"],
@@ -260,7 +260,7 @@ export function TutorFinder() {
                   ansicht === key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {ansicht === key ? <GleitZiel className="rounded-[9px] bg-card shadow-weich" /> : null}
+                {ansicht === key ? <GleitZiel className="rounded-[9px] bg-card shadow-klein" /> : null}
                 <Icon className="relative size-[18px]" aria-hidden="true" />
               </button>
             ))}

@@ -220,7 +220,7 @@ const SCHRIFT_DUNKEL_KNOPF = "#0F1820"
 const LILA = "#DCDCF8"
 /** Pastell „Pfirsich“ hell und dunkel (Kacheln mit Symbolen in text-cta-tief, im Dunkeln auch Chips mit Schrift) */
 const PFIRSICH = "#FCE3BD"
-const PFIRSICH_DUNKEL = "#4A3820"
+const PFIRSICH_DUNKEL = "#5C3A12"
 /** Schwächste Schrift in der Seitenleiste: Weiß mit 55 % (Gruppen-Überschriften) */
 export const SEITENLEISTE_SCHRIFT = 0.55
 
@@ -435,26 +435,53 @@ export const titelSchriftInfo: Record<TitelSchrift, { name: string; text: string
   mono: { name: "Mono", text: "Wie Schreibmaschine", stapel: 'ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace' },
 }
 
-const schattenWerte: Record<Exclude<SchattenArt, "weich">, { hell: [string, string]; dunkel: [string, string] }> = {
-  // [weich, schwebend]
+type SchattenSatz = { weich: string; gehoben: string; klein: string; schwebend: string }
+
+/** Unter einer Karte schaut eine Kante in der Linienfarbe heraus, darunter liegt der weiche Schatten. Mit „var“, damit die Kante eigenen Farben folgt. */
+const schattenWerte: Record<SchattenArt, { hell: SchattenSatz; dunkel: SchattenSatz }> = {
+  // Muss zu globals.css passen (:root und .dark)
+  weich: {
+    hell: {
+      weich: "0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(34 48 63 / 0.07)",
+      gehoben: "0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 42%, var(--ds-linie)), 0 24px 40px rgb(34 48 63 / 0.15)",
+      klein: "0 2px 0 rgb(34 48 63 / 0.1), 0 4px 10px rgb(34 48 63 / 0.08)",
+      schwebend: "0 20px 40px rgb(34 48 63 / 0.16)",
+    },
+    dunkel: {
+      weich: "0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(0 0 0 / 0.28)",
+      gehoben: "0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 45%, var(--ds-linie)), 0 24px 40px rgb(0 0 0 / 0.42)",
+      klein: "0 2px 0 rgb(0 0 0 / 0.35), 0 4px 10px rgb(0 0 0 / 0.25)",
+      schwebend: "0 20px 40px rgb(0 0 0 / 0.45)",
+    },
+  },
   flach: {
-    hell: ["0 0 #0000", "0 6px 16px rgb(34 48 63 / 0.1)"],
-    dunkel: ["0 0 #0000", "0 6px 16px rgb(0 0 0 / 0.4)"],
+    hell: { weich: "0 0 #0000", gehoben: "0 6px 16px rgb(34 48 63 / 0.1)", klein: "0 0 #0000", schwebend: "0 6px 16px rgb(34 48 63 / 0.1)" },
+    dunkel: { weich: "0 0 #0000", gehoben: "0 6px 16px rgb(0 0 0 / 0.4)", klein: "0 0 #0000", schwebend: "0 6px 16px rgb(0 0 0 / 0.4)" },
   },
   kraeftig: {
-    hell: ["0 12px 28px rgb(34 48 63 / 0.13), 0 2px 6px rgb(34 48 63 / 0.06)", "0 26px 52px rgb(34 48 63 / 0.24)"],
-    dunkel: ["0 12px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3)", "0 26px 52px rgb(0 0 0 / 0.62)"],
+    hell: {
+      weich: "0 6px 0 1px color-mix(in oklab, var(--ds-tinte) 24%, var(--ds-linie)), 0 20px 36px rgb(34 48 63 / 0.14)",
+      gehoben: "0 10px 0 1px color-mix(in oklab, var(--ds-primaer) 62%, var(--ds-linie)), 0 30px 52px rgb(34 48 63 / 0.24)",
+      klein: "0 3px 0 rgb(34 48 63 / 0.18), 0 6px 14px rgb(34 48 63 / 0.12)",
+      schwebend: "0 26px 52px rgb(34 48 63 / 0.24)",
+    },
+    dunkel: {
+      weich: "0 6px 0 1px color-mix(in oklab, var(--ds-tinte) 22%, var(--ds-linie)), 0 20px 36px rgb(0 0 0 / 0.45)",
+      gehoben: "0 10px 0 1px color-mix(in oklab, var(--ds-primaer) 62%, var(--ds-linie)), 0 30px 52px rgb(0 0 0 / 0.6)",
+      klein: "0 3px 0 rgb(0 0 0 / 0.45), 0 6px 14px rgb(0 0 0 / 0.35)",
+      schwebend: "0 26px 52px rgb(0 0 0 / 0.62)",
+    },
   },
+}
+
+const knopfSchatten = {
+  hell: "0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)",
+  dunkel: "0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2)",
 }
 
 /** Schatten für Vorschau und App. Ein leerer Schatten ist „0 0 #0000“, nie „none“: Sonst fielen auch die Fokus-Ringe weg. */
 export function schattenFuer(art: SchattenArt | undefined, knoepfe: KnopfArt | undefined, modus: "hell" | "dunkel") {
-  const standard =
-    modus === "hell"
-      ? { weich: "0 8px 24px rgb(34 48 63 / 0.08)", schwebend: "0 20px 40px rgb(34 48 63 / 0.16)", knopf: "0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35)" }
-      : { weich: "0 8px 24px rgb(0 0 0 / 0.3)", schwebend: "0 20px 40px rgb(0 0 0 / 0.45)", knopf: "0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2)" }
-  const s = art && art !== "weich" ? schattenWerte[art][modus] : null
-  return { weich: s ? s[0] : standard.weich, schwebend: s ? s[1] : standard.schwebend, knopf: knoepfe === "flach" ? "0 0 #0000" : standard.knopf }
+  return { ...schattenWerte[art ?? "weich"][modus], knopf: knoepfe === "flach" ? "0 0 #0000" : knopfSchatten[modus] }
 }
 
 // ---------------------------------------------------------------------------
@@ -567,6 +594,8 @@ export function vorschauVariablen(a: Aussehen, basis: AussehenBasis, modus: "hel
     "--v-auf-haupt": modus === "hell" ? SCHRIFT_AUF_HAUPT : SCHRIFT_DUNKEL_KNOPF,
     "--ds-auf-akzent": modus === "hell" ? SCHRIFT_AUF_AKZENT : SCHRIFT_DUNKEL_KNOPF,
     "--ds-schatten-weich": schatten.weich,
+    "--ds-schatten-gehoben": schatten.gehoben,
+    "--ds-schatten-klein": schatten.klein,
     "--ds-schatten-schwebend": schatten.schwebend,
     "--ds-schatten-knopf": schatten.knopf,
     "--ds-schrift-titel": titelSchriftInfo[s.experte?.titelSchrift ?? "opensans"].stapel,
@@ -601,7 +630,7 @@ export function aussehenCss(roh: Aussehen, basis: AussehenBasis): string | null 
     }
     if (x?.schatten) {
       const s = schattenFuer(x.schatten, x.knoepfe, modus)
-      zeilen.push(`--ds-schatten-weich:${s.weich}`, `--ds-schatten-schwebend:${s.schwebend}`)
+      zeilen.push(`--ds-schatten-weich:${s.weich}`, `--ds-schatten-gehoben:${s.gehoben}`, `--ds-schatten-klein:${s.klein}`, `--ds-schatten-schwebend:${s.schwebend}`)
     }
     regel(wahl, zeilen)
     // Markierung in der Seitenleiste: Die Seitenleiste bekommt ihren eigenen Akzent (nur dort drinnen)

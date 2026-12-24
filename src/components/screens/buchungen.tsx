@@ -186,7 +186,7 @@ export function BuchungenScreen() {
         ) : aktiv === "vergangen" ? (
           <Leer icon={History} titel="Noch keine vergangenen Termine" text="Sobald ein Termin vorbei ist, findest du ihn hier und kannst gleich den nächsten buchen." />
         ) : (
-          <Leer icon={CalendarX} titel="Nichts abgesagt" text="Abgesagte Termine und abgelehnte Anfragen landen hier." />
+          <Leer gut icon={CalendarX} titel="Nichts abgesagt" text="Abgesagte Termine und abgelehnte Anfragen landen hier." />
         )}
       </section>
 

@@ -42,7 +42,7 @@ import { FotoAvatar, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/compo
 import { FotoBild } from "@/components/avatar/foto-bild"
 import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
-import { FachTags, Panel, StatusBadge } from "@/components/ds"
+import { FachTags, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { AllesLoeschenKnopf } from "@/components/screens/rechtstext"
 import { Einwilligungen, elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -718,7 +718,7 @@ function AbschnittsMarken({ marken }: { marken: { href: string; titel: string }[
       data-licht=""
       // Meldungen („Gespeichert“) erscheinen unter der Leiste, nicht darüber (shell/prototyp-band.tsx)
       data-meldung-darunter=""
-      className="sticky top-[4.5rem] z-20 w-fit max-w-full rounded-[14px] bg-card/92 shadow-weich ring-1 ring-linie/70 backdrop-blur-md md:top-[5rem] print:hidden"
+      className="sticky top-[4.5rem] z-20 w-fit max-w-full rounded-[14px] bg-card/92 shadow-klein ring-1 ring-linie/70 backdrop-blur-md md:top-[5rem] print:hidden"
     >
       <ul ref={reihe} style={blende} className="relative flex gap-1 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <li aria-hidden="true" className="contents">
@@ -1202,13 +1202,13 @@ function TutorVorschau({ d, ich, wert, onlineErlaubt }: Teil & { wert: Entwurf; 
         <p className="text-small break-words">{wert.beschreibung.trim() || "Noch keine Beschreibung."}</p>
         <ul className="flex flex-wrap gap-1.5" aria-label="Ort">
           {wert.online && onlineErlaubt ? (
-            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-himmel px-2 text-xs font-bold text-[#1f5d99] dark:text-foreground">
+            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-himmel px-2 text-xs font-bold text-auf-himmel">
               <Video className="size-3.5" aria-hidden="true" />
               Online
             </li>
           ) : null}
           {wert.vorOrt ? (
-            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-minze px-2 text-xs font-bold text-gut-text dark:text-foreground">
+            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-minze px-2 text-xs font-bold text-auf-minze">
               <MapPin className="size-3.5" aria-hidden="true" />
               Vor Ort
             </li>
@@ -1268,9 +1268,7 @@ function TutorWerdenKarte({ d, ich }: Teil) {
       <div id="tutor-profil" className={sprungmarke}>
         <section className="flex flex-col gap-4 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70 @xl:flex-row @xl:items-center @xl:justify-between md:p-6">
           <div className="flex items-start gap-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-              <GraduationCap className="size-5" aria-hidden="true" />
-            </span>
+            <SymbolKachel icon={GraduationCap} ton="karte" />
             <div className="grid grid-cols-1 gap-0.5">
               <h2 className="font-heading text-h3">Dein Tutor-Profil ist gerade ausgeblendet</h2>
               <p className="text-small text-foreground/80">
@@ -1290,9 +1288,7 @@ function TutorWerdenKarte({ d, ich }: Teil) {
     <div id="tutor-profil" className={sprungmarke}>
       <section className="flex flex-col gap-4 rounded-card bg-lila/60 p-5 ring-1 ring-linie/70 @xl:flex-row @xl:items-center @xl:justify-between md:p-6">
         <div className="flex items-start gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-            <GraduationCap className="size-5" aria-hidden="true" />
-          </span>
+          <SymbolKachel icon={GraduationCap} ton="karte" />
           <div className="grid grid-cols-1 gap-0.5">
             <h2 className="font-heading text-h3">{bewerbung ? "Deine Tutor-Bewerbung läuft" : "Selbst Nachhilfe geben?"}</h2>
             <p className="text-small text-foreground/80">
@@ -1625,7 +1621,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
           <div className="grid grid-cols-1 gap-3">
             <h3 className="font-heading text-h3">Meine Anfragen</h3>
             {anfragen.length === 0 ? (
-              <Leer icon={ShieldCheck} titel="Noch keine Anfrage" text="Stellst du eine Anfrage, siehst du hier, wie weit sie ist. Die Schule antwortet innerhalb eines Monats." className="py-8" />
+              <Leer icon={ShieldCheck} titel="Noch keine Anfrage" text="Stellst du eine Anfrage, siehst du hier, wie weit sie ist. Die Schule antwortet innerhalb eines Monats." klein />
             ) : (
               <ul className="grid grid-cols-1 gap-2">
                 <AnimatePresence initial={false}>

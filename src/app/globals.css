@@ -99,6 +99,14 @@
   --color-himmel: var(--ds-himmel);
   --color-butter: var(--ds-butter);
   --color-rosa: var(--ds-rosa);
+  /* Symbole und kurze Schrift AUF den Pastelltönen, im selben Farbton (mindestens 5 : 1): text-auf-minze … text-auf-rosa.
+     Im dunklen Design sind sie hell, darum braucht es dort kein eigenes dark: mehr. */
+  --color-auf-minze: var(--ds-auf-minze);
+  --color-auf-pfirsich: var(--ds-auf-pfirsich);
+  --color-auf-lila: var(--ds-auf-lila);
+  --color-auf-himmel: var(--ds-auf-himmel);
+  --color-auf-butter: var(--ds-auf-butter);
+  --color-auf-rosa: var(--ds-auf-rosa);
 
   /* --- Status --- */
   --color-gut: var(--ds-gut);
@@ -166,8 +174,10 @@
   --radius-3xl: var(--ds-r-band);
   --radius-4xl: 8px;
 
-  /* --- Schatten: weich, 3D-Knopf, schwebend --- */
+  /* --- Schatten: Karte (Kante unten und weicher Schatten), Karte unter der Maus, kleine Dinge, 3D-Knopf, schwebend --- */
   --shadow-weich: var(--ds-schatten-weich);
+  --shadow-gehoben: var(--ds-schatten-gehoben);
+  --shadow-klein: var(--ds-schatten-klein);
   --shadow-knopf: var(--ds-schatten-knopf);
   --shadow-knopf-gedrueckt: var(--ds-schatten-knopf-gedrueckt);
   --shadow-schwebend: var(--ds-schatten-schwebend);
@@ -241,6 +251,12 @@
   --ds-himmel: #d5ecf7;
   --ds-butter: #fff0b8;
   --ds-rosa: #fad6d2;
+  --ds-auf-minze: #0f6b46;
+  --ds-auf-pfirsich: #8f5200;
+  --ds-auf-lila: #4a3f9f;
+  --ds-auf-himmel: #1f5d99;
+  --ds-auf-butter: #7a5a00;
+  --ds-auf-rosa: #a3304f;
   /* Status */
   --ds-gut: #22a86a;
   --ds-achtung: #e8a21a;
@@ -251,9 +267,17 @@
   --ds-gut-text: #11704a;
   --ds-achtung-text: #8a5a00;
   --ds-schlecht-text: #b42339;
-  /* Schatten */
-  --ds-schatten-weich: 0 8px 24px rgb(34 48 63 / 0.08);
+  /* Schatten. Karten sind dicke Kacheln wie die Knöpfe: unten schaut eine Kante heraus, darunter liegt ein weicher
+     Schatten. Unter der Maus heben sie sich („gehoben“): Die Kante wird länger und nimmt die Farbe der Schule an.
+     Dieselben Werte stehen in lib/design-vorlagen.ts (schattenFuer). */
+  --ds-schatten-weich: 0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(34 48 63 / 0.07);
+  --ds-schatten-gehoben: 0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 42%, var(--ds-linie)), 0 24px 40px rgb(34 48 63 / 0.15);
+  --ds-schatten-klein: 0 2px 0 rgb(34 48 63 / 0.1), 0 4px 10px rgb(34 48 63 / 0.08);
   --ds-schatten-knopf: 0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35);
+  /* Knete: Licht und Kanten kleiner Flächen (Symbol-Kacheln, Figuren-Kacheln), Linien im Karopapier */
+  --ds-glanz: rgb(255 255 255 / 0.55);
+  --ds-knete: inset 0 -2.5px 0 rgb(34 48 63 / 0.09), inset 0 1.5px 0 rgb(255 255 255 / 0.6);
+  --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 75%, transparent);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25);
   --ds-schatten-schwebend: 0 20px 40px rgb(34 48 63 / 0.16);
 
@@ -310,17 +334,29 @@
   --ds-akzent: #f59d15;
   --ds-akzent-hell: #4f3508;
   --ds-akzent-tief: #ffd79a;
-  --ds-minze: #1f4a3b;
-  --ds-pfirsich: #4a3820;
-  --ds-lila: #2e2f5e;
-  --ds-himmel: #1f3a4d;
-  --ds-butter: #4a4222;
-  --ds-rosa: #4d2a27;
+  /* Kräftig genug, dass man die Farben auf dunklen Karten erkennt, und dunkel genug für gedämpfte Schrift darauf (4,5 : 1) */
+  --ds-minze: #0c4a37;
+  --ds-pfirsich: #5c3a12;
+  --ds-lila: #3d3681;
+  --ds-himmel: #0d4567;
+  --ds-butter: #4c4110;
+  --ds-rosa: #6b2c38;
+  --ds-auf-minze: #a6f0cf;
+  --ds-auf-pfirsich: #ffd9a0;
+  --ds-auf-lila: #d3d1ff;
+  --ds-auf-himmel: #b4e2ff;
+  --ds-auf-butter: #ffe78a;
+  --ds-auf-rosa: #ffc3ca;
   --ds-gut-text: #5fd6a0;
   --ds-achtung-text: #f5c45c;
   --ds-schlecht-text: #ff8a99;
-  --ds-schatten-weich: 0 8px 24px rgb(0 0 0 / 0.3);
+  --ds-schatten-weich: 0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(0 0 0 / 0.28);
+  --ds-schatten-gehoben: 0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 45%, var(--ds-linie)), 0 24px 40px rgb(0 0 0 / 0.42);
+  --ds-schatten-klein: 0 2px 0 rgb(0 0 0 / 0.35), 0 4px 10px rgb(0 0 0 / 0.25);
   --ds-schatten-knopf: 0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2);
+  --ds-glanz: rgb(255 255 255 / 0.16);
+  --ds-knete: inset 0 -2.5px 0 rgb(0 0 0 / 0.24), inset 0 1.5px 0 rgb(255 255 255 / 0.14);
+  --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 60%, transparent);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.15);
   --ds-schatten-schwebend: 0 20px 40px rgb(0 0 0 / 0.45);
   --primary-foreground: #0f1820;
@@ -394,6 +430,20 @@
 
 @utility text-label-caps {
   @apply text-label uppercase;
+}
+
+/* Kleine Fläche wie aus Knete, passend zu den Figuren: Licht von links oben, oben ein heller Rand, unten eine Kante */
+@utility knete {
+  background-image: radial-gradient(circle at 30% 18%, var(--ds-glanz), transparent 66%);
+  box-shadow: var(--ds-knete);
+}
+
+/* Karopapier wie im Matheheft, nach außen hin ausgeblendet (leere Seiten, Bühnen). Liegt als eigene Ebene hinter dem Inhalt. */
+@utility kariert {
+  background-image: linear-gradient(to right, var(--ds-kaestchen) 1px, transparent 1px), linear-gradient(to bottom, var(--ds-kaestchen) 1px, transparent 1px);
+  background-size: 1.375rem 1.375rem;
+  background-position: center;
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
 }
 
 /* Knopf mit eigener Kante: Er sinkt beim Drücken sofort ein und schnellt beim Loslassen mit einer Feder wieder hoch.
@@ -1196,7 +1246,7 @@ html[data-kreis]::view-transition-new(root) {
     /* Der Schatten hebt sich, der feine Rand bekommt die Farbe der Schule. Gewicht (0,2,0): schlägt shadow-weich und
        ring-linie, verliert gegen nichts, was am Element selbst einen eigenen Schatten für hover nennt (ausgenommen). */
     :where(main, footer) .shadow-weich:where(:not([class*="hover:shadow"], [data-ohne-licht], [data-ohne-licht] *)):hover {
-      --tw-shadow: var(--ds-schatten-schwebend);
+      --tw-shadow: var(--ds-schatten-gehoben);
     }
     :where(main, footer, [role="dialog"]) :where(.rounded-card, .rounded-tile, .rounded-band)[class*="ring-linie"]:where(:not([data-ohne-licht], [data-ohne-licht] *)):hover {
       --tw-ring-color: color-mix(in oklab, var(--ds-primaer) 38%, var(--ds-linie));
@@ -1291,6 +1341,47 @@ html[data-kreis]::view-transition-new(root) {
   }
 }
 /* ===== KI ENDE: Alles reagiert auf die Maus ===== */
+
+/* ===== KI START: Figur mit Schild (components/schild-figur.tsx) =====
+   Leere Seiten und ruhige Momente: Das Schild springt auf, die Figur taucht dahinter auf, die Rauten schweben. Fährt man
+   darüber, reckt sie sich und kippt das Schild. */
+@layer components {
+  [data-schild] {
+    rotate: -2deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-schild] {
+      animation: aufspringen 0.7s var(--feder) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 90ms);
+      transition: rotate 0.6s var(--feder-wackel);
+    }
+    [data-guckt] {
+      animation: guckt-hervor 0.75s var(--feder) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 340ms);
+      transition: transform 0.55s var(--feder);
+    }
+    [data-raute] {
+      animation: schweben 4.4s ease-in-out infinite;
+      animation-delay: calc(var(--nr, 0) * -1.4s);
+    }
+    @media (hover: hover) {
+      :is([data-leer], [data-schild-figur]):hover {
+        & [data-guckt] {
+          transform: translateY(-0.5em);
+        }
+        & [data-schild] {
+          rotate: 2.5deg;
+        }
+      }
+    }
+  }
+}
+@keyframes guckt-hervor {
+  from {
+    transform: translateY(3.6em);
+  }
+}
+/* ===== KI ENDE: Figur mit Schild ===== */
 
 /* Marke „Gespeichert“ auf der Bühne von „Dein Look“ (avatar/look-editor.tsx): springt auf, bleibt kurz, verblasst.
    Sie kommt und geht von selbst, ohne Zeitgeber im Code. Mit „Weniger Bewegung“ blendet sie nur ein und aus. */

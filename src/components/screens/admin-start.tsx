@@ -12,22 +12,21 @@ import { nameVon, prozent, useAbgang, useAdmin, type Abgang } from "@/components
 import { Hinweis, Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { MitPunkten, Panel } from "@/components/ds"
+import { type KachelTon, MitPunkten, Panel, SymbolKachel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { adminOffen, eigeneSchule, nutzerZahlen, personVon, statusVerteilung, stornoQuote, terminProWoche } from "@/lib/abfragen"
 import { datumKurz, datumLang, montagVon, relativeZeit, schulBasis, schuljahrVon } from "@/lib/dates"
 import type { Daten, DatenAnfrageArt } from "@/lib/modell"
-import { cn } from "@/lib/utils"
 
 type AufgabenArt = "bewerbung" | "klaerung" | "daten" | "meldung"
 
 type Aufgabe = { id: string; art: AufgabenArt; titel: string; detail: string; href: string; aktion: string }
 
-const aufgabenStil: Record<AufgabenArt, { icon: LucideIcon; label: string; klasse: string }> = {
-  bewerbung: { icon: FileCheck, label: "Bewerbung", klasse: "bg-lila text-marke-tief" },
-  klaerung: { icon: UserX, label: "Nicht erschienen", klasse: "bg-rosa text-[#a3304f]" },
-  daten: { icon: ShieldCheck, label: "Datenanfrage", klasse: "bg-minze text-[#11704a]" },
-  meldung: { icon: Flag, label: "Gemeldete Nachricht", klasse: "bg-butter text-[#7a5a00]" },
+const aufgabenStil: Record<AufgabenArt, { icon: LucideIcon; label: string; ton: KachelTon }> = {
+  bewerbung: { icon: FileCheck, label: "Bewerbung", ton: "lila" },
+  klaerung: { icon: UserX, label: "Nicht erschienen", ton: "rosa" },
+  daten: { icon: ShieldCheck, label: "Datenanfrage", ton: "minze" },
+  meldung: { icon: Flag, label: "Gemeldete Nachricht", ton: "butter" },
 }
 
 const anfrageArt: Record<DatenAnfrageArt, string> = {
@@ -197,7 +196,7 @@ export function AdminStartScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={PartyPopper} titel="Alles erledigt!" text="Keine Bewerbung, kein Klärungsfall, keine Datenanfrage wartet. Neue Aufgaben erscheinen hier von selbst." className="border-gut/40 bg-gut/5" />
+            <Leer icon={PartyPopper} titel="Alles erledigt!" text="Keine Bewerbung, kein Klärungsfall, keine Datenanfrage wartet. Neue Aufgaben erscheinen hier von selbst." gut />
           )}
         </Panel>
 
@@ -227,7 +226,7 @@ export function AdminStartScreen() {
 }
 
 function AufgabenZeile({ aufgabe, abgang, ref }: { aufgabe: Aufgabe; abgang: Abgang; ref?: React.Ref<HTMLLIElement> }) {
-  const { icon: Icon, label, klasse } = aufgabenStil[aufgabe.art]
+  const { icon, label, ton } = aufgabenStil[aufgabe.art]
   return (
     <motion.li
       ref={ref}
@@ -238,9 +237,7 @@ function AufgabenZeile({ aufgabe, abgang, ref }: { aufgabe: Aufgabe; abgang: Abg
       transition={{ type: "spring", stiffness: 420, damping: 34 }}
       className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-tile p-2.5 hover:bg-vertieft/60 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4"
     >
-      <span className={cn("flex size-11 shrink-0 items-center justify-center self-start rounded-[12px] sm:self-center dark:bg-vertieft dark:text-foreground", klasse)}>
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
+      <SymbolKachel icon={icon} ton={ton} className="self-start sm:self-center" />
       <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <p className="text-label text-muted-foreground uppercase">{label}</p>
         <p className="font-bold">{aufgabe.titel}</p>

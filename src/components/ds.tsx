@@ -1,10 +1,50 @@
-// Kleine Bausteine aus dem Design-System: Fach-Tag, Status-Badge, Panel (Karte mit Titel), Datums-Block
+// Kleine Bausteine aus dem Design-System: Symbol-Kachel, Fach-Tag, Status-Badge, Panel (Karte mit Titel), Datums-Block
 
-import { Ban, CircleCheck, CircleHelp, CircleX, Clock, GraduationCap, Hourglass, ListOrdered, Reply } from "lucide-react"
+import { Ban, CircleCheck, CircleHelp, CircleX, Clock, GraduationCap, Hourglass, ListOrdered, Reply, type LucideIcon } from "lucide-react"
 
-import { fachFarbKlasse, fachFarbe } from "@/lib/data-design"
+import { fachFarbe } from "@/lib/data-design"
 import { datumTeile, type ISODatum } from "@/lib/dates"
 import { cn } from "@/lib/utils"
+
+/** Pastellton mit der Schrift im selben Farbton. Gilt hell und dunkel: Am Einsatzort braucht es kein `dark:`. */
+export const pastell = {
+  minze: "bg-minze text-auf-minze",
+  pfirsich: "bg-pfirsich text-auf-pfirsich",
+  lila: "bg-lila text-auf-lila",
+  himmel: "bg-himmel text-auf-himmel",
+  butter: "bg-butter text-auf-butter",
+  rosa: "bg-rosa text-auf-rosa",
+} as const
+export type Pastell = keyof typeof pastell
+
+const kachelTon = {
+  ...pastell,
+  marke: "bg-marke text-primary-foreground",
+  /** Nur für das, was gerade dran oder wichtig ist */
+  cta: "bg-cta text-auf-cta",
+  /** Weiße Kachel auf farbigem Grund */
+  karte: "bg-card text-marke dark:text-marke-tief",
+  ruhig: "bg-vertieft text-muted-foreground",
+} as const
+export type KachelTon = keyof typeof kachelTon
+
+const kachelMass = {
+  klein: "size-9 rounded-[11px] [&>svg]:size-[18px]",
+  mittel: "size-11 rounded-[13px] [&>svg]:size-[21px]",
+  gross: "size-14 rounded-[16px] [&>svg]:size-7",
+} as const
+
+/**
+ * Symbol auf einer kleinen Kachel im Knete-Stil der Figuren (Licht von links oben, unten eine Kante). Reiner Schmuck:
+ * Was es bedeutet, steht immer daneben.
+ */
+export function SymbolKachel({ icon: Icon, ton = "lila", mass = "mittel", className }: { icon: LucideIcon; ton?: KachelTon; mass?: keyof typeof kachelMass; className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("knete springt-auf flex shrink-0 items-center justify-center", kachelMass[mass], kachelTon[ton], className)}>
+      <Icon />
+    </span>
+  )
+}
 
 /** Fach-Tag in der Pastellfarbe des Fachs */
 export function FachTag({ fach, className }: { fach: string; className?: string }) {
@@ -12,8 +52,8 @@ export function FachTag({ fach, className }: { fach: string; className?: string 
     <span
       className={cn(
         // Unter der Maus springt das Schild kurz vor (auch dort, wo man es nicht anklicken kann)
-        "inline-flex h-6 items-center rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap text-tinte transition-[scale,rotate] duration-300 ease-feder motion-safe:hover:scale-108 motion-safe:hover:-rotate-2 dark:text-foreground",
-        fachFarbKlasse[fachFarbe(fach)],
+        "inline-flex h-6 items-center rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap transition-[scale,rotate] duration-300 ease-feder motion-safe:hover:scale-108 motion-safe:hover:-rotate-2",
+        pastell[fachFarbe(fach)],
         className
       )}
     >
@@ -70,13 +110,13 @@ const statusStil: Record<StatusArt, { label: string; className: string; icon: ty
   rueckfrage: { label: "Rückfrage", className: achtung, icon: CircleHelp },
   rueckmeldung: { label: "Hat es stattgefunden?", className: achtung, icon: CircleHelp },
   warteliste: { label: "Warteliste", className: achtung, icon: ListOrdered },
-  eingeladen: { label: "Eingeladen", className: "bg-himmel text-[#1f5d99] dark:text-foreground", icon: Clock },
+  eingeladen: { label: "Eingeladen", className: pastell.himmel, icon: Clock },
   pausiert: { label: "Pausiert", className: ruhig, icon: Clock },
   abgelehnt: { label: "Abgelehnt", className: schlecht, icon: CircleX },
   storniert: { label: "Abgesagt", className: schlecht, icon: Ban },
   ausgefallen: { label: "Nicht stattgefunden", className: ruhig, icon: Ban },
   deaktiviert: { label: "Deaktiviert", className: ruhig, icon: Ban },
-  abgeschlossen: { label: "Abgeschlossen", className: "bg-lila text-marke-tief", icon: GraduationCap },
+  abgeschlossen: { label: "Abgeschlossen", className: pastell.lila, icon: GraduationCap },
 }
 
 /** Status-Badge (gut, Achtung, schlecht); immer mit Symbol und Text, nie nur über Farbe */
@@ -151,13 +191,13 @@ export function Panel({
   )
 }
 
-/** Datums-Block (Wochentag, Tag, Monat) für einen Kalendertag */
+/** Datums-Block für einen Kalendertag: ein Kalenderblatt mit farbigem Kopf (Wochentag), darunter Tag und Monat */
 export function DatumBlock({ datum, className }: { datum: ISODatum; className?: string }) {
   const { wochentag, tag, monat } = datumTeile(datum)
   return (
-    <div className={cn("flex w-14 shrink-0 flex-col items-center rounded-tile bg-vertieft py-1.5 leading-tight", className)}>
-      <span className="text-label text-muted-foreground uppercase">{wochentag}</span>
-      <span className="font-heading text-[1.375rem] font-extrabold">{tag}</span>
+    <div className={cn("flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-[13px] bg-card pb-1.5 leading-tight shadow-klein ring-1 ring-linie", className)}>
+      <span className="mb-1 w-full bg-marke py-0.5 text-center text-[0.7rem] font-bold tracking-[0.08em] text-primary-foreground uppercase">{wochentag}</span>
+      <span className="font-heading text-[1.375rem] leading-6 font-extrabold tabular-nums">{tag}</span>
       <span className="text-[0.7rem] font-semibold text-muted-foreground">{monat}</span>
     </div>
   )

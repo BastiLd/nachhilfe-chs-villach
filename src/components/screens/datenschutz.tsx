@@ -7,7 +7,7 @@
 // Was HEUTE im Prototyp gilt, steht getrennt von dem, was für die echte App geplant ist.
 
 import Link from "next/link"
-import { Database, Download, EyeOff, IdCard, Megaphone, ShieldCheck, SlidersHorizontal, UserRoundCog } from "lucide-react"
+import { Database, Download, EyeOff, IdCard, Megaphone, ShieldCheck, SlidersHorizontal, UserRoundCog, type LucideIcon } from "lucide-react"
 
 import { Hinweis } from "@/components/bausteine"
 import {
@@ -27,6 +27,7 @@ import {
   WerbungStand,
   type Kapitel,
 } from "@/components/screens/rechtstext"
+import { type KachelTon, SymbolKachel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { ECHT } from "@/lib/fassung"
 import { DATENSCHUTZ_VERSION } from "@/lib/modell"
@@ -81,34 +82,34 @@ const dsKapitel = nummeriere(
 
 const ds = (id: string) => dsKapitel.find((k) => k.id === `ds-${id}`)!
 
-const fuenfPunkte = [
+const fuenfPunkte: { icon: LucideIcon; ton: KachelTon; titel: string; text: string }[] = [
   {
     icon: IdCard,
-    farbe: "bg-lila text-marke-tief",
+    ton: "lila",
     titel: "Nur das Nötige",
     text: "Dein Name und deine Klasse kommen vom Schulkonto. Kein Geburtsdatum, keine Adresse, keine Telefonnummer, keine Noten.",
   },
   {
     icon: SlidersHorizontal,
-    farbe: "bg-himmel text-[#1f5d99]",
+    ton: "himmel",
     titel: "Du bestimmst, was andere sehen",
     text: "Freiwilliges wie Profilfoto, Tutor-Profil, Online-Status oder Lesebestätigung ist aus, bis du es einschaltest.",
   },
   {
     icon: EyeOff,
-    farbe: "bg-minze text-gut-text",
+    ton: "minze",
     titel: "Niemand liest mit",
     text: "Ihr schreibt euch über Microsoft Teams. Die App speichert davon nichts und kann nichts davon lesen.",
   },
   {
     icon: Megaphone,
-    farbe: "bg-pfirsich text-cta-tief",
+    ton: "pfirsich",
     titel: "Kein Tracking",
     text: "Keine Cookies, keine fremden Statistik-Programme, keine Werbung. Gezählt wird nur anonym, damit wir die Seite verbessern können, und du kannst es ausschalten.",
   },
   {
     icon: Download,
-    farbe: "bg-butter text-[#7a5a00]",
+    ton: "butter",
     titel: "Ansehen, mitnehmen, löschen",
     text: "Unter „Profil & Privatsphäre“ siehst du alles, was über dich gespeichert ist, und kannst es als Datei holen oder löschen lassen.",
   },
@@ -122,9 +123,7 @@ export function DatenschutzText() {
         <ol className="grid grid-cols-1 gap-3">
           {fuenfPunkte.map((p, i) => (
             <li key={p.titel} className="flex gap-3.5">
-              <span className={`flex size-11 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground ${p.farbe}`}>
-                <p.icon className="size-5" aria-hidden="true" />
-              </span>
+              <SymbolKachel icon={p.icon} ton={p.ton} />
               <span className="grid grid-cols-1 gap-0.5">
                 <span className="font-bold">
                   {i + 1}. {p.titel}

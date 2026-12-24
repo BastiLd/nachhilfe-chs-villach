@@ -37,7 +37,7 @@ export function GemeldeteNachrichten() {
       }
     >
       {offene.length === 0 ? (
-        <Leer icon={ShieldCheck} titel="Keine Meldungen" text="Wenn jemand eine Nachricht meldet, erscheint sie hier zur Prüfung." className="py-8" />
+        <Leer icon={ShieldCheck} titel="Keine Meldungen" text="Wenn jemand eine Nachricht meldet, erscheint sie hier zur Prüfung." klein gut />
       ) : (
         <ul className="grid grid-cols-1 gap-3">
           <AnimatePresence initial={false}>
@@ -69,7 +69,7 @@ export function GemeldeteNachrichten() {
                           {n ? <span className="text-muted-foreground"> · {relativeZeit(n.zeit, d.heute)}</span> : null}
                         </p>
                         {inhalt ? (
-                          <blockquote className="rounded-[14px] rounded-tl-[6px] bg-card px-3.5 py-2 shadow-weich ring-1 ring-linie/70 [overflow-wrap:anywhere] whitespace-pre-wrap">{inhalt}</blockquote>
+                          <blockquote className="rounded-[14px] rounded-tl-[6px] bg-card px-3.5 py-2 shadow-klein ring-1 ring-linie/70 [overflow-wrap:anywhere] whitespace-pre-wrap">{inhalt}</blockquote>
                         ) : (
                           <p className="text-small text-muted-foreground">Die Nachricht gibt es nicht mehr.</p>
                         )}

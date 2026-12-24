@@ -31,7 +31,7 @@ import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { MailAdresse, StatusBadge } from "@/components/ds"
+import { type KachelTon, MailAdresse, pastell, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -61,11 +61,6 @@ const stufenSymbol: Record<LizenzStufe, LucideIcon> = {
 }
 
 const KEINE_WERBUNG_U14 = "An Schulen mit Kindern unter 14 gibt es keine Werbung."
-
-// Schrift auf Pastell: im dunklen Design sind die Pastelltöne dunkel, darum dort eine helle Schrift
-const gruenAufMinze = "bg-minze text-gut-text"
-// Hell: dunkleres Orange als der Akzent-Ton, sonst reicht der Kontrast für kleine Schrift nicht (3,4 : 1)
-const orangeAufPfirsich = "bg-pfirsich text-[#9a3a12] dark:text-cta-tief"
 
 /** 1871 → „1.871“ (ohne Intl, damit Server und Browser sicher dasselbe schreiben) */
 const zahl = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")
@@ -118,7 +113,7 @@ function SchulKachel({ schule, className }: { schule: Schule; className?: string
 function StufeBadge({ stufe }: { stufe: LizenzStufe }) {
   const Icon = stufenSymbol[stufe]
   return (
-    <span className={cn("inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", lizenzStufen[stufe].mitWerbung ? orangeAufPfirsich : gruenAufMinze)}>
+    <span className={cn("inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", lizenzStufen[stufe].mitWerbung ? pastell.pfirsich : pastell.minze)}>
       <Icon className="size-3.5" aria-hidden="true" />
       {lizenzStufen[stufe].name}
     </span>
@@ -127,7 +122,7 @@ function StufeBadge({ stufe }: { stufe: LizenzStufe }) {
 
 function Unter14Badge() {
   return (
-    <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] bg-himmel px-2.5 text-xs font-bold whitespace-nowrap text-[#1f5d99] dark:text-foreground">
+    <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] bg-himmel px-2.5 text-xs font-bold whitespace-nowrap text-auf-himmel">
       <ShieldCheck className="size-3.5" aria-hidden="true" />
       Kinder unter 14
     </span>
@@ -510,12 +505,12 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
 // Werbung & Lizenzen
 // ---------------------------------------------------------------------------
 
-const stufenText: Record<LizenzStufe, { text: string; farbe: string }> = {
-  "werbung-wenig": { text: "Kostenlos für die Schule. Ein Werbeplatz auf der Startseite.", farbe: orangeAufPfirsich },
-  "werbung-normal": { text: "Kostenlos für die Schule. Zwei Werbeplätze auf der Startseite.", farbe: orangeAufPfirsich },
-  einmalig: { text: "Einmal zahlen, dauerhaft ohne Werbung.", farbe: "bg-lila text-marke-tief" },
-  jaehrlich: { text: "Pro Schuljahr, läuft bis Ende September.", farbe: "bg-himmel text-[#1f5d99] dark:text-foreground" },
-  freigestellt: { text: "Von dir freigeschaltet, z. B. für Schulen mit Kindern unter 14.", farbe: gruenAufMinze },
+const stufenText: Record<LizenzStufe, { text: string; ton: KachelTon }> = {
+  "werbung-wenig": { text: "Kostenlos für die Schule. Ein Werbeplatz auf der Startseite.", ton: "pfirsich" },
+  "werbung-normal": { text: "Kostenlos für die Schule. Zwei Werbeplätze auf der Startseite.", ton: "pfirsich" },
+  einmalig: { text: "Einmal zahlen, dauerhaft ohne Werbung.", ton: "lila" },
+  jaehrlich: { text: "Pro Schuljahr, läuft bis Ende September.", ton: "himmel" },
+  freigestellt: { text: "Von dir freigeschaltet, z. B. für Schulen mit Kindern unter 14.", ton: "minze" },
 }
 
 /** „300 € einmalig“ → großer Betrag, kleiner Zusatz: So bricht der Preis in schmalen Karten nicht mitten im Wort um */
@@ -544,13 +539,10 @@ export function WerbungScreen() {
         <ul className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           {stufenReihenfolge.map((k) => {
             const s = lizenzStufen[k]
-            const Icon = stufenSymbol[k]
             const anzahl = d.schulen.filter((x) => x.lizenz === k).length
             return (
               <li key={k} data-neigung="" className="grid grid-cols-1 content-start gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
-                <span className={cn("flex size-11 items-center justify-center rounded-tile", stufenText[k].farbe)}>
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
+                <SymbolKachel icon={stufenSymbol[k]} ton={stufenText[k].ton} />
                 <h3 className="font-heading text-h3">{s.name}</h3>
                 <PreisText preis={s.preis} />
                 <p className="text-small font-bold">
@@ -685,9 +677,7 @@ export function WerbungScreen() {
 function AdminBild({ id, status }: { id: string; status: "aktiv" | "eingeladen" }) {
   if (status === "aktiv") return <PersonAvatar id={id} size="default" />
   return (
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-himmel text-[#1f5d99] dark:text-foreground">
-      <Mail className="size-5" />
-    </span>
+    <SymbolKachel icon={Mail} ton="himmel" className="size-10" />
   )
 }
 
@@ -755,7 +745,7 @@ export function SchuladminsScreen() {
           </div>
 
           {s.admins.length === 0 ? (
-            <Leer icon={UserPlus} titel="Noch kein Schuladmin" text="Ohne Schuladmin kann diese Schule nicht starten." className="py-8">
+            <Leer icon={UserPlus} titel="Noch kein Schuladmin" text="Ohne Schuladmin kann diese Schule nicht starten." klein>
               <Button variant="secondary" onClick={() => einladenFuer(s.id)}>
                 <UserPlus />
                 Schuladmin einladen

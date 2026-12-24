@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type RefObject } from "react"
 import { animate } from "motion/react"
 import { Ban, CalendarClock, CircleCheck, CircleX, Gift, Hourglass, Infinity as Unendlich, Megaphone, Receipt, Send, TriangleAlert, type LucideIcon } from "lucide-react"
 
+import { type KachelTon, pastell, SymbolKachel } from "@/components/ds"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { fachFarbKlasse } from "@/lib/data-design"
 import type { ZahlStand } from "@/lib/finanzen"
@@ -83,21 +84,17 @@ export function StandBadge({ stand, className }: { stand: ZahlStand; className?:
   )
 }
 
-const artStil: Record<RechnungArt, { icon: LucideIcon; klasse: string }> = {
-  werbung: { icon: Megaphone, klasse: "bg-pfirsich text-[#9a3a12]" },
-  "lizenz-jaehrlich": { icon: CalendarClock, klasse: "bg-himmel text-[#1f5d99]" },
-  "lizenz-einmalig": { icon: Unendlich, klasse: "bg-lila text-marke-tief" },
-  kosten: { icon: Receipt, klasse: "bg-vertieft text-muted-foreground" },
+const artStil: Record<RechnungArt, { icon: LucideIcon; ton: KachelTon }> = {
+  werbung: { icon: Megaphone, ton: "pfirsich" },
+  "lizenz-jaehrlich": { icon: CalendarClock, ton: "himmel" },
+  "lizenz-einmalig": { icon: Unendlich, ton: "lila" },
+  kosten: { icon: Receipt, ton: "ruhig" },
 }
 
 /** Pastell-Kachel mit dem Symbol der Rechnungsart (wie die Lizenz-Symbole bei „Werbung & Lizenzen“) */
 export function ArtSymbol({ art, className }: { art: RechnungArt; className?: string }) {
   const s = artStil[art]
-  return (
-    <span aria-hidden="true" className={cn("flex size-10 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", s.klasse, className)}>
-      <s.icon className="size-[18px]" />
-    </span>
-  )
+  return <SymbolKachel icon={s.icon} ton={s.ton} className={className} />
 }
 
 // ---------------------------------------------------------------------------
@@ -119,8 +116,7 @@ export function LizenzBadge({ stufe, className }: { stufe: LizenzStufe; classNam
     <span
       className={cn(
         "inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap",
-        // Schrift auf Pastell: im dunklen Design sind die Pastelltöne dunkel, darum dort eine helle Schrift
-        s.mitWerbung ? "bg-pfirsich text-[#9a3a12] dark:text-cta-tief" : "bg-minze text-gut-text",
+        s.mitWerbung ? pastell.pfirsich : pastell.minze,
         className
       )}
     >

@@ -12,6 +12,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Megaphone, Newspaper, X } from "lucide-react"
 
+import { SymbolKachel } from "@/components/ds"
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -57,9 +58,7 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
                 )}
               >
                 {n.wichtig ? <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-cta" /> : null}
-                <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[12px]", n.wichtig ? "bg-cta text-(--ds-auf-akzent)" : "bg-himmel text-[#1f5d99] dark:bg-vertieft dark:text-foreground")}>
-                  {n.wichtig ? <Megaphone className="size-5" aria-hidden="true" /> : <Newspaper className="size-5" aria-hidden="true" />}
-                </span>
+                <SymbolKachel icon={n.wichtig ? Megaphone : Newspaper} ton={n.wichtig ? "cta" : "himmel"} />
                 <span className="grid min-w-0 flex-1 grid-cols-1 gap-1">
                   <span className="flex flex-wrap items-center gap-2">
                     {neu ? <span className="inline-flex h-5 items-center rounded-[6px] bg-marke px-1.5 text-[0.7rem] font-bold text-primary-foreground">Neu</span> : null}
@@ -105,9 +104,7 @@ export function NeuigkeitenMelder() {
   return (
     <aside aria-label="Ungelesene Neuigkeit" className={cn("nicht-drucken border-b border-linie/80 bg-card px-4 md:px-rand", erste.wichtig && "shadow-[inset_4px_0_0_var(--ds-akzent)]")}>
       <div className="mx-auto flex max-w-[1400px] items-center gap-2.5 py-2 sm:gap-3">
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", erste.wichtig ? "bg-cta text-(--ds-auf-akzent)" : "bg-himmel text-[#1f5d99] dark:bg-vertieft dark:text-foreground")}>
-          {erste.wichtig ? <Megaphone className="size-4" aria-hidden="true" /> : <Newspaper className="size-4" aria-hidden="true" />}
-        </span>
+        <SymbolKachel icon={erste.wichtig ? Megaphone : Newspaper} ton={erste.wichtig ? "cta" : "himmel"} mass="klein" />
         <p className="min-w-0 flex-1 text-small text-pretty">
           <b className="text-foreground">
             {erste.wichtig ? "Wichtig" : "Neuigkeit"}: {erste.titel}

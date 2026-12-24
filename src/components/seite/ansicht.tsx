@@ -12,6 +12,7 @@ import { animate, motion, useInView, useScroll, useSpring, useTransform, type Ta
 import { Check, CircleCheck, Info, Quote, ShieldCheck, TriangleAlert } from "lucide-react"
 
 import { ChsBand } from "@/components/dashboard/page-header"
+import { pastell } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { bloeckeVon, leseZeile, sichererLink, type BlockStil, type EigeneSeite, type SeitenBlock, type ZahlKachel } from "@/lib/seite"
@@ -161,14 +162,7 @@ function Mitwandern({ staerke, className, children }: { staerke: number; classNa
 // Die einzelnen Bausteine
 // ---------------------------------------------------------------------------
 
-const kachelFarbe: Record<ZahlKachel["farbe"], string> = {
-  lila: "bg-lila text-marke-tief",
-  himmel: "bg-himmel text-[#1f5d99]",
-  minze: "bg-minze text-[#11704a]",
-  pfirsich: "bg-pfirsich text-cta-tief",
-  butter: "bg-butter text-[#7a5a00]",
-  rosa: "bg-rosa text-[#a3304f]",
-}
+const kachelFarbe: Record<ZahlKachel["farbe"], string> = pastell
 
 /** Zählt eine Zahl von 0 hoch, sobald sie zu sehen ist („100 %“, „12“, „3 Fächer“). Anderes („1:1“) bleibt stehen. */
 function Zahl({ wert, hochzaehlen }: { wert: string; hochzaehlen: boolean }) {
@@ -192,10 +186,10 @@ function Zahl({ wert, hochzaehlen }: { wert: string; hochzaehlen: boolean }) {
 }
 
 const toene = {
-  info: { icon: Info, klasse: "bg-himmel/60", symbol: "text-[#1f5d99] dark:text-foreground" },
-  achtung: { icon: TriangleAlert, klasse: "bg-butter/70", symbol: "text-[#7a5a00] dark:text-foreground" },
-  gut: { icon: CircleCheck, klasse: "bg-minze/60", symbol: "text-gut-text dark:text-foreground" },
-  datenschutz: { icon: ShieldCheck, klasse: "bg-lila/60", symbol: "text-marke-tief dark:text-foreground" },
+  info: { icon: Info, klasse: "bg-himmel/60", symbol: "text-auf-himmel" },
+  achtung: { icon: TriangleAlert, klasse: "bg-butter/70", symbol: "text-auf-butter" },
+  gut: { icon: CircleCheck, klasse: "bg-minze/60", symbol: "text-auf-minze" },
+  datenschutz: { icon: ShieldCheck, klasse: "bg-lila/60", symbol: "text-auf-lila" },
 } as const
 
 function Inhalt({ b }: { b: SeitenBlock }) {

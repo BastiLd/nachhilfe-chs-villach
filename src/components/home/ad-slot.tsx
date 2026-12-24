@@ -13,6 +13,7 @@ import { useState } from "react"
 import { motion } from "motion/react"
 import { EyeOff, Megaphone } from "lucide-react"
 
+import { SymbolKachel } from "@/components/ds"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { useFokusZurueck } from "@/components/tutors/booking-dialog"
@@ -72,9 +73,7 @@ export function AdSlot() {
             anzahl === 1 && "sm:col-span-2"
           )}
         >
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-tile bg-butter text-[#7a5a00] dark:text-foreground">
-            <Megaphone className="size-5" aria-hidden="true" />
-          </span>
+          <SymbolKachel icon={Megaphone} ton="butter" />
           <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
             <span className="text-label text-muted-foreground uppercase">
               Anzeige · {w.kategorie} · ohne Tracking

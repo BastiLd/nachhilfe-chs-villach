@@ -251,7 +251,7 @@ export function SeitenEditor() {
                     onClick={() => setGeraet(key)}
                     className={cn(
                       "flex size-8 items-center justify-center rounded-[8px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                      geraet === key ? "bg-card text-foreground shadow-weich" : "text-muted-foreground hover:text-foreground"
+                      geraet === key ? "bg-card text-foreground shadow-klein" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -561,7 +561,7 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
                       onClick={() => dazu(art)}
                       className="flex w-full items-center gap-3 rounded-tile bg-vertieft/70 p-3 text-left ring-1 ring-linie/70 transition-[translate,background-color] outline-none hover:bg-marke-hell motion-safe:hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-card text-marke-tief shadow-weich">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-card text-marke-tief shadow-klein">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                       <span className="grid grid-cols-1 leading-tight">

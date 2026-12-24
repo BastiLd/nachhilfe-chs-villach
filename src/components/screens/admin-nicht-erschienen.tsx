@@ -10,7 +10,7 @@ import { toast } from "sonner"
 
 import { nameVon, ortText, useAbgang, useAdmin, useZiel, type Abgang } from "@/components/admin/teile"
 import { Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
-import { StatusBadge } from "@/components/ds"
+import { StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { dauer, personVon } from "@/lib/abfragen"
@@ -65,7 +65,7 @@ export function NichtErschienenScreen() {
           </AnimatePresence>
         </ul>
       ) : (
-        <Leer icon={CircleCheck} titel="Alle Fälle geklärt" text="Wenn Tutor und Schüler zu einem Termin Unterschiedliches melden, erscheint er hier." className="border-gut/40 bg-gut/5" />
+        <Leer icon={CircleCheck} titel="Alle Fälle geklärt" text="Wenn Tutor und Schüler zu einem Termin Unterschiedliches melden, erscheint er hier." gut />
       )}
 
       {geklaert.length ? (
@@ -147,9 +147,7 @@ function FallKarte({
       className="grid grid-cols-1 gap-5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-rosa text-[#a3304f] dark:bg-vertieft dark:text-foreground">
-          <CircleAlert className="size-5" aria-hidden="true" />
-        </span>
+        <SymbolKachel icon={CircleAlert} ton="rosa" />
         <div className="grid min-w-0 grid-cols-1 gap-1">
           <h2 className="font-heading text-h3 md:text-h2">
             {t.fach} · {datumKurz(t.datum)}
@@ -193,7 +191,7 @@ function FallKarte({
         t.raumMinuten ? (
           <div className="grid grid-cols-1 gap-3 rounded-tile bg-himmel/60 p-4">
             <p className="flex items-center gap-2 font-bold">
-              <Video className="size-5 shrink-0 text-[#1f5d99] dark:text-foreground" aria-hidden="true" />
+              <Video className="size-5 shrink-0 text-auf-himmel" aria-hidden="true" />
               Zeit im Online-Raum
             </p>
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">

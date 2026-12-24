@@ -405,7 +405,7 @@ function RechnungenPanel({ d, onAnsehen, onAnnehmen, onAblehnen }: { d: Daten; o
               ) : null}
             </>
           ) : (
-            <Leer icon={leer.icon} titel={leer.titel} text={leer.text} className={leer.gut ? "border-gut/40 bg-gut/5" : undefined} />
+            <Leer icon={leer.icon} titel={leer.titel} text={leer.text} gut={leer.gut} />
           )}
         </motion.div>
       </div>
@@ -559,7 +559,7 @@ function WerbungPanel({ d }: { d: Daten }) {
             })}
           </ul>
         ) : (
-          <Leer icon={Megaphone} titel="Keine Schule mit Werbung" text="Alle Schulen sind werbefrei oder haben Kinder unter 14." className="py-8" />
+          <Leer icon={Megaphone} titel="Keine Schule mit Werbung" text="Alle Schulen sind werbefrei oder haben Kinder unter 14." klein />
         )}
         {frei > 0 ? (
           <p className="text-small text-muted-foreground">

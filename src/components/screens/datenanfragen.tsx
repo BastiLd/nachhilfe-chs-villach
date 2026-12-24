@@ -150,7 +150,7 @@ function Verwaltung() {
 
         {liste.length === 0 ? (
           filter === "offen" ? (
-            <Leer icon={ShieldCheck} titel="Keine offene Anfrage" text="Im Moment wartet niemand auf eine Antwort. Neue Anfragen erscheinen hier und über die Glocke." />
+            <Leer icon={ShieldCheck} titel="Keine offene Anfrage" text="Im Moment wartet niemand auf eine Antwort. Neue Anfragen erscheinen hier und über die Glocke." gut />
           ) : (
             <Leer icon={History} titel="Noch nichts beantwortet" text="Erledigte und abgelehnte Anfragen stehen hier, damit nachvollziehbar bleibt, was entschieden wurde." />
           )
@@ -177,7 +177,7 @@ function Verwaltung() {
 
       <Panel title="Protokoll" description="Wer in der Verwaltung was getan hat. Das Protokoll lässt sich nicht ändern.">
         {protokoll.length === 0 ? (
-          <Leer icon={History} titel="Noch keine Einträge" text="Sobald die Verwaltung etwas entscheidet, steht es hier." className="py-8" />
+          <Leer icon={History} titel="Noch keine Einträge" text="Sobald die Verwaltung etwas entscheidet, steht es hier." klein />
         ) : (
           <div className="grid grid-cols-1 gap-3">
             <ul className="grid grid-cols-1">
@@ -646,7 +646,7 @@ function LoeschVorschau({ d, a, kommende, anmeldungen }: { d: Daten; a: DatenAnf
       <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
         <div className="grid grid-cols-1 content-start gap-2 rounded-tile bg-rosa/50 p-4">
           <p className="flex items-center gap-2 font-bold">
-            <Trash2 className="size-4 text-[#b42339] dark:text-foreground" aria-hidden="true" />
+            <Trash2 className="size-4 text-auf-rosa" aria-hidden="true" />
             Das wird gelöscht
           </p>
           <ul className="grid list-disc grid-cols-1 gap-1 pl-5 text-small">

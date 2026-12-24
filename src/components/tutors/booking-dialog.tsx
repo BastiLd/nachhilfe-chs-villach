@@ -156,7 +156,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
               ? `In den nächsten zwei Schulwochen hat ${vorname} keine freie Stunde, die auch bei dir passt. Schreib ${vorname} einfach, vielleicht findet ihr eine andere Zeit.`
               : `In den nächsten zwei Schulwochen hat ${vorname} keine freie Stunde, die auch bei dir passt. Schau in ein paar Tagen wieder vorbei.`
           }
-          className="py-8"
+          klein
         >
           {schreiben ? (
             <Button asChild>

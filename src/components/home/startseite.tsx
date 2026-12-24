@@ -205,7 +205,7 @@ function StartseiteMitBuchung() {
               ))}
             </ul>
           ) : (
-            <Leer icon={CalendarClock} titel="Noch keine Termine" text="Sobald du etwas anfragst, steht es hier." className="py-8">
+            <Leer icon={CalendarClock} titel="Noch keine Termine" text="Sobald du etwas anfragst, steht es hier." klein>
               <Button asChild>
                 <Link href="/tutoren">
                   <Search />
@@ -232,7 +232,7 @@ function StartseiteMitBuchung() {
               ))}
             </ul>
           ) : (
-            <Leer icon={Bell} titel="Noch nichts los" text="Zusagen, Nachrichten und neue Kurse erscheinen hier." className="py-8" />
+            <Leer icon={Bell} titel="Noch nichts los" text="Zusagen, Nachrichten und neue Kurse erscheinen hier." klein />
           )}
         </Panel>
       </div>
@@ -268,7 +268,7 @@ function StartseiteMitBuchung() {
             ))}
           </ul>
         ) : (
-          <Leer icon={Users} titel="Noch keine Tutoren" text="Nach deinem ersten zugesagten Termin findest du die Person hier wieder." className="py-8">
+          <Leer icon={Users} titel="Noch keine Tutoren" text="Nach deinem ersten zugesagten Termin findest du die Person hier wieder." klein>
             <Button asChild variant="outline">
               <Link href="/tutoren">
                 <Search />

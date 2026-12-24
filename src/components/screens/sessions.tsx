@@ -313,7 +313,7 @@ export function SessionsScreen() {
             </AnimatePresence>
           </ul>
         ) : (
-          <Leer icon={Inbox} titel="Keine offenen Anfragen" text="Neue Anfragen erscheinen hier und bei der Glocke oben." className="py-10" />
+          <Leer icon={Inbox} titel="Keine offenen Anfragen" text="Neue Anfragen erscheinen hier und bei der Glocke oben." klein />
         )}
       </section>
 
@@ -360,7 +360,7 @@ export function SessionsScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={CircleHelp} titel="Nichts offen" text="Nach jedem Termin fragen wir dich hier kurz, ob er stattgefunden hat." className="py-8" />
+            <Leer icon={CircleHelp} titel="Nichts offen" text="Nach jedem Termin fragen wir dich hier kurz, ob er stattgefunden hat." klein gut />
           )}
         </Panel>
 
@@ -414,7 +414,7 @@ export function SessionsScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={Hourglass} titel="Keine offenen Vorschläge" text="Passt dir eine angefragte Zeit nicht, schlag einfach eine andere vor. Sie steht dann hier." className="py-8" />
+            <Leer icon={Hourglass} titel="Keine offenen Vorschläge" text="Passt dir eine angefragte Zeit nicht, schlag einfach eine andere vor. Sie steht dann hier." klein />
           )}
         </Panel>
       </div>
@@ -492,7 +492,7 @@ export function SessionsScreen() {
             </AnimatePresence>
           </ul>
         ) : (
-          <Leer icon={CalendarCheck} titel="Noch nichts bestätigt" text="Sobald du eine Anfrage bestätigst, steht der Termin hier und in deinem Kalender." className="py-8">
+          <Leer icon={CalendarCheck} titel="Noch nichts bestätigt" text="Sobald du eine Anfrage bestätigst, steht der Termin hier und in deinem Kalender." klein>
             <Button asChild variant="outline">
               <Link href="/kalender">Zum Kalender</Link>
             </Button>
@@ -536,7 +536,7 @@ export function SessionsScreen() {
             ) : null}
           </div>
         ) : (
-          <Leer icon={History} titel="Noch nichts erledigt" text="Hier sammeln sich deine Stunden, sobald die ersten Termine vorbei sind." className="py-8" />
+          <Leer icon={History} titel="Noch nichts erledigt" text="Hier sammeln sich deine Stunden, sobald die ersten Termine vorbei sind." klein />
         )}
       </Panel>
 
@@ -863,7 +863,7 @@ function VorschlagDialog({
                 icon={CalendarClock}
                 titel="Keine freie Zeit gefunden"
                 text={`An den nächsten zehn Schultagen ist in deinen freien Zeiten kein Platz für ${dauerText(dauer(termin))}. Trag im Profil weitere Zeiten ein.`}
-                className="py-8"
+                klein
               >
                 <Button asChild variant="outline">
                   {/* Dialog vor dem Seitenwechsel schließen: Die Seite bleibt im Hintergrund erhalten */}
