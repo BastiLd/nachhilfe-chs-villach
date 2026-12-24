@@ -5,6 +5,7 @@
 //    beiden Händen fest. Auf dem Schild steht das Symbol der Seite. Dahinter liegt ein Fleck im Pastellton, darum
 //    schweben Rauten in den Farben der CHS (wie im Logo).
 //  - <Gucker />: nur die Figur, wie sie über eine Kante schaut (Startseite, „So geht's“). Drückt man auf sie, duckt sie sich.
+//    `zuschauer` sind die fünf, die auf der Startseite und auf der Anmeldeseite der echten App über die Karte schauen.
 // Alle Maße stehen in em: Die Schriftgröße des Elements macht das ganze Bild größer oder kleiner.
 // Reiner Schmuck für Screenreader, der Text steht immer daneben. Die Bewegungen stehen in globals.css (Figur mit Schild).
 
@@ -12,7 +13,7 @@ import type { LucideIcon } from "lucide-react"
 
 import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import type { Pastell } from "@/components/ds"
-import { hautfarben, mix, shade, type AvatarConfig } from "@/lib/avatar"
+import { avatarFor, hautfarben, mix, shade, type AvatarConfig } from "@/lib/avatar"
 import { cn } from "@/lib/utils"
 
 const toene: Record<Pastell, { fleck: string; symbol: string }> = {
@@ -130,4 +131,13 @@ export function Gucker({
     </span>
   )
 }
+
+/** Wer über die Karte hereinschaut: fünf Figuren aus dem Figuren-Baukasten, nur Schmuck. `tief` ist die Höhe hinter der Kante. */
+export const zuschauer = [
+  { id: "marie-ogris", tief: "" },
+  { id: "noah-steiner", tief: "-translate-y-[0.45em]" },
+  { id: "emma-sternig", tief: "translate-y-[0.2em]" },
+  { id: "felix-hribernig", tief: "-translate-y-[0.35em]" },
+  { id: "valentina-kropfitsch", tief: "translate-y-[0.1em]" },
+].map((z) => ({ ...z, config: avatarFor(z.id) }))
 // ===== KI ENDE: Figur mit Schild und Figuren hinter einer Kante =====

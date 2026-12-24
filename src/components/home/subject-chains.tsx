@@ -30,6 +30,9 @@ import { cn } from "@/lib/utils"
 
 export type ChainSubject = { fach: string; tutoren: number }
 
+/** „5 Tutoren“, und am Anfang, solange es für ein Fach keinen gibt, lieber „noch niemand“ als „0 Tutoren“ */
+const tutorenText = (n: number) => (n === 0 ? "noch niemand" : n === 1 ? "1 Tutor" : `${n} Tutoren`)
+
 /** Vorderseite (hell → kräftig) und Kante (dunkler) je Pastellfarbe */
 const tagFarben: Record<FachFarbe, { vorne: string; kante: string; text: string }> = {
   himmel: { vorne: "linear-gradient(150deg,#e4f1ff 0%,#bcdcff 55%,#9cc8fb 100%)", kante: "#7fb1ec", text: "#173f6b" },
@@ -222,7 +225,7 @@ function Anhaenger({
         className="absolute -inset-x-1 inset-y-0 z-10 rounded-[18px] outline-none"
       >
         <span className="sr-only">
-          {subject.fach}: {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"} ansehen
+          {subject.fach}: {subject.tutoren ? `${tutorenText(subject.tutoren)} ansehen` : tutorenText(0)}
         </span>
       </Link>
     <motion.div
@@ -276,9 +279,7 @@ function Anhaenger({
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
           <span className="relative max-w-full font-heading text-[min(0.76rem,4.3cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
-          <span className="relative text-xs font-bold opacity-70">
-            {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"}
-          </span>
+          <span className="relative text-xs font-bold whitespace-nowrap opacity-70">{tutorenText(subject.tutoren)}</span>
         </div>
       </div>
     </motion.div>

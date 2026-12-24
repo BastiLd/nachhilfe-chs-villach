@@ -11,23 +11,13 @@ import { ArrowRight } from "lucide-react"
 
 import { SubjectChains } from "@/components/home/subject-chains"
 import { PersonAvatar } from "@/components/person-avatar"
-import { Gucker } from "@/components/schild-figur"
+import { Gucker, zuschauer } from "@/components/schild-figur"
 import type { TutorEintrag } from "@/lib/abfragen"
-import { avatarFor } from "@/lib/avatar"
 import type { Daten } from "@/lib/modell"
 import { cn } from "@/lib/utils"
 
 /** Die sechs Fächer an den Ketten (Sprachen und Mathematik); alle anderen findet man über den Link darunter */
 const KETTEN_FAECHER = ["Mathematik", "Deutsch", "Englisch", "Italienisch", "Spanisch", "Slowenisch"]
-
-/** Wer hereinschaut: fünf Figuren aus dem Figuren-Baukasten, nur Schmuck. `tief` ist die Höhe hinter der Kante. */
-const zuschauer = [
-  { id: "marie-ogris", tief: "" },
-  { id: "noah-steiner", tief: "-translate-y-[0.45em]" },
-  { id: "emma-sternig", tief: "translate-y-[0.2em]" },
-  { id: "felix-hribernig", tief: "-translate-y-[0.35em]" },
-  { id: "valentina-kropfitsch", tief: "translate-y-[0.1em]" },
-].map((z) => ({ ...z, config: avatarFor(z.id) }))
 
 type Props = {
   d: Daten

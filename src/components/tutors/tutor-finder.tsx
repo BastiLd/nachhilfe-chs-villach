@@ -11,7 +11,7 @@ import { memo, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
-import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, LibraryBig, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
+import { CalendarClock, CalendarPlus, ClipboardCheck, Clock, GraduationCap, Languages, LayoutGrid, LibraryBig, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
@@ -73,7 +73,7 @@ export function TutorFinder() {
   const params = useSearchParams()
   const mobil = useIsMobile()
   const bereit = useBereit()
-  const { ich, daten: d, istTutor, tab } = useAnsicht()
+  const { ich, daten: d, istTutor, tab, ansicht: rolle } = useAnsicht()
   const buchenAn = tab("/buchungen")
 
   const [query, setQuery] = useState("")
@@ -150,13 +150,27 @@ export function TutorFinder() {
     if (buchenParam) setzeParam("buchen", null)
   }
 
+  const elternHinweis = gesperrt ? (
+    <Hinweis art="achtung" titel="Du kannst dich schon umsehen">
+      <p>{buchenAn ? "Buchen und Schreiben geht" : "Tutor werden geht"}, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
+    </Hinweis>
+  ) : null
+
+  // So beginnt jede Schule: Es ist noch niemand freigegeben. Suche, Filter und „0 gefunden“ hätten hier nichts zu tun.
+  if (alle.length === 0)
+    return (
+      <div className="grid grid-cols-1 gap-klein">
+        {elternHinweis}
+        <NochNiemand />
+      </div>
+    )
+
+  // Nur ein Fach gewählt, sonst nichts eingegrenzt: Dann liegt es am Fach und nicht an der Suche
+  const nurFach = fach !== ALLE && query === "" && gewaehlteKlasse === ALLE
+
   return (
     <div className="grid grid-cols-1 gap-klein">
-      {gesperrt ? (
-        <Hinweis art="achtung" titel="Du kannst dich schon umsehen">
-          <p>{buchenAn ? "Buchen und Schreiben geht" : "Tutor werden geht"}, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
-        </Hinweis>
-      ) : null}
+      {elternHinweis}
 
       <search className="grid grid-cols-1 gap-4 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 md:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -313,16 +327,56 @@ export function TutorFinder() {
           </ul>
         )
       ) : (
-        <Leer icon={SearchX} titel="Niemand gefunden" text="Probier ein anderes Fach oder eine andere Klasse, oder setz die Filter zurück.">
+        <Leer
+          icon={SearchX}
+          titel={nurFach ? `Für ${fach} ist noch niemand da` : "Niemand gefunden"}
+          text={
+            nurFach
+              ? "In anderen Fächern gibt es schon Tutorinnen und Tutoren."
+              : rolle === "lehrperson"
+                ? "Versuchen Sie ein anderes Fach oder eine andere Klasse, oder setzen Sie die Filter zurück."
+                : "Probier ein anderes Fach oder eine andere Klasse, oder setz die Filter zurück."
+          }
+        >
           <Button variant="outline" onClick={reset}>
-            <RotateCcw />
-            Filter zurücksetzen
+            {nurFach ? <LibraryBig /> : <RotateCcw />}
+            {nurFach ? "Alle Fächer zeigen" : "Filter zurücksetzen"}
           </Button>
         </Leer>
       )}
 
       {buchen && buchenAn ? <BookingDialog tutorId={buchen} fach={fach === ALLE ? undefined : fach} open onOpenChange={(open) => !open && dialogZu()} /> : null}
     </div>
+  )
+}
+
+/** Solange an der Schule noch niemand Nachhilfe gibt: wie es losgeht, je nachdem, wer gerade schaut */
+function NochNiemand() {
+  const { bereich, tab } = useAnsicht()
+  if (bereich === "sv")
+    return (
+      <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die erste Anmeldung freigegeben ist, steht die Person hier.">
+        <Button asChild variant="outline">
+          <Link href="/sv">
+            <ClipboardCheck />
+            Zu den Freigaben
+          </Link>
+        </Button>
+      </Leer>
+    )
+  if (bereich === "lehrperson")
+    return <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die ersten Schülerinnen und Schüler freigegeben sind, stehen sie hier mit ihren Fächern und Zeiten." />
+  return (
+    <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die ersten Tutorinnen und Tutoren freigegeben sind, stehen sie hier. Bist du gut in einem Fach? Dann mach den Anfang!">
+      {tab("/tutor-werden") ? (
+        <Button asChild>
+          <Link href="/tutor-werden">
+            <GraduationCap />
+            Tutor werden
+          </Link>
+        </Button>
+      ) : null}
+    </Leer>
   )
 }
 
