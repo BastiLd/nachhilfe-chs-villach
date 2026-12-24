@@ -364,7 +364,8 @@ function ZuErledigen({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: bo
           <li key={a.key}>
             <Link
               href={a.href}
-              className="group flex h-full items-center gap-3 rounded-tile bg-butter/60 p-3.5 ring-1 ring-achtung/30 transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0"
+              data-neigung=""
+              className="group flex h-full items-center gap-3 rounded-tile bg-butter/60 p-3.5 ring-1 ring-achtung/30 transition-[translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-[#8a5a00] shadow-[0_2px_0_rgb(34_48_63/0.08)] dark:text-[#f5c45c]">
                 <a.icon className="size-5" aria-hidden="true" />
@@ -400,6 +401,7 @@ function Kachel({ label, wert, hinweis, icon: Icon, farbe, href }: { label: stri
   return (
     <Link
       href={href}
+      data-neigung=""
       className="@container block rounded-tile bg-card p-4 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-[translate,box-shadow] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-[3px] active:shadow-[0_2px_0_var(--ds-linie)] md:p-5"
     >
       <span className="grid grid-cols-[minmax(0,1fr)_auto] content-start gap-x-2 gap-y-3">

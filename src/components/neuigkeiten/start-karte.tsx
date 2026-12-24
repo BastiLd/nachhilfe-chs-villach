@@ -50,8 +50,9 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
             <li key={n.id}>
               <Link
                 href={`/neuigkeiten#${n.id}`}
+                data-neigung=""
                 className={cn(
-                  "group relative flex h-full gap-3.5 overflow-hidden rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 outline-none transition-[transform,box-shadow] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5",
+                  "group relative flex h-full gap-3.5 overflow-hidden rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 outline-none transition-[translate,box-shadow] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5",
                   n.wichtig && "ring-2 ring-cta/70"
                 )}
               >

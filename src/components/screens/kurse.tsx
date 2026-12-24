@@ -167,7 +167,7 @@ export function KursKarte({
   const mehrere = kurs.termine.length > 1
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
+    <article data-neigung="" className="flex h-full flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
       <div className={cn("grid grid-cols-1 gap-2 p-5 pb-4 text-tinte", fachFarbKlasse[fachFarbe(kurs.fach)])}>
         <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
           <FachTag fach={kurs.fach || "Fach"} className="bg-card/75" />

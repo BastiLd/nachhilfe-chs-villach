@@ -249,6 +249,8 @@ function KontaktKarte() {
   const [domain, setDomain] = useState(p.schulDomain)
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
   const geaendert = name.trim() !== p.kontakt.name || klasse.trim() !== p.kontakt.klasse || email.trim() !== p.kontakt.email || domain.trim() !== p.schulDomain
+  const s = plattformStandard
+  const istStandard = name === s.kontakt.name && klasse === s.kontakt.klasse && email === s.kontakt.email && domain === s.schulDomain
 
   return (
     <Panel title="Kontakt bei Problemen" description="Steht ganz oben auf der Hilfe-Seite, auf der Startseite und auf jedem Bestätigungsblatt. „In Teams schreiben“ öffnet den Chat mit dieser Adresse." action={<Symbol icon={Mail} />}>
@@ -283,8 +285,8 @@ function KontaktKarte() {
           <Button
             type="button"
             variant="ghost"
+            disabled={istStandard}
             onClick={() => {
-              const s = plattformStandard
               setName(s.kontakt.name)
               setKlasse(s.kontakt.klasse)
               setEmail(s.kontakt.email)

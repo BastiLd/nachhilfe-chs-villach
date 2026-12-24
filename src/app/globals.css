@@ -1041,4 +1041,8 @@ html[data-kreis]::view-transition-new(root) {
   [data-wartet] {
     opacity: 1 !important;
   }
+  /* Liegt die Maus beim Drucken auf einer Kachel, wäre sie sonst schräg auf dem Papier */
+  [data-neigung] {
+    transform: none !important;
+  }
 }

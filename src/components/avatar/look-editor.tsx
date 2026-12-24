@@ -17,7 +17,7 @@
 //  - Neue Hintergrundfarbe läuft als Welle über die Bühne.
 //  - „Weniger Bewegung“: kein Hereinlaufen, kein Hüpfen, Springen in der Liste ohne Gleiten.
 
-import { useEffect, useId, useRef, useState } from "react"
+import { memo, useDeferredValue, useEffect, useId, useRef, useState } from "react"
 import { AnimatePresence, motion, useAnimate } from "motion/react"
 import { Check, Footprints, Glasses, GraduationCap, PaintBucket, PersonStanding, RotateCcw, ScanFace, Scissors, Shirt, Smile, Sparkles, Star, Undo2 } from "lucide-react"
 import { toast } from "sonner"
@@ -438,6 +438,11 @@ function Laden({
 }) {
   const reduce = useWenigerBewegung()
   const uid = useId()
+  // Bühne und Häkchen reagieren sofort, die rund 60 kleinen Figuren in den Kacheln ziehen gleich danach nach.
+  // Alles auf einmal zu zeichnen dauert am Handy so lang, dass jeder Tipp stockt.
+  const bild = useDeferredValue(config)
+  const bildOhneOutfit = useDeferredValue(ohneOutfit)
+  const bildOutfitId = useDeferredValue(aktivesOutfitId)
   const [aktiv, setAktiv] = useState(abschnitte[0].id)
   const leiste = useRef<HTMLElement>(null)
   const reihe = useRef<HTMLUListElement>(null)
@@ -659,11 +664,11 @@ function Laden({
                   <p className="-mt-1 text-small text-muted-foreground">Ein Outfit zieht Oberteil, Hose, Schuhe und Zubehör auf einmal an. Mit „Ohne Outfit“ trägst du wieder deine eigenen Sachen.</p>
                   <RadioGruppe labelledby={titelId} className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                     <Kachel gewaehlt={aktivesOutfitId === null} onClick={onOhneOutfit} label="Ohne Outfit">
-                      <AvatarFigure config={aktivesOutfitId === null ? config : { ...config, ...ohneOutfit }} crop="figur" className="size-full" />
+                      <KachelFigur config={bildOutfitId === null ? bild : { ...bild, ...bildOhneOutfit }} crop="figur" />
                     </Kachel>
                     {outfits.map((o) => (
                       <Kachel key={o.id} gewaehlt={aktivesOutfitId === o.id} onClick={() => onOutfit(o.teile)} label={o.name}>
-                        <AvatarFigure config={{ ...config, ...(aktivesOutfitId === null ? null : ohneOutfit), ...o.teile }} crop="figur" className="size-full" />
+                        <KachelFigur config={{ ...bild, ...(bildOutfitId === null ? null : bildOhneOutfit), ...o.teile }} crop="figur" />
                       </Kachel>
                     ))}
                   </RadioGruppe>
@@ -677,7 +682,7 @@ function Laden({
                     const namen = labels[key] as Record<string, string>
                     return (
                       <Kachel key={opt} gewaehlt={config[key] === opt} onClick={() => onWahl({ [key]: opt } as Partial<AvatarConfig>)} label={namen[opt]}>
-                        <AvatarFigure config={{ ...config, [key]: opt } as AvatarConfig} crop={a.crop} silhouette={a.teil} className="size-full" />
+                        <KachelFigur config={{ ...bild, [key]: opt } as AvatarConfig} crop={a.crop} silhouette={a.teil} />
                       </Kachel>
                     )
                   })}
@@ -770,6 +775,14 @@ function RadioGruppe({ labelledby, className, children }: { labelledby: string; 
   )
 }
 
+/** Kleine Figur in einer Kachel: wird nur neu gezeichnet, wenn sich an ihr wirklich etwas ändert */
+const KachelFigur = memo(
+  function KachelFigur({ config, crop, silhouette }: { config: AvatarConfig; crop?: AvatarCrop; silhouette?: AvatarTeil }) {
+    return <AvatarFigure config={config} crop={crop} silhouette={silhouette} className="size-full" />
+  },
+  (a, b) => a.crop === b.crop && a.silhouette === b.silhouette && gleich(a.config, b.config)
+)
+
 function Kachel({ gewaehlt, onClick, label, children }: { gewaehlt: boolean; onClick: () => void; label: string; children: React.ReactNode }) {
   return (
     <motion.button
@@ -784,7 +797,8 @@ function Kachel({ gewaehlt, onClick, label, children }: { gewaehlt: boolean; onC
     >
       <span
         className={cn(
-          "relative block aspect-square overflow-hidden rounded-[14px] p-1.5 transition-colors",
+          // content-visibility: Kacheln außerhalb des Bildschirms kosten den Browser nichts
+          "relative block aspect-square overflow-hidden rounded-[14px] p-1.5 transition-colors [content-visibility:auto]",
           gewaehlt ? "bg-marke-hell" : "bg-vertieft group-hover:bg-linie/70",
           "group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-marke/60"
         )}

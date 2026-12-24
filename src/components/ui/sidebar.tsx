@@ -132,10 +132,9 @@ function SidebarProvider({
             ...style,
           } as React.CSSProperties
         }
-        className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-          className
-        )}
+        // Ohne „has-data-[variant=inset]“ aus der Vorlage: Das hieß, dass der Browser bei jeder Änderung die ganze App
+        // durchsucht (auf /look sind das 11.000 Elemente). Die Spielart „inset“ verwenden wir nicht.
+        className={cn("group/sidebar-wrapper flex min-h-svh w-full", className)}
         {...props}
       >
         {children}

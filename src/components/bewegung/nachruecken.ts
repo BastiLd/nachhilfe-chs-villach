@@ -12,6 +12,7 @@
 // Dasselbe gilt in Fenstern und Blättern (components/ui/dialog.tsx, sheet.tsx): Auch sie wachsen und schrumpfen weich.
 
 import { feder } from "@/components/bewegung/feder"
+import { kopieVon } from "@/components/bewegung/kopie"
 
 /** Lage im Dokument, ohne transform */
 type Ort = { x: number; y: number; b: number; h: number }
@@ -180,11 +181,7 @@ export function nachruecker(bereich: HTMLElement, stuecke: () => Map<HTMLElement
     huelle.inert = true
     huelle.style.cssText = "position:fixed;inset:0;z-index:1;pointer-events:none;overflow:clip"
     for (const [el, o] of weg) {
-      const kopie = el.cloneNode(true) as HTMLElement
-      for (const k of [kopie, ...kopie.querySelectorAll("[id], [data-gleit], [name]")]) {
-        k.removeAttribute("id")
-        k.removeAttribute("name")
-      }
+      const kopie = kopieVon(el)
       kopie.style.cssText += `;position:absolute;margin:0;left:${o.x - window.scrollX}px;top:${o.y - altRoll}px;width:${o.b}px;height:${o.h}px`
       huelle.append(kopie)
     }

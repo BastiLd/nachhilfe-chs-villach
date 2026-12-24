@@ -51,7 +51,8 @@ export function PlattformUebersicht() {
             <li key={k.href}>
               <Link
                 href={k.href}
-                className="group flex h-full items-start gap-3.5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 outline-none transition-[transform,box-shadow] hover:ring-marke/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
+                data-neigung=""
+                className="group flex h-full items-start gap-3.5 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 outline-none transition-[translate,box-shadow] hover:ring-marke/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
               >
                 <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", k.farbe)}>
                   <k.icon className="size-5" aria-hidden="true" />

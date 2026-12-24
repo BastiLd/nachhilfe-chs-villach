@@ -22,8 +22,8 @@ import { nachruecker } from "@/components/bewegung/nachruecken"
 import { AUSSEHEN_MERKMAL, ERSTBESUCH, LOKAL } from "@/lib/start-skript"
 
 const WARTET = "data-wartet"
-/** Macht nie mit, auch der Inhalt nicht (Chatverläufe wachsen ständig) */
-const AUSSEN_VOR = "[data-ohne-welle], [role='log'], script, style, template"
+/** Macht nie mit, auch der Inhalt nicht (Chatverläufe wachsen ständig, das Ziel der gleitenden Markierung ist unsichtbar) */
+const AUSSEN_VOR = "[data-ohne-welle], [data-gleit], [role='log'], script, style, template"
 /** Immer ein Stück, auch ohne eigene Fläche: Hier wird nicht weiter hineingeschaut */
 const GANZ = "p, h1, h2, h3, h4, h5, h6, a, button, label, input, select, textarea, table, details, svg, img, video, canvas, iframe, pre, blockquote, dl, [data-ein-stueck]"
 const TIEFSTENS = 9
@@ -85,11 +85,18 @@ function sammeln(start: Element, innen = false): Stueck[] {
 const auftritte = new WeakMap<Element, number>()
 type Anmeldung = { el: HTMLElement; los: (ms: number) => void }
 const angemeldet = new Set<Anmeldung>()
+/** Kleine Bewegungen, die sich in globals.css nach --welle richten */
+const KLEINES = ".waechst, .faellt-ein, .blendet-ein, .springt-auf, .schnellt-heraus, .zeichnet-sich, .ring-stueck"
 
 function auftreten({ el, karte }: Stueck, ms: number, aus: Richtung, klein = false) {
   auftritte.set(el, performance.now() + ms)
-  // Kleine Bewegungen im Stück (Symbole, Balken, Linien) richten sich in globals.css nach diesem Wert
-  el.style.setProperty("--welle", `${Math.round(ms)}ms`)
+  // Kleine Bewegungen im Stück (Symbole, Balken, Linien) richten sich in globals.css nach diesem Wert. Nur wo es welche
+  // gibt: Der Wert vererbt sich, der Browser müsste sonst jede Figur mit ihren 200 Teilen neu berechnen.
+  if (el.matches(KLEINES) || el.querySelector(KLEINES)) {
+    el.style.setProperty("--welle", `${Math.round(ms)}ms`)
+    // Danach wieder weg: Was später in der Karte neu dazukommt (Tabelle statt Diagramm), soll nicht noch einmal warten
+    window.setTimeout(() => el.style.removeProperty("--welle"), ms + 2600)
+  }
   el.removeAttribute(WARTET)
   const weg = klein ? 8 : karte ? 18 : 12
   const y = aus === "oben" ? -weg : weg * 1.5
@@ -102,8 +109,6 @@ function auftreten({ el, karte }: Stueck, ms: number, aus: Richtung, klein = fal
     // „add“: Eine eigene Lage des Elements (gekippte Karte) bleibt erhalten
     { duration: 760, delay: ms, fill: "backwards", easing: feder("feder-weich"), composite: "add" }
   )
-  // Danach wieder weg: Was später in der Karte neu dazukommt (Tabelle statt Diagramm), soll nicht noch einmal warten
-  window.setTimeout(() => el.style.removeProperty("--welle"), ms + 2600)
   for (const a of [...angemeldet]) {
     if (!el.contains(a.el)) continue
     angemeldet.delete(a)

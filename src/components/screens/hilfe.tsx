@@ -789,7 +789,7 @@ function NochmalAnsehen() {
     <div className="@container">
     <section aria-label="Einführung und Anleitungen" className="grid grid-cols-1 gap-klein @xl:grid-cols-2 @4xl:grid-cols-3">
       {karten.map((k) => (
-        <div key={k.titel} className="flex items-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
+        <div key={k.titel} data-neigung="" className="flex items-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marke-hell text-marke-tief">
             <k.icon className="size-5" aria-hidden="true" />
           </span>

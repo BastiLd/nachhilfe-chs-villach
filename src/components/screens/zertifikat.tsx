@@ -78,7 +78,10 @@ export function ZertifikatScreen() {
         </Leer>
       ) : (
         <AnimatePresence initial={false}>
-          <Blatt key={z.schuljahr} z={z} name={vollerName(person)} klasse={person?.klasse} schule={schule.name} ort={schule.ort} heute={d.heute} />
+          {/* Der Bogen neigt sich zur Maus (bewegung/neigung.ts). Eigener Rahmen dafür, weil Motion den Bogen selbst bewegt. */}
+          <div key={z.schuljahr} data-neigung="" className="mx-auto w-full max-w-3xl rounded-card print:max-w-none">
+            <Blatt z={z} name={vollerName(person)} klasse={person?.klasse} schule={schule.name} ort={schule.ort} heute={d.heute} />
+          </div>
         </AnimatePresence>
       )}
 
@@ -109,7 +112,7 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ type: "spring", stiffness: 220, damping: 24 }}
       style={{ transformPerspective: 1200 }}
-      className={`relative mx-auto w-full max-w-3xl overflow-hidden rounded-card bg-[#fffdf8] p-2 ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:max-w-none print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
+      className={`relative w-full overflow-hidden rounded-card bg-[#fffdf8] p-2 ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
     >
       <div className="relative grid grid-cols-1 gap-5 overflow-hidden rounded-[14px] border-2 border-[#e6dcc6] px-4 py-8 text-center sm:gap-6 sm:px-12 sm:py-10 print:gap-7 print:px-12 print:py-12">
         {/* Schmuck: zwei Pastell-Kreise in den Ecken */}

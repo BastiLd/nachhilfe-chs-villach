@@ -32,6 +32,7 @@ import { Feld, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/comp
 import { Abflug } from "@/components/bewegung/abflug"
 import { wenigerBewegung } from "@/components/bewegung/feder"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
+import { hinausschieben } from "@/components/bewegung/hinaus"
 import { FachTag, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -210,8 +211,9 @@ export function NachrichtenScreen() {
       {/* Am Handy klebt der offene Chat am Bildschirm: Solange blendet diese Karte nicht ein (eine Karte in Bewegung wäre
           sein Bezug, und er säße kurz an der falschen Stelle) */}
       <div id={CHATS_ID} data-ohne-welle={mit && amHandy ? "" : undefined} className={cn(kartenRahmen, "grid scroll-mt-24 grid-cols-1 md:h-[calc(100dvh-21rem)] md:min-h-[440px] lg:grid-cols-[272px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]")}>
-        {/* Liste: auf schmalen Bildschirmen die erste Ansicht, am Computer die linke Spalte */}
-        <aside ref={liste} className={cn("flex min-h-0 flex-col lg:border-r lg:border-linie", mit && "max-lg:hidden")} aria-label="Deine Chats">
+        {/* Liste: auf schmalen Bildschirmen die erste Ansicht, am Computer die linke Spalte. Am Handy bleibt sie unter dem
+            offenen Chat stehen: Er schiebt sich darüber und gibt sie beim Schließen an derselben Stelle wieder frei. */}
+        <aside ref={liste} className={cn("flex min-h-0 flex-col lg:border-r lg:border-linie", mit && "md:max-lg:hidden")} aria-label="Deine Chats">
           <div className="grid grid-cols-1 gap-2 p-3 md:p-4">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -409,6 +411,9 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
   const verlauf = uid ? verlaufVon(d, uid) : []
   const ungelesen = verlauf.filter((e) => e.n.von !== ich && e.n.zeit > (unterhaltung?.gelesenBis[ich] ?? "")).length
 
+  // Was beim Öffnen schon da war, springt am Computer der Reihe nach auf. Neues kommt mit eigener Feder.
+  const [schonDa] = useState(verlauf.length)
+
   const [text, setText] = useState("")
   const [gesendet, setGesendet] = useState(0)
   const [infoOffen, setInfoOffen] = useState(false)
@@ -488,6 +493,31 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
     }
   }, [amHandy])
 
+  // Am Handy steht die Seite unter dem Chat still (sonst rollte sie unter dem Finger mit, und die Liste stünde nach dem
+  // Schließen woanders). Geschlossen wird mit dem Pfeil, mit „Zurück“ am Gerät oder über „Chats“ in der unteren Leiste:
+  // Jedes Mal gleitet der Chat nach rechts hinaus.
+  useEffect(() => {
+    if (!amHandy) return
+    const pfad = window.location.pathname
+    const hinaus = () => bereichRef.current && hinausschieben(bereichRef.current)
+    const zurueckAmGeraet = (e: PopStateEvent) => {
+      // Hat der Browser den Wechsel schon selbst gezeigt (Wischen vom Rand), nicht noch einmal
+      if (!e.hasUAVisualTransition && window.location.pathname === pfad && !new URLSearchParams(window.location.search).has("mit")) hinaus()
+    }
+    const geklickt = (e: MouseEvent) => {
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null
+      if (link && link.pathname === pfad && !link.search) hinaus()
+    }
+    document.documentElement.style.overflow = "hidden"
+    window.addEventListener("popstate", zurueckAmGeraet)
+    document.addEventListener("click", geklickt)
+    return () => {
+      document.documentElement.style.overflow = ""
+      window.removeEventListener("popstate", zurueckAmGeraet)
+      document.removeEventListener("click", geklickt)
+    }
+  }, [amHandy])
+
   // Wer über einen Link (?mit=…) direkt im Chat landet, hat ihn gesehen: als gelesen merken.
   // Läuft erst nach dem Zeichnen, nie währenddessen.
   useEffect(() => {
@@ -497,7 +527,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
   // Bei neuen Nachrichten nur den Chat-Bereich ans Ende schieben, nicht die ganze Seite. Beim Öffnen steht er sofort
   // dort, danach rollt er weich nach.
   const gezeigt = useRef<string | undefined>(undefined)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = box.current
     if (!el) return
     el.scrollTo({ top: el.scrollHeight, behavior: gezeigt.current === uid && !wenigerBewegung() ? "smooth" : "instant" })
@@ -512,24 +542,27 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
       className="lg:hidden"
       aria-label="Zurück zu allen Chats"
       onClick={() => {
+        if (amHandy && bereichRef.current) hinausschieben(bereichRef.current)
         setzeAdresse(null, false)
       }}
     >
       <ArrowLeft className="size-5" />
     </Button>
   )
+  // Wechselt man am Computer den Chat, bleibt der Rahmen stehen (data-ohne-welle), nur Name und Nachrichten bewegen sich.
   // Am Handy liegt der offene Chat über der ganzen Seite und endet über der unteren Leiste (samt Fassung um
   // den Hauptknopf), damit das Eingabefeld nie verdeckt ist. Auf mittleren Breiten ersetzt er die Liste in der
   // Karte, am Computer ist er die rechte Spalte.
   const rahmen = cn(
     "flex min-h-0 min-w-0 flex-col bg-card max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[35] max-md:h-dvh max-md:bg-background max-md:pt-[env(safe-area-inset-top)]",
-    "max-md:motion-safe:animate-in max-md:motion-safe:duration-200 max-md:motion-safe:fade-in-0 max-md:motion-safe:slide-in-from-right-6",
+    // Schiebt sich von rechts über die Liste (und beim Schließen wieder hinaus, siehe hinausschieben)
+    "max-md:shadow-[-16px_0_40px_rgb(0_0_0/0.22)] max-md:motion-safe:animate-in max-md:motion-safe:duration-480 max-md:motion-safe:ease-feder-satt max-md:motion-safe:slide-in-from-right",
     mitLeiste ? "max-md:pb-[calc(7rem+env(safe-area-inset-bottom))]" : "max-md:pb-[env(safe-area-inset-bottom)]"
   )
 
   if (!partner || partnerId === ich) {
     return (
-      <section ref={bereichRef} className={rahmen} aria-label="Chat">
+      <section ref={bereichRef} data-ohne-welle="" className={rahmen} aria-label="Chat">
         <div className="flex items-center gap-2 border-b border-linie p-3">{zurueck}</div>
         <div className="flex flex-1 items-center justify-center p-6">
           <Leer icon={MessageCircleOff} titel="Diesen Chat gibt es nicht" text="Die Person wurde nicht gefunden. Wähle einen Chat aus deiner Liste." className="border-0" />
@@ -577,11 +610,11 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
   }
 
   return (
-    <section ref={bereichRef} className={rahmen} aria-label={`Chat mit ${name}`}>
+    <section ref={bereichRef} data-ohne-welle="" className={rahmen} aria-label={`Chat mit ${name}`}>
       <header className="flex items-center gap-2 border-b border-linie p-3 md:gap-3 md:p-4">
         {zurueck}
-        <PersonAvatar id={partnerId} size="default" online={zeigtOnline(d, partnerId)} />
-        <div className="grid min-w-0 flex-1 grid-cols-1">
+        <PersonAvatar id={partnerId} size="default" online={zeigtOnline(d, partnerId)} className="md:motion-safe:animate-in md:motion-safe:duration-500 md:motion-safe:ease-feder md:motion-safe:fade-in-0 md:motion-safe:zoom-in-50" />
+        <div className="grid min-w-0 flex-1 grid-cols-1 md:motion-safe:animate-in md:motion-safe:duration-420 md:motion-safe:ease-feder-weich md:motion-safe:fade-in-0 md:motion-safe:slide-in-from-left-3">
           <h2 className="truncate font-heading text-h3">{name}</h2>
           <p className="truncate text-small text-muted-foreground">
             {rollenHinweis(partner)}
@@ -670,8 +703,11 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
                   initial={{ opacity: 0, y: 20, scale: 0.84 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ type: "spring", stiffness: 440, damping: 25, mass: 0.75, opacity: { duration: 0.15 } }}
-                  style={{ originX: eigene ? 1 : 0, originY: 1 }}
-                  className="grid grid-cols-1 gap-3"
+                  style={{ originX: eigene ? 1 : 0, originY: 1, animationDelay: i < schonDa ? `${Math.min(schonDa - 1 - i, 9) * 32}ms` : undefined }}
+                  className={cn(
+                    "grid grid-cols-1 gap-3",
+                    i < schonDa && "md:motion-safe:animate-in md:motion-safe:duration-420 md:motion-safe:ease-feder-weich md:motion-safe:fill-mode-backwards md:motion-safe:fade-in-0 md:motion-safe:zoom-in-90 md:motion-safe:slide-in-from-bottom-3"
+                  )}
                 >
                   {neuerTag ? <p className="mx-auto rounded-[8px] bg-vertieft px-3 py-1 text-xs font-bold text-muted-foreground">{relativerTag(tag, d.heute)}</p> : null}
                   <div className={cn("flex items-end gap-2", eigene && "flex-row-reverse")}>

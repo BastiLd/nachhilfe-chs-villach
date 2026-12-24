@@ -117,7 +117,7 @@ export function StartseiteEinfach() {
         </h2>
         <ol className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
           {schritte.map((s, i) => (
-            <li key={s.titel} className="relative flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
+            <li key={s.titel} data-neigung="" className="relative flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
               <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground", s.farbe)}>
                 <s.icon className="size-6" aria-hidden="true" />
               </span>

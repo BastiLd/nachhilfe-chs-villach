@@ -83,8 +83,12 @@ function useWegwischen(side: "top" | "right" | "bottom" | "left", schliessen: Re
       return false
     }
 
+    // Der dunkle Hintergrund wird mit jedem Stück heller, das man das Blatt hinauszieht
+    const hintergrund = el.previousElementSibling instanceof HTMLElement && el.previousElementSibling.dataset.slot === "sheet-overlay" ? el.previousElementSibling : null
+
     const setze = (px: number) => {
       el.style.transform = senkrecht ? `translateY(${px}px)` : `translateX(${px * richtung}px)`
+      if (hintergrund) hintergrund.style.opacity = String(Math.max(0, 1 - px / (senkrecht ? el.offsetHeight : el.offsetWidth)))
     }
 
     const beginn = (e: TouchEvent) => {
@@ -109,6 +113,7 @@ function useWegwischen(side: "top" | "right" | "bottom" | "left", schliessen: Re
         }
         aktiv = true
         el.style.transition = "none"
+        if (hintergrund) hintergrund.style.transition = "none"
         letzte = { t: e.timeStamp, weg: 0 }
       }
       if (e.cancelable) e.preventDefault()
@@ -132,15 +137,18 @@ function useWegwischen(side: "top" | "right" | "bottom" | "left", schliessen: Re
       const dauer = ruhig ? 0 : zu ? 180 : 520
       // Zurück schnellt es mit einer Feder, wie an einem Gummiband
       el.style.transition = `transform ${dauer}ms ${zu ? "cubic-bezier(0.2, 0, 0, 1)" : "var(--feder)"}`
+      if (hintergrund) hintergrund.style.transition = `opacity ${dauer}ms ease-out`
       if (zu) {
         setze(groesse + 24)
         window.setTimeout(() => {
           // Schon draußen: keine eigene Schließ-Animation mehr, sonst spränge das Blatt kurz zurück
           el.style.animation = "none"
+          if (hintergrund) hintergrund.style.animation = "none"
           schliessen.current?.click()
         }, dauer)
       } else {
         el.style.transform = ""
+        if (hintergrund) hintergrund.style.opacity = ""
         window.setTimeout(() => {
           if (!aktiv) el.style.transition = ""
         }, dauer)
@@ -251,7 +259,7 @@ function SheetTitle({
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "font-heading text-base font-medium text-foreground",
+        "font-heading text-h2 text-foreground",
         className
       )}
       {...props}
