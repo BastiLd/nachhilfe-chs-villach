@@ -22,8 +22,8 @@ import { ArrowDownRight, ArrowUpRight, ChartBar, ChartLine, ChartNoAxesCombined,
 import { toast } from "sonner"
 
 import { Feld, Hinweis, radioPfeile, Rueckfrage } from "@/components/bausteine"
-import { wenigerBewegung } from "@/components/bewegung/feder"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
+import { zeige } from "@/components/bewegung/sprung"
 import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
 import { WeicheHoehe } from "@/components/bewegung/weiche-hoehe"
 import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
@@ -82,7 +82,7 @@ export function StatistikScreen() {
   const einblenden = (id: string) => {
     plattformSpeichern({ statistik: { ...s, aus: s.aus.filter((x) => x !== id) } })
     // Die Knöpfe dafür stehen ganz unten, die Kachel kommt weiter oben zurück: hinführen
-    requestAnimationFrame(() => document.getElementById(`kachel-${id}`)?.scrollIntoView({ behavior: wenigerBewegung() ? "auto" : "smooth", block: "center" }))
+    requestAnimationFrame(() => zeige(document.getElementById(`kachel-${id}`)))
   }
   const loeschen = (id: string) => plattformSpeichern({ statistik: { aus: s.aus.filter((x) => x !== id), eigene: s.eigene.filter((e) => e.id !== id) } })
 

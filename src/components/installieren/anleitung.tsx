@@ -264,7 +264,7 @@ function SchrittBild({ schritt, nr, className }: { schritt: Schritt; nr: number;
       {echt ? (
         // Der Ring liegt über dem Bild, nicht darin: So wird er am Rand nicht abgeschnitten (z. B. „Teilen“ ganz links)
         <div className="relative">
-          <div className="overflow-hidden rounded-[18px] ring-2 ring-tinte/80 dark:ring-foreground/60">
+          <div data-ohne-licht="" className="overflow-hidden rounded-[18px] ring-2 ring-tinte/80 dark:ring-foreground/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${process.env.NEXT_PUBLIC_BASIS ?? ""}/anleitung/${schritt.bild}.webp`} alt={`Bildschirmfoto: ${schritt.titel}`} className="block h-auto w-full" loading="lazy" />
           </div>

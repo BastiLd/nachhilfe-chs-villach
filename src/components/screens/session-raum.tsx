@@ -35,6 +35,7 @@ import { toast } from "sonner"
 
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
+import { wenigerBewegung } from "@/components/bewegung/feder"
 import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTag, Panel } from "@/components/ds"
@@ -281,9 +282,11 @@ function Raum({
     }
   }, [stream])
 
+  // Beim Öffnen steht der Chat gleich unten; kommt später eine Nachricht dazu, rollt er weich nach
+  const chatOffen = useRef(false)
   useEffect(() => {
-    const el = chatBox.current
-    if (el) el.scrollTop = el.scrollHeight
+    chatBox.current?.scrollTo({ top: chatBox.current.scrollHeight, behavior: chatOffen.current && !wenigerBewegung() ? "smooth" : "instant" })
+    chatOffen.current = true
   }, [nachrichten.length])
 
   async function teilen() {

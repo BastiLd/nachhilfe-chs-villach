@@ -126,7 +126,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
-        <div className="rounded-[10px] bg-white/6 p-3 text-xs text-white/65">
+        <div data-licht="" className="rounded-[10px] bg-white/6 p-3 text-xs text-white/65">
           <Spruch className="mb-2 h-7 text-white" />
           <p className="font-bold text-white">{appConfig.providedBy}</p>
           <p>{appConfig.schoolName}</p>

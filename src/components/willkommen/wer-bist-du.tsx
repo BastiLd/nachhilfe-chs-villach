@@ -14,6 +14,7 @@ import { Check } from "lucide-react"
 
 import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import { Feld } from "@/components/bausteine"
+import { fokusZeigen } from "@/components/bewegung/sprung"
 import { AmHaken } from "@/components/willkommen/am-haken"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -65,7 +66,7 @@ export function WerBistDu({
     const erstes = (["vorname", "nachname", "klasse"] as const).find((f) => fehler[f])
     if (erstes) {
       // Der Fokus geht zum ersten Feld, das noch fehlt
-      e.currentTarget.querySelector<HTMLElement>(`[data-feld="${erstes}"]`)?.focus()
+      fokusZeigen(e.currentTarget.querySelector<HTMLElement>(`[data-feld="${erstes}"]`))
       return
     }
     if (selbstAngeben(person.id, { vorname, nachname, klasse: mitKlasse ? klasse : undefined })) onWeiter()

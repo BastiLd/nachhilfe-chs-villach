@@ -11,6 +11,7 @@ import { Check, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Segmente } from "@/components/bausteine"
+import { fokusZeigen } from "@/components/bewegung/sprung"
 import { Panel } from "@/components/ds"
 import { KursKarte, klassenText } from "@/components/screens/kurse"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -337,7 +338,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
       setVersucht(true)
       toast.error("Da fehlt noch etwas", { description: "Die betroffenen Felder sind rot markiert." })
       // Zum ersten markierten Feld springen, sobald die Markierungen gezeichnet sind
-      window.setTimeout(() => formular.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0)
+      window.setTimeout(() => fokusZeigen(formular.current?.querySelector<HTMLElement>('[aria-invalid="true"]')), 0)
       return
     }
     const titel = e.titel.trim()

@@ -50,6 +50,7 @@ import {
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
+import { gleiteZu } from "@/components/bewegung/sprung"
 import { ChsBand, PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/ds"
 import { SeitenAnsicht } from "@/components/seite/ansicht"
@@ -323,14 +324,37 @@ const formatKnoepfe: FormatKnopf[] = [
   { icon: Minus, name: "Trennlinie", art: "einfuegen", stueck: "\n\n---\n\n" },
 ]
 
+/** Wie weit unter dem oberen Rand des Textfelds steht diese Stelle im Text (px)? Gemessen an einem unsichtbaren Abbild mit denselben Maßen. */
+function stelleOben(feld: HTMLTextAreaElement, stelle: number) {
+  const bild = document.createElement("div")
+  const stil = getComputedStyle(feld)
+  const gleich = ["boxSizing", "width", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "tabSize"] as const
+  for (const p of gleich) bild.style[p] = stil[p]
+  Object.assign(bild.style, { position: "absolute", top: "0", left: "-9999px", visibility: "hidden", whiteSpace: "pre-wrap", overflowWrap: "break-word" })
+  bild.textContent = feld.value.slice(0, stelle)
+  const marke = document.createElement("span")
+  marke.textContent = "\u200b"
+  bild.append(marke)
+  document.body.append(bild)
+  const oben = marke.offsetTop
+  bild.remove()
+  return oben
+}
+
 function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (text: string) => void; onUmwandeln: () => void }) {
   const feld = useRef<HTMLTextAreaElement>(null)
 
   /** Auswahl neu setzen, nachdem React den neuen Text eingesetzt hat */
   const markiere = (von: number, bis: number) =>
     requestAnimationFrame(() => {
-      feld.current?.focus()
-      feld.current?.setSelectionRange(von, bis)
+      const f = feld.current
+      if (!f) return
+      // Ohne Sprung: Der Browser würde die Seite sonst hart zur Schreibmarke setzen (das Feld ist oft höher als das Fenster).
+      // Ist die Stelle nicht im Bild (unter der klebenden Leiste oder unter dem Rand), gleitet die Seite hin.
+      f.focus({ preventScroll: true })
+      f.setSelectionRange(von, bis)
+      const y = f.getBoundingClientRect().top + stelleOben(f, bis)
+      if (y < 150 || y > window.innerHeight - 90) gleiteZu(window.scrollY + y - window.innerHeight / 2)
     })
 
   /** Markierten Text einrahmen, z. B. mit ** für fett. Ohne Markierung kommt ein Platzhalter. */
@@ -398,6 +422,8 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
           role="toolbar"
           aria-label="Formatierung"
           onKeyDown={leistePfeile}
+          // Meldungen erscheinen unter der Leiste, nicht über ihren Knöpfen (shell/prototyp-band.tsx)
+          data-meldung-darunter=""
           className="sticky top-[4.5rem] z-10 flex flex-wrap gap-1 rounded-[12px] bg-vertieft p-1 shadow-[0_6px_14px_-8px_rgb(34_48_63/0.35)] md:top-[5rem]"
         >
           {formatKnoepfe.map((k, i) => (

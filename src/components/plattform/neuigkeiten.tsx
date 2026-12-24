@@ -21,6 +21,7 @@ import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage, SchalterZeile } from "@/components/bausteine"
 import { abheben } from "@/components/bewegung/jubel"
+import { gleiteZu } from "@/components/bewegung/sprung"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/ds"
 import { NeuigkeitKarte } from "@/components/neuigkeiten/karte"
@@ -125,7 +126,7 @@ export function NeuigkeitenSenden() {
     setText(n.text)
     setBilder(n.bilder)
     setWichtig(n.wichtig)
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    gleiteZu(0)
   }
 
   return (

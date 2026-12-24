@@ -41,6 +41,7 @@ import { toast } from "sonner"
 import { FotoAvatar, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/components/avatar/foto-bereich"
 import { FotoBild } from "@/components/avatar/foto-bild"
 import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { AllesLoeschenKnopf } from "@/components/screens/rechtstext"
@@ -50,6 +51,9 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { useAktiverAbschnitt } from "@/hooks/use-aktiver-abschnitt"
+import { useRollRand } from "@/hooks/use-roll-rand"
+import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { anstehende, gegebeneMinuten, klasseFuer, meineDaten, nameFuer, profilVon, stehtInSuche } from "@/lib/abfragen"
 import { bytesVon, fotoUrl } from "@/lib/fotos"
 import { datenAnfrageStellen, kenntnisnahmeZuruecknehmen, privatsphaereSpeichern, profilSpeichern, tutorRolleZurueckgeben } from "@/lib/aktionen"
@@ -646,7 +650,8 @@ export function pruefungNeutral(a: Pick<DatenAnfrage, "art" | "pruefung">) {
 // Der Screen
 // ---------------------------------------------------------------------------
 
-const sprungmarke = "scroll-mt-24"
+// Die Abschnitte landen unter der Kopfzeile und der klebenden Leiste mit den Sprungmarken
+const sprungmarke = "scroll-mt-34"
 
 export function ProfilScreen() {
   const { ich, bereich, istTutor, persona, daten: d } = useAnsicht()
@@ -667,20 +672,7 @@ export function ProfilScreen() {
   // mit offener Seitenleiste ist die Spalte schmal, obwohl das Fenster breit ist (sonst werden Knöpfe gequetscht).
   return (
     <div className="@container grid w-full max-w-[60rem] grid-cols-1 gap-klein">
-      <nav aria-label="Abschnitte dieser Seite">
-        <ul className="flex flex-wrap gap-2">
-          {marken.map((m) => (
-            <li key={m.href}>
-              <a
-                href={m.href}
-                className="flex h-10 items-center rounded-[10px] bg-vertieft px-3.5 text-small font-bold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                {m.titel}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <AbschnittsMarken marken={marken} />
 
       {geloescht ? (
         <Hinweis art="achtung" titel="Dieses Konto wurde auf Wunsch gelöscht">
@@ -698,6 +690,62 @@ export function ProfilScreen() {
       <MeineDatenKarte d={d} ich={ich} />
       <RechtlichesKarte kontakt={d.einstellungen.datenschutz.kontakt} />
     </div>
+  )
+}
+
+/**
+ * Sprungmarken zu den Abschnitten. Die Leiste klebt unter der Kopfzeile und zeigt immer, in welchem Abschnitt man gerade
+ * ist: Ein Klick gleitet hin (bewegung/sprung.ts), die Markierung wandert mit, auch beim Rollen von Hand.
+ * Am Handy ist sie eine Zeile zum Wischen. Eigener Baustein, damit beim Rollen nur die Leiste neu zeichnet.
+ */
+function AbschnittsMarken({ marken }: { marken: { href: string; titel: string }[] }) {
+  const [aktiv, waehle] = useAktiverAbschnitt(marken.map((m) => m.href.slice(1)))
+  const reihe = useRef<HTMLUListElement>(null)
+  const blende = useRollRand(reihe)
+  const ruhig = useWenigerBewegung()
+
+  // Die Marke des Abschnitts rückt in der Leiste von selbst ins Bild (nur seitlich, die Seite bewegt sich nicht)
+  useEffect(() => {
+    const r = reihe.current
+    const marke = r?.querySelector<HTMLElement>("[aria-current]")
+    if (!r || !marke || r.scrollWidth <= r.clientWidth) return
+    r.scrollTo({ left: marke.offsetLeft - (r.clientWidth - marke.offsetWidth) / 2, behavior: ruhig ? "auto" : "smooth" })
+  }, [aktiv, ruhig])
+
+  return (
+    <nav
+      aria-label="Abschnitte dieser Seite"
+      data-licht=""
+      // Meldungen („Gespeichert“) erscheinen unter der Leiste, nicht darüber (shell/prototyp-band.tsx)
+      data-meldung-darunter=""
+      className="sticky top-[4.5rem] z-20 w-fit max-w-full rounded-[14px] bg-card/92 shadow-weich ring-1 ring-linie/70 backdrop-blur-md md:top-[5rem] print:hidden"
+    >
+      <ul ref={reihe} style={blende} className="relative flex gap-1 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <li aria-hidden="true" className="contents">
+          <GleitMarke className="rounded-[10px] bg-marke-hell" />
+        </li>
+        {marken.map((m) => {
+          const id = m.href.slice(1)
+          const ist = aktiv === id
+          return (
+            <li key={m.href} className="shrink-0">
+              <a
+                href={m.href}
+                aria-current={ist ? "location" : undefined}
+                onClick={() => waehle(id)}
+                className={cn(
+                  "relative flex h-10 items-center rounded-[10px] px-3.5 text-small font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9",
+                  ist ? "text-marke-tief" : "text-muted-foreground hover:bg-vertieft hover:text-foreground"
+                )}
+              >
+                {ist ? <GleitZiel className="rounded-[10px] bg-marke-hell" /> : null}
+                <span className="relative">{m.titel}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }
 
@@ -1140,7 +1188,7 @@ function TutorVorschau({ d, ich, wert, onlineErlaubt }: Teil & { wert: Entwurf; 
   const klasse = klasseFuer(d, ich)
   const onlinePunkt = !!p?.onlineStatus && d.einstellungen.datenschutz.onlineStatusErlaubt
   return (
-    <aside aria-label="Vorschau deiner Tutor-Karte" className="grid grid-cols-1 gap-2 lg:sticky lg:top-24">
+    <aside aria-label="Vorschau deiner Tutor-Karte" className="grid grid-cols-1 gap-2 lg:sticky lg:top-34">
       <p className="text-label text-muted-foreground uppercase">So sehen dich andere</p>
       <div className={cn("grid grid-cols-1 gap-3 rounded-card bg-papier p-4 shadow-weich ring-1 ring-linie transition-opacity", wert.pausiert && "opacity-60")}>
         <div className="flex items-center gap-3">

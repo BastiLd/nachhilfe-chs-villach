@@ -9,19 +9,18 @@ import { Check, Flag, MessageCircle, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import { Leer } from "@/components/bausteine"
+import { zeige } from "@/components/bewegung/sprung"
 import { Panel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { CHATS_ID, chatBeginnen } from "@/components/screens/nachrichten"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { personVon, vollerName } from "@/lib/abfragen"
 import { meldungErledigen } from "@/lib/aktionen"
 import { relativeZeit } from "@/lib/dates"
 
 export function GemeldeteNachrichten() {
   const { ich, daten: d } = useAnsicht()
-  const ruhig = useWenigerBewegung()
   const offene = d.meldungen.filter((m) => m.status === "offen").sort((a, b) => b.am.localeCompare(a.am))
 
   return (
@@ -107,11 +106,7 @@ export function GemeldeteNachrichten() {
                         // Am Handy liegt der offene Chat ohnehin über der ganzen Seite, da bleibt sie, wo sie ist.
                         // (Next hält besuchte Seiten verborgen im Dokument: die sichtbare Chat-Karte nehmen)
                         if (!window.matchMedia("(max-width: 767px)").matches) {
-                          requestAnimationFrame(() =>
-                            Array.from(document.querySelectorAll<HTMLElement>(`#${CHATS_ID}`))
-                              .find((el) => el.getClientRects().length > 0)
-                              ?.scrollIntoView({ block: "start", behavior: ruhig ? "auto" : "smooth" })
-                          )
+                          requestAnimationFrame(() => zeige(Array.from(document.querySelectorAll<HTMLElement>(`#${CHATS_ID}`)).find((el) => el.getClientRects().length > 0)))
                         }
                         toast(`Chat mit ${vollerName(personVon(d, anschreiben[0]))} geöffnet`, {
                           description: anschreiben.length > 1 ? `Den Chat mit ${vollerName(personVon(d, anschreiben[1]))} findest du in deiner Liste.` : undefined,

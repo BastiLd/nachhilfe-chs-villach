@@ -437,13 +437,15 @@
     }
   }
 }
-/* Wartet noch unterhalb des Bildschirms: Es tritt auf, sobald man hinscrollt. Die kleinen Bewegungen darin warten mit. */
+/* Wartet noch unterhalb des Bildschirms: Es tritt auf, sobald man hinscrollt. Die kleinen Bewegungen darin warten mit.
+   Dasselbe gilt, solange die Hülle ihren Inhalt beim Laden noch verdeckt (weiter unten, shell/erst-besuch.tsx). Nur in
+   der Hülle: Seiten ohne sie (Begrüßung) verdecken nichts, dort soll auch nichts warten. */
 [data-wartet] {
   opacity: 0;
 }
 [data-wartet] *,
-html[data-lokal] main *,
-html[data-aussehen] main * {
+html[data-lokal] [data-app-huelle] main *,
+html[data-aussehen] [data-app-huelle] main * {
   animation-play-state: paused !important;
 }
 @keyframes seite-herein {
@@ -1053,6 +1055,280 @@ html[data-kreis]::view-transition-new(root) {
 }
 /* ===== KI ENDE: Kleine Bewegungen in der ganzen App ===== */
 
+/* ===== KI START: Alles reagiert auf die Maus =====
+   Wer mit der Maus über etwas fährt, bekommt eine Antwort: Karten heben ihren Schatten und ein Licht wandert mit
+   (bewegung/licht.ts setzt --licht-x und --licht-y), Karten in Listen heben sich ein Stück, Zeilen in Listen und
+   Tabellen tönen sich, Felder leuchten am Rand, Symbole, Figuren und Bilder machen einen kleinen Satz, und was schon
+   gewählt ist, nickt kurz zurück. Ein Klick ins Leere wirft einen kleinen Ring (bewegung/klick-welle.ts).
+   Nur für Geräte mit Maus (hover: hover). Farbe, Schatten und Licht sind keine Bewegung und bleiben auch bei „Weniger
+   Bewegung“; alles, was sich dreht oder wächst, fällt dort weg.
+   Zwei Ebenen: Was jede Tailwind-Klasse überstimmen darf, steht in „components“. Was eine Klasse am Element schlagen
+   MUSS (der gehobene Schatten gegen shadow-weich, der Rand eines Feldes gegen border-input), steht in „utilities“, mit
+   genau so viel Gewicht, dass eine ausdrückliche hover:-Klasse am Element trotzdem gewinnt.
+   Ausnehmen: data-ohne-licht (auch alles darin). */
+@property --licht {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --ton {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  /* Alles mit weichem Schatten wechselt ihn weich */
+  :where(main, footer) .shadow-weich {
+    transition: box-shadow 0.5s var(--feder-weich);
+  }
+  /* Flächen (Karten, Kacheln, Bühnen, Kästen in Listen) wechseln Schatten und Lage weich. */
+  :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht], :is(ul, ol) > li[class*="rounded-["][class*="bg-"]):not([data-neigung], [data-ohne-licht], [data-ohne-licht] *) {
+    transition:
+      box-shadow 0.5s var(--feder-weich),
+      translate 0.45s var(--feder),
+      --licht 0.4s ease-out;
+  }
+
+  /* Alles Weitere nur mit Maus: Am Handy gibt es kein Darüberfahren, dort wird gar nichts davon gezeichnet. */
+  @media (hover: hover) {
+    /* Das Licht liegt als Verlauf im Hintergrund der Fläche, unter dem Inhalt. Kacheln mit data-neigung haben ihr
+       eigenes Licht (weiter oben). --licht ist die Stärke in Prozent. Knöpfe (feder-knopf) und Felder bleiben ohne:
+       Sie antworten schon selbst, und ein kräftig gefärbter Knopf sähe unter dem Glanz ausgewaschen aus. */
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht], :is(ul, ol) > li[class*="rounded-["][class*="bg-"]):not(.feder-knopf, input, textarea, [data-neigung], [data-ohne-licht], [data-ohne-licht] *) {
+      --licht-farbe: var(--ds-primaer);
+      --licht-kraft: 1;
+      background-image: radial-gradient(18rem circle at var(--licht-x, 50%) var(--licht-y, 0%), color-mix(in oklab, var(--licht-farbe) calc(var(--licht) * var(--licht-kraft) * 1%), transparent), transparent 72%);
+    }
+    /* Farbige Flächen (Hinweise, bunte Kacheln, die dunkle Seitenleiste): Dort würde die Farbe der Schule nur trüben.
+       Das Licht hellt stattdessen auf wie ein Glanz. Im dunklen Design und auf dunklen Flächen deutlich schwächer. */
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"])
+      :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht], :is(ul, ol) > li[class*="rounded-["])[class*="bg-"]:not(
+        [class*="bg-card"],
+        [class*="bg-vertieft"],
+        [class*="bg-background"],
+        [class*="bg-papier"],
+        [class*="bg-muted"],
+        [class*="bg-transparent"],
+        [data-neigung],
+        [data-ohne-licht],
+        [data-ohne-licht] *
+      ) {
+      --licht-farbe: #fff;
+      --licht-kraft: 3;
+    }
+    :where(.dark) :where(main, footer, [role="dialog"]) :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht], :is(ul, ol) > li[class*="rounded-["])[class*="bg-"]:not([class*="bg-card"], [class*="bg-vertieft"], [class*="bg-background"], [class*="bg-papier"], [class*="bg-muted"], [class*="bg-transparent"]),
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht])[class*="bg-"]:is([class*="bg-sidebar"], [class*="bg-tinte"], [class*="bg-foreground"], [class*="bg-white/"], [class*="bg-marke"]:not([class*="bg-marke-hell"])) {
+      --licht-farbe: #fff;
+      --licht-kraft: 1;
+    }
+    /* Zeilen in Listen mit Trennlinien und in Tabellen: ein Hauch Farbe über der ganzen Zeile (--ton in Prozent).
+       Zeilen ohne eigenen Rand links und rechts tönen ein Stück über den Text hinaus, sonst klebte er an der Kante. */
+    :where(main, [role="dialog"]) :where(:is(ul, ol)[class*="divide-y"] > li, tbody > tr):not([data-ohne-licht], [data-ohne-licht] *) {
+      --zeilen-ton: color-mix(in oklab, var(--ds-primaer) calc(var(--ton) * 1%), transparent);
+      background-image: linear-gradient(var(--zeilen-ton), var(--zeilen-ton));
+      transition: --ton 0.25s ease-out;
+    }
+    :where(main, [role="dialog"]) :where(:is(ul, ol)[class*="divide-y"] > li):not([class*="px-"], [class*=" p-"], [class^="p-"], [data-ohne-licht], [data-ohne-licht] *) {
+      box-shadow:
+        -0.625rem 0 0 var(--zeilen-ton),
+        0.625rem 0 0 var(--zeilen-ton);
+    }
+
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :where(.rounded-card, .rounded-tile, .rounded-band, [data-licht], :is(ul, ol) > li[class*="rounded-["][class*="bg-"]):hover {
+      --licht: 12;
+    }
+    :where(main, [role="dialog"]) :where(:is(ul, ol)[class*="divide-y"] > li, tbody > tr):hover {
+      --ton: 7;
+    }
+    /* Bilder ohne Rahmen, in dem sie wachsen könnten, werden eine Spur kräftiger */
+    main img:not([data-ohne-licht], [data-ohne-licht] *) {
+      transition:
+        scale 0.5s var(--feder),
+        filter 0.3s ease-out;
+    }
+    main img:not([data-ohne-licht], [data-ohne-licht] *):hover {
+      filter: brightness(1.04) saturate(1.12);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* Karten, die in einer Liste stehen, und Kacheln mit eigenem Schatten heben sich ein Stück (wie die Kacheln der
+       Statistik). Große Bereiche einer Seite bleiben liegen: Dort hebt sich nur der Schatten. Knöpfe, Links und alles,
+       was seine Bewegung selbst regelt (eine transition- oder hover:-Klasse für die Lage), bleiben unberührt. */
+    :where(main, footer) :is(:is(li, article).rounded-card, .rounded-tile[class*="shadow-"]):not(a, button, [role="button"], [class*="transition"], [class*="hover:-translate"], [class*="hover:translate"], [class*="hover:scale"], [data-neigung], [data-ohne-licht], [data-ohne-licht] *):hover {
+      translate: 0 -2px;
+    }
+    /* Symbole in Kacheln und Zeilen, die man nicht anklicken kann, machen einen kleinen Satz. In Knöpfen und Links
+       haben sie ihre eigenen Bewegungen (weiter oben). */
+    :where(main, [role="dialog"]) svg.lucide:not(:where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [data-ohne-licht]) *) {
+      transition:
+        scale 0.32s var(--feder),
+        rotate 0.32s var(--feder);
+    }
+    :where(main, [role="dialog"]) :where(.rounded-tile, :is(ul, ol) > li, tbody > tr, dl > div):hover svg.lucide:not(:where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [data-ohne-licht]) *) {
+      scale: 1.14;
+      rotate: -5deg;
+    }
+    /* Figuren und Fotos nicken auch dort, wo man sie nicht anklicken kann */
+    [data-figur]:hover > span:first-child {
+      transform: scale(1.07) rotate(-3deg);
+    }
+    /* Bilder in einem Rahmen, der sie beschneidet, kommen einen Hauch näher */
+    main :where([class*="overflow-hidden"]) > img:not([data-ohne-licht], [data-ohne-licht] *):hover {
+      scale: 1.05;
+    }
+    /* Was schon gewählt ist (Filter, Reiter, Menüpunkt, Schalter), hat sonst keine Antwort mehr übrig: Es nickt kurz */
+    :where(button, a, [role="tab"], [role="radio"], [role="option"], [role="switch"]):where([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]):hover {
+      animation: nicken 0.5s var(--feder);
+    }
+  }
+}
+
+@layer utilities {
+  @media (hover: hover) {
+    /* Der Schatten hebt sich, der feine Rand bekommt die Farbe der Schule. Gewicht (0,2,0): schlägt shadow-weich und
+       ring-linie, verliert gegen nichts, was am Element selbst einen eigenen Schatten für hover nennt (ausgenommen). */
+    :where(main, footer) .shadow-weich:where(:not([class*="hover:shadow"], [data-ohne-licht], [data-ohne-licht] *)):hover {
+      --tw-shadow: var(--ds-schatten-schwebend);
+    }
+    :where(main, footer, [role="dialog"]) :where(.rounded-card, .rounded-tile, .rounded-band)[class*="ring-linie"]:where(:not([data-ohne-licht], [data-ohne-licht] *)):hover {
+      --tw-ring-color: color-mix(in oklab, var(--ds-primaer) 38%, var(--ds-linie));
+    }
+    /* Eine eigene transition-Klasse am Element ersetzt den Übergang von oben, Licht und Schatten kämen dort hart.
+       Darum hängen sie sich hier an die Liste der vier üblichen Klassen an. Dauer und Kurve bleiben die der Klasse. */
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :is(.rounded-card, .rounded-tile, .rounded-band, [data-licht], li[class*="rounded-["]).transition-colors:where(:not([data-neigung], [data-ohne-licht], [data-ohne-licht] *)) {
+      transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, --licht, box-shadow;
+    }
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :is(.rounded-card, .rounded-tile, .rounded-band, [data-licht], li[class*="rounded-["]).transition-shadow:where(:not([data-neigung], [data-ohne-licht], [data-ohne-licht] *)) {
+      transition-property: box-shadow, --licht;
+    }
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :is(.rounded-card, .rounded-tile, .rounded-band, [data-licht], li[class*="rounded-["]).transition-transform:where(:not([data-neigung], [data-ohne-licht], [data-ohne-licht] *)) {
+      transition-property: transform, translate, scale, rotate, --licht, box-shadow;
+    }
+    :where(main, footer, [role="dialog"], [data-slot="sidebar"]) :is(.rounded-card, .rounded-tile, .rounded-band, [data-licht], li[class*="rounded-["]).transition-opacity:where(:not([data-neigung], [data-ohne-licht], [data-ohne-licht] *)) {
+      transition-property: opacity, --licht, box-shadow;
+    }
+    /* Felder zum Schreiben: Der Rand färbt sich, außen liegt ein weicher Schein. Gewicht (0,1,1): schlägt border-input,
+       verliert gegen jede hover:-Klasse. Mit Fokus oder Fehler gilt deren Rahmen. */
+    input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], :disabled, :focus-visible, [aria-invalid="true"], [data-ohne-licht])):hover,
+    textarea:where(:not(:disabled, :focus-visible, [aria-invalid="true"], [data-ohne-licht])):hover {
+      border-color: color-mix(in oklab, var(--ds-primaer) 55%, var(--ds-linie));
+      box-shadow:
+        var(--tw-ring-shadow, 0 0 #0000),
+        0 0 0 4px color-mix(in oklab, var(--ds-primaer) 11%, transparent);
+    }
+  }
+}
+
+@keyframes nicken {
+  40% {
+    scale: 1.045;
+  }
+}
+
+/* Ring beim Klick ins Leere (bewegung/klick-welle.ts): bewusst kein Kreis, sondern die Form der Knöpfe */
+.klick-welle {
+  position: fixed;
+  z-index: 70;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid color-mix(in oklab, var(--ds-primaer) 80%, transparent);
+  border-radius: 34%;
+  background: color-mix(in oklab, var(--ds-primaer) 10%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ziel eines Sprungs (bewegung/sprung.ts): Ein Rahmen läuft nach außen und verblasst, ein Licht fällt von oben darauf */
+[data-angekommen] {
+  animation: angekommen 1.5s ease-out;
+}
+[data-sprungziel]:focus {
+  outline: none;
+}
+/* Ziel ohne eigene Rundung (ein Abschnitt im Text): Der Rahmen bekommt trotzdem weiche Ecken */
+[data-angekommen]:not(.rounded-card, .rounded-tile, .rounded-band) {
+  border-radius: var(--radius-tile);
+}
+@keyframes angekommen {
+  0% {
+    outline: 3px solid color-mix(in oklab, var(--ds-primaer) 90%, transparent);
+    outline-offset: -1px;
+    --licht: 22;
+  }
+  45% {
+    outline: 3px solid color-mix(in oklab, var(--ds-primaer) 55%, transparent);
+    outline-offset: 6px;
+    --licht: 16;
+  }
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: 12px;
+    --licht: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-angekommen] {
+    animation-name: angekommen-ruhig;
+  }
+}
+@keyframes angekommen-ruhig {
+  0%,
+  55% {
+    outline: 3px solid color-mix(in oklab, var(--ds-primaer) 70%, transparent);
+    outline-offset: 2px;
+  }
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+  }
+}
+/* ===== KI ENDE: Alles reagiert auf die Maus ===== */
+
+/* Marke „Gespeichert“ auf der Bühne von „Dein Look“ (avatar/look-editor.tsx): springt auf, bleibt kurz, verblasst.
+   Sie kommt und geht von selbst, ohne Zeitgeber im Code. Mit „Weniger Bewegung“ blendet sie nur ein und aus. */
+.gespeichert-marke {
+  animation: gespeichert-marke 2s ease-out both;
+}
+@keyframes gespeichert-marke {
+  0% {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.86;
+  }
+  9% {
+    opacity: 1;
+    translate: 0 1px;
+    scale: 1.04;
+  }
+  15% {
+    translate: 0 0;
+    scale: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gespeichert-marke {
+    animation-name: gespeichert-marke-ruhig;
+  }
+}
+@keyframes gespeichert-marke-ruhig {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  78% {
+    opacity: 1;
+  }
+}
+
 /* Drucken (Zertifikat, Klassenlisten): nur der Inhalt, ohne Hülle */
 @page {
   size: A4 portrait;
@@ -1065,7 +1341,8 @@ html[data-kreis]::view-transition-new(root) {
   header,
   footer,
   nav,
-  .nicht-drucken {
+  .nicht-drucken,
+  .klick-welle {
     display: none !important;
   }
   /* Auch im dunklen Design weißes Papier: Seite, Hülle und Inhalt ohne dunklen Hintergrund */

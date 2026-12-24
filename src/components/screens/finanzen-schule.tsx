@@ -363,7 +363,7 @@ function WerbefreiPanel({ d, ich, schule, onAnsehen, onZurueckziehen }: { d: Dat
               <li
                 key={o.stufe}
                 className={cn(
-                  "relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-tile p-4 ring-1 transition-[background-color,box-shadow,transform] duration-200",
+                  "relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-tile p-4 ring-1 transition-[background-color,box-shadow,transform,--licht] duration-200",
                   // Die günstigere Wahl hebt sich wie ein 3D-Knopf ab (Kante unten), die andere liegt flach
                   besser ? "-translate-y-0.5 bg-card shadow-[0_4px_0_var(--ds-primaer-hell)] ring-2 ring-marke/60" : "bg-vertieft/60 ring-linie"
                 )}

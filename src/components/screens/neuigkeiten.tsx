@@ -39,14 +39,8 @@ function Liste() {
     if (neuBeimOeffnen?.length) neuigkeitenGelesen(ich)
   }, [neuBeimOeffnen, ich])
 
-  // Über einen Hinweis gekommen: zur genannten Neuigkeit rollen (der Inhalt steht erst da, wenn der Browser so weit ist)
-  useEffect(() => {
-    if (!bereit) return
-    const kennung = decodeURIComponent(window.location.hash.slice(1))
-    if (!kennung) return
-    const t = window.setTimeout(() => document.getElementById(kennung)?.scrollIntoView({ block: "start" }), 80)
-    return () => window.clearTimeout(t)
-  }, [bereit])
+  // Über einen Hinweis gekommen (…/neuigkeiten#kennung): Die Seite gleitet zur genannten Neuigkeit und lässt sie
+  // aufleuchten. Das erledigt bewegung/sprung.ts für alle Seiten, sobald es die Stelle gibt.
 
   return (
     <div className="grid grid-cols-1 gap-gross">

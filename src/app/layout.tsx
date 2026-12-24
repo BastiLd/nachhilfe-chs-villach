@@ -5,6 +5,7 @@ import { Bricolage_Grotesque, Open_Sans, Plus_Jakarta_Sans } from "next/font/goo
 import { Bewegung } from "@/components/bewegung/bewegung"
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
+import { MerkmaleOhneHuelle } from "@/components/shell/erst-besuch"
 import { NeuLaden } from "@/components/shell/neu-laden"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -76,6 +77,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <HeuteProvider heute={heute}>
               <TooltipProvider delayDuration={300}>
                 {children}
+                {/* Gegenstück zum Skript im <head>: Seiten ohne App-Hülle lösen dessen Merkmale gleich wieder */}
+                {ECHT ? null : <MerkmaleOhneHuelle />}
                 <Bewegung />
                 {/* Herunterziehen am Handy: prüft auf eine neue Version und lädt neu */}
                 <Suspense fallback={null}>
