@@ -106,7 +106,7 @@ export function Anmeldung() {
         </div>
         <motion.div {...herein(0.15)} className="grid grid-cols-1 gap-3">
           <p className="text-muted-foreground">Finde jemanden aus deiner Schule, der dir in einem Fach hilft. Oder hilf selbst.</p>
-          <Button size="lg" disabled aria-describedby="anmeldung-hinweis" className="w-full max-[359px]:px-2 max-[359px]:text-small">
+          <Button size="lg" disabled aria-describedby="anmeldung-hinweis" className="w-full max-[359px]:px-2 max-[359px]:text-small max-[359px]:[&_svg]:hidden">
             <LogIn />
             Mit dem Schulkonto anmelden
           </Button>
