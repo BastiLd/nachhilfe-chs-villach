@@ -120,7 +120,8 @@ export const dauer = (t: { von: Uhrzeit; bis: Uhrzeit }) => minutenZwischen(t.vo
 export function gegebeneMinuten(d: Daten, tutorId: string) {
   const jahr = schuljahrVon(d.heute)
   const aus = d.termine.filter((t) => t.tutorId === tutorId && t.status === "abgeschlossen" && schuljahrVon(t.datum) === jahr).reduce((s, t) => s + dauer(t), 0)
-  return aus + (stundenVorher[tutorId] ?? 0)
+  // Die Stunden aus der Zeit davor sind Beispiele: Ohne Beispieldaten zählt nur, was wirklich stattgefunden hat
+  return aus + (d.plattform.beispieldaten ? (stundenVorher[tutorId] ?? 0) : 0)
 }
 
 export type TutorEintrag = { person: Person; profil: TutorProfil; minuten: number }
@@ -270,7 +271,7 @@ export function zertifikate(d: Daten, tutorId: string): ZertifikatDaten[] {
     faecher: [...new Set(fertig.map((t) => t.fach))],
     laeuft: true,
   }
-  return [aktuell, ...(zertifikatArchiv[tutorId] ?? []).map((z) => ({ ...z, laeuft: false }))]
+  return [aktuell, ...(d.plattform.beispieldaten ? (zertifikatArchiv[tutorId] ?? []) : []).map((z) => ({ ...z, laeuft: false }))]
 }
 
 // ---------------------------------------------------------------------------

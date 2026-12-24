@@ -309,11 +309,12 @@ export function vergleich(jahre: number) {
 /**
  * Nachhilfe-Stunden der Schule in diesem Schuljahr: abgeschlossene Termine plus die Stunden aus der Zeit vor
  * den Beispielterminen (wie bei den Stunden der Tutorinnen und Tutoren, siehe gegebeneMinuten). Nur Zahlen.
+ * Ohne Beispieldaten (öffentliche Vorschau, echte App) zählen nur echte Termine.
  */
 export function nachhilfeWert(d: Daten) {
   const jahr = schuljahrVon(d.heute)
   const fertig = d.termine.filter((t) => t.status === "abgeschlossen" && schuljahrVon(t.datum) === jahr)
-  const vorher = Object.entries(stundenVorher).filter(([, minuten]) => minuten > 0)
+  const vorher = Object.entries(d.plattform.beispieldaten ? stundenVorher : {}).filter(([, minuten]) => minuten > 0)
   const minuten = fertig.reduce((s, t) => s + dauer(t), 0) + vorher.reduce((s, [, m]) => s + m, 0)
   const tutoren = new Set([...fertig.map((t) => t.tutorId), ...vorher.map(([id]) => id)]).size
   const kursEinheiten = d.kurse.filter((k) => k.status === "aktiv").flatMap((k) => k.termine.filter((t) => !t.abgesagt && t.datum < d.heute && schuljahrVon(t.datum) === jahr)).length

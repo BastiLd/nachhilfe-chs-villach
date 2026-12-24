@@ -46,7 +46,7 @@ export function Segmente<T extends string>({
           aria-pressed={aktiv === w.key}
           onClick={() => onChange(w.key)}
           className={cn(
-            "relative flex h-10 grow items-center justify-center gap-2 rounded-[12px] px-3 text-small font-bold transition-[color,background-color,scale] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:px-4",
+            "relative flex h-10 grow items-center justify-center gap-1.5 rounded-[12px] px-2 text-small font-bold transition-[color,background-color,scale] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:gap-2 sm:px-4",
             aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:bg-card/50 hover:text-foreground"
           )}
         >
@@ -152,8 +152,8 @@ export function Leer({ icon: Icon, titel, text, children, className, ebene = "p"
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-card border-2 border-dashed border-linie px-6 py-12 text-center", className)}>
       {Icon ? <Icon className="size-8 text-muted-foreground motion-safe:animate-[schweben_3.6s_ease-in-out_infinite]" aria-hidden="true" /> : null}
-      <Titel className="font-heading text-h3">{titel}</Titel>
-      {text ? <p className="max-w-md text-small text-muted-foreground">{text}</p> : null}
+      <Titel className="font-heading text-h3 text-balance">{titel}</Titel>
+      {text ? <p className="max-w-md text-small text-balance text-muted-foreground">{text}</p> : null}
       {children ? <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div> : null}
     </div>
   )

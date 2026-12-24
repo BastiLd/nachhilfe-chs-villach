@@ -139,7 +139,7 @@ export function StartseiteEinfach() {
           title="Neu dabei"
           description="Diese Tutorinnen und Tutoren sind zuletzt dazugekommen."
           action={
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="-my-2 -mr-4">
               <Link href="/tutoren">
                 Alle ansehen
                 <ArrowRight />

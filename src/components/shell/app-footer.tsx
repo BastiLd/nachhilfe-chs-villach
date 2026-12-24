@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 
 import { GeheimerName } from "@/components/shell/geheimer-zugang"
+import { usePfad } from "@/hooks/use-pfad"
 import { footerLinks } from "@/lib/nav"
 import { appConfig } from "@/lib/config"
 import { ECHT } from "@/lib/fassung"
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  * Hilfe-Bot-Knopf (sonst läge er am Seitenende über „Impressum“).
  */
 export function AppFooter() {
-  const pathname = usePathname()
+  const pathname = usePfad()
   // Öffentliche Vorschau: Auf der Startseite ist der Name der geheime Weg zum Plattform-Admin (dreimal tippen)
   const geheim = OEFFENTLICH && !ECHT && pathname === "/"
   const name = appConfig.entwickler

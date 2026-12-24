@@ -18,8 +18,9 @@
 // der CSS: Nach kurzer Zeit wird in jedem Fall alles sichtbar.
 
 import { useEffect, useLayoutEffect } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 
+import { usePfad } from "@/hooks/use-pfad"
 import { useBereit, useDaten } from "@/lib/prototype-store"
 import { ERSTBESUCH, LOKAL } from "@/lib/start-skript"
 
@@ -30,7 +31,7 @@ export function wirdBegruesst(begruesst: boolean, pathname: string) {
 
 export function ErstBesuch() {
   const router = useRouter()
-  const pathname = usePathname()
+  const pathname = usePfad()
   const bereit = useBereit()
   const begruesst = useDaten().begruesst
   const weiter = bereit && wirdBegruesst(begruesst, pathname)

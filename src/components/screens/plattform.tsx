@@ -713,7 +713,7 @@ export function SchuladminsScreen() {
     <div className="grid grid-cols-1 gap-gross">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-small text-muted-foreground">
-          {gesamt} Schuladmins an {mitAdmin} {mitAdmin === 1 ? "Schule" : "Schulen"}{offen ? `, ${offen} davon noch eingeladen` : ""}
+          {gesamt} {gesamt === 1 ? "Schuladmin" : "Schuladmins"} an {mitAdmin} {mitAdmin === 1 ? "Schule" : "Schulen"}{offen ? `, ${offen} davon noch eingeladen` : ""}
           {ohneAdmin ? `. ${ohneAdmin === 1 ? "1 Schule wartet" : `${ohneAdmin} Schulen warten`} noch auf einen Schuladmin.` : ""}
         </p>
         <Button onClick={() => einladenFuer(d.schulen[0]?.id ?? "")} disabled={d.schulen.length === 0}>

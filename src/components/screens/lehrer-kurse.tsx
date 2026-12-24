@@ -166,7 +166,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
     }
     const offenGeblieben = empfaenger.length - gesendet
     toast.success(`Nachricht an ${personen(gesendet)} gesendet`, {
-      description: offenGeblieben ? `Bei ${personen(offenGeblieben)} ging es nicht: Die Unterhaltung ist gesperrt.` : "Jede Person bekommt sie einzeln. Antworten landen bei deinen Nachrichten.",
+      description: offenGeblieben ? `Bei ${personen(offenGeblieben)} ging es nicht: Die Unterhaltung ist gesperrt.` : "Jede Person bekommt sie einzeln. Antworten landen unter „Nachrichten“.",
     })
     nachrichtSchliessen()
   }
@@ -209,7 +209,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
           ? `Der neue Raum steht auf der Kurskarte. ${angemeldete.length === 1 ? "Die angemeldete Person weiß" : `Alle ${angemeldete.length} Angemeldeten wissen`} schon Bescheid.`
           : "Der neue Raum steht ab sofort auf der Kurskarte."
         : mehrPlatz
-          ? "Es wartet noch jemand: Mit „Nachrücken lassen“ gibst du freie Plätze weiter."
+          ? "Es wartet noch jemand: „Nachrücken lassen“ gibt freie Plätze weiter."
           : undefined,
       // Den neuen Raum meldet die App schon selbst. Der Knopf ist nur noch für das, was sie nicht weiß
       // (warum, ab wann, was mitzubringen ist): Er öffnet „Nachricht an alle“ mit leerem Text.
@@ -317,7 +317,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
                   </ul>
                 ) : (
                   <p className="rounded-tile border-2 border-dashed border-linie px-4 py-5 text-center text-small text-muted-foreground">
-                    {aktiv ? "Noch niemand angemeldet. Sobald sich jemand anmeldet, bekommst du Bescheid." : "Niemand war angemeldet."}
+                    {aktiv ? "Noch niemand angemeldet. Sobald sich jemand anmeldet, steht die Person hier." : "Niemand war angemeldet."}
                   </p>
                 )}
               </div>
@@ -598,7 +598,7 @@ export function LehrerKurseScreen({ variante = "lehrperson" }: { variante?: Vari
     return (
       <Leer
         icon={BookOpen}
-        titel={admin ? "An der Schule gibt es noch keinen Förderkurs" : "Du hast noch keinen Förderkurs"}
+        titel={admin ? "An der Schule gibt es noch keinen Förderkurs" : "Sie haben noch keinen Förderkurs"}
         text="Ein Kurs ist in zwei Minuten angelegt: Titel, Raum, Termine. Die passenden Klassen finden ihn dann unter „Kursangebote“."
       >
         <Button asChild>
@@ -690,7 +690,7 @@ export function LehrerKurseScreen({ variante = "lehrperson" }: { variante?: Vari
             )}
           </Leer>
         ) : (
-          <Leer icon={BookOpen} titel="Gerade läuft kein Kurs" text="Deine früheren Kurse findest du weiter unten.">
+          <Leer icon={BookOpen} titel="Gerade läuft kein Kurs" text="Ihre früheren Kurse stehen weiter unten.">
             <Button asChild>
               <Link href={erstellen}>
                 <CirclePlus />

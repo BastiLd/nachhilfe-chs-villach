@@ -14,7 +14,7 @@ export default function LehrerKursePage() {
       <PageHeader
         eyebrow="Lehrperson"
         title="Meine Förderkurse"
-        description="Termine, Anmeldungen und Wartelisten deiner Kurse auf einen Blick."
+        description="Termine, Anmeldungen und Wartelisten Ihrer Kurse auf einen Blick."
         actions={
           <Button asChild size="lg">
             <Link href="/lehrer/kurs-erstellen">

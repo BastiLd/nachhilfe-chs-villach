@@ -190,7 +190,7 @@ function StartseiteMitBuchung() {
           className="xl:col-span-2"
           title="Nächste Termine"
           action={
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="-my-2 -mr-4">
               <Link href="/kalender">
                 Kalender
                 <ArrowRight />
@@ -242,7 +242,7 @@ function StartseiteMitBuchung() {
         description="Schnell wieder anfragen"
         action={
           tutoren.length ? (
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="-my-2 -mr-4">
               <Link href="/meine-tutoren">
                 Alle
                 <ArrowRight />

@@ -362,7 +362,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
         <form ref={formular} noValidate onSubmit={absenden} className="grid grid-cols-1 gap-klein">
           {!d.einstellungen.module.foerderkurse ? (
             <Hinweis art="achtung" titel="Förderkurse sind gerade ausgeschaltet">
-              <p>Du kannst den Kurs anlegen. Schülerinnen und Schüler sehen ihn erst, wenn die Verwaltung Förderkurse wieder einschaltet.</p>
+              <p>Der Kurs lässt sich trotzdem anlegen. Schülerinnen und Schüler sehen ihn erst, wenn die Verwaltung Förderkurse wieder einschaltet.</p>
             </Hinweis>
           ) : null}
 
@@ -579,7 +579,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
                 </div>
                 <TerminFelder wert={e.woche} onChange={(woche) => setze({ woche })} fehler={terminZeigen(p.woche, e.woche)} heute={d.heute} datumLabel="Erster Termin" />
                 <p className="text-xs text-muted-foreground">
-                  Die weiteren Termine folgen im Wochenabstand. Ferien und Feiertage werden übersprungen. Schulautonome Tage kennt die App nicht: Solche Termine sagst du später einzeln ab.
+                  Die weiteren Termine folgen im Wochenabstand. Ferien und Feiertage werden übersprungen. Schulautonome Tage kennt die App nicht: Solche Termine lassen sich später einzeln absagen.
                 </p>
                 {p.uebersprungen.length ? (
                   <Hinweis art="info" titel={p.uebersprungen.length === 1 ? "Ein schulfreier Tag wird übersprungen" : "Schulfreie Tage werden übersprungen"}>
@@ -605,7 +605,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
                   ))}
                   {konflikte.length > 3 ? <li>und {konflikte.length - 3} weitere</li> : null}
                 </ul>
-                <p>Du kannst den Kurs trotzdem anlegen.</p>
+                <p>Der Kurs lässt sich trotzdem anlegen.</p>
               </Hinweis>
             ) : null}
           </Panel>
@@ -653,7 +653,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
               </Button>
             </div>
           </KursKarte>
-          <p className="text-xs text-muted-foreground">Die Vorschau ändert sich, während du tippst. Gespeichert wird erst mit „Förderkurs anlegen“.</p>
+          <p className="text-xs text-muted-foreground">Die Vorschau ändert sich beim Tippen. Gespeichert wird erst mit „Förderkurs anlegen“.</p>
         </aside>
       </div>
     </div>

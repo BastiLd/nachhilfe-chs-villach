@@ -229,8 +229,8 @@ function lehrerFragen(d: Daten): Gruppe[] {
           id: "kurs-anlegen",
           frage: "Wie lege ich einen Förderkurs an?",
           antwort: [
-            "Unter „Förderkurs erstellen“ gibst du Titel, Fach, Raum, die Zahl der Plätze und die Termine an: einmalig, mehrere Termine oder wöchentlich. Eine Vorschau zeigt, wie Schülerinnen und Schüler den Kurs sehen.",
-            `Du wählst, für welche Klassen der Kurs gedacht ist. Ohne Auswahl sehen ihn alle Klassen. Sichtbar wird ein Kurs ${d.einstellungen.regeln.kurseSichtbarTage} Tage vor dem ersten Termin, so hat es die Schule eingestellt.`,
+            "Unter „Förderkurs erstellen“ geben Sie Titel, Fach, Raum, die Zahl der Plätze und die Termine an: einmalig, mehrere Termine oder wöchentlich. Eine Vorschau zeigt, wie Schülerinnen und Schüler den Kurs sehen.",
+            `Sie wählen, für welche Klassen der Kurs gedacht ist. Ohne Auswahl sehen ihn alle Klassen. Sichtbar wird ein Kurs ${d.einstellungen.regeln.kurseSichtbarTage} Tage vor dem ersten Termin, so hat es die Schule eingestellt.`,
           ],
           link: { href: "/lehrer/kurs-erstellen", text: "Förderkurs erstellen" },
         },
@@ -238,8 +238,8 @@ function lehrerFragen(d: Daten): Gruppe[] {
           id: "kurs-termin-absagen",
           frage: "Wie sage ich einen einzelnen Termin oder den ganzen Kurs ab?",
           antwort: [
-            "Unter „Meine Förderkurse“ klappst du den Kurs auf. Bei jedem Termin steht „Absagen“: Der Termin ist danach als „entfällt“ markiert. Ganz unten kannst du den ganzen Kurs absagen.",
-            "Alle angemeldeten Schülerinnen und Schüler werden in der App automatisch verständigt. Du musst niemandem einzeln schreiben.",
+            "Unter „Meine Förderkurse“ klappen Sie den Kurs auf. Bei jedem Termin steht „Absagen“: Der Termin ist danach als „entfällt“ markiert. Ganz unten können Sie den ganzen Kurs absagen.",
+            "Alle angemeldeten Schülerinnen und Schüler werden in der App automatisch verständigt. Sie müssen niemandem einzeln schreiben.",
           ],
           link: { href: "/lehrer/kurse", text: "Meine Förderkurse" },
         },
@@ -248,14 +248,14 @@ function lehrerFragen(d: Daten): Gruppe[] {
           frage: "Was passiert, wenn mein Kurs voll ist?",
           antwort: [
             "Weitere Anmeldungen kommen auf die Warteliste. Meldet sich jemand ab, rückt die erste Person der Warteliste automatisch nach und wird verständigt.",
-            "Hast du mehr Platz, erhöhst du die Zahl der Plätze im Kurs und lässt die Wartenden nachrücken.",
+            "Haben Sie mehr Platz, erhöhen Sie die Zahl der Plätze im Kurs und lassen die Wartenden nachrücken.",
           ],
           link: { href: "/lehrer/kurse", text: "Anmeldungen ansehen" },
         },
         {
           id: "kurs-aendern",
           frage: "Kann ich Raum, Beschreibung oder Plätze nachträglich ändern?",
-          antwort: ["Ja. Klapp den Kurs unter „Meine Förderkurse“ auf und ändere die Angaben. Die Änderung gilt sofort für alle, die den Kurs sehen."],
+          antwort: ["Ja. Klappen Sie den Kurs unter „Meine Förderkurse“ auf und ändern Sie die Angaben. Die Änderung gilt sofort für alle, die den Kurs sehen."],
           link: { href: "/lehrer/kurse", text: "Meine Förderkurse" },
         },
       ],
@@ -267,15 +267,15 @@ function lehrerFragen(d: Daten): Gruppe[] {
           id: "teilnehmer-anschreiben",
           frage: "Wie schreibe ich Teilnehmerinnen und Teilnehmern?",
           antwort: [
-            "In der Karte deines Kurses gibt es „Nachricht an alle“: Damit schreibst du allen Angemeldeten auf einmal, zum Beispiel bei einem Raumwechsel. Einzelnen schreibst du unter „Nachrichten“.",
-            "Sagst du einen Termin ab, brauchst du keine Nachricht: Das meldet die App von selbst.",
+            "In der Karte Ihres Kurses gibt es „Nachricht an alle“: Damit schreiben Sie allen Angemeldeten auf einmal, zum Beispiel bei einem Raumwechsel. Einzelnen schreiben Sie unter „Nachrichten“.",
+            "Sagen Sie einen Termin ab, brauchen Sie keine Nachricht: Das meldet die App von selbst.",
           ],
           link: { href: "/lehrer/nachrichten", text: "Zu den Nachrichten" },
         },
         {
           id: "lehrer-verwaltung",
           frage: "An wen wende ich mich bei Fragen zu Räumen oder zur App?",
-          antwort: ["An die Verwaltung der Schule. Du erreichst sie direkt über die Nachrichten."],
+          antwort: ["An die Verwaltung der Schule. Sie erreichen sie direkt über die Nachrichten."],
           link: { href: `/lehrer/nachrichten?mit=${TESTPERSONEN.schuladmin}`, text: "Verwaltung anschreiben" },
         },
       ],
@@ -287,8 +287,8 @@ function lehrerFragen(d: Daten): Gruppe[] {
           id: "lehrer-sicht",
           frage: "Welche Daten von Schülerinnen und Schülern sehe ich?",
           antwort: [
-            "Du siehst, wer für deine eigenen Förderkurse angemeldet ist oder auf der Warteliste steht, mit Name und Klasse.",
-            "Du siehst bewusst nicht, wer Nachhilfe nimmt oder gibt, keine Nachhilfe-Termine und keine Unterhaltungen anderer. So bleibt Nachhilfe etwas, das niemand vor Lehrpersonen rechtfertigen muss.",
+            "Sie sehen, wer für Ihre eigenen Förderkurse angemeldet ist oder auf der Warteliste steht, mit Name und Klasse.",
+            "Sie sehen bewusst nicht, wer Nachhilfe nimmt oder gibt, keine Nachhilfe-Termine und keine Unterhaltungen anderer. So bleibt Nachhilfe etwas, das niemand vor Lehrpersonen rechtfertigen muss.",
           ],
           link: { href: "/datenschutz#ds-wer-sieht-was", text: "Datenschutz: Wer sieht was" },
         },
@@ -296,7 +296,7 @@ function lehrerFragen(d: Daten): Gruppe[] {
           id: "lehrer-daten",
           frage: "Was ist über mich selbst gespeichert?",
           antwort: [
-            "Dein Name, deine Schul-Adresse, deine Kurse und deine Nachrichten. Unter „Profil & Privatsphäre“ kannst du alles ansehen, als Datei herunterladen und Benachrichtigungen einstellen.",
+            "Ihr Name, Ihre Schul-Adresse, Ihre Kurse und Ihre Nachrichten. Unter „Profil & Privatsphäre“ können Sie alles ansehen, als Datei herunterladen und Benachrichtigungen einstellen.",
           ],
           link: { href: "/profil#daten", text: "Meine Daten" },
         },
@@ -687,7 +687,7 @@ export function HilfeScreen() {
           <h2 id="bot-titel" className="font-heading text-h2">
             Frag den Hilfe-Bot
           </h2>
-          <p className="text-small text-muted-foreground">Er kennt die ganze Seite und versteht auch Tippfehler und Umgangssprache. Er läuft nur in deinem Browser.</p>
+          <p className="text-small text-muted-foreground">Er kennt die ganze Seite und versteht auch Tippfehler und Umgangssprache. Er läuft nur hier im Browser.</p>
         </div>
         <HilfeBot />
       </section>

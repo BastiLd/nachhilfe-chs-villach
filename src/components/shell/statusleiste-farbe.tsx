@@ -1,8 +1,9 @@
 "use client"
 
-import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useEffect } from "react"
+
+import { usePfad } from "@/hooks/use-pfad"
 
 /**
  * Färbt die Statusleiste des Handys (iPhone: Uhrzeit und Akku ganz oben, auch in der App vom Home-Bildschirm)
@@ -15,7 +16,7 @@ import { useEffect } from "react"
  */
 export function StatusleisteFarbe() {
   const { resolvedTheme } = useTheme()
-  const pfad = usePathname()
+  const pfad = usePfad()
 
   useEffect(() => {
     // Vorgaben des Layouts merken: Beim Verlassen der Hülle (z. B. zur Begrüßung) gelten wieder sie

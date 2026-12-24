@@ -108,7 +108,7 @@ function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSch
         <div className="grid min-w-0 flex-1 grid-cols-1 leading-tight">
           <h2 className="font-heading text-h3">Hilfe-Bot</h2>
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {lernAnteil >= 1 ? "Bereit · läuft nur in deinem Browser" : `Lernt gerade dazu … ${Math.round(lernAnteil * 100)} %`}
+            {lernAnteil >= 1 ? "Bereit · läuft nur hier im Browser" : `Lernt gerade dazu … ${Math.round(lernAnteil * 100)} %`}
           </p>
         </div>
         {eintraege.length ? (
@@ -203,7 +203,7 @@ function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSch
         }}
       >
         <label htmlFor={eingabeId} className="sr-only">
-          Deine Frage an den Bot
+          Frage an den Bot
         </label>
         <textarea
           id={eingabeId}

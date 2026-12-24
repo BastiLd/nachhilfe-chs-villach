@@ -298,8 +298,8 @@ function WertPanel({ d, className }: { d: Daten; className?: string }) {
           </div>
         </dl>
         <p className="text-xs text-muted-foreground">
-          Gezählt sind abgeschlossene Nachhilfe-Stunden von Schülerinnen und Schülern in diesem Schuljahr. Die {w.kursEinheiten === 1 ? "eine Einheit" : `${w.kursEinheiten} Einheiten`} der
-          Förderkurse halten Lehrpersonen, sie sind nicht eingerechnet. Eine Schätzung, z. B. für die Direktion oder den Elternverein.
+          Gezählt sind abgeschlossene Nachhilfe-Stunden von Schülerinnen und Schülern in diesem Schuljahr. {w.kursEinheiten ? `Die ${w.kursEinheiten === 1 ? "eine Einheit" : `${w.kursEinheiten} Einheiten`} der Förderkurse halten Lehrpersonen, sie sind nicht eingerechnet. ` : ""}
+          Eine Schätzung, z. B. für die Direktion oder den Elternverein.
         </p>
       </div>
     </Panel>

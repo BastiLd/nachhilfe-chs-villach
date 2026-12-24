@@ -7,9 +7,9 @@
 // und lädt dann neu.
 
 import * as React from "react"
-import { usePathname } from "next/navigation"
 import { ArrowDown, Check, RotateCw, Sparkles } from "lucide-react"
 
+import { usePfad } from "@/hooks/use-pfad"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { cn } from "@/lib/utils"
 
@@ -65,7 +65,7 @@ async function frischLaden() {
 }
 
 export function NeuLaden() {
-  const pfad = usePathname()
+  const pfad = usePfad()
   const wenigerBewegung = useWenigerBewegung()
   const [stand, setStand] = React.useState<Stand>("ruhe")
   const [weg, setWeg] = React.useState(0)

@@ -169,7 +169,7 @@ export function AdminStartScreen() {
           value={nutzer.gesamt}
           icon={Users}
           farbe="minze"
-          hint={`${nutzer.schueler} Schüler · ${nutzer.tutoren} Tutoren · ${nutzer.lehrpersonen} Lehrpersonen · ${nutzer.admins} Admins`}
+          hint={`${nutzer.schueler} Schüler · ${nutzer.tutoren} Tutoren · ${nutzer.lehrpersonen} ${nutzer.lehrpersonen === 1 ? "Lehrperson" : "Lehrpersonen"} · ${nutzer.admins} ${nutzer.admins === 1 ? "Admin" : "Admins"}`}
         />
         <StatTile label="Aktive Tutoren" value={nutzer.aktiveTutoren} icon={Activity} farbe="pfirsich" hint={`von ${nutzer.tutoren} Tutoren mit einem Termin in der letzten oder nächsten Woche`} />
       </section>
