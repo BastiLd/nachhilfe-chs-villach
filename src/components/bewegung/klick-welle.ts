@@ -10,28 +10,34 @@ import { wenigerBewegung } from "@/components/bewegung/feder"
 
 const ANTWORTET_SELBST = "button, a[href], summary, input, textarea, select, label, [role='button'], [role='tab'], [role='switch'], [role='radio'], [role='option'], [role='menuitem'], [role='slider'], [contenteditable], [data-ohne-druck], video, canvas"
 
+/** Ein Ring an dieser Stelle des Fensters. Das Rechtsklick-Menü wirft ihn dort, wo es aufgeht. */
+export function ring(x: number, y: number) {
+  if (wenigerBewegung()) return
+  const el = document.createElement("span")
+  el.setAttribute("aria-hidden", "true")
+  el.className = "klick-welle"
+  el.style.left = `${x}px`
+  el.style.top = `${y}px`
+  document.body.append(el)
+  const lauf = el.animate(
+    [
+      { transform: "translate(-50%, -50%) scale(0.35)", opacity: 0.85 },
+      { transform: "translate(-50%, -50%) scale(0.8)", opacity: 0.55, offset: 0.4 },
+      { transform: "translate(-50%, -50%) scale(1)", opacity: 0 },
+    ],
+    { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+  )
+  const weg = () => el.remove()
+  lauf.addEventListener("finish", weg)
+  lauf.addEventListener("cancel", weg)
+}
+
 /** Startet den Lauscher. Gibt das Aufräumen zurück. */
 export function klickWelle(): () => void {
   const runter = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || !e.isPrimary || wenigerBewegung()) return
+    if (e.pointerType !== "mouse" || e.button !== 0 || !e.isPrimary) return
     if (!(e.target instanceof Element) || e.target.closest(ANTWORTET_SELBST)) return
-    const ring = document.createElement("span")
-    ring.setAttribute("aria-hidden", "true")
-    ring.className = "klick-welle"
-    ring.style.left = `${e.clientX}px`
-    ring.style.top = `${e.clientY}px`
-    document.body.append(ring)
-    const lauf = ring.animate(
-      [
-        { transform: "translate(-50%, -50%) scale(0.35)", opacity: 0.85 },
-        { transform: "translate(-50%, -50%) scale(0.8)", opacity: 0.55, offset: 0.4 },
-        { transform: "translate(-50%, -50%) scale(1)", opacity: 0 },
-      ],
-      { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-    )
-    const weg = () => ring.remove()
-    lauf.addEventListener("finish", weg)
-    lauf.addEventListener("cancel", weg)
+    ring(e.clientX, e.clientY)
   }
 
   const auf = { capture: true, passive: true } as const

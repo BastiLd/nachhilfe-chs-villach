@@ -12,11 +12,14 @@ type MitWechsel = Document & { startViewTransition?: (los: () => void) => { read
 
 let laeuft = 0
 
-/** `quelle`: der gedrückte Knopf (Mitte des Kreises). Nur aus Klick-Handlern aufrufen. */
-export function kreisWechsel(quelle: Element | null, aendern: () => void) {
+/**
+ * `quelle`: der gedrückte Knopf (Mitte des Kreises) oder ein Punkt im Fenster, wenn es den Knopf gleich nicht mehr gibt
+ * (Eintrag im Rechtsklick-Menü). Nur aus Klick-Handlern oder Zeitgebern aufrufen, nie beim Zeichnen einer Komponente.
+ */
+export function kreisWechsel(quelle: Element | { x: number; y: number } | null, aendern: () => void) {
   const seite = document as MitWechsel
   if (!quelle || !seite.startViewTransition || wenigerBewegung()) return aendern()
-  const r = quelle.getBoundingClientRect()
+  const r = quelle instanceof Element ? quelle.getBoundingClientRect() : { left: quelle.x, top: quelle.y, width: 0, height: 0 }
   const x = r.left + r.width / 2
   const y = r.top + r.height / 2
   const weit = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))

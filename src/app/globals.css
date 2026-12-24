@@ -539,7 +539,7 @@ html[data-aussehen] [data-app-huelle] {
           transform: scale(1.1);
         }
         /* Pfeile zeigen, wohin es geht */
-        & svg.lucide:where(.lucide-arrow-right, .lucide-chevron-right, .lucide-chevrons-right, .lucide-move-right, .lucide-log-out, .lucide-log-in) {
+        & svg.lucide:where(.lucide-arrow-right, .lucide-chevron-right, .lucide-chevrons-right, .lucide-move-right, .lucide-log-out, .lucide-log-in, .lucide-redo-2) {
           transform: translateX(3px);
         }
         & svg.lucide:where(.lucide-arrow-left, .lucide-chevron-left, .lucide-chevrons-left, .lucide-undo-2) {
@@ -559,7 +559,7 @@ html[data-aussehen] [data-app-huelle] {
         & svg.lucide:where(.lucide-plus, .lucide-x) {
           transform: rotate(90deg);
         }
-        & svg.lucide:where(.lucide-settings, .lucide-settings-2, .lucide-sun) {
+        & svg.lucide:where(.lucide-settings, .lucide-settings-2, .lucide-sun, .lucide-compass) {
           transform: rotate(50deg);
         }
         & svg.lucide:where(.lucide-refresh-cw, .lucide-rotate-cw) {
@@ -569,7 +569,7 @@ html[data-aussehen] [data-app-huelle] {
           transform: rotate(-120deg);
         }
         /* Kippen: Stift, Lupe, Mond, Kalender, Hut */
-        & svg.lucide:where(.lucide-search, .lucide-pen-line, .lucide-pencil, .lucide-pen, .lucide-moon, .lucide-palette, .lucide-trash-2, .lucide-graduation-cap) {
+        & svg.lucide:where(.lucide-search, .lucide-pen-line, .lucide-pencil, .lucide-pen, .lucide-moon, .lucide-palette, .lucide-trash-2, .lucide-graduation-cap, .lucide-scissors) {
           transform: rotate(-12deg) scale(1.1);
         }
         & svg.lucide:where(.lucide-calendar, .lucide-calendar-days, .lucide-calendar-check, .lucide-clock, .lucide-circle-question-mark, .lucide-info, .lucide-sparkles) {
@@ -763,6 +763,12 @@ html[data-aussehen] [data-app-huelle] {
         opacity 0.3s,
         height 0.5s var(--feder-weich),
         box-shadow 0.2s !important;
+    }
+
+    /* Rechtsklick-Menü (shell/kontext-menue.tsx): Die vier Tasten oben springen nacheinander auf */
+    [data-kontext-menue][data-state="open"] [data-kontext-tasten] > * {
+      animation: aufspringen 0.5s var(--feder-wackel) backwards;
+      animation-delay: calc(40ms + sibling-index() * 38ms);
     }
 
     /* Kacheln im Blatt „Mehr“ (Handy): fallen nacheinander von unten ein (--nr setzt die Leiste) */

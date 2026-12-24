@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { beispieldatenSetzen, plattformSpeichern } from "@/lib/aktionen"
 import { plattformStandard } from "@/lib/beispiel"
+import { ECHT } from "@/lib/fassung"
 import { werbungAn } from "@/lib/funktionen"
 import type { MeldeEmpfaenger } from "@/lib/modell"
 import { useDaten } from "@/lib/prototype-store"
@@ -150,7 +151,8 @@ export function RegelnScreen() {
           <div className="grid grid-cols-1 gap-4">
             <SchalterZeile
               titel="Diese Schule hat Schuladmins"
-              text="Aus: Die Rolle ruht. Freigaben, Nutzer und Meldungen landen bei dir (und bei der SV, soweit oben erlaubt). Standard: ja"
+              // „Ansicht als …“ gibt es nur im Prototyp (lib/fassung.ts)
+              text={`Aus: Die Rolle ruht. Freigaben, Nutzer und Meldungen landen bei dir (und bei der SV, soweit oben erlaubt). ${ECHT ? "" : "Ansehen kannst du den Bereich trotzdem, oben rechts über „Ansicht als …“. "}Standard: nein`}
               an={p.verwaltung.schuladmin}
               onChange={(schuladmin) => plattformSpeichern({ verwaltung: { ...p.verwaltung, schuladmin } })}
             />

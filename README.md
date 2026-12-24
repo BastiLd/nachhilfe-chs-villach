@@ -149,6 +149,8 @@ Die Fristen und Texte sind Vorschläge. Vor einem echten Start müssen Direktion
 | QR-Codes: 235 Designs, Probe-Scan, Plakat | `src/lib/qr.ts`, `src/lib/qr-plakat.ts` |
 | Begrüßung, kurze Führung, Anleitung „Als App installieren“ | `src/components/screens/willkommen.tsx`, `src/components/willkommen/`, `src/components/shell/tour.tsx`, `src/components/installieren/anleitung.tsx` |
 | Hülle: Seitenleiste, Kopfzeile, Handy-Leiste, Prototyp-Band, Datenschutz-Dialog, Erstbesuch, Erscheinungsbild der Schule | `src/components/shell/` |
+| Eigenes Rechtsklick-Menü statt des grauen Menüs des Browsers (Zurück, Neu laden, Drucken, Links, Bilder, Text und Felder; dazu Eigenes der App: Gehe zu, Ansicht als, Hell/Dunkel, Tabelle kopieren, Link zum Abschnitt). Umschalt + Rechtsklick öffnet weiter das Menü des Browsers, langes Drücken am Handy bleibt beim Handy | `src/components/shell/kontext-menue.tsx` |
+| Auswahl „Ansicht als“ (wer welche Rolle wählen darf), gemeinsam für Kopfzeile und Rechtsklick-Menü | `src/components/shell/use-ansicht-wahl.ts` |
 | Suche mit Umlauten in jeder Schreibweise, deutsche Sortierung | `src/lib/suche.ts` |
 | Klassen zusammenführen (`cn`): Hier sind die eigenen Tokens angemeldet. Kommt ein Token dazu, gehört es auch dorthin | `src/lib/utils.ts` |
 | Screens | `src/components/screens/`, `src/components/home/`, `src/components/tutors/` |
@@ -228,6 +230,8 @@ Beim Bauen neuer Seiten zu beachten:
 - Hintergründe hinter Fenstern bleiben ohne Unschärfe (`backdrop-blur`), auf einem Gerät blieb sie einmal hängen.
 - Für die Antwort auf die Maus ist nichts zu tun: Alles mit `rounded-card`, `rounded-tile` oder `rounded-band`, Zeilen in Listen mit `divide-y` und in Tabellen sowie alle Felder reagieren von selbst. Eine andere Fläche bekommt `data-licht`. Ausnehmen: `data-ohne-licht` (auch alles darin), zum Beispiel ein Bild, auf dem eine Markierung genau sitzen muss.
 - Klebt eine Leiste mit Knöpfen unter der Kopfzeile (`sticky`), bekommt sie `data-meldung-darunter`: Meldungen („Gespeichert“) erscheinen dann unter ihr statt über ihren Knöpfen (gemessen in `src/components/shell/prototyp-band.tsx`).
+- Für den Rechtsklick ist nichts zu tun, das Menü der App kommt überall von selbst und erkennt Links, Bilder, Felder, Tabellen und Abschnitte mit `id`. Braucht ein Element ein eigenes Menü, ruft es in seinem `contextmenu`-Handler `preventDefault()` auf, dann bleibt das Menü der App zu.
+- Werte, die der Code selbst setzt (`useMotionValue` im `style`), nie an ein Motion-Element mit `initial` hängen, sondern an eines ohne. Motion setzt sie dort auf den Anfang zurück, sobald React das Element ein zweites Mal einhängt, und das passiert im Entwickler-Modus (`start.bat`) immer. So war die Hinweisblase dort einmal leer.
 - Nie hart an eine Stelle springen (`window.scrollTo`, `scrollIntoView` ohne `behavior`, `focus()` auf etwas außerhalb des Bildes). Ein Link auf eine Marke derselben Seite (`href="#konto"`) gleitet von selbst und lässt das Ziel aufleuchten. Aus dem Code: `gleiteZu(ziel)`, `zeige(element)` oder `fokusZeigen(feld)` aus `bewegung/sprung.ts`. Abstand zur Kopfzeile über `scroll-mt-…` am Ziel.
 
 ## Technik

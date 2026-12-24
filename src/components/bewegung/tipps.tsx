@@ -177,14 +177,17 @@ export function Tipps() {
   return (
     <AnimatePresence>
       {text ? (
-        <motion.div key="blase" aria-hidden="true" className="nicht-drucken pointer-events-none fixed top-0 left-0 z-[200]" style={{ x, y }}>
+        // Lage und Größe sitzen am äußeren Kasten, der kein `initial` hat. Am inneren würde Motion sie auf den Anfang (0)
+        // zurücksetzen, sobald React ihn ein zweites Mal einhängt. Das macht React im Entwickler-Modus (start.bat) immer:
+        // Die Blase wäre dort leer.
+        <motion.div key="blase" aria-hidden="true" className="nicht-drucken pointer-events-none fixed top-0 left-0 z-[200]" style={{ x, y, width: breite, height: hoehe }}>
           <motion.div
             initial={{ opacity: 0, scale: 0.7, y: unten ? -8 : 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.12 } }}
             transition={{ type: "spring", stiffness: 560, damping: 22, mass: 0.7 }}
-            style={{ width: breite, height: hoehe, originX: 0.5, originY: unten ? 0 : 1 }}
-            className="relative rounded-[9px] bg-foreground text-background shadow-schwebend"
+            style={{ originX: 0.5, originY: unten ? 0 : 1 }}
+            className="relative size-full rounded-[9px] bg-foreground text-background shadow-schwebend"
           >
             <motion.span style={{ left: pfeil }} className={`absolute size-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-foreground ${unten ? "-top-1" : "-bottom-1"}`} />
             <span className="absolute inset-0 overflow-hidden rounded-[9px]">
