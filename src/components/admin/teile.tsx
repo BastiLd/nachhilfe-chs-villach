@@ -247,7 +247,7 @@ export function GespeichertMarke({ marke, bereich }: { marke: { bereich: string;
 }
 
 /**
- * Dieselbe Rückmeldung fürs Handy: eine kleine Fahne unten in der Mitte, die nichts verschiebt.
+ * Dieselbe Rückmeldung fürs Handy: eine kleine Fahne unten in der Mitte, über der Menüleiste, die nichts verschiebt.
  * Enthält auch die Ansage für Screenreader (einmal je Seite einbauen).
  */
 export function GespeichertFahne({ marke }: { marke: { bereich: string; nr: number } | null }) {
@@ -256,7 +256,7 @@ export function GespeichertFahne({ marke }: { marke: { bereich: string; nr: numb
       <span role="status" className="sr-only">
         {marke ? "Gespeichert" : ""}
       </span>
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center sm:hidden">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-40 flex justify-center sm:hidden">
         <AnimatePresence initial={false} mode="popLayout">
           {marke ? (
             <motion.span

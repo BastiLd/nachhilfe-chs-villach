@@ -10,6 +10,8 @@
 // Im Prototyp liegen die Zähler im Browser dieses Geräts. In der echten App zählt der Server genauso (nur Summen).
 
 import type { ISODatum } from "@/lib/dates"
+import type { TabBereich } from "@/lib/modell"
+import { alleTabs } from "@/lib/nav"
 
 export type EreignisArt = "seite" | "klick"
 export type Geraet = "handy" | "computer"
@@ -235,13 +237,34 @@ const klickName: Record<string, string> = {
   "tutor-finden": "Tutor finden (Hauptknopf)",
 }
 
+// Seiten heißen in der Statistik wie im Menü („/tutoren“ → „Tutoren“). Gibt es einen Namen in mehreren Bereichen
+// (z. B. „Startseite“), steht bei allen außer dem Schüler-Bereich dabei, wo.
+const bereichKurz: Record<TabBereich, string> = { schueler: "", sv: "SV", lehrperson: "Lehrpersonen", schuladmin: "Verwaltung", plattform: "Plattform" }
+const seitenName = new Map<string, string>([
+  ["/app-installieren", "Als App installieren"],
+  ["/session-raum", "Session-Raum"],
+  ["/willkommen", "Begrüßung"],
+  ["/datenschutz", "Datenschutz"],
+  ["/cookies", "Cookies"],
+  ["/impressum", "Impressum"],
+])
+{
+  const eintraege = Object.entries(alleTabs).flatMap(([bereich, tabs]) => tabs.map((t) => ({ ...t, bereich: bereich as TabBereich })))
+  const adressen = new Map<string, Set<string>>()
+  for (const t of eintraege) adressen.set(t.title, (adressen.get(t.title) ?? new Set()).add(t.href))
+  for (const t of eintraege) {
+    if (seitenName.has(t.href)) continue
+    const mehrfach = (adressen.get(t.title)?.size ?? 0) > 1 && bereichKurz[t.bereich]
+    seitenName.set(t.href, mehrfach ? `${t.title} (${bereichKurz[t.bereich]})` : t.title)
+  }
+}
+
 /** Lesbarer Name für eine Gruppe (Adresse, Knopf, Bereich, Gerät) */
 export function anzeigeName(gruppe: Gruppe, name: string) {
   if (gruppe === "bereich") return bereichName[name] ?? name
   if (gruppe === "geraet") return name === "handy" ? "Handy" : "Computer"
   if (name.startsWith("fach:")) return name.slice(5)
-  if (name === "/") return "Startseite"
-  return klickName[name] ?? name
+  return seitenName.get(name) ?? klickName[name] ?? name
 }
 
 /** Die Auswertungen, die es von Anfang an gibt (ausblendbar, nicht löschbar) */

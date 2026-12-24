@@ -17,7 +17,7 @@ import { toast } from "sonner"
 
 import { rollenInfo } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
-import { StatusBadge } from "@/components/ds"
+import { MailAdresse, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -66,7 +66,8 @@ export function PersonenScreen() {
   return (
     <div className="@container grid grid-cols-1 gap-gross">
       {/* Spalten nach der Breite des Inhalts: Am Tablet neben der Seitenleiste passte „Schülervertretung“ sonst nicht in die Kachel */}
-      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @4xl:grid-cols-6">
+      {/* Sieben Kacheln: Die letzte füllt die Zeile auf, bis alle nebeneinander passen (sonst stünde sie allein da) */}
+      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4 @5xl:grid-cols-7 @max-5xl:[&>:last-child]:col-span-2">
         {(["alle", ...rollenReihe, "pausiert"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -77,11 +78,11 @@ export function PersonenScreen() {
               setMehr(1)
             }}
             className={cn(
-              "grid grid-cols-1 gap-1 rounded-tile bg-card p-3.5 text-left shadow-weich ring-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+              "grid grid-cols-1 gap-1 rounded-tile bg-card px-3 py-3.5 text-left shadow-weich ring-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
               filter === f ? "ring-2 ring-marke" : "ring-linie/70 hover:ring-marke/40"
             )}
           >
-            <span className="text-label break-words hyphens-auto text-muted-foreground uppercase">{f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}</span>
+            <span className="text-small font-bold tracking-tight break-words hyphens-auto text-muted-foreground">{f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}</span>
             <span className="font-heading text-[1.75rem] leading-none font-extrabold tabular-nums">{zahl(f)}</span>
           </button>
         ))}
@@ -110,21 +111,22 @@ export function PersonenScreen() {
             {sichtbar.map((p) => {
               const binIch = p.id === ich
               return (
-                <motion.li key={p.id} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_auto] md:items-center md:px-5">
+                <motion.li key={p.id} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 md:px-5 @3xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
                   <div className="flex min-w-0 items-center gap-3">
                     <PersonAvatar id={p.id} size="default" />
                     <div className="grid min-w-0 grid-cols-1">
-                      <span className="truncate font-bold">
+                      <span className="font-bold text-pretty">
                         {vollerName(p)}
                         {binIch ? <span className="font-normal text-muted-foreground"> (du)</span> : null}
                       </span>
-                      {/* Lange Schul-Adressen werden gekürzt: Mit der Maus darauf zeigen zeigt sie ganz */}
-                      <span className="truncate text-small text-muted-foreground" title={p.email}>
-                        {[p.klasse ? `Klasse ${p.klasse}` : null, p.email].filter(Boolean).join(" · ")}
+                      {/* Ist es zu schmal, rutscht die Schul-Adresse in die nächste Zeile, statt abgeschnitten zu werden */}
+                      <span className="flex flex-wrap gap-x-2 text-small text-muted-foreground">
+                        {p.klasse ? <span>Klasse {p.klasse}</span> : null}
+                        {p.email ? <MailAdresse adresse={p.email} /> : null}
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 @max-3xl:col-span-2 @max-3xl:row-start-2">
                     {rollenReihe.map((r) =>
                       p.rollen.includes(r) ? (
                         <span key={r} className={cn("inline-flex h-6 items-center rounded-[8px] px-2 text-xs font-bold text-tinte dark:text-foreground", rollenInfo[r].klasse)}>
@@ -135,11 +137,13 @@ export function PersonenScreen() {
                     {p.rollen.includes("plattform") ? <span className="inline-flex h-6 items-center rounded-[8px] bg-butter px-2 text-xs font-bold text-tinte dark:text-foreground">Plattform-Admin</span> : null}
                     {p.status === "pausiert" ? <StatusBadge status="pausiert" label="Pausiert" /> : p.status === "deaktiviert" ? <StatusBadge status="deaktiviert" /> : p.status === "eingeladen" ? <StatusBadge status="eingeladen" /> : null}
                   </div>
-                  <div className="flex items-center gap-2 md:justify-end">
+                  {/* Der Menü-Knopf steht am Handy und Tablet oben rechts neben dem Namen, nicht allein in einer eigenen Zeile */}
+                  <div className="flex items-center justify-end gap-2 @max-3xl:col-start-2 @max-3xl:row-start-1">
                     {p.status === "pausiert" ? (
                       <Button
                         size="sm"
                         variant="outline"
+                        className="max-sm:hidden"
                         onClick={() => {
                           personFortsetzen(p.id, ich)
                           toast.success(`${p.vorname} ist wieder freigeschaltet`)
@@ -213,7 +217,7 @@ export function PersonenScreen() {
                     </DropdownMenu>
                   </div>
                   {p.status === "pausiert" && p.pause ? (
-                    <p className="rounded-tile bg-vertieft/70 px-3 py-2 text-small text-muted-foreground md:col-span-3">
+                    <p className="rounded-tile bg-vertieft/70 px-3 py-2 text-small text-muted-foreground @max-3xl:col-span-2 @3xl:col-span-3">
                       Grund: {p.pause.grund} · {vollerName(personVon(d, p.pause.von))}, {relativeZeit(p.pause.am, d.heute)}
                     </p>
                   ) : null}

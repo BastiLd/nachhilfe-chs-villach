@@ -136,7 +136,8 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-h2",
+        // Rechts frei für das X: Lange Titel brechen davor um, statt darunter zu laufen
+        "pr-7 font-heading text-h2",
         className
       )}
       {...props}

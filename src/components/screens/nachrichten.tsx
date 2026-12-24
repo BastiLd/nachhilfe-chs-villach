@@ -227,7 +227,7 @@ export function NachrichtenScreen() {
               Kein Chat mit „{suche.trim()}“ gefunden.
             </p>
           ) : (
-            <ul className="grid min-h-0 grid-cols-1 content-start gap-1 overflow-y-auto px-2 pb-2">
+            <ul className="grid min-h-0 grid-cols-1 content-start gap-1 overflow-y-auto px-2 pt-1 pb-2">
               {sichtbar.map((c) => {
                 const partner = personVon(d, c.partnerId)
                 const klasse = klasseFuer(d, c.partnerId, ich)
@@ -339,7 +339,7 @@ function PersonenAuswahl({ d, ich, open, onOpenChange, onWahl }: { d: Daten; ich
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name oder Klasse" aria-label="Person suchen" className="pl-9" />
         </div>
-        <div className="-mx-2 min-h-0 overflow-y-auto px-2" style={{ maxHeight: "50dvh" }}>
+        <div className="-mx-2 min-h-0 overflow-y-auto px-2 py-1" style={{ maxHeight: "50dvh" }}>
           {treffer.length === 0 ? (
             <p className="py-6 text-center text-small text-muted-foreground" role="status">
               {alle.length === 0 ? "Im Moment gibt es niemanden, dem du schreiben kannst." : "Niemand gefunden."}

@@ -16,6 +16,7 @@ import { ExpertenBereich, Lesbarkeit } from "@/components/erscheinungsbild/exper
 import { aufklappen, aufklappFeder, einblenden, einblendZeit, Farbwahl, type SchriftPruefung } from "@/components/erscheinungsbild/farbwahl"
 import { Vorschau } from "@/components/erscheinungsbild/vorschau"
 import { Button } from "@/components/ui/button"
+import { Regler } from "@/components/ui/regler"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { einstellungenStandard } from "@/lib/beispiel"
 import {
@@ -43,7 +44,7 @@ import { cn } from "@/lib/utils"
 
 // Jede Hauptfarbe trägt weiße Schrift mit mindestens 4,5 : 1 (so bleiben Knöpfe in jeder Wahl gut lesbar)
 const hauptfarben = [
-  { wert: "#007987", name: "Veilchen" },
+  { wert: "#007987", name: "CHS-Türkis" },
   { wert: "#1B6FD1", name: "Seeblau" },
   { wert: "#17804D", name: "Tannengrün" },
   { wert: "#C8324A", name: "Mohnrot" },
@@ -52,7 +53,7 @@ const hauptfarben = [
 
 // Jede Akzentfarbe trägt dunkle Schrift (Tinte) mit mindestens 4,5 : 1
 const akzentfarben = [
-  { wert: "#F59D15", name: "Marille" },
+  { wert: "#F59D15", name: "CHS-Orange" },
   { wert: "#F2B62B", name: "Honig" },
   { wert: "#4CC38A", name: "Minze" },
   { wert: "#F27BA0", name: "Himbeere" },
@@ -99,8 +100,8 @@ export function ErscheinungsbildPanel({ gespeichert: roh, marke, onSpeichern }: 
   const pruefHauptJetzt: SchriftPruefung = { ...pruefHaupt, alsSchrift: { name: "Als Schrift (Links)", gruende: [werte.hell.papier, werte.hell.karte] } }
   const hauptAusVorlage = vorlagenFarbe(a.hauptfarbe, "haupt")
   const akzentAusVorlage = vorlagenFarbe(a.akzentfarbe, "akzent")
-  // Regler: Ist die Hauptfarbe hell, zeichnet Chrome die leere Spur fast schwarz (ab etwa 4 : 1 auf Weiß wird sie hell).
-  // Darum im hellen Modus eine Fassung mit 4,5 : 1 auf Weiß; der Standard (Veilchen) bleibt dabei unverändert.
+  // Regler in der gerade gewählten Hauptfarbe. Ist sie hell, wäre die gefüllte Spur auf Weiß kaum zu sehen: Darum im
+  // hellen Modus eine Fassung mit 4,5 : 1 auf Weiß; der Standard (CHS-Türkis) bleibt dabei unverändert.
   const regler = { "--regler-hell": lesbarGegen(werte.hell.primaer, ["#FFFFFF"], 4.5, "dunkler"), "--regler-dunkel": werte.dunkel.primaer } as CSSProperties
 
   function vorlageWaehlen(v: Vorlage) {
@@ -149,17 +150,9 @@ export function ErscheinungsbildPanel({ gespeichert: roh, marke, onSpeichern }: 
             </div>
             <Feld label={`Rundung der Ecken · ${a.radius} px`}>
               {(id) => (
-                <input
-                  id={id}
-                  type="range"
-                  min={4}
-                  max={20}
-                  step={1}
-                  value={a.radius}
-                  onChange={(ev) => aendern((alt) => ({ ...alt, radius: Number(ev.target.value) }))}
-                  className="h-10 w-full accent-(--regler-hell) dark:accent-(--regler-dunkel)"
-                  style={regler}
-                />
+                <div style={regler} className="[--regler-jetzt:var(--regler-hell)] dark:[--regler-jetzt:var(--regler-dunkel)]">
+                  <Regler id={id} wert={a.radius} min={4} max={20} textWert={`${a.radius} Pixel`} farbe="var(--regler-jetzt)" onChange={(radius) => aendern((alt) => ({ ...alt, radius }))} />
+                </div>
               )}
             </Feld>
             <Hinweis>
@@ -226,8 +219,9 @@ export function ErscheinungsbildPanel({ gespeichert: roh, marke, onSpeichern }: 
         </div>
 
         {/* Knöpfe: Bei offenen Änderungen bleiben sie unten im Bild, auch wenn die Experten-Einstellungen lang sind */}
-        {/* Am Handy: Hinweis oben, beide Knöpfe nebeneinander darunter (so bleibt die Leiste niedrig) */}
-        <div className={cn("mt-6 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-end", geaendert && "sticky bottom-3 z-20 rounded-tile bg-card/95 p-2.5 shadow-schwebend ring-1 ring-linie backdrop-blur-sm")}>
+        {/* Am Handy: Hinweis oben, beide Knöpfe nebeneinander darunter (so bleibt die Leiste niedrig). Sie steht über der
+            unteren Menüleiste samt rundem Knopf, sonst wären „Verwerfen“ und „Übernehmen“ dahinter verschwunden. */}
+        <div className={cn("mt-6 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-end", geaendert && "sticky bottom-[calc(7rem+env(safe-area-inset-bottom))] z-20 md:bottom-3 rounded-tile bg-card/95 p-2.5 shadow-schwebend ring-1 ring-linie backdrop-blur-sm")}>
           {geaendert ? (
             <p className="flex items-center gap-2 px-1 text-small sm:mr-auto">
               {probleme.length ? <CircleAlert className="size-4 shrink-0 text-achtung-text" aria-hidden="true" /> : null}

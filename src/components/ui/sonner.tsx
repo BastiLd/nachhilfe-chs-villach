@@ -13,16 +13,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <CircleCheckIcon className="size-4 text-gut-text" />
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <InfoIcon className="size-4 text-marke" />
         ),
         warning: (
-          <TriangleAlertIcon className="size-4" />
+          <TriangleAlertIcon className="size-4 text-achtung-text" />
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <OctagonXIcon className="size-4 text-schlecht-text" />
         ),
         loading: (
           <Loader2Icon className="size-4 animate-spin" />
@@ -34,11 +34,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          // Sonner bringt eine eigene Schrift mit; Meldungen sollen aussehen wie der Rest der App
+          fontFamily: "inherit",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          title: "font-bold!",
           // Der Knopf in einer Meldung reagiert wie alle anderen auf Zeigen und Drücken
           actionButton: "transition-[opacity,scale] duration-150 hover:opacity-85 motion-safe:active:scale-95",
         },

@@ -89,7 +89,7 @@ export function RegelnScreen() {
                   tabIndex={an ? 0 : -1}
                   onClick={() => plattformSpeichern({ tutorAbStufe: stufe })}
                   className={cn(
-                    "flex h-12 min-w-24 flex-col items-center justify-center rounded-ctl px-3 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring",
+                    "flex h-12 min-w-20 flex-1 flex-col items-center justify-center rounded-ctl px-2 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring",
                     an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
                   )}
                 >

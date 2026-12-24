@@ -95,7 +95,7 @@ export function ViewAsSwitcher() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 rounded-tile p-2">
         <DropdownMenuLabel className="grid grid-cols-1 gap-0.5">
-          <span className="font-heading text-h3">Ansicht als …</span>
+          <span className="font-heading text-h3 font-bold text-foreground">Ansicht als …</span>
           <span className="text-xs font-normal text-muted-foreground">Du siehst die App so, wie diese Rolle sie sieht, immer mit einer erfundenen Testperson.</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

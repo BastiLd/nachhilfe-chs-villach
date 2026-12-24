@@ -64,8 +64,8 @@ export function StatusRing({ data, unit }: { data: Slice[]; unit: string }) {
                 />
               ))}
           </svg>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-heading text-[2rem] font-extrabold tracking-tight tabular-nums">{activeSlice ? activeSlice.wert : total}</span>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
+            <span className="font-heading text-[2rem] leading-none font-extrabold tracking-tight tabular-nums">{activeSlice ? activeSlice.wert : total}</span>
             <span className="max-w-24 text-xs text-muted-foreground">{activeSlice ? `${activeSlice.label} · ${percent(activeSlice.wert)}` : unit}</span>
           </div>
         </div>

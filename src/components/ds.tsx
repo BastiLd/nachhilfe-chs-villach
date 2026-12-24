@@ -90,6 +90,34 @@ export function StatusBadge({ status, label, className }: { status: StatusArt; l
   )
 }
 
+/**
+ * Kurze Angaben hintereinander mit „·“ dazwischen (jedes Kind ist eine Angabe). Bricht die Zeile um, steht am Rand
+ * kein einsamer Punkt: Jeder Punkt liegt links vor seiner Angabe, am Zeilenanfang also außerhalb, und wird dort abgeschnitten.
+ */
+export function MitPunkten({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("block overflow-x-clip", className)}>
+      <span className="-ml-3.5 flex flex-wrap gap-y-0.5 [&>*]:relative [&>*]:pl-3.5 [&>*]:before:absolute [&>*]:before:left-[0.3rem] [&>*]:before:font-normal [&>*]:before:text-muted-foreground [&>*]:before:content-['·'_/_'']">{children}</span>
+    </span>
+  )
+}
+
+/** Schul-Adresse, die bei Platzmangel nach dem @ umbricht statt mitten im Wort („edu.chs.exa / mple“). */
+export function MailAdresse({ adresse, className }: { adresse: string; className?: string }) {
+  const [name, ...rest] = adresse.split("@")
+  return (
+    <span className={cn("min-w-0 [overflow-wrap:anywhere]", className)}>
+      {name}
+      {rest.length ? (
+        <>
+          @<wbr />
+          {rest.join("@")}
+        </>
+      ) : null}
+    </span>
+  )
+}
+
 /** Karte mit Überschrift (H2) und optionaler Aktion rechts. Erscheint ruhig, sobald sie ins Bild kommt. */
 export function Panel({
   title,

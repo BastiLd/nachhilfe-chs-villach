@@ -4,9 +4,10 @@
 // Die Punkte oben in der Begrüßung. Die dunkle Markierung gleitet zum gewählten Schritt und dehnt sich dabei
 // wie Gummi: Die vordere Kante ist schnell, die hintere federt hinterher (Vorlage „Gleitendes Rechteck“ aus
 // den Web-Effekten, hier mit den Federn von Motion statt CSS). Unterwegs wird sie kurz flacher (Squash).
-// Erledigte Schritte sind dunkler als die kommenden. Jeder Punkt ist ein echter Knopf (2,5 rem = 40 px).
+// Erledigte Schritte sind dunkler als die kommenden. Jeder Punkt ist ein echter Knopf (2,5 rem = 40 px, auf sehr
+// schmalen Handys 2 rem breit, sonst hätte „Überspringen“ daneben keinen Platz).
 // Die Markierung ist deckend: Der Punkt darunter scheint nicht durch.
-// Gerechnet wird in Knopf-Breiten und gezeichnet in rem, wie die Knöpfe selbst: So sitzt die Markierung auch
+// Gerechnet wird in Knopf-Breiten und gezeichnet in rem (--punkt), wie die Knöpfe selbst: So sitzt die Markierung auch
 // bei größerer Standardschrift im Browser genau auf dem Punkt.
 // „Weniger Bewegung“: Die Markierung springt ohne Gleiten.
 
@@ -15,8 +16,6 @@ import { animate, motion, useMotionValue, useTransform } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
-/** Breite eines Punkt-Knopfs in rem (size-10) */
-const KNOPF_REM = 2.5
 /** Länge der Markierung als Anteil eines Knopfs (26 von 40 px) */
 const LANG = 0.65
 
@@ -39,8 +38,8 @@ export function SchrittPunkte({
 }) {
   const links = useMotionValue(linkeKante(aktiv))
   const rechts = useMotionValue(linkeKante(aktiv) + LANG)
-  const left = useTransform(links, (v) => `${v * KNOPF_REM}rem`)
-  const breite = useTransform(() => `${(rechts.get() - links.get()) * KNOPF_REM}rem`)
+  const left = useTransform(links, (v) => `calc(${v} * var(--punkt))`)
+  const breite = useTransform(() => `calc(${rechts.get() - links.get()} * var(--punkt))`)
   const hoehe = useMotionValue(1)
 
   useEffect(() => {
@@ -72,7 +71,7 @@ export function SchrittPunkte({
   }, [aktiv, reduce, links, rechts, hoehe])
 
   return (
-    <nav aria-label="Schritte der Begrüßung" className="relative">
+    <nav aria-label="Schritte der Begrüßung" className="relative [--punkt:2.5rem] max-[379px]:[--punkt:2rem]">
       <ol className="flex items-center">
         {titel.map((t, i) => (
           <li key={t}>
@@ -81,7 +80,7 @@ export function SchrittPunkte({
               aria-current={aktiv === i ? "step" : undefined}
               aria-label={`Schritt ${i + 1} von ${titel.length}: ${t}`}
               onClick={() => onWahl(i)}
-              className="group flex size-10 items-center justify-center rounded-[10px] outline-none hover:bg-tinte/5 focus-visible:ring-3 focus-visible:ring-marke/60"
+              className="group flex h-10 w-(--punkt) items-center justify-center rounded-[10px] outline-none hover:bg-tinte/5 focus-visible:ring-3 focus-visible:ring-marke/60"
             >
               <span
                 aria-hidden="true"

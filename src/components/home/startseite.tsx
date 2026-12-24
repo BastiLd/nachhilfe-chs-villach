@@ -125,7 +125,7 @@ function StartseiteMitBuchung() {
       ) : null}
 
       {/* Fächer-Band mit Ketten */}
-      <section aria-labelledby="faecher-titel" className="relative overflow-hidden rounded-band bg-card px-4 pt-5 pb-5 shadow-weich ring-1 ring-linie/70 md:px-8 md:pt-7 md:pb-7">
+      <section aria-labelledby="faecher-titel" data-tour="faecher" className="relative overflow-hidden rounded-band bg-card px-4 pt-5 pb-5 shadow-weich ring-1 ring-linie/70 md:px-8 md:pt-7 md:pb-7">
         <div className="mb-5 flex items-center gap-4">
           <PersonAvatar id={ich} size="lg" lebendig />
           <div className="relative rounded-tile bg-vertieft px-4 py-2.5 before:absolute before:top-1/2 before:-left-1.5 before:size-3 before:-translate-y-1/2 before:rotate-45 before:bg-vertieft">
@@ -253,7 +253,7 @@ function StartseiteMitBuchung() {
       >
         {tutoren.length ? (
           // Spalten nach dem Platz im Kasten (nicht nach der Fensterbreite): So bleibt neben dem Menü immer Raum für den Namen
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-3">
             {tutoren.slice(0, 6).map((t) => (
               <li key={t.person.id} className="flex items-center gap-2.5 rounded-tile bg-vertieft/70 p-3 sm:gap-3">
                 {/* Am Handy ist neben Figur und Knopf wenig Platz: Die Figur ist dort etwas kleiner, und ein langer
@@ -261,7 +261,7 @@ function StartseiteMitBuchung() {
                 <PersonAvatar id={t.person.id} size="lg" className="max-sm:[&>span:first-child]:size-11 max-sm:[&>span:first-child]:rounded-[12px]" />
                 <div className="min-w-0 flex-1">
                   <p className="leading-snug font-bold text-pretty">{nameFuer(d, t.person.id, ich)}</p>
-                  <p className="truncate text-small text-muted-foreground">{[klasseFuer(d, t.person.id, ich), t.profil.faecher.join(", ")].filter(Boolean).join(" · ")}</p>
+                  <p className="text-small text-pretty text-muted-foreground">{[klasseFuer(d, t.person.id, ich), t.profil.faecher.join(", ")].filter(Boolean).join(" · ")}</p>
                 </div>
                 <BookTutorButton tutorId={t.person.id} label="Buchen" variant="outline" />
               </li>
@@ -359,7 +359,7 @@ function ZuErledigen({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: bo
       <h2 id="erledigen-titel" className="font-heading text-h3 md:text-[1.25rem] md:leading-7">
         Zu erledigen
       </h2>
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <ul className={cn("grid grid-cols-1 gap-3 lg:grid-cols-2", aufgaben.length === 3 && "xl:grid-cols-3")}>
         {aufgaben.map((a) => (
           <li key={a.key}>
             <Link

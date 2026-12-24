@@ -12,7 +12,7 @@ import { toast } from "sonner"
 import { Aufklapp, ListenKopf, nameVon, RollenChips, useAdmin, useZiel, Zelle } from "@/components/admin/teile"
 import { FotoBild } from "@/components/avatar/foto-bild"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
-import { StatusBadge } from "@/components/ds"
+import { MailAdresse, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -365,7 +365,7 @@ function NutzerZeile({ d, p, ich, onAktion }: { d: Daten; p: Person; ich: string
             <span className="break-words">{name}</span>
             {p.id === ich ? <span className="rounded-[8px] bg-marke-hell px-1.5 py-0.5 text-xs text-marke-tief">Du</span> : null}
           </span>
-          {p.email ? <span className="truncate text-small text-muted-foreground">{p.email}</span> : null}
+          {p.email ? <MailAdresse adresse={p.email} className="text-small text-muted-foreground" /> : null}
         </div>
       </div>
 

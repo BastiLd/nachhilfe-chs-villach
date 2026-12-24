@@ -11,6 +11,7 @@ import { useState } from "react"
 import { Megaphone } from "lucide-react"
 
 import { Erscheinen } from "@/components/erscheinen"
+import { MitPunkten } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { neuigkeitAnText, personVon, vollerName } from "@/lib/abfragen"
@@ -127,20 +128,17 @@ export function NeuigkeitKarte({
         <h2 id={`${n.id}-titel`} className="font-heading text-h2 text-pretty [overflow-wrap:anywhere]">
           {n.titel}
         </h2>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted-foreground">
+        <p className="flex items-center gap-x-2 text-small text-muted-foreground">
           <PersonAvatar id={n.von} size="sm" />
-          <span>
-            <b className="text-foreground">{von ? vollerName(von) : "Schülervertretung"}</b> · Schülervertretung
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{zeitText ?? relativeZeit(n.am, d.heute)}</span>
-          {n.geaendertAm && !zeitText ? <span>(bearbeitet)</span> : null}
-          {mitEmpfaenger ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>An: {neuigkeitAnText(n)}</span>
-            </>
-          ) : null}
+          <MitPunkten className="min-w-0 flex-1">
+            <b className="text-foreground">{von ? vollerName(von) : "Schülervertretung"}</b>
+            {von ? <span>Schülervertretung</span> : null}
+            <span>
+              {zeitText ?? relativeZeit(n.am, d.heute)}
+              {n.geaendertAm && !zeitText ? " (bearbeitet)" : null}
+            </span>
+            {mitEmpfaenger ? <span>An: {neuigkeitAnText(n)}</span> : null}
+          </MitPunkten>
         </p>
       </header>
       <TextMitLinks text={n.text} />

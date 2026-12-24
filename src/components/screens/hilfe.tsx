@@ -707,7 +707,7 @@ export function HilfeScreen() {
               type="search"
               value={suche}
               onChange={(e) => setSuche(e.target.value)}
-              placeholder="zum Beispiel: absagen, Warteliste, löschen"
+              placeholder="z. B. absagen, Warteliste"
               autoComplete="off"
               className="h-12 rounded-tile pr-12 pl-11 [&::-webkit-search-cancel-button]:hidden"
             />
@@ -866,7 +866,7 @@ function KontaktKarte() {
         </h2>
         <p className="text-small font-bold wrap-anywhere">{kontakt}</p>
         <p className="text-small text-muted-foreground">Im Prototyp eine erfundene Adresse. Die echte legt die Schule vor dem Start fest.</p>
-        <Link href="/datenschutz" className="-mb-2 inline-flex min-h-10 w-fit items-center rounded-[8px] text-small font-bold text-marke-tief underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Link href="/datenschutz" className="-mx-2 -mb-2 inline-flex min-h-10 w-fit items-center rounded-[8px] px-2 text-small font-bold text-marke-tief underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           Datenschutz-Info lesen
         </Link>
       </section>

@@ -536,11 +536,12 @@ export function statusVerteilung(d: Daten) {
   const zahl = (f: (t: Termin) => boolean) => d.termine.filter(f).length
   const offen = (t: Termin) => t.status === "angefragt" || t.status === "gegenvorschlag"
   const verfallen = (t: Termin) => offen(t) && (t.gegenvorschlag?.datum ?? t.datum) < d.heute
+  // Reihenfolge = Farben im Ring: angefragt orange, bestätigt grün, abgesagt rot, wie bei den Status-Schildern
   return [
     { key: "abgeschlossen", label: "Abgeschlossen", wert: zahl((t) => t.status === "abgeschlossen") },
-    { key: "storniert", label: "Abgesagt oder ausgefallen", wert: zahl((t) => t.status === "storniert" || t.status === "abgelehnt" || t.status === "ausgefallen" || verfallen(t)) },
-    { key: "geplant", label: "Bestätigt", wert: zahl((t) => t.status === "bestaetigt") },
     { key: "angefragt", label: "Angefragt", wert: zahl((t) => offen(t) && !verfallen(t)) },
+    { key: "geplant", label: "Bestätigt", wert: zahl((t) => t.status === "bestaetigt") },
+    { key: "storniert", label: "Abgesagt oder ausgefallen", wert: zahl((t) => t.status === "storniert" || t.status === "abgelehnt" || t.status === "ausgefallen" || verfallen(t)) },
   ]
 }
 

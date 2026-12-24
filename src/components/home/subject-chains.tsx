@@ -225,7 +225,9 @@ function Anhaenger({
         onPointerDown={(e) => {
           if (e.pointerType !== "mouse" && ref.current) onStoss(e, ref.current.getBoundingClientRect())
         }}
-        className="absolute -inset-x-1 inset-y-0 z-10 rounded-[18px] outline-none [transform:translateZ(60px)] focus-visible:ring-3 focus-visible:ring-ring"
+        // Bewusst ohne eigene Tiefe (translateZ): Die Perspektive der Leiste schöbe die Fläche am Rand sonst neben den
+        // Anhänger. Der Anhänger selbst fängt keine Klicks ab (pointer-events-none). Den Tastatur-Fokus zeigt er direkt an.
+        className="absolute -inset-x-1 inset-y-0 z-10 rounded-[18px] outline-none"
       >
         <span className="sr-only">
           {subject.fach}: {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"} ansehen
@@ -258,8 +260,9 @@ function Anhaenger({
           className={cn(
             "relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[18px] text-center",
             "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(34_48_63/0.08)]",
-            "transition-[box-shadow] group-hover:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_3px_var(--ds-primaer)]",
-            "w-[min(104px,29cqw)] px-1.5 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-3 @[51rem]:pt-7 @[51rem]:pb-4"
+            // Beim Zeigen reicht das Schwingen. Ein Rahmen steht nur bei der Tastatur da, eng um den Anhänger.
+            "transition-[box-shadow,filter] group-hover:brightness-[1.04] group-has-[a:focus-visible]:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_2px_var(--ds-karte),0_0_0_5px_var(--ring)]",
+            "w-[min(104px,29cqw)] px-1.5 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-1.5 @[51rem]:pt-7 @[51rem]:pb-4"
           )}
           style={{ background: farbe.vorne, color: farbe.text }}
         >
@@ -280,7 +283,7 @@ function Anhaenger({
           >
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
-          <span className="relative max-w-full font-heading text-[0.76rem] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:tracking-normal @[51rem]:text-h3 @[51rem]:leading-tight">{subject.fach}</span>
+          <span className="relative max-w-full font-heading text-[0.76rem] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
           <span className="relative text-xs font-bold opacity-70">
             {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"}
           </span>

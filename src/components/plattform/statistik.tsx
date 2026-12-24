@@ -379,7 +379,7 @@ function Balken({ zeilen, rest = 0 }: { zeilen: { name: string; n: number }[]; r
       <ul className="grid grid-cols-1 gap-2">
         {zeilen.map((z) => (
           <li key={z.name} title={`${z.name}: ${zahl(z.n)}`} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-small">
-            <span className="truncate">{z.name}</span>
+            <span className="leading-tight break-words hyphens-auto">{z.name}</span>
             <span className="h-4 rounded-r-[4px] bg-marke dark:bg-(--ds-primaer)" style={{ width: `${Math.max(1.5, (z.n / max) * 100)}%` }} />
             <span className="font-bold tabular-nums">{zahl(z.n)}</span>
           </li>

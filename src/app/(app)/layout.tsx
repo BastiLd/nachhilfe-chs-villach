@@ -57,6 +57,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<div className="h-16 shrink-0 border-b border-linie/80 md:h-kopf" />}>
             <AppHeader />
             <PrototypBand />
+            <NeuigkeitenMelder />
           </Suspense>
           <main id="inhalt" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 outline-none md:px-rand md:py-gross">
             {children}
@@ -75,7 +76,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <BotKnopf />
           <Tour />
           <StatistikErfassung />
-          <NeuigkeitenMelder />
           <ZurueckWischen />
         </Suspense>
       </SidebarProvider>

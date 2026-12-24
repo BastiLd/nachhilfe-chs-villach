@@ -35,38 +35,10 @@ export function Segmente<T extends string>({
   className?: string
 }) {
   const id = useId()
-  const leiste = useRef<HTMLDivElement>(null)
-  // Ist die Leiste breiter als der Platz (Handy), lässt sie sich wischen. Ein weicher Rand zeigt, auf
-  // welcher Seite es weitergeht, und der gewählte Knopf wird immer ganz ins Bild gerollt.
-  const [rand, setRand] = useState({ links: false, rechts: false })
-  useEffect(() => {
-    const el = leiste.current
-    if (!el) return
-    const messen = () => setRand({ links: el.scrollLeft > 2, rechts: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 })
-    const beobachter = new ResizeObserver(messen)
-    beobachter.observe(el)
-    el.addEventListener("scroll", messen, { passive: true })
-    return () => {
-      beobachter.disconnect()
-      el.removeEventListener("scroll", messen)
-    }
-  }, [])
-  useEffect(() => {
-    const el = leiste.current
-    const knopf = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!el || !knopf || el.scrollWidth <= el.clientWidth) return
-    // Nur die Leiste rollen, nie die ganze Seite
-    if (knopf.offsetLeft < el.scrollLeft) el.scrollTo({ left: knopf.offsetLeft - 8, behavior: "smooth" })
-    else if (knopf.offsetLeft + knopf.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollTo({ left: knopf.offsetLeft + knopf.offsetWidth - el.clientWidth + 8, behavior: "smooth" })
-  }, [aktiv])
-  const maske = rand.links && rand.rechts ? "[mask-image:linear-gradient(90deg,transparent,#000_28px,#000_calc(100%-28px),transparent)]" : rand.rechts ? "[mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]" : rand.links ? "[mask-image:linear-gradient(90deg,transparent,#000_28px)]" : ""
   return (
-    <div
-      ref={leiste}
-      role="group"
-      aria-label={label}
-      className={cn("flex w-fit max-w-full gap-1 overflow-x-auto rounded-tile bg-vertieft p-1 [scrollbar-width:none]", maske, className)}
-    >
+    // Passt nicht alles in eine Zeile (Handy), brechen die Knöpfe um und füllen jede Zeile ganz aus: So steht jede
+    // Auswahl vollständig da, nichts ist abgeschnitten und nichts muss seitlich gewischt werden.
+    <div role="group" aria-label={label} className={cn("flex w-fit max-w-full flex-wrap gap-1 rounded-tile bg-vertieft p-1", className)}>
       {werte.map((w) => (
         <button
           key={w.key}
@@ -74,7 +46,7 @@ export function Segmente<T extends string>({
           aria-pressed={aktiv === w.key}
           onClick={() => onChange(w.key)}
           className={cn(
-            "relative flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 text-small font-bold transition-[color,background-color,scale] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:px-4",
+            "relative flex h-10 grow items-center justify-center gap-2 rounded-[12px] px-3 text-small font-bold transition-[color,background-color,scale] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:px-4",
             aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:bg-card/50 hover:text-foreground"
           )}
         >

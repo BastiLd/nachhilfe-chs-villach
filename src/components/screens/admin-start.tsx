@@ -12,7 +12,7 @@ import { nameVon, prozent, useAbgang, useAdmin, type Abgang } from "@/components
 import { Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { Panel } from "@/components/ds"
+import { MitPunkten, Panel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { adminOffen, eigeneSchule, nutzerZahlen, personVon, statusVerteilung, stornoQuote, terminProWoche } from "@/lib/abfragen"
 import { datumKurz, datumLang, montagVon, relativeZeit, schulBasis, schuljahrVon } from "@/lib/dates"
@@ -118,17 +118,11 @@ export function AdminStartScreen() {
         eyebrow={`Verwaltung · ${schule.name}`}
         title={`Hallo, ${vorname}`}
         description={
-          <span className="flex flex-wrap gap-x-2">
+          <MitPunkten>
             <span>{datumLang(d.heute)}</span>
-            <span aria-hidden="true">·</span>
             <span>{aufgabenZahl === 0 ? "nichts offen" : aufgabenZahl === 1 ? "1 Aufgabe offen" : `${aufgabenZahl} Aufgaben offen`}</span>
-            {termineHeute ? (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{termineHeute === 1 ? "1 Termin heute" : `${termineHeute} Termine heute`}</span>
-              </>
-            ) : null}
-          </span>
+            {termineHeute ? <span>{termineHeute === 1 ? "1 Termin heute" : `${termineHeute} Termine heute`}</span> : null}
+          </MitPunkten>
         }
         actions={
           <Button asChild variant="outline" size="lg">

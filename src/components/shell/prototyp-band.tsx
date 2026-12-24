@@ -25,7 +25,7 @@ const knopf =
  *  ohne, wie am ersten Tag). Beim Umschalten gehen eigene Änderungen verloren, nur der eigene Name bleibt.
  * Beides gilt nur auf diesem Gerät. Dieselben Designs stellt die Verwaltung unter Einstellungen → Erscheinungsbild ein.
  * Der Knopf zeigt den Namen des Designs; eine Meldung gibt es bewusst nicht (sie läge beim Durchschalten über dem Knopf).
- * Andere Meldungen (z. B. „Wichtig: …“ aus den Neuigkeiten, 9 Sekunden lang) rücken unter das Band: Es meldet seine
+ * Andere Meldungen (z. B. „Gespeichert“) rücken unter das Band: Es meldet seine
  * Unterkante als --meldung-oben am <html>, die Meldungen (Toaster in app/layout.tsx) richten sich danach.
  */
 export function PrototypBand() {
@@ -87,27 +87,28 @@ export function PrototypBand() {
     // Eigener Bereich für Vorlese-Programme (sonst stünde der Hinweis außerhalb aller Bereiche der Seite)
     <aside ref={band} aria-label="Hinweis zum Prototyp" className="nicht-drucken border-b border-linie/80 bg-butter/50 px-4 py-1.5 text-xs text-foreground md:px-rand dark:bg-butter/40">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-        <p className="flex min-w-0 flex-[1_1_22rem] flex-wrap items-center gap-x-2 gap-y-0.5">
-          <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="font-bold">Design-Prototyp</span>
+        {/* Ein fließender Satz (kein Raster): So bleibt das Band ein bis zwei Zeilen hoch, und „Mehr dazu“ steht nie allein */}
+        <p className="min-w-0 flex-[1_1_22rem] text-pretty">
+          <FlaskConical className="mr-1.5 inline size-3.5 align-[-0.15em]" aria-hidden="true" />
+          <span className="font-bold">Design-Prototyp</span>{" "}
           {/* Am Handy kurz (sonst wäre das Band fünf Zeilen hoch), ab sm der ganze Satz */}
           <span className="text-foreground/80 sm:hidden">
-            Testperson <b>{persona.name}</b>
-          </span>
+            Testperson <b>{persona.name}</b>.
+          </span>{" "}
           <span className="hidden text-foreground/80 sm:inline">
             Alle Personen sind erfunden, nichts verlässt dein Gerät. Du siehst die App als Testperson <b>{persona.name}</b> ({persona.rolleLabel}).
-          </span>
+          </span>{" "}
+          {/* Im Plattform-Bereich gilt immer das Standard-Aussehen (shell/erscheinungsbild.tsx): Das steht dann dabei */}
+          {bereit && bereich === "plattform" ? <span className="text-foreground/80">Das Design gilt für die Seiten der Schule. </span> : null}
           <Link
             href="/datenschutz"
-            className="relative rounded-[4px] font-bold underline underline-offset-2 outline-none transition-colors before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:text-marke-tief hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative rounded-[4px] font-bold whitespace-nowrap underline underline-offset-2 outline-none transition-colors before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:text-marke-tief hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring"
           >
             Mehr dazu
           </Link>
         </p>
         {bereit ? (
           <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5" role="group" aria-label="Aussehen ausprobieren">
-            {/* Im Plattform-Bereich gilt immer das Standard-Aussehen (shell/erscheinungsbild.tsx): Das steht dann dabei */}
-            {bereich === "plattform" ? <span className="text-foreground/75">Gilt für die Seiten der Schule.</span> : null}
             <button type="button" onClick={designWechseln} className={knopf} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
               <Palette className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
               Design: {aktuell?.name ?? "eigenes"}

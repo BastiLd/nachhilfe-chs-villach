@@ -61,7 +61,7 @@ export function BlattMiniatur({ upload, titel, className }: { upload: Upload; ti
             PDF
           </span>
         )}
-        <span className="absolute inset-x-0 bottom-0 bg-tinte/70 py-0.5 text-center text-[0.65rem] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ansehen</span>
+        <span className="absolute inset-x-0 bottom-0 bg-black/65 py-0.5 text-center text-[0.65rem] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Ansehen</span>
       </button>
       <BlattDialog upload={upload} titel={titel} open={offen} onOpenChange={setOffen} />
     </>

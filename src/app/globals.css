@@ -359,6 +359,8 @@
   :where(a, summary, button, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+    /* Weiche Ecken auch um reine Text-Links. Wer eine eigene Rundung hat (Utility), behält sie. */
+    border-radius: 4px;
   }
   /* Unterstrichene Text-Links (auch im Fließtext der Rechtsseiten) reagieren auf die Maus: die Linie wird kräftiger */
   a:hover {
@@ -461,11 +463,12 @@ html[data-aussehen] [data-app-huelle] {
         & svg.lucide:where(.lucide-arrow-up, .lucide-chevron-up, .lucide-upload, .lucide-house, .lucide-home) {
           transform: translateY(-2px);
         }
-        /* Drehen: Plus wird fast ein Kreuz, das Zahnrad dreht ein Stück, Neu-Laden eine halbe Runde */
+        /* Drehen: Plus wird fast ein Kreuz, das Zahnrad dreht ein Stück, Neu-Laden eine halbe Runde.
+           „user-round-cog“ gehört bewusst nicht dazu: Dort läge die ganze Person auf der Seite. */
         & svg.lucide:where(.lucide-plus, .lucide-x) {
           transform: rotate(90deg);
         }
-        & svg.lucide:where(.lucide-settings, .lucide-settings-2, .lucide-user-round-cog, .lucide-sun) {
+        & svg.lucide:where(.lucide-settings, .lucide-settings-2, .lucide-sun) {
           transform: rotate(50deg);
         }
         & svg.lucide:where(.lucide-refresh-cw, .lucide-rotate-cw) {

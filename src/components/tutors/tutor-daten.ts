@@ -74,9 +74,9 @@ export function zeigtOnline(d: Daten, personId: string) {
   return d.einstellungen.datenschutz.onlineStatusErlaubt && d.privatsphaere[personId]?.onlineStatus === true
 }
 
-/** Gegebene Stunden sieht man bei anderen nur, wenn sie das freigegeben haben */
-export function zeigtStunden(d: Daten, tutorId: string, betrachterId: string) {
-  return tutorId === betrachterId || d.privatsphaere[tutorId]?.stundenZeigen === true
+/** Gegebene Stunden stehen nur auf der Karte, wenn die Person das freigegeben hat. Das gilt auch für die eigene Karte: Sie zeigt, was andere sehen. */
+export function zeigtStunden(d: Daten, tutorId: string) {
+  return d.privatsphaere[tutorId]?.stundenZeigen === true
 }
 
 /** „31 Stunden gegeben“ */

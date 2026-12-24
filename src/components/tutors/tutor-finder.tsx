@@ -372,7 +372,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
                 {profil.sprachen.join(", ")}
               </span>
             </li>
-            {zeigtStunden(d, z.id, ich) ? <li>{stundenGegeben(z.tutor.minuten)}</li> : null}
+            {zeigtStunden(d, z.id) ? <li>{stundenGegeben(z.tutor.minuten)}</li> : null}
           </ul>
         </div>
       </div>
