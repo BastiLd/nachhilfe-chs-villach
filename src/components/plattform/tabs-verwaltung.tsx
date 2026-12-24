@@ -11,7 +11,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Copy, Eye, Lock, RotateCcw } from "lucide-react"
+import { Blocks, Copy, Eye, ListTree, Lock, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
 import { Hinweis, Schalter, SchalterZeile, Segmente } from "@/components/bausteine"
@@ -53,7 +53,7 @@ export function TabsVerwaltung() {
       </Hinweis>
 
       {/* Ganze Funktionen mit einem Schalter: blendet alle Menüpunkte ein, die dazugehören */}
-      <Panel title="Ganze Funktionen" description={`Ein Schalter für alle Rollen auf einmal. Gilt für: ${schulName}`}>
+      <Panel icon={Blocks} ton="lila" title="Ganze Funktionen" description={`Ein Schalter für alle Rollen auf einmal. Gilt für: ${schulName}`}>
         <SchalterZeile
           titel="Förderkurse"
           text={
@@ -128,7 +128,7 @@ export function TabsVerwaltung() {
       />
 
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <Panel title={`Tabs für ${tabBereichName[bereich]}`} description={geaendert ? `${geaendert} ${geaendert === 1 ? "Abweichung" : "Abweichungen"} vom Standard` : "Alles wie im Standard"}>
+        <Panel icon={ListTree} ton="himmel" title={`Tabs für ${tabBereichName[bereich]}`} description={geaendert ? `${geaendert} ${geaendert === 1 ? "Abweichung" : "Abweichungen"} vom Standard` : "Alles wie im Standard"}>
           <div className="grid grid-cols-1 gap-5">
             {gruppen.map((g) => (
               <section key={g || "oben"} className="grid grid-cols-1 gap-1">

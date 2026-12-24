@@ -38,7 +38,7 @@ export function RegelnScreen() {
   return (
     <div className="grid grid-cols-1 gap-gross">
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-2">
-        <Panel title="Wer gibt Tutoren frei?" description="Freigeben, Rückfragen, Ablehnen und Pausieren. Du selbst darfst es immer." action={<Symbol icon={ShieldCheck} />}>
+        <Panel title="Wer gibt Tutoren frei?" description="Freigeben, Rückfragen, Ablehnen und Pausieren. Du selbst darfst es immer." icon={ShieldCheck} ton="minze">
           <div className="grid grid-cols-1 gap-4">
             <SchalterZeile
               titel="Schülervertretung"
@@ -60,7 +60,7 @@ export function RegelnScreen() {
           </div>
         </Panel>
 
-        <Panel title="Wer bekommt wann Bescheid?" description="Benachrichtigung bei der Glocke (und als Zähler im Menü)." action={<Symbol icon={BellRing} />}>
+        <Panel title="Wer bekommt wann Bescheid?" description="Benachrichtigung bei der Glocke (und als Zähler im Menü)." icon={BellRing} ton="butter">
           <div className="grid grid-cols-1 gap-5">
             <MeldeWahl
               titel="Stufe 1: Blatt erstellt"
@@ -77,7 +77,7 @@ export function RegelnScreen() {
           </div>
         </Panel>
 
-        <Panel title="Ab welcher Klasse?" description="Wer jünger ist, kann sich nicht als Tutorin oder Tutor anmelden." action={<Symbol icon={GraduationCap} />}>
+        <Panel title="Ab welcher Klasse?" description="Wer jünger ist, kann sich nicht als Tutorin oder Tutor anmelden." icon={GraduationCap} ton="lila">
           <div role="radiogroup" aria-label="Tutor werden ab Klasse" onKeyDown={radioPfeile} className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((stufe) => {
               const an = p.tutorAbStufe === stufe
@@ -102,7 +102,7 @@ export function RegelnScreen() {
           </div>
         </Panel>
 
-        <Panel title="Wer unterschreibt das Blatt?" description="Die Bestätigung für Tutor-Anmeldungen. Gilt ab der nächsten Anmeldung." action={<Symbol icon={FileSignature} />}>
+        <Panel title="Wer unterschreibt das Blatt?" description="Die Bestätigung für Tutor-Anmeldungen. Gilt ab der nächsten Anmeldung." icon={FileSignature} ton="himmel">
           <div className="grid grid-cols-1 gap-4">
             <div role="radiogroup" aria-label="Wer unterschreibt das Blatt" onKeyDown={radioPfeile} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(
@@ -147,7 +147,7 @@ export function RegelnScreen() {
 
         <HilfeBotKarte />
 
-        <Panel title="Verwaltung der Schule" description="Wer erledigt, was sonst ein Schuladmin macht? Praktisch, wenn an der Schule niemand dafür Zeit hat." action={<Symbol icon={Building2} />}>
+        <Panel title="Verwaltung der Schule" description="Wer erledigt, was sonst ein Schuladmin macht? Praktisch, wenn an der Schule niemand dafür Zeit hat." icon={Building2} ton="pfirsich">
           <div className="grid grid-cols-1 gap-4">
             <SchalterZeile
               titel="Diese Schule hat Schuladmins"
@@ -188,14 +188,6 @@ export function RegelnScreen() {
   )
 }
 
-function Symbol({ icon: Icon }: { icon: typeof BellRing }) {
-  return (
-    <span className="flex size-10 items-center justify-center rounded-[12px] bg-marke-hell text-marke-tief">
-      <Icon className="size-5" aria-hidden="true" />
-    </span>
-  )
-}
-
 function MeldeWahl({ titel, text, wert, onChange }: { titel: string; text: string; wert: MeldeEmpfaenger[]; onChange: (w: MeldeEmpfaenger[]) => void }) {
   return (
     <fieldset className="grid grid-cols-1 gap-2">
@@ -228,7 +220,7 @@ function MeldeWahl({ titel, text, wert, onChange }: { titel: string; text: strin
 function HilfeBotKarte() {
   const p = useDaten().plattform
   return (
-    <Panel title="Hilfe-Bot" description="Beantwortet Fragen zur App, direkt im Browser, ohne Server." action={<Symbol icon={Bot} />}>
+    <Panel title="Hilfe-Bot" description="Beantwortet Fragen zur App, direkt im Browser, ohne Server." icon={Bot} ton="lila">
       <div className="grid grid-cols-1 gap-4">
         <SchalterZeile titel="Bot auf der Hilfe-Seite" text="Unter deinem Kontakt. Standard: an" an={p.bot.an} onChange={(an) => plattformSpeichern({ bot: { ...p.bot, an } })} />
         <SchalterZeile
@@ -255,7 +247,7 @@ function KontaktKarte() {
   const istStandard = name === s.kontakt.name && klasse === s.kontakt.klasse && email === s.kontakt.email && domain === s.schulDomain
 
   return (
-    <Panel title="Kontakt bei Problemen" description="Steht ganz oben auf der Hilfe-Seite, auf der Startseite und auf jedem Bestätigungsblatt. „In Teams schreiben“ öffnet den Chat mit dieser Adresse." action={<Symbol icon={Mail} />}>
+    <Panel title="Kontakt bei Problemen" description="Steht ganz oben auf der Hilfe-Seite, auf der Startseite und auf jedem Bestätigungsblatt. „In Teams schreiben“ öffnet den Chat mit dieser Adresse." icon={Mail} ton="himmel">
       <form
         className="grid grid-cols-1 gap-4"
         onSubmit={(e) => {
@@ -308,7 +300,7 @@ function BeispielKarte() {
   const p = d.plattform
   const [frage, setFrage] = useState<null | boolean>(null)
   return (
-    <Panel title="Beispieldaten" description="Die erfundenen Personen, Tutoren und Anmeldungen der CHS und die erfundenen anderen Schulen." action={<Symbol icon={Database} />}>
+    <Panel title="Beispieldaten" description="Die erfundenen Personen, Tutoren und Anmeldungen der CHS und die erfundenen anderen Schulen." icon={Database} ton="rosa">
       <div className="grid grid-cols-1 gap-4">
         <SchalterZeile
           titel="Beispiel-Personen an der CHS"

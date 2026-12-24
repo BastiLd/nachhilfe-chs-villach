@@ -12,11 +12,11 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, CircleCheck, Download, FileImage, FileText, Heart, Link2, Palette, RotateCcw, ScanLine, Search, Store, TriangleAlert } from "lucide-react"
+import { Check, CircleCheck, Download, FileImage, FileText, Heart, Link2, Palette, RotateCcw, ScanLine, Search, Share2, Store, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis, KopierSymbol, Segmente, useKurzeMarke } from "@/components/bausteine"
-import { Panel } from "@/components/ds"
+import { Panel, SymbolKachel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -157,7 +157,7 @@ export function QrStudio() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <Panel title="1. Link" description="Wohin der Code führt. Meist die Adresse der Seite; es geht aber jeder Link (z. B. zu „Tutor werden“).">
+      <Panel icon={Link2} ton="himmel" title="1. Link" description="Wohin der Code führt. Meist die Adresse der Seite; es geht aber jeder Link (z. B. zu „Tutor werden“).">
         <form
           className="flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
@@ -255,8 +255,9 @@ export function QrStudio() {
         </div>
 
         <div className="grid grid-cols-1 content-start gap-4">
-          <div className="grid grid-cols-1 gap-1">
-            <h2 className="font-heading text-h2">2. Design</h2>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-0.5">
+            <SymbolKachel icon={Palette} ton="lila" className="row-span-2" />
+            <h2 className="font-heading text-h3 md:text-[1.25rem] md:leading-7">2. Design</h2>
             <p className="text-small text-muted-foreground">
               Gewählt: <b className="text-foreground">{basis.name}</b>
               {angepasst ? " (angepasst)" : ""}
@@ -597,7 +598,7 @@ function TeilenTexte({ link, ab, name }: { link: string; ab: number; name: strin
     },
   ]
   return (
-    <Panel title="3. Weitersagen" description="Mundpropaganda wirkt am besten: auf den Accounts der CHS und privat, in den Klassengruppen und über die Lehrpersonen. Texte zum Kopieren:">
+    <Panel icon={Share2} ton="rosa" title="3. Weitersagen" description="Mundpropaganda wirkt am besten: auf den Accounts der CHS und privat, in den Klassengruppen und über die Lehrpersonen. Texte zum Kopieren:">
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {texte.map((t) => (
           <li key={t.titel} className="grid grid-cols-1 content-start gap-2 rounded-tile bg-vertieft/60 p-4">

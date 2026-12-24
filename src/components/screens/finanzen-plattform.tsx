@@ -7,7 +7,7 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { ArrowRight, CalendarRange, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, Server, TrendingUp, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowRight, CalendarRange, ChartColumn, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, School, Server, TrendingUp, Wallet, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { useZiel } from "@/components/admin/teile"
@@ -255,6 +255,8 @@ function Verlauf({ d, k }: { d: Daten; k: ReturnType<typeof kennzahlen> }) {
   const [ansicht, setAnsicht] = useState<"diagramm" | "tabelle">("diagramm")
   return (
     <Panel
+      icon={ChartColumn}
+      ton="minze"
       title="Einnahmen und Ausgaben"
       description={`Schuljahr ${schuljahrVon(d.heute)} nach Monaten. Einnahmen zählen, wenn das Geld da ist.`}
       action={
@@ -349,8 +351,10 @@ function RechnungenPanel({ d, onAnsehen, onAnnehmen, onAblehnen }: { d: Daten; o
 
   return (
     <Panel
+      icon={ReceiptText}
+      ton="himmel"
       title="Rechnungen"
-      description="Werbefreie Lizenzen der Schulen und Werbeplätze der Partner"
+      description="Lizenzen der Schulen, Werbeplätze der Partner"
       action={
         <Button
           variant="outline"
@@ -424,6 +428,8 @@ function SchulenPanel({ d }: { d: Daten }) {
   const kopf = "text-label text-muted-foreground uppercase"
   return (
     <Panel
+      icon={School}
+      ton="butter"
       title="Schulen"
       description="Was jede Schule im Schuljahr bringt: ihre Lizenz und die Werbung, die dort lief"
       action={
@@ -507,12 +513,9 @@ function WerbungPanel({ d }: { d: Daten }) {
   const partner = partnerUebersicht(d)
   return (
     <Panel
-      title={
-        <span className="flex items-center gap-2">
-          <Megaphone className="size-5 shrink-0 text-cta-tief" aria-hidden="true" />
-          Werbeplätze
-        </span>
-      }
+      icon={Megaphone}
+      ton="rosa"
+      title="Werbeplätze"
       description={`Je Anzeigenfläche wechseln sich bis zu ${PARTNER_JE_FLAECHE} Partner täglich ab. Jeder zahlt ${euro(WERBEPLATZ_CENT)} je Schule und Monat, egal wie oft die Anzeige erscheint: Es wird nichts gezählt.`}
     >
       <div className="grid grid-cols-1 gap-6">
@@ -605,12 +608,9 @@ function AusgabenPanel({ d }: { d: Daten }) {
   const kosten = kostenUebersicht(d)
   return (
     <Panel
-      title={
-        <span className="flex items-center gap-2">
-          <Server className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          Ausgaben
-        </span>
-      }
+      icon={Server}
+      ton="lila"
+      title="Ausgaben"
       description="Was der Betrieb kostet. Server, Backups und E-Mail liegen in der EU."
     >
       <div className="grid grid-cols-1 gap-6">

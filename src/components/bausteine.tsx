@@ -352,8 +352,20 @@ export function Feld({ label, hinweis, fehler, children, className }: { label: s
   )
 }
 
-/** Auswahl-Chips (mehrere möglich), z. B. Fächer oder Klassen */
-export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: readonly string[]; gewaehlt: string[]; onChange: (neu: string[]) => void; label: string }) {
+/** Auswahl-Chips (mehrere möglich), z. B. Fächer oder Klassen. `zeichen` steht vor dem Namen (bei Fächern <FachZeichen />). */
+export function ChipAuswahl({
+  werte,
+  gewaehlt,
+  onChange,
+  label,
+  zeichen,
+}: {
+  werte: readonly string[]
+  gewaehlt: string[]
+  onChange: (neu: string[]) => void
+  label: string
+  zeichen?: (wert: string) => React.ReactNode
+}) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {werte.map((w) => {
@@ -365,10 +377,12 @@ export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: reado
             aria-pressed={an}
             onClick={() => onChange(an ? gewaehlt.filter((x) => x !== w) : [...gewaehlt, w])}
             className={cn(
-              "h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[color,background-color,box-shadow,scale] duration-150 outline-none focus-visible:ring-ring motion-safe:active:scale-[0.97]",
+              "flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[color,background-color,box-shadow,scale] duration-150 outline-none focus-visible:ring-ring motion-safe:active:scale-[0.97]",
+              zeichen && "pl-1.5",
               an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
             )}
           >
+            {zeichen?.(w)}
             {w}
           </button>
         )

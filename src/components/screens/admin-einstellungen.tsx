@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { FileText, Lock, Megaphone, Plus, ShieldCheck, X } from "lucide-react"
+import { BookOpen, FileText, ListChecks, Lock, Megaphone, Plus, School, ShieldCheck, ToggleRight, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { GespeichertFahne, GespeichertMarke, useAbgang, useAdmin, useGespeichertMarke } from "@/components/admin/teile"
@@ -83,110 +83,113 @@ export function EinstellungenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross xl:grid-cols-2">
-      <Panel title="Fächer" description="Was Tutorinnen und Tutoren anbieten können" action={<GespeichertMarke marke={marke} bereich="faecher" />}>
-        <ListenEditor
-          art="Fach"
-          werte={e.faecher}
-          gesperrt={fachGesperrt}
-          farbe={(f) => fachFarbKlasse[fachFarbe(f)]}
-          maxLaenge={40}
-          platzhalter="z. B. Latein"
-          bereinigen={(s) => s.charAt(0).toUpperCase() + s.slice(1)}
-          onChange={(faecher) => speichern("faecher", { faecher })}
-        />
-      </Panel>
+      {/* Zwei Spalten, jede für sich: So bleibt unter der kurzen Fächer-Karte kein Loch. Am Handy stehen sie in der gewohnten Reihenfolge untereinander */}
+      <div className="grid grid-cols-1 gap-gross xl:col-span-2 xl:grid-cols-2 xl:items-start">
+        <div className="contents xl:grid xl:grid-cols-1 xl:gap-gross">
+          <Panel className="order-1" icon={BookOpen} ton="himmel" title="Fächer" description="Was Tutorinnen und Tutoren anbieten können" action={<GespeichertMarke marke={marke} bereich="faecher" />}>
+            <ListenEditor
+              art="Fach"
+              werte={e.faecher}
+              gesperrt={fachGesperrt}
+              farbe={(f) => fachFarbKlasse[fachFarbe(f)]}
+              maxLaenge={40}
+              platzhalter="z. B. Latein"
+              bereinigen={(s) => s.charAt(0).toUpperCase() + s.slice(1)}
+              onChange={(faecher) => speichern("faecher", { faecher })}
+            />
+          </Panel>
 
-      <Panel title="Klassen" description={mitKursen ? "Zur Auswahl beim Einladen und bei Förderkursen" : "Zur Auswahl beim Einladen"} action={<GespeichertMarke marke={marke} bereich="klassen" />}>
-        <ListenEditor
-          art="Klasse"
-          werte={e.klassen}
-          gesperrt={klasseGesperrt}
-          maxLaenge={8}
-          platzhalter="z. B. 3CK"
-          bereinigen={(s) => s.toUpperCase()}
-          onChange={(klassen) => speichern("klassen", { klassen })}
-        />
-      </Panel>
-
-      <Panel title="Regeln" description="Gelten für alle Buchungen der Schule" action={<GespeichertMarke marke={marke} bereich="regeln" />}>
-        <div className="@container grid grid-cols-1 gap-5">
-          <Zeile titel="Absagen sind rechtzeitig bis" text="Später zählt eine Absage als kurzfristig.">
-            <Auswahl
-              label="Frist für rechtzeitige Absagen"
-              wert={String(e.regeln.absageFristStunden)}
-              optionen={[
-                ["12", "12 Stunden vorher"],
-                ["24", "24 Stunden vorher"],
-                ["48", "48 Stunden vorher"],
-              ]}
-              onChange={(v) => regel({ absageFristStunden: Number(v) as Regeln["absageFristStunden"] })}
-            />
-          </Zeile>
-{mitKursen ? (
-                    <Zeile titel="Förderkurse sichtbar ab" text="So früh sehen die gewählten Klassen einen neuen Kurs.">
-            <Auswahl
-              label="Ab wann Förderkurse sichtbar sind"
-              wert={String(e.regeln.kurseSichtbarTage)}
-              optionen={[
-                ["3", "3 Tage vorher"],
-                ["7", "7 Tage vorher"],
-                ["14", "14 Tage vorher"],
-              ]}
-              onChange={(v) => regel({ kurseSichtbarTage: Number(v) as Regeln["kurseSichtbarTage"] })}
-            />
-          </Zeile>
-          ) : null}
-          {/* Wortlaut wie bei den Schülerinnen und Schülern (Hilfe und Absage-Dialog): dort steht dieselbe Regel */}
-          <Zeile
-            titel="Nach zwei kurzfristigen Absagen"
-            text="Alle Schülerinnen und Schüler erfahren diese Regel vorab: in der Hilfe und bevor sie kurzfristig absagen. Niemand wird ohne Vorwarnung gesperrt."
-          >
-            <Auswahl
-              label="Was nach zwei kurzfristigen Absagen passiert"
-              wert={e.regeln.nachZweiMal}
-              optionen={[
-                ["hinweis", "Freundlicher Hinweis"],
-                ["gespraech", "Gespräch mit der Verwaltung"],
-              ]}
-              onChange={(v) => regel({ nachZweiMal: v as Regeln["nachZweiMal"] })}
-            />
-          </Zeile>
-          <Zeile titel="Offene Anfragen pro Person" text="So viele Termine darf jemand gleichzeitig anfragen.">
-            <Auswahl
-              label="Höchstzahl offener Anfragen"
-              wert={String(e.regeln.maxOffeneAnfragen)}
-              optionen={[
-                ["3", "höchstens 3"],
-                ["5", "höchstens 5"],
-                ["10", "höchstens 10"],
-              ]}
-              onChange={(v) => regel({ maxOffeneAnfragen: Number(v) as Regeln["maxOffeneAnfragen"] })}
-            />
-          </Zeile>
+          <Panel className="order-3" icon={ListChecks} ton="lila" title="Regeln" description="Gelten für alle Buchungen der Schule" action={<GespeichertMarke marke={marke} bereich="regeln" />}>
+            <div className="@container grid grid-cols-1 gap-5">
+              <Zeile titel="Absagen sind rechtzeitig bis" text="Später zählt eine Absage als kurzfristig.">
+                <Auswahl
+                  label="Frist für rechtzeitige Absagen"
+                  wert={String(e.regeln.absageFristStunden)}
+                  optionen={[
+                    ["12", "12 Stunden vorher"],
+                    ["24", "24 Stunden vorher"],
+                    ["48", "48 Stunden vorher"],
+                  ]}
+                  onChange={(v) => regel({ absageFristStunden: Number(v) as Regeln["absageFristStunden"] })}
+                />
+              </Zeile>
+              {mitKursen ? (
+                <Zeile titel="Förderkurse sichtbar ab" text="So früh sehen die gewählten Klassen einen neuen Kurs.">
+                  <Auswahl
+                    label="Ab wann Förderkurse sichtbar sind"
+                    wert={String(e.regeln.kurseSichtbarTage)}
+                    optionen={[
+                      ["3", "3 Tage vorher"],
+                      ["7", "7 Tage vorher"],
+                      ["14", "14 Tage vorher"],
+                    ]}
+                    onChange={(v) => regel({ kurseSichtbarTage: Number(v) as Regeln["kurseSichtbarTage"] })}
+                  />
+                </Zeile>
+              ) : null}
+              {/* Wortlaut wie bei den Schülerinnen und Schülern (Hilfe und Absage-Dialog): dort steht dieselbe Regel */}
+              <Zeile
+                titel="Nach zwei kurzfristigen Absagen"
+                text="Alle Schülerinnen und Schüler erfahren diese Regel vorab: in der Hilfe und bevor sie kurzfristig absagen. Niemand wird ohne Vorwarnung gesperrt."
+              >
+                <Auswahl
+                  label="Was nach zwei kurzfristigen Absagen passiert"
+                  wert={e.regeln.nachZweiMal}
+                  optionen={[
+                    ["hinweis", "Freundlicher Hinweis"],
+                    ["gespraech", "Gespräch mit der Verwaltung"],
+                  ]}
+                  onChange={(v) => regel({ nachZweiMal: v as Regeln["nachZweiMal"] })}
+                />
+              </Zeile>
+              <Zeile titel="Offene Anfragen pro Person" text="So viele Termine darf jemand gleichzeitig anfragen.">
+                <Auswahl
+                  label="Höchstzahl offener Anfragen"
+                  wert={String(e.regeln.maxOffeneAnfragen)}
+                  optionen={[
+                    ["3", "höchstens 3"],
+                    ["5", "höchstens 5"],
+                    ["10", "höchstens 10"],
+                  ]}
+                  onChange={(v) => regel({ maxOffeneAnfragen: Number(v) as Regeln["maxOffeneAnfragen"] })}
+                />
+              </Zeile>
+            </div>
+          </Panel>
         </div>
-      </Panel>
+        <div className="contents xl:grid xl:grid-cols-1 xl:gap-gross">
+          <Panel className="order-2" icon={School} ton="butter" title="Klassen" description={mitKursen ? "Zur Auswahl beim Einladen und bei Förderkursen" : "Zur Auswahl beim Einladen"} action={<GespeichertMarke marke={marke} bereich="klassen" />}>
+            <ListenEditor
+              art="Klasse"
+              werte={e.klassen}
+              gesperrt={klasseGesperrt}
+              maxLaenge={8}
+              platzhalter="z. B. 3CK"
+              bereinigen={(s) => s.toUpperCase()}
+              onChange={(klassen) => speichern("klassen", { klassen })}
+            />
+          </Panel>
 
-      <Panel title="Module" description="Was eure Schule nutzt" action={<GespeichertMarke marke={marke} bereich="module" />}>
-        <div className="grid grid-cols-1 gap-4">
-          <ul className="grid grid-cols-1 gap-4">
-            {modulTexte.filter((m) => m.key !== "foerderkurse" || mitKursen).map((m) => (
-              <li key={m.key}>
-                <SchalterZeile titel={m.titel} text={m.text} an={e.module[m.key]} onChange={(an) => speichern("module", { module: { ...e.module, [m.key]: an } })} />
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground">Ein ausgeschaltetes Modul ist für alle sofort nicht mehr nutzbar. Was schon gespeichert ist, bleibt erhalten.</p>
+          <Panel className="order-4" icon={ToggleRight} ton="pfirsich" title="Module" description="Was eure Schule nutzt" action={<GespeichertMarke marke={marke} bereich="module" />}>
+            <div className="grid grid-cols-1 gap-4">
+              <ul className="grid grid-cols-1 gap-4">
+                {modulTexte.filter((m) => m.key !== "foerderkurse" || mitKursen).map((m) => (
+                  <li key={m.key}>
+                    <SchalterZeile titel={m.titel} text={m.text} an={e.module[m.key]} onChange={(an) => speichern("module", { module: { ...e.module, [m.key]: an } })} />
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">Ein ausgeschaltetes Modul ist für alle sofort nicht mehr nutzbar. Was schon gespeichert ist, bleibt erhalten.</p>
+            </div>
+          </Panel>
         </div>
-      </Panel>
+      </div>
 
       <Panel
         className="xl:col-span-2"
-        title={
-          <span className="flex items-center gap-2">
-            <ShieldCheck className="size-5 shrink-0 text-gut-text" aria-hidden="true" />
-            Datenschutz der Schule
-          </span>
-        }
+        icon={ShieldCheck}
+        ton="minze"
+        title="Datenschutz der Schule"
         description="Was eure Schule festlegt. Jede Person kann für sich nur strenger einstellen, nie lockerer."
         action={<GespeichertMarke marke={marke} bereich="datenschutz" />}
       >
@@ -261,12 +264,9 @@ export function EinstellungenScreen() {
       {/* Nur wenn der Plattform-Admin Werbung freigeschaltet hat (Standard: aus) */}
       {werbungAn(d) ? (
       <Panel
-        title={
-          <span className="flex items-center gap-2">
-            <Megaphone className="size-5 shrink-0 text-cta-tief" aria-hidden="true" />
-            Werbung
-          </span>
-        }
+        icon={Megaphone}
+        ton="rosa"
+        title="Werbung"
         description="Nur passend zur Kategorie, ohne Tracking, nur auf der Startseite. Nie bei Buchung, Chat oder Termin."
         action={
           <span className="flex flex-wrap items-center gap-2">

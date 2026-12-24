@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { MessagesSquare, Send, Trash2, UserPlus, X } from "lucide-react"
+import { MessagesSquare, Send, Settings2, Trash2, UserPlus, Users, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, SchalterZeile } from "@/components/bausteine"
@@ -43,7 +43,7 @@ export function TeamChatVerwaltung() {
   return (
     <div className="grid grid-cols-1 gap-gross xl:grid-cols-[22rem_minmax(0,1fr)]">
       <div className="grid grid-cols-1 content-start gap-gross">
-        <Panel title="Einstellungen" description="Standard: aus. Wenn aus, sieht niemand außer dir den Chat.">
+        <Panel icon={Settings2} ton="lila" title="Einstellungen" description="Standard: aus. Wenn aus, sieht niemand außer dir den Chat.">
           <div className="grid grid-cols-1 gap-4">
             <SchalterZeile
               titel="Team-Chat eingeschaltet"
@@ -75,7 +75,7 @@ export function TeamChatVerwaltung() {
           </div>
         </Panel>
 
-        <Panel title={`Mitglieder (${mitglieder.length})`}>
+        <Panel icon={Users} ton="minze" title={`Mitglieder (${mitglieder.length})`}>
           <div className="grid grid-cols-1 gap-3">
             <ul className="grid grid-cols-1 gap-1.5">
               {mitglieder.map((m) => {

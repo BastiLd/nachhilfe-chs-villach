@@ -31,7 +31,7 @@ import { TeamsKnopf } from "@/components/teams-knopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BookingDialog } from "@/components/tutors/booking-dialog"
-import { KartenBild } from "@/components/tutors/karten-bild"
+import { KartenBild, KartenMarke } from "@/components/tutors/karten-bild"
 import { darfNachricht, freieTage, freieZeitenText, orteVon, ortText, slotText, stundenGegeben, zeigtOnline, zeigtStunden } from "@/components/tutors/tutor-daten"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
@@ -211,13 +211,13 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
               <div className="relative aspect-[16/12] w-full overflow-hidden">
                 <KartenBild tutorId={tutorId} />
                 <div className="absolute top-3 left-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
-                  {klasse ? <Marke>Klasse {klasse}</Marke> : null}
-                  {binIch ? <Marke className="bg-marke text-white dark:text-[#12142a]">Das bist du</Marke> : null}
+                  {klasse ? <KartenMarke>Klasse {klasse}</KartenMarke> : null}
+                  {binIch ? <KartenMarke className="bg-marke text-white dark:text-[#12142a]">Das bist du</KartenMarke> : null}
                   {online ? (
-                    <Marke>
+                    <KartenMarke>
                       <span className="size-2 rounded-full bg-gut" aria-hidden="true" />
                       online
-                    </Marke>
+                    </KartenMarke>
                   ) : null}
                 </div>
               </div>
@@ -342,11 +342,6 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
 
 function CardShell({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full flex-col overflow-hidden rounded-card bg-card text-card-foreground shadow-weich ring-1 ring-linie/70">{children}</div>
-}
-
-/** Kleines Schild auf dem Bild (Klasse, „Das bist du“, online) */
-function Marke({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={`inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-card/90 px-2.5 text-xs font-bold ${className ?? ""}`}>{children}</span>
 }
 
 function DrehKnopf({ ref, label, onClick, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; children: React.ReactNode }) {

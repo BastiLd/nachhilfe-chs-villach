@@ -11,18 +11,22 @@ import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
 import {
   ArrowRight,
+  Bell,
   Camera,
   Check,
   ChevronDown,
   CirclePause,
+  Clock,
   Cookie,
   Download,
   Eye,
   FileSearch,
+  FolderOpen,
   GraduationCap,
   Hand,
+  Languages,
   Mail,
-  MapPin,
+  MessageCircle,
   Palette,
   PencilLine,
   Plus,
@@ -31,22 +35,26 @@ import {
   ShieldCheck,
   Trash2,
   Undo2,
+  UserRound,
   UserRoundX,
+  UsersRound,
   Video,
   X,
   type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { FotoAvatar, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/components/avatar/foto-bereich"
+import { FotoBuehne, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/components/avatar/foto-bereich"
 import { FotoBild } from "@/components/avatar/foto-bild"
 import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
-import { FachTags, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
-import { PersonAvatar } from "@/components/person-avatar"
+import { FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
 import { AllesLoeschenKnopf } from "@/components/screens/rechtstext"
 import { Einwilligungen, elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { KartenBild, KartenMarke } from "@/components/tutors/karten-bild"
+import { ortText as ortName } from "@/components/tutors/tutor-daten"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -57,7 +65,7 @@ import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { anstehende, gegebeneMinuten, klasseFuer, meineDaten, nameFuer, profilVon, stehtInSuche } from "@/lib/abfragen"
 import { bytesVon, fotoUrl } from "@/lib/fotos"
 import { datenAnfrageStellen, kenntnisnahmeZuruecknehmen, privatsphaereSpeichern, profilSpeichern, tutorRolleZurueckgeben } from "@/lib/aktionen"
-import { hintergrundName, labels, type AvatarConfig } from "@/lib/avatar"
+import { hintergrundFarbe, hintergrundName, labels, type AvatarConfig } from "@/lib/avatar"
 import { wochentagLang } from "@/lib/data"
 import { datumKurz, datumOhneTag, relativeZeit, stundenText, type ISODatum, type Uhrzeit } from "@/lib/dates"
 import {
@@ -77,7 +85,7 @@ import {
   type WerDarfSchreiben,
   type Wochentag,
 } from "@/lib/modell"
-import { useBereit, useEigeneKleidung, useNurSchueler } from "@/lib/prototype-store"
+import { useAvatar, useBereit, useEigeneKleidung, useNurSchueler } from "@/lib/prototype-store"
 import { appConfig } from "@/lib/config"
 import { cn } from "@/lib/utils"
 
@@ -759,15 +767,15 @@ function KontoKarte({ d, ich }: Teil) {
   const { persona, bereich } = useAnsicht()
   const [frage, setFrage] = useState(false)
   const foto = useFotoVerwaltung(ich)
+  const { hintergrund } = useAvatar(ich)
   const laeuft = d.datenAnfragen.some((a) => a.personId === ich && a.art === "berichtigung" && a.status === "offen")
   const person = persona.person
   const geloescht = person.status === "deaktiviert"
   // Die Rolle im Konto, nicht die gerade gewählte Ansicht: Wer nur den Schüler-Bereich ansieht, bleibt trotzdem Tutorin
   const rolle = bereich === "student" ? (person.rollen.includes("tutor") ? "Schülerin & Tutorin" : "Schülerin") : persona.rolleLabel
-  const zeilen: [string, string][] = [["Name", persona.name]]
-  if (persona.klasse) zeilen.push(["Klasse", persona.klasse])
-  zeilen.push(["Rolle", rolle])
-  if (bereich !== "student" && person.email) zeilen.push(["Schul-Adresse", person.email])
+  const angaben: [name: string, wert: string, symbol: LucideIcon][] = [["Rolle", rolle, UserRound]]
+  if (persona.klasse) angaben.unshift(["Klasse", persona.klasse, UsersRound])
+  if (bereich !== "student" && person.email) angaben.push(["Schul-Adresse", person.email, Mail])
   // Name und Klasse kommen vom Konto; das Foto bestimmt die Person selbst (wenn es gerade geht)
   const herkunft = bereich === "plattform" ? "Name und Rolle gehören zu deinem Plattform-Konto" : `${persona.klasse ? "Name und Klasse" : "Name und Rolle"} kommen vom Schulkonto`
   const hinweis = geloescht ? null : fotoHinweis(foto, bereich === "plattform")
@@ -775,35 +783,46 @@ function KontoKarte({ d, ich }: Teil) {
 
   return (
     <div id="konto" className={sprungmarke}>
-      <Panel title="Mein Konto" description={`${herkunft} und lassen sich hier nicht ändern.${foto.aenderbar ? " Dein Foto bestimmst du selbst." : ""}`}>
-        <div className="grid grid-cols-1 gap-5">
-          {/* Bild und Name stehen immer nebeneinander. Die Knöpfe stehen am Handy in einer eigenen Zeile darunter,
-              ab einer breiteren Spalte unter dem Namen (das Bild reicht dann über beide Zeilen) */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 @lg:gap-y-2.5">
-            <div className={cn("flex shrink-0", knoepfe && "@lg:row-span-2")}>
-              <FotoAvatar f={foto} />
-            </div>
-            <div className={cn("grid min-w-0 grid-cols-1 gap-1", knoepfe && "@lg:self-end")}>
-              <p className="font-heading text-h2 break-words">{persona.name}</p>
-              <p className="text-small text-muted-foreground">
-                {persona.klasse ? `${persona.klasse} · ` : ""}
-                {rolle}
-              </p>
-            </div>
-            {knoepfe ? (
-              <div className="col-span-2 flex flex-wrap gap-2 @lg:col-span-1 @lg:self-start">
-                <FotoKnoepfe f={foto} kompakt />
-                {bereich === "student" ? (
-                  <Button asChild variant="outline">
-                    <Link href="/look">
-                      <Palette />
-                      Figur ändern
-                    </Link>
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
+      <section className="@container overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
+        {/* Farbband in der eigenen Farbe, wie im Konto-Menü: links winkt die Figur (oder das Foto), daneben stehen Name, Klasse und Rolle */}
+        <div
+          className="relative flex min-h-36 items-stretch gap-2 pr-5 pl-2 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-tinte/7 @lg:min-h-48 @lg:gap-6 @lg:pl-6"
+          style={{ backgroundColor: hintergrundFarbe[hintergrund] }}
+        >
+          {/* Feste Höhe: Ist der Text daneben höher, würde die winkende Hand sonst seitlich abgeschnitten */}
+          <FotoBuehne f={foto} className="h-40 w-30 shrink-0 self-end @lg:h-48 @lg:w-48" />
+          <div className="grid min-w-0 flex-1 grid-cols-1 content-center gap-1.5 py-4">
+            <h2 className="font-sans text-label text-foreground/75 uppercase">Mein Konto</h2>
+            <p className="font-heading text-h1 leading-[1.1] text-balance break-words">{persona.name}</p>
+            <ul className="flex flex-wrap gap-1.5 pt-1">
+              {angaben.map(([name, wert, Symbol]) => (
+                <li key={name}>
+                  <KartenMarke className="h-auto min-h-7 py-1">
+                    <Symbol className="size-3.5 shrink-0 text-marke dark:text-marke-tief" aria-hidden="true" />
+                    <span className="sr-only">{name}: </span>
+                    <span className="min-w-0 wrap-anywhere">{wert}</span>
+                  </KartenMarke>
+                </li>
+              ))}
+            </ul>
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 p-5 md:p-6">
+          {knoepfe ? (
+            // Am Handy teilen sich die Knöpfe eine Zeile
+            <div className="flex flex-wrap gap-2 @max-lg:[&>*:not(.px-0)]:flex-1 @max-lg:[&>*:not(.px-0)]:px-2.5">
+              <FotoKnoepfe f={foto} kompakt />
+              {bereich === "student" ? (
+                <Button asChild variant="outline">
+                  <Link href="/look">
+                    <Palette />
+                    Figur ändern
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           {hinweis ? (
             <p className="flex items-start gap-2 text-small text-muted-foreground">
               <Camera className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -815,18 +834,9 @@ function KontoKarte({ d, ich }: Teil) {
           ) : null}
           {foto.elemente}
 
-          <dl className="grid grid-cols-1 gap-2.5 @lg:grid-cols-3">
-            {zeilen.map(([name, wert]) => (
-              <div key={name} className="grid grid-cols-1 gap-0.5 rounded-tile bg-vertieft/70 p-3.5">
-                <dt className="text-label text-muted-foreground uppercase">{name}</dt>
-                <dd className="font-bold break-words">{wert}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between">
+          <div className={cn("flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between", (knoepfe || hinweis) && "border-t border-linie/70 pt-4")}>
             <p className="text-small text-muted-foreground">
-              {bereich === "plattform" ? "Stimmt etwas nicht? Im Prototyp geht die Anfrage an die Verwaltung der Schule." : "Stimmt etwas nicht? Dann korrigiert es die Schule im Schulkonto."}
+              {herkunft}. Stimmt etwas nicht? {bereich === "plattform" ? "Im Prototyp geht die Anfrage an die Verwaltung der Schule." : "Dann korrigiert es die Schule dort."}
             </p>
             <Button variant="outline" disabled={laeuft || geloescht} onClick={() => setFrage(true)} className="shrink-0">
               <PencilLine />
@@ -834,7 +844,7 @@ function KontoKarte({ d, ich }: Teil) {
             </Button>
           </div>
         </div>
-      </Panel>
+      </section>
       <Rueckfrage
         open={frage}
         onOpenChange={setFrage}
@@ -947,12 +957,12 @@ function TutorBereich({ d, ich, profil }: Teil & { profil: TutorProfil }) {
 
   return (
     <div id="tutor-profil" className={sprungmarke}>
-      <Panel title="Tutor-Profil" description="Das sehen andere, wenn sie eine Tutorin oder einen Tutor suchen.">
+      <Panel icon={GraduationCap} title="Tutor-Profil" description="Das sehen andere, wenn sie eine Tutorin oder einen Tutor suchen.">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
           <div className="grid min-w-0 grid-cols-1 gap-6">
             <div className="grid grid-cols-1 gap-2">
               <h3 className="font-heading text-h3">Fächer</h3>
-              <ChipAuswahl label="Fächer" werte={faecherWahl} gewaehlt={wert.faecher} onChange={(faecher) => aendere({ faecher })} />
+              <ChipAuswahl label="Fächer" werte={faecherWahl} gewaehlt={wert.faecher} onChange={(faecher) => aendere({ faecher })} zeichen={(f) => <FachZeichen fach={f} />} />
               <FeldFehler text={zeige(fehler.faecher)} />
             </div>
 
@@ -1190,59 +1200,61 @@ function TutorVorschau({ d, ich, wert, onlineErlaubt }: Teil & { wert: Entwurf; 
   return (
     <aside aria-label="Vorschau deiner Tutor-Karte" className="grid grid-cols-1 gap-2 lg:sticky lg:top-34">
       <p className="text-label text-muted-foreground uppercase">So sehen dich andere</p>
-      <div className={cn("grid grid-cols-1 gap-3 rounded-card bg-papier p-4 shadow-weich ring-1 ring-linie transition-opacity", wert.pausiert && "opacity-60")}>
-        <div className="flex items-center gap-3">
-          <PersonAvatar id={ich} size="lg" online={onlinePunkt} />
-          <div className="grid min-w-0 grid-cols-1">
-            <p className="font-heading text-h3 break-words">{nameFuer(d, ich)}</p>
-            <p className="text-small text-muted-foreground">{klasse ? `Klasse ${klasse}` : "Klasse ausgeblendet"}</p>
+      {/* Aufgebaut wie die Karte in der Übersicht (tutors/tutor-flip-card.tsx), aber mit allem auf einer Seite */}
+      <div data-neigung="" className={cn("overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70 transition-opacity", wert.pausiert && "opacity-60")}>
+        <div className="relative h-44 w-full overflow-hidden">
+          <KartenBild tutorId={ich} />
+          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+            <KartenMarke>{klasse ? `Klasse ${klasse}` : "Klasse ausgeblendet"}</KartenMarke>
+            {onlinePunkt ? (
+              <KartenMarke>
+                <span className="size-2 rounded-full bg-gut" aria-hidden="true" />
+                online
+              </KartenMarke>
+            ) : null}
           </div>
         </div>
-        {wert.faecher.length > 0 ? <FachTags faecher={wert.faecher} /> : <p className="text-small text-muted-foreground">Noch kein Fach gewählt.</p>}
-        <p className="text-small break-words">{wert.beschreibung.trim() || "Noch keine Beschreibung."}</p>
-        <ul className="flex flex-wrap gap-1.5" aria-label="Ort">
-          {wert.online && onlineErlaubt ? (
-            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-himmel px-2 text-xs font-bold text-auf-himmel">
-              <Video className="size-3.5" aria-hidden="true" />
-              Online
-            </li>
-          ) : null}
-          {wert.vorOrt ? (
-            <li className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-minze px-2 text-xs font-bold text-auf-minze">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              Vor Ort
-            </li>
-          ) : null}
-        </ul>
-        <dl className="grid grid-cols-1 gap-1.5 text-small">
-          <div>
-            <dt className="text-muted-foreground">Sprachen</dt>
-            <dd className="font-semibold">{wert.sprachen.join(", ") || "keine gewählt"}</dd>
+        <div className="grid grid-cols-1 gap-3 p-4">
+          <div className="grid grid-cols-1 gap-0.5">
+            <p className="font-heading text-h3 break-words">{nameFuer(d, ich)}</p>
+            <p className="text-small text-muted-foreground">
+              {[wert.vorOrt ? ortName["vor-ort"] : null, wert.online && onlineErlaubt ? ortName.online : null].filter(Boolean).join(" · ") || "Noch kein Ort gewählt"}
+            </p>
           </div>
-          <div>
-            <dt className="text-muted-foreground">Freie Zeiten</dt>
-            <dd className="font-semibold">
+          {wert.faecher.length > 0 ? <FachTags faecher={wert.faecher} /> : <p className="text-small text-muted-foreground">Noch kein Fach gewählt.</p>}
+          <p className="text-small break-words">{wert.beschreibung.trim() || "Noch keine Beschreibung."}</p>
+          <ul className="grid grid-cols-1 gap-2 text-small">
+            <li className="flex items-start gap-2">
+              <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="sr-only">Freie Zeiten: </span>
               {wert.freieZeiten.length === 0 ? (
-                "keine eingetragen"
+                <span className="text-muted-foreground">Keine freie Zeit eingetragen</span>
               ) : (
                 // Jede Zeit bleibt in einer Zeile: „Do 13:30–15:00“ soll nicht mitten in der Uhrzeit umbrechen
-                <ul className="flex flex-wrap gap-x-3 gap-y-0.5">
+                <span className="flex flex-wrap gap-x-3 gap-y-0.5 font-semibold">
                   {wert.freieZeiten.map((z, i) => (
-                    <li key={i} className="whitespace-nowrap">
+                    <span key={i} className="whitespace-nowrap tabular-nums">
                       {z.tag} {z.von}–{z.bis}
-                    </li>
+                    </span>
                   ))}
-                </ul>
+                </span>
               )}
-            </dd>
-          </div>
-          {p?.stundenZeigen ? (
-            <div>
-              <dt className="text-muted-foreground">Nachhilfe gegeben</dt>
-              <dd className="font-semibold">{stundenText(gegebeneMinuten(d, ich))} Stunden in diesem Schuljahr</dd>
-            </div>
-          ) : null}
-        </dl>
+            </li>
+            <li className="flex items-start gap-2">
+              <Languages className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span>
+                <span className="sr-only">Sprachen: </span>
+                {wert.sprachen.join(", ") || <span className="text-muted-foreground">Keine Sprache gewählt</span>}
+              </span>
+            </li>
+            {p?.stundenZeigen ? (
+              <li className="flex items-start gap-2">
+                <GraduationCap className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {stundenText(gegebeneMinuten(d, ich))} Stunden in diesem Schuljahr
+              </li>
+            ) : null}
+          </ul>
+        </div>
       </div>
       {wert.pausiert ? (
         <p className="flex items-center gap-2 text-small">
@@ -1360,6 +1372,8 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
   return (
     <div id="privatsphaere" className={sprungmarke}>
       <Panel
+        icon={student ? ShieldCheck : Bell}
+        ton={student ? "minze" : "butter"}
         title={student ? "Privatsphäre" : "Benachrichtigungen"}
         description={
           student
@@ -1377,7 +1391,7 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
         <div className="grid grid-cols-1 gap-7">
           {student ? (
             <>
-              <EinstellGruppe titel="Was andere von dir sehen">
+              <EinstellGruppe icon={Eye} ton="himmel" titel="Was andere von dir sehen">
                 {schalter(
                   "nachnameKurz",
                   `Für Mitschüler als „${kurz}“ erscheinen`,
@@ -1397,7 +1411,7 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
               </EinstellGruppe>
 
               {schule.module.chat ? (
-                <EinstellGruppe titel="Nachrichten">
+                <EinstellGruppe icon={MessageCircle} ton="lila" titel="Nachrichten">
                   <div className="grid grid-cols-1 gap-2">
                     <Feld label="Wer darf dir schreiben?">
                       {(id) => (
@@ -1429,7 +1443,7 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
               ) : null}
 
               {schule.module.online ? (
-                <EinstellGruppe titel="Session-Raum" text="So betrittst du einen Online-Termin. Im Raum kannst du beides jederzeit umschalten.">
+                <EinstellGruppe icon={Video} ton="pfirsich" titel="Session-Raum" text="So betrittst du einen Online-Termin. Im Raum kannst du beides jederzeit umschalten.">
                   {schalter("kameraAn", "Kamera beim Betreten an", "Ist das aus, sieht dich niemand, bis du die Kamera selbst einschaltest.")}
                   {schalter("mikroAn", "Mikrofon beim Betreten an", "Ist das aus, hört dich niemand, bis du das Mikrofon selbst einschaltest.")}
                 </EinstellGruppe>
@@ -1439,13 +1453,13 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
 
           {/* Zum Start verschickt die App keine E-Mails (appConfig.emails): Dann gibt es hier auch nichts zu wählen */}
           {!appConfig.emails ? (
-            <EinstellGruppe titel={student ? "Benachrichtigungen" : undefined}>
+            <EinstellGruppe icon={Bell} ton="butter" titel={student ? "Benachrichtigungen" : undefined}>
               <Hinweis art="info" titel="Hinweise kommen über die Glocke">
                 <p>Die App verschickt keine E-Mails. Was für dich neu ist, steht bei der Glocke oben rechts und auf der Startseite.</p>
               </Hinweis>
             </EinstellGruppe>
           ) : (
-          <EinstellGruppe titel={student ? "E-Mail-Benachrichtigungen" : undefined}>
+          <EinstellGruppe icon={Mail} ton="butter" titel={student ? "E-Mail-Benachrichtigungen" : undefined}>
             {student ? schalter("mailTermine", "Termine", "Neue Anfragen, Bestätigungen, Absagen und die Frage „Hat es stattgefunden?“.") : null}
             {bereich !== "plattform" && schule.module.chat ? schalter("mailNachrichten", "Nachrichten", "Wenn dir jemand schreibt. Die E-Mail enthält nie den Text der Nachricht.") : null}
             {(student || bereich === "lehrperson") && schule.module.foerderkurse
@@ -1476,13 +1490,16 @@ function PrivatsphaereKarte({ d, ich }: Teil) {
   )
 }
 
-function EinstellGruppe({ titel, text, children }: { titel?: string; text?: string; children: React.ReactNode }) {
+function EinstellGruppe({ icon, ton, titel, text, children }: { icon: LucideIcon; ton: KachelTon; titel?: string; text?: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {titel ? (
-        <div className="grid grid-cols-1 gap-0.5 border-b border-linie pb-2">
-          <h3 className="font-heading text-h3">{titel}</h3>
-          {text ? <p className="text-small text-muted-foreground">{text}</p> : null}
+        <div className="flex items-center gap-3 border-b border-linie pb-3">
+          <SymbolKachel icon={icon} ton={ton} mass="klein" />
+          <div className="grid min-w-0 grid-cols-1 gap-0.5">
+            <h3 className="font-heading text-h3">{titel}</h3>
+            {text ? <p className="text-small text-muted-foreground">{text}</p> : null}
+          </div>
         </div>
       ) : null}
       {children}
@@ -1530,19 +1547,17 @@ function Einstellung({ titel, text, an, onChange, disabled, gespeichert }: { tit
 // (d) Meine Daten
 // ---------------------------------------------------------------------------
 
-function DatenAktion({ icon: Icon, titel, text, children }: { icon: LucideIcon; titel: string; text: string; children: React.ReactNode }) {
+function DatenAktion({ icon, ton, titel, text, children }: { icon: LucideIcon; ton: KachelTon; titel: string; text: string; children: React.ReactNode }) {
   return (
     <li className="grid grid-cols-1 content-between gap-3 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-card text-marke ring-1 ring-linie/70">
-          <Icon className="size-5" aria-hidden="true" />
-        </span>
+        <SymbolKachel icon={icon} ton={ton} />
         <div className="grid grid-cols-1 gap-0.5">
           <h3 className="font-bold">{titel}</h3>
           <p className="text-small text-muted-foreground">{text}</p>
         </div>
       </div>
-      <div>{children}</div>
+      <div className="@max-xl:[&>*]:w-full">{children}</div>
     </li>
   )
 }
@@ -1570,16 +1585,16 @@ function MeineDatenKarte({ d, ich }: Teil) {
 
   return (
     <div id="daten" className={sprungmarke}>
-      <Panel title="Meine Daten" description="Alles, was die App über dich gespeichert hat. Du kannst es ansehen, mitnehmen, einschränken und löschen lassen.">
+      <Panel icon={FolderOpen} ton="himmel" title="Meine Daten" description="Alles, was die App über dich gespeichert hat. Du kannst es ansehen, mitnehmen, einschränken und löschen lassen.">
         <div className="grid grid-cols-1 gap-6">
           <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
-            <DatenAktion icon={Eye} titel="Ansehen" text="Sofort und ohne Anfrage: alle deine Daten, übersichtlich geordnet.">
+            <DatenAktion icon={Eye} ton="himmel" titel="Ansehen" text="Sofort und ohne Anfrage: alle deine Daten, übersichtlich geordnet.">
               <Button type="button" onClick={() => setAnsehen(true)}>
                 <Eye />
                 Meine Daten ansehen
               </Button>
             </DatenAktion>
-            <DatenAktion icon={Download} titel="Als Datei herunterladen" text="Dieselben Daten als Datei (JSON), die auch andere Programme lesen können.">
+            <DatenAktion icon={Download} ton="minze" titel="Als Datei herunterladen" text="Dieselben Daten als Datei (JSON), die auch andere Programme lesen können.">
               <Button
                 type="button"
                 variant="outline"
@@ -1592,25 +1607,25 @@ function MeineDatenKarte({ d, ich }: Teil) {
                 Herunterladen
               </Button>
             </DatenAktion>
-            <DatenAktion icon={FileSearch} titel="Auskunft anfragen" text="Eine förmliche Auskunft von der Schule, auch über das, was außerhalb der App liegt.">
+            <DatenAktion icon={FileSearch} ton="lila" titel="Auskunft anfragen" text="Eine förmliche Auskunft von der Schule, auch über das, was außerhalb der App liegt.">
               <Button type="button" variant="outline" disabled={zu("auskunft")} onClick={() => setFrage("auskunft")}>
                 <FileSearch />
                 {laeuft("auskunft") ? "Auskunft angefragt" : "Auskunft anfragen"}
               </Button>
             </DatenAktion>
-            <DatenAktion icon={CirclePause} titel="Einschränkung anfragen" text="Deine Daten bleiben gespeichert, werden aber vorerst nicht weiter verwendet, zum Beispiel solange etwas geprüft wird.">
+            <DatenAktion icon={CirclePause} ton="butter" titel="Einschränkung anfragen" text="Deine Daten bleiben gespeichert, werden aber vorerst nicht weiter verwendet, zum Beispiel solange etwas geprüft wird.">
               <Button type="button" variant="outline" disabled={zu("einschraenkung")} onClick={() => setFrage("einschraenkung")}>
                 <CirclePause />
                 {laeuft("einschraenkung") ? "Einschränkung angefragt" : "Einschränkung anfragen"}
               </Button>
             </DatenAktion>
-            <DatenAktion icon={Hand} titel="Widersprechen" text="Du sagst der Schule: Ich will nicht, dass meine Daten in der App verwendet werden. Sie muss das prüfen.">
+            <DatenAktion icon={Hand} ton="pfirsich" titel="Widersprechen" text="Du sagst der Schule: Ich will nicht, dass meine Daten in der App verwendet werden. Sie muss das prüfen.">
               <Button type="button" variant="outline" disabled={zu("widerspruch")} onClick={() => setFrage("widerspruch")}>
                 <Hand />
                 {laeuft("widerspruch") ? "Widerspruch eingelegt" : "Widerspruch einlegen"}
               </Button>
             </DatenAktion>
-            <DatenAktion icon={Trash2} titel="Löschung anfragen" text="Die Schule löscht dein Konto in der App und alles, was dazugehört.">
+            <DatenAktion icon={Trash2} ton="rosa" titel="Löschung anfragen" text="Die Schule löscht dein Konto in der App und alles, was dazugehört.">
               <Button type="button" variant="destructive" disabled={zu("loeschung")} onClick={() => setFrage("loeschung")}>
                 <Trash2 />
                 {laeuft("loeschung") ? "Löschung angefragt" : "Löschung anfragen"}
@@ -1863,15 +1878,15 @@ function AnfrageZeile({ a, heute, elternFehlt }: { a: DatenAnfrage; heute: ISODa
 // ---------------------------------------------------------------------------
 
 const rechtsLinks = [
-  { href: "/datenschutz", titel: "Datenschutz", text: "Was gespeichert wird und wer es sieht.", icon: ShieldCheck },
-  { href: "/cookies", titel: "Cookies und Speicher", text: "Was dein Browser für die App ablegt.", icon: Cookie },
-  { href: "/impressum", titel: "Impressum", text: "Wer hinter dem Projekt steht.", icon: Scale },
-]
+  { href: "/datenschutz", titel: "Datenschutz", text: "Was gespeichert wird und wer es sieht.", icon: ShieldCheck, ton: "minze" },
+  { href: "/cookies", titel: "Cookies und Speicher", text: "Was dein Browser für die App ablegt.", icon: Cookie, ton: "butter" },
+  { href: "/impressum", titel: "Impressum", text: "Wer hinter dem Projekt steht.", icon: UsersRound, ton: "lila" },
+] as const
 
 function RechtlichesKarte({ kontakt }: { kontakt: string }) {
   return (
     <div id="rechtliches" className={sprungmarke}>
-      <Panel title="Rechtliches und Kontakt">
+      <Panel icon={Scale} ton="pfirsich" title="Rechtliches und Kontakt">
         <div className="grid grid-cols-1 gap-4">
           <ul className="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
             {rechtsLinks.map((l) => (
@@ -1879,14 +1894,14 @@ function RechtlichesKarte({ kontakt }: { kontakt: string }) {
                 <Link
                   href={l.href}
                   data-neigung=""
-                  className="group grid h-full grid-cols-1 gap-1 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70 transition-[translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="group flex h-full items-start gap-3 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70 transition-[translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <l.icon className="size-5 text-marke" aria-hidden="true" />
-                  <span className="flex items-center gap-1 font-bold">
-                    {l.titel}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <SymbolKachel icon={l.icon} ton={l.ton} mass="klein" />
+                  <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
+                    <span className="font-bold">{l.titel}</span>
+                    <span className="text-small text-muted-foreground">{l.text}</span>
                   </span>
-                  <span className="text-small text-muted-foreground">{l.text}</span>
+                  <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             ))}

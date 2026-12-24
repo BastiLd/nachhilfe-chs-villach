@@ -30,6 +30,7 @@ import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
 import { FachTag, type KachelTon, StatusBadge, SymbolKachel } from "@/components/ds"
+import { fachBild } from "@/components/fach-zeichen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Belegung, Einklappen, useFrage, wartelisteVon } from "@/components/screens/kurse"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -40,7 +41,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { elternOkOffen, klasseFuer, kursBelegung, kursSichtbarTag, naechsterKursTermin, personVon, vollerName } from "@/lib/abfragen"
 import { kursAbsagen, kursAendern, kursNachruecken, kursTerminAbsagen, nachrichtSenden, unterhaltungMit } from "@/lib/aktionen"
-import { fachFarbKlasse, fachFarbe } from "@/lib/data-design"
+import { fachFarbe } from "@/lib/data-design"
 import { datumKurz, relativerTag, zeitspanne, type ISODatum } from "@/lib/dates"
 import type { Daten, Kurs, KursTermin } from "@/lib/modell"
 import { cn } from "@/lib/utils"
@@ -226,9 +227,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
           onClick={onToggle}
           className="flex w-full items-center gap-4 rounded-card p-4 text-left outline-none transition-colors hover:bg-vertieft/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:p-5"
         >
-          <span className={cn("hidden size-12 shrink-0 items-center justify-center rounded-tile text-tinte sm:flex", fachFarbKlasse[fachFarbe(kurs.fach)])} aria-hidden="true">
-            <BookOpen className="size-5" />
-          </span>
+          <SymbolKachel icon={fachBild[kurs.fach] ?? BookOpen} ton={fachFarbe(kurs.fach)} className="max-sm:hidden" />
           <span className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">
             <span className="flex flex-wrap items-center gap-2 font-sans">
               <FachTag fach={kurs.fach} />

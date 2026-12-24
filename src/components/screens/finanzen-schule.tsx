@@ -7,7 +7,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { ArrowRight, Check, CircleCheck, Eye, Hourglass, PiggyBank, ReceiptText, Send, Settings, TriangleAlert, Undo2 } from "lucide-react"
+import { ArrowRight, Check, CircleCheck, Eye, Hourglass, PiggyBank, ReceiptText, Send, Settings, Sparkles, TriangleAlert, Undo2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { useAdmin, useZiel } from "@/components/admin/teile"
@@ -53,7 +53,7 @@ export function FinanzenSchuleScreen() {
 
       {mitWerbung ? <WerbefreiPanel d={d} ich={ich} schule={schule} onAnsehen={(r) => dialog.oeffnen(r.id)} onZurueckziehen={zurueck.oeffnen} /> : null}
 
-      <Panel title="Eure Rechnungen" description="Offenes zuerst, darunter alles, was schon erledigt ist">
+      <Panel icon={ReceiptText} ton="himmel" title="Eure Rechnungen" description="Offenes zuerst, darunter alles, was schon erledigt ist">
         {liste.length ? (
           <RechnungenListe d={d} liste={liste} rolle="schule" onAnsehen={(r) => dialog.oeffnen(r.id)} />
         ) : (
@@ -350,7 +350,7 @@ function WerbefreiPanel({ d, ich, schule, onAnsehen, onZurueckziehen }: { d: Dat
   ]
 
   return (
-    <Panel title="Werbefrei werden" description="Ohne Anzeigen auf der Startseite, sonst bleibt alles gleich. Zwei Wege im Vergleich:">
+    <Panel icon={Sparkles} ton="lila" title="Werbefrei werden" description="Ohne Anzeigen auf der Startseite, sonst bleibt alles gleich. Zwei Wege im Vergleich:">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8">
         <ul className="grid grid-cols-1 content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {optionen.map((o) => {

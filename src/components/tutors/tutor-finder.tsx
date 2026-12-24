@@ -11,11 +11,12 @@ import { memo, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
-import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
+import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, LibraryBig, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTags } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -211,11 +212,18 @@ export function TutorFinder() {
                 aria-pressed={active}
                 onClick={() => setzeParam("fach", f === ALLE ? null : f)}
                 className={cn(
-                  "relative h-10 shrink-0 rounded-[10px] px-3.5 text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:last:mr-6",
+                  "relative flex h-10 shrink-0 items-center gap-2 rounded-[10px] pr-3.5 pl-1.5 text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:last:mr-6",
                   active ? "text-tinte dark:text-foreground" : "bg-vertieft/70 text-muted-foreground hover:bg-vertieft hover:text-foreground"
                 )}
               >
                 {active ? <GleitZiel className={cn("rounded-[10px] ring-2 ring-tinte/80 dark:ring-foreground/60", fachLook(f))} /> : null}
+                {f === ALLE ? (
+                  <span aria-hidden="true" className={cn("relative flex size-7 items-center justify-center rounded-[8px] transition-colors", active ? "bg-card text-marke dark:text-marke-tief" : "bg-marke-hell text-marke-tief")}>
+                    <LibraryBig className="size-4" strokeWidth={2.25} />
+                  </span>
+                ) : (
+                  <FachZeichen fach={f} className={cn("relative transition-colors", active && "bg-card")} />
+                )}
                 <span className="relative">{f === ALLE ? "Alle Fächer" : f}</span>
               </button>
             )

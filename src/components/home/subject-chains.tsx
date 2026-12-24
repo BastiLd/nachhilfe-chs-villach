@@ -21,22 +21,14 @@
 import { useCallback, useEffect, useId, useRef } from "react"
 import Link from "next/link"
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
-import { Globe, Landmark, Mountain, PenLine, Sigma, Sun, type LucideIcon } from "lucide-react"
+import { BookOpen } from "lucide-react"
 
+import { fachBild } from "@/components/fach-zeichen"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { fachFarbe, type FachFarbe } from "@/lib/data-design"
 import { cn } from "@/lib/utils"
 
 export type ChainSubject = { fach: string; tutoren: number }
-
-const symbole: Record<string, LucideIcon> = {
-  Mathematik: Sigma,
-  Deutsch: PenLine,
-  Englisch: Globe,
-  Italienisch: Landmark,
-  Spanisch: Sun,
-  Slowenisch: Mountain,
-}
 
 /** Vorderseite (hell → kräftig) und Kante (dunkler) je Pastellfarbe */
 const tagFarben: Record<FachFarbe, { vorne: string; kante: string; text: string }> = {
@@ -170,7 +162,7 @@ function Anhaenger({
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
   const ref = useRef<HTMLDivElement>(null)
-  const Icon = symbole[subject.fach] ?? Sigma
+  const Icon = fachBild[subject.fach] ?? BookOpen
   const farbe = tagFarben[fachFarbe(subject.fach)]
 
   // Glanzlicht wandert mit der Drehung

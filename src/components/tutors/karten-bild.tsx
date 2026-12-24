@@ -6,6 +6,7 @@ import { AvatarFigure } from "@/components/avatar/avatar-figure"
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { hintergrundFarbe } from "@/lib/avatar"
 import { useAvatar } from "@/lib/prototype-store"
+import { cn } from "@/lib/utils"
 
 /**
  * Großes Bild einer Person: das Profilfoto, sonst die winkende Figur, auf ihrer eigenen Pastellfarbe. Füllt seinen
@@ -22,6 +23,11 @@ export const KartenBild = memo(function KartenBild({ tutorId }: { tutorId: strin
     </div>
   )
 })
+
+/** Kleines Schild auf dem Bild (Klasse, „Das bist du“, online) */
+export function KartenMarke({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-card/90 px-2.5 text-xs font-bold", className)}>{children}</span>
+}
 
 // ===== KI START: Foto auf der Karte als Porträt =====
 // Über die ganze Kartenbreite wäre das Foto unscharf (gespeichert sind 256 × 256 Pixel). Darum steht es als Porträt

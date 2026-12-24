@@ -250,7 +250,8 @@ export function NeuigkeitenSenden() {
                     {n.geaendertAm ? " · bearbeitet" : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                {/* Am Handy teilen sich die drei Knöpfe eine Zeile, dafür ohne Symbole */}
+                <div className="flex gap-2 max-sm:w-full max-sm:[&_svg]:hidden max-sm:[&>*]:flex-1 max-sm:[&>*]:px-2">
                   <Button asChild variant="outline" size="sm">
                     <Link href={`/neuigkeiten#${n.id}`}>
                       <Eye />

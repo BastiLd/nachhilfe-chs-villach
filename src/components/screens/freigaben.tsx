@@ -423,13 +423,13 @@ function AnmeldungsKarte({
 
           <p className="max-w-2xl">„{b.beschreibung}“</p>
 
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-small @sm:grid-cols-[auto_1fr]">
-            <dt className="inline-flex items-center gap-1.5 font-bold">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2 text-small @sm:gap-x-6 [&>*]:flex [&>*]:min-h-6 [&>*]:items-center">
+            <dt className="gap-1.5 font-bold">
               <Languages className="size-4 text-muted-foreground" aria-hidden="true" />
               Sprachen
             </dt>
             <dd>{b.sprachen.join(", ") || "keine Angabe"}</dd>
-            <dt className="inline-flex items-center gap-1.5 font-bold">
+            <dt className="gap-1.5 font-bold">
               <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
               Freie Zeiten
             </dt>

@@ -8,12 +8,13 @@
 import { useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { BookOpen, Check, ChevronDown, LogOut, MapPin, MessageCircle, Plus, UserRound, Users, UsersRound } from "lucide-react"
+import { BookOpen, CalendarClock, Check, ChevronDown, LogOut, MapPin, MessageCircle, Plus, UserRound, Users, UsersRound } from "lucide-react"
 import { toast } from "sonner"
 
 import { Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { jubeln } from "@/components/bewegung/jubel"
-import { DatumBlock, FachTag, StatusBadge } from "@/components/ds"
+import { DatumBlock, FachTag, StatusBadge, SymbolKachel } from "@/components/ds"
+import { fachBild } from "@/components/fach-zeichen"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { elternOkOffen, istBelegt, kursBelegung, kurseFuerSchueler, kurseGeplantFuer, meineAnmeldung, naechsterKursTermin, personVon, vollerName } from "@/lib/abfragen"
@@ -168,25 +169,28 @@ export function KursKarte({
 
   return (
     <article data-neigung="" className="flex h-full flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
-      <div className={cn("grid grid-cols-1 gap-2 p-5 pb-4 text-tinte", fachFarbKlasse[fachFarbe(kurs.fach)])}>
-        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
-          <FachTag fach={kurs.fach || "Fach"} className="bg-card/75" />
-          <AnimatePresence mode="popLayout" initial={false}>
-            {status ? (
-              <motion.span
-                key={status.art}
-                className="inline-flex"
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.4, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 520, damping: 20 }}
-              >
-                <StatusBadge status={status.art} label={status.art === "warteliste" ? `Warteliste · Platz ${status.platz}` : "Angemeldet"} className="bg-card/85" />
-              </motion.span>
-            ) : null}
-          </AnimatePresence>
+      <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 p-5 pb-4 text-tinte", fachFarbKlasse[fachFarbe(kurs.fach)])}>
+        <SymbolKachel icon={fachBild[kurs.fach] ?? BookOpen} ton="karte" mass="gross" />
+        <div className="grid grid-cols-1 gap-1.5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <FachTag fach={kurs.fach || "Fach"} className="bg-card/75" />
+            <AnimatePresence mode="popLayout" initial={false}>
+              {status ? (
+                <motion.span
+                  key={status.art}
+                  className="inline-flex"
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 520, damping: 20 }}
+                >
+                  <StatusBadge status={status.art} label={status.art === "warteliste" ? `Warteliste · Platz ${status.platz}` : "Angemeldet"} className="bg-card/85" />
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
+          </div>
+          <h2 className="font-heading text-h2 text-balance break-words">{kurs.titel || "Titel des Kurses"}</h2>
         </div>
-        <h2 className="font-heading text-h2 text-balance break-words">{kurs.titel || "Titel des Kurses"}</h2>
       </div>
 
       <div className="flex flex-1 flex-col gap-4 p-5">
@@ -291,6 +295,7 @@ export function KurseScreen() {
   const fuerMich = kurseFuerSchueler(d, ich)
   // Geplante Kurse, die noch nicht freigeschaltet sind: nur die Tage, ohne Titel
   const bald = kurseGeplantFuer(d, ich)
+  const baldText = bald.length ? `Ab ${datumKurz(bald[0])} siehst du ${bald.length === 1 ? "ihn" : "den nächsten"} hier und kannst dich anmelden. Deine Schule zeigt Förderkurse ${tageVorher} Tage vor dem ersten Termin.` : ""
 
   const eintraege = fuerMich
     .map((kurs) => {
@@ -372,15 +377,6 @@ export function KurseScreen() {
               </li>
             ))}
           </ul>
-        </Hinweis>
-      ) : null}
-
-      {bald.length ? (
-        <Hinweis art="info" titel={bald.length === 1 ? "Ein weiterer Kurs ist geplant" : `${bald.length} weitere Kurse sind geplant`}>
-          <p>
-            Ab {datumKurz(bald[0])} siehst du {bald.length === 1 ? "ihn" : "den nächsten"} hier und kannst dich anmelden. Deine Schule zeigt Förderkurse {tageVorher} Tage vor dem ersten
-            Termin.
-          </p>
         </Hinweis>
       ) : null}
 
@@ -468,6 +464,12 @@ export function KurseScreen() {
                 </motion.li>
               )
             })}
+            {/* Was noch kommt, steht als letzte Kachel neben den Kursen */}
+            {bald.length && filter === "alle" ? (
+              <motion.li key="bald" layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}>
+                <Leer icon={CalendarClock} farbe="himmel" ebene="h2" titel={bald.length === 1 ? "Ein weiterer Kurs ist geplant" : `${bald.length} weitere Kurse sind geplant`} text={baldText} className="h-full justify-center" />
+              </motion.li>
+            ) : null}
           </AnimatePresence>
         </ul>
       ) : filter === "angemeldet" ? (
@@ -477,6 +479,12 @@ export function KurseScreen() {
               Kurse für mich zeigen
             </Button>
           ) : null}
+        </Leer>
+      ) : bald.length ? (
+        <Leer icon={CalendarClock} farbe="himmel" titel={bald.length === 1 ? "Der nächste Kurs ist schon geplant" : `${bald.length} Kurse sind schon geplant`} text={baldText}>
+          <Button asChild variant="outline">
+            <Link href="/tutoren">Tutoren finden</Link>
+          </Button>
         </Leer>
       ) : (
         <Leer

@@ -12,12 +12,12 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Ban, Check, MoreHorizontal, Pause, Play, Search, ShieldCheck, UserPlus, Users } from "lucide-react"
+import { Backpack, Ban, Check, GraduationCap, Megaphone, MoreHorizontal, Pause, Play, Presentation, Search, ShieldCheck, ShieldUser, UserPlus, Users, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { rollenInfo } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
-import { MailAdresse, StatusBadge } from "@/components/ds"
+import { type KachelTon, MailAdresse, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -34,6 +34,16 @@ import { cn } from "@/lib/utils"
 
 type Filter = "alle" | Exclude<Rolle, "plattform"> | "pausiert"
 const rollenReihe: Exclude<Rolle, "plattform">[] = ["schueler", "tutor", "sv", "lehrperson", "schuladmin"]
+/** Symbol und Farbe je Kachel: dieselben wie bei „Ansicht als …“ und auf den Rollen-Schildern in der Liste */
+const kachel: Record<Filter, { icon: LucideIcon; ton: KachelTon }> = {
+  alle: { icon: Users, ton: "marke" },
+  schueler: { icon: Backpack, ton: "himmel" },
+  tutor: { icon: GraduationCap, ton: "minze" },
+  sv: { icon: Megaphone, ton: "rosa" },
+  lehrperson: { icon: Presentation, ton: "pfirsich" },
+  schuladmin: { icon: ShieldUser, ton: "lila" },
+  pausiert: { icon: Pause, ton: "butter" },
+}
 const rollenLang: Record<Rolle, string> = { schueler: "Schüler", tutor: "Tutor", sv: "Schülervertretung", lehrperson: "Lehrperson", schuladmin: "Schuladmin", plattform: "Plattform-Admin" }
 
 const SEITE = 25
@@ -66,8 +76,8 @@ export function PersonenScreen() {
   return (
     <div className="@container grid grid-cols-1 gap-gross">
       {/* Spalten nach der Breite des Inhalts: Am Tablet neben der Seitenleiste passte „Schülervertretung“ sonst nicht in die Kachel */}
-      {/* Sieben Kacheln: Die letzte füllt die Zeile auf, bis alle nebeneinander passen (sonst stünde sie allein da) */}
-      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4 @5xl:grid-cols-7 @max-5xl:[&>:last-child]:col-span-2">
+      {/* Sieben Kacheln: „Alle“ ist doppelt so breit, bis alle nebeneinander passen (sonst stünde die letzte allein da) */}
+      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4 @5xl:grid-cols-7 @max-5xl:[&>:first-child]:col-span-2">
         {(["alle", ...rollenReihe, "pausiert"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -78,12 +88,15 @@ export function PersonenScreen() {
               setMehr(1)
             }}
             className={cn(
-              "grid grid-cols-1 gap-1 rounded-tile bg-card px-3 py-3.5 text-left shadow-weich ring-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+              "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 rounded-tile bg-card p-3 text-left shadow-weich ring-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
               filter === f ? "ring-2 ring-marke" : "ring-linie/70 hover:ring-marke/40"
             )}
           >
-            <span className="text-small font-bold tracking-tight break-words hyphens-auto text-muted-foreground">{f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}</span>
-            <span className="font-heading text-[1.75rem] leading-none font-extrabold tabular-nums">{zahl(f)}</span>
+            <span className={cn("col-span-2 row-start-2 text-small font-bold tracking-tight break-words hyphens-auto", filter === f ? "text-foreground" : "text-muted-foreground")}>
+              {f === "alle" ? "Alle" : f === "pausiert" ? "Pausiert" : rollenLang[f]}
+            </span>
+            <SymbolKachel icon={kachel[f].icon} ton={kachel[f].ton} mass="klein" />
+            <span className="text-right font-heading text-[1.75rem] leading-none font-extrabold tabular-nums">{zahl(f)}</span>
           </button>
         ))}
       </div>

@@ -51,6 +51,7 @@ import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { gleiteZu, zeige as zeigeStelle } from "@/components/bewegung/sprung"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTag, FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
 import { SchildFigur } from "@/components/schild-figur"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -561,6 +562,7 @@ function AnmeldeFormular({
           </div>
           <ChipAuswahl
             label="Fächer (1 bis 4)"
+            zeichen={(f) => <FachZeichen fach={f} />}
             werte={alleFaecher}
             gewaehlt={faecher}
             onChange={(neu) => {

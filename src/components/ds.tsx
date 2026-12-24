@@ -179,6 +179,8 @@ export function WeiterLink({ href, children, className }: { href: string; childr
 export function Panel({
   title,
   description,
+  icon,
+  ton,
   action,
   children,
   className,
@@ -186,6 +188,9 @@ export function Panel({
 }: {
   title?: React.ReactNode
   description?: React.ReactNode
+  /** Farbiges Symbol vor dem Titel: für Seiten mit vielen Karten (Einstellungen, Profil), damit man sie beim Überfliegen findet */
+  icon?: LucideIcon
+  ton?: KachelTon
   action?: React.ReactNode
   children: React.ReactNode
   className?: string
@@ -196,9 +201,12 @@ export function Panel({
       {title ? (
         // Die Aktion bleibt rechts neben dem Titel, solange dem Titel 11rem bleiben; erst darunter bricht sie um
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-          <div className="grid min-w-[min(11rem,100%)] flex-1 grid-cols-1 gap-0.5">
-            <h2 className="font-heading text-h3 md:text-[1.25rem] md:leading-7">{title}</h2>
-            {description ? <p className="text-small text-muted-foreground">{description}</p> : null}
+          <div className={cn("flex min-w-[min(11rem,100%)] flex-1 gap-3.5", !description && "items-center")}>
+            {icon ? <SymbolKachel icon={icon} ton={ton} /> : null}
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
+              <h2 className="font-heading text-h3 md:text-[1.25rem] md:leading-7">{title}</h2>
+              {description ? <p className="text-small text-muted-foreground">{description}</p> : null}
+            </div>
           </div>
           {action ? <div className="ml-auto shrink-0">{action}</div> : null}
         </div>

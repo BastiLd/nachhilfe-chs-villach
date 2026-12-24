@@ -16,10 +16,12 @@ import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react"
 import {
   ArrowDown,
   ArrowUp,
+  Blocks,
   Bold,
   ChevronDown,
   Copy,
   ExternalLink,
+  FileText,
   GripVertical,
   Hash,
   Heading,
@@ -162,7 +164,7 @@ export function SeitenEditor() {
 
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-2 xl:items-start">
         <div className="grid min-w-0 grid-cols-1 gap-klein">
-          <Panel title="Seite" description="Erst wenn sie eingeschaltet ist, steht sie bei allen im Menü.">
+          <Panel icon={FileText} ton="himmel" title="Seite" description="Erst wenn sie eingeschaltet ist, steht sie bei allen im Menü.">
             <div className="grid grid-cols-1 gap-4">
               <SchalterZeile
                 titel="Seite zeigen"
@@ -414,7 +416,7 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
   }
 
   return (
-    <Panel title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
+    <Panel icon={Type} ton="lila" title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
       <div className="grid grid-cols-1 gap-3">
         {/* Klebt unter der Kopfzeile: Das Textfeld wächst mit dem Text, sonst wären die Knöpfe beim Schreiben unten weg */}
         {/* Tastatur: Die Leiste ist ein einziger Tab-Schritt, darin wandert man mit den Pfeiltasten (Pos1 und Ende springen an die Ränder) */}
@@ -520,7 +522,7 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
   }
 
   return (
-    <Panel title="Bausteine" description="Ziehen am Griff oder die Pfeile verschieben einen Baustein. Antippen klappt ihn auf.">
+    <Panel icon={Blocks} ton="pfirsich" title="Bausteine" description="Ziehen am Griff oder die Pfeile verschieben einen Baustein. Antippen klappt ihn auf.">
       <div ref={bereich} className="grid grid-cols-1 gap-3">
         {bloecke.length === 0 ? <p className="rounded-tile bg-vertieft/70 p-4 text-small text-muted-foreground">Noch kein Baustein. Füg unten den ersten hinzu.</p> : null}
         <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="grid grid-cols-1 gap-2">

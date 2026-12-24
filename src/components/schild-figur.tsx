@@ -54,12 +54,15 @@ function Hand({ haut, className }: { haut: string; className: string }) {
 export function SchildFigur({
   config,
   icon: Icon,
+  text,
   farbe,
   gesicht,
   className,
 }: {
   config: AvatarConfig
-  icon: LucideIcon
+  icon?: LucideIcon
+  /** Kurzer Text auf dem Schild statt eines Symbols, z. B. „404“ */
+  text?: string
   farbe: Pastell
   /** Anderer Ausdruck als der eigene, passend zur Lage */
   gesicht?: AvatarConfig["gesicht"]
@@ -81,7 +84,7 @@ export function SchildFigur({
       <span data-schild="" className="aufkleber absolute inset-x-[1.7em] bottom-[0.25em] flex h-[3.2em] items-center justify-center rounded-[0.85em] bg-card dark:bg-vertieft">
         <Hand haut={haut} className="-top-[0.5em] left-[0.95em]" />
         <Hand haut={haut} className="-top-[0.5em] right-[0.95em] -scale-x-100" />
-        <Icon className={cn("size-[1.7em]", ton.symbol)} />
+        {text ? <span className={cn("font-heading text-[1.75em] leading-none font-extrabold tabular-nums", ton.symbol)}>{text}</span> : Icon ? <Icon className={cn("size-[1.7em]", ton.symbol)} /> : null}
       </span>
     </span>
   )

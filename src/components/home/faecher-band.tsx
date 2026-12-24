@@ -47,13 +47,14 @@ export function FaecherBand({ d, ich, tutoren, tipp, knopf, ruhig }: Props) {
   const gesichter = tutoren.filter((t) => t.person.id !== ich).slice(0, 4)
   return (
     <div className="@container">
-      <div className={cn(!ruhig && "pt-[2.25rem] @[56rem]:pt-0")}>
+      {/* Neben den Titel passen die Figuren erst ab 58rem (vier, etwas breiter fünf), darunter haben sie einen eigenen Streifen */}
+      <div className={cn(!ruhig && "pt-[2.25rem] sm:pt-[2.75rem] @[58rem]:pt-0")}>
         <div className="relative">
           {ruhig ? null : (
             // Vor der Karte: Die Finger liegen über ihrer Kante
-            <div aria-hidden="true" className="absolute inset-x-3 bottom-full z-10 flex justify-between text-[0.72rem] sm:inset-x-auto sm:right-8 sm:justify-end sm:gap-[0.6em] sm:text-[0.8rem] @[56rem]:text-[0.95rem]">
+            <div aria-hidden="true" className="absolute inset-x-3 bottom-full z-10 flex justify-between text-[0.72rem] sm:inset-x-auto sm:right-8 sm:justify-end sm:gap-[0.6em] sm:text-[0.8rem] @[66rem]:text-[0.95rem]">
               {zuschauer.map((z, i) => (
-                <Gucker key={z.id} config={z.config} nr={i} tief={z.tief} className={i > 3 ? "max-[359px]:hidden" : undefined} />
+                <Gucker key={z.id} config={z.config} nr={i} tief={z.tief} className={cn(i > 3 && "max-[359px]:hidden", i === 0 && "@[58rem]:@max-[62.5rem]:hidden")} />
               ))}
             </div>
           )}

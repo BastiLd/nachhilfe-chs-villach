@@ -7,7 +7,7 @@
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, Plus, Trash2 } from "lucide-react"
+import { BookOpen, CalendarDays, Check, MapPin, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Segmente } from "@/components/bausteine"
@@ -368,7 +368,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </Hinweis>
           ) : null}
 
-          <Panel title="Worum geht es?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={BookOpen} ton="himmel" title="Worum geht es?" contentClassName="grid grid-cols-1 gap-4">
             <Feld label="Titel" fehler={spaeter(p.titel)}>
               {(id) => (
                 <Input
@@ -422,7 +422,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </Feld>
           </Panel>
 
-          <Panel title="Wo und für wen?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={MapPin} ton="minze" title="Wo und für wen?" contentClassName="grid grid-cols-1 gap-4">
             {d.einstellungen.module.online ? (
               <div className="grid grid-cols-1 gap-1.5">
                 <p className="text-label text-muted-foreground uppercase">Ort</p>
@@ -491,7 +491,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </div>
           </Panel>
 
-          <Panel title="Wann?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={CalendarDays} ton="butter" title="Wann?" contentClassName="grid grid-cols-1 gap-4">
             <Segmente
               label="Rhythmus"
               // Am schmalen Handy etwas engere Knöpfe, damit alle drei ohne Wischen Platz haben
