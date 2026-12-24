@@ -182,7 +182,7 @@ function Leiste() {
 
       <Sheet open={mehr} onOpenChange={setMehr}>
         <SheetContent side="bottom" style={{ backgroundColor: "var(--ds-karte)" }} className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-[22px] border-0 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] text-card-foreground">
-          <span aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-linie" />
+          <span aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-linie" />
           <SheetHeader className="px-1 pt-1 pb-3 text-left">
             <SheetTitle className="font-heading text-h2">Mehr</SheetTitle>
             <SheetDescription>

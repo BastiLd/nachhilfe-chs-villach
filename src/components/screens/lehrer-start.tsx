@@ -81,7 +81,7 @@ export function LehrerStartScreen() {
         </h2>
         <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
           {punkte.map((p, i) => (
-            <li key={p.titel} className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
+            <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
               <span className={`flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground ${p.farbe}`}>
                 <p.icon className="size-6" aria-hidden="true" />
               </span>

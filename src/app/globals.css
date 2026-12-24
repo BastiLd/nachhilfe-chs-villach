@@ -33,6 +33,11 @@
  */
 
 @theme inline {
+  /* --- Federn: ease-feder, ease-feder-weich, ease-feder-wackel, ease-feder-satt --- */
+  --ease-feder: var(--feder);
+  --ease-feder-weich: var(--feder-weich);
+  --ease-feder-wackel: var(--feder-wackel);
+  --ease-feder-satt: var(--feder-satt);
   /* --- shadcn-Grundfarben (zeigen auf die Variablen der Schule) --- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -202,6 +207,11 @@
   --ds-leiste-akzent: #ffd08a;
   --ds-leiste-symbol: #22303f;
   --ds-schatten-hauptknopf: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.35);
+  /* Federn für alle Bewegungen (Kurven dazu weiter unten, bei „@supports“). Hier steht nur der Ersatz für ältere Browser. */
+  --feder: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --feder-weich: cubic-bezier(0.22, 1, 0.36, 1);
+  --feder-wackel: cubic-bezier(0.34, 1.9, 0.5, 1);
+  --feder-satt: cubic-bezier(0.22, 1, 0.36, 1);
   /* Rundung (die Schule kann sie ändern, siehe shell/erscheinungsbild.tsx) */
   --ds-rundung: 10px;
   --ds-r-ctl: var(--ds-rundung);
@@ -327,6 +337,20 @@
   --chart-5: #8fa0e0;
 }
 
+/* ===== KI START: Echte Federn =====
+   Gerechnete Schwingungen (gedämpfte Feder) als Kurve: weich (kaum Überschwingen, für Karten und Seiten), Feder (für
+   Knöpfe, Schalter, Markierungen), Wackel (deutlich, für kleine Dinge) und satt (ohne Überschwingen, für Blätter am
+   Bildschirmrand). JavaScript liest dieselben Werte über components/bewegung/feder.ts. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --feder-weich: linear(0, 0.062, 0.204, 0.374, 0.541, 0.687, 0.805, 0.893, 0.955, 0.995, 1.018, 1.029, 1.032, 1.03, 1.025, 1.02, 1.014, 1.01, 1.006, 1.003, 1.001, 1, 0.999, 0.999, 1);
+    --feder: linear(0, 0.075, 0.253, 0.476, 0.696, 0.883, 1.023, 1.112, 1.155, 1.162, 1.144, 1.112, 1.075, 1.04, 1.012, 0.991, 0.979, 0.974, 0.974, 0.978, 0.984, 0.99, 0.995, 0.999, 1.002, 1.004, 1.004, 1.004, 1.003, 1.002, 1);
+    --feder-wackel: linear(0, 0.093, 0.327, 0.624, 0.918, 1.156, 1.309, 1.37, 1.351, 1.273, 1.165, 1.054, 0.959, 0.895, 0.864, 0.866, 0.891, 0.929, 0.971, 1.008, 1.035, 1.049, 1.051, 1.043, 1.03, 1.014, 1, 0.989, 0.982, 0.981, 0.983, 0.988, 0.993, 0.999, 1.003, 1.006, 1.007, 1.007, 1.005, 1.003, 1);
+    --feder-satt: linear(0, 0.074, 0.224, 0.386, 0.532, 0.653, 0.747, 0.819, 0.873, 0.911, 0.939, 0.959, 0.972, 0.982, 0.989, 0.993, 0.996, 0.999, 1);
+  }
+}
+/* ===== KI ENDE: Echte Federn ===== */
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -372,17 +396,62 @@
   @apply text-label uppercase;
 }
 
-/* Seite gleitet beim Öffnen herein (nur wenn Bewegung erwünscht ist, siehe PageTransition) */
-/* Nur die Deckkraft: Ein Verschieben (translate) machte den Rahmen kurz zum Bezug für „fixed“-Elemente
-   der Seite (z. B. den Vollbild-Chat am Handy), die dann einen Moment falsch saßen */
+/* Knopf mit eigener Kante: Er sinkt beim Drücken sofort ein und schnellt beim Loslassen mit einer Feder wieder hoch.
+   Farben wechseln ohne Feder (sie würden sonst überschwingen und flackern). */
+@utility feder-knopf {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    filter 0.15s,
+    opacity 0.15s,
+    box-shadow 0.45s var(--feder),
+    translate 0.45s var(--feder),
+    scale 0.45s var(--feder);
+  &:active {
+    transition-duration: 0.15s, 0.15s, 0.15s, 0.15s, 0.15s, 0.06s, 0.06s, 0.06s;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* ===== KI START: Seiten blenden von oben nach unten ein =====
+   Die eigentliche Arbeit macht components/bewegung/welle.ts. Hier steht, was ohne JavaScript geht. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Die Seite kam fertig vom Server und ist zu sehen, bevor JavaScript da ist: Ihre Teile blenden nacheinander ein.
+     Nur die Deckkraft: Ein Verschieben machte die Teile kurz zum Bezug für alles, was darin am Bildschirm klebt (der
+     Vollbild-Chat am Handy), und das säße dann einen Moment falsch. */
+  html:not([data-lokal], [data-aussehen], [data-erstbesuch]) [data-seite][data-html] > * > * {
+    animation: seite-herein 0.5s ease-out backwards;
+    animation-delay: 0.32s;
+    &:nth-child(1) {
+      animation-delay: 0s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.16s;
+    }
+    &:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+  }
+}
+/* Wartet noch unterhalb des Bildschirms: Es tritt auf, sobald man hinscrollt. Die kleinen Bewegungen darin warten mit. */
+[data-wartet] {
+  opacity: 0;
+}
+[data-wartet] *,
+html[data-lokal] main *,
+html[data-aussehen] main * {
+  animation-play-state: paused !important;
+}
 @keyframes seite-herein {
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
+/* ===== KI ENDE: Seiten blenden von oben nach unten ein ===== */
 
 /* Allererster Besuch: Die Hülle bleibt unsichtbar, bis die Begrüßung übernimmt (siehe shell/erst-besuch.tsx).
    Sicherheitsnetz: Nach 3 Sekunden erscheint sie in jedem Fall. */
@@ -428,6 +497,26 @@ html[data-aussehen] [data-app-huelle] {
     background-size: 100% 0.28em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
+  }
+
+  /* Kachel, die sich zur Maus neigt (bewegung/neigung.ts): Ein sanftes Licht wandert mit */
+  [data-neigung] {
+    position: relative;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-neigung]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s;
+      background: radial-gradient(13rem circle at var(--licht-x, 50%) var(--licht-y, 50%), color-mix(in oklab, var(--ds-primaer) 13%, transparent), transparent 72%);
+    }
+    [data-neigung]:hover::after {
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -529,6 +618,26 @@ html[data-aussehen] [data-app-huelle] {
     details[open] > :not(summary) {
       animation: aufklappen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* Wo der Browser es kann, geht der Kasten auch in der Höhe weich auf und zu, statt den Rest zu verschieben */
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        height: 0;
+        opacity: 0;
+        overflow: clip;
+        overflow-clip-margin: 1rem;
+        transition:
+          height 0.55s var(--feder-weich),
+          opacity 0.25s,
+          content-visibility 0.55s allow-discrete;
+      }
+      details[open]::details-content {
+        height: auto;
+        opacity: 1;
+      }
+    }
 
     /* Ein Feld wird als falsch markiert: Es schüttelt einmal kurz den Kopf. Die Fehlermeldung darunter rutscht herein. */
     :where(input, textarea, button, [role="combobox"])[aria-invalid="true"] {
@@ -561,6 +670,99 @@ html[data-aussehen] [data-app-huelle] {
       animation: schimmer 1.4s ease-in-out infinite;
     }
 
+    /* Teile einer Karte, die mit ihr auftreten: --welle ist die Verzögerung der Karte (bewegung/welle.ts), --nr der Platz
+       in der Reihe. Balken wachsen von links, Zeilen fallen von oben ein, Symbole springen auf. */
+    .waechst {
+      animation: wachsen 0.95s var(--feder-weich) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 140ms + var(--nr, 0) * 55ms);
+    }
+    .faellt-ein {
+      animation: einfallen 0.45s var(--feder-weich) backwards;
+      animation-delay: calc(var(--welle, 0ms) + var(--nr, 0) * 28ms);
+    }
+    .blendet-ein {
+      animation: seite-herein 0.35s ease-out var(--welle, 0ms) backwards;
+    }
+    .springt-auf {
+      animation: aufspringen 0.75s var(--feder-wackel) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 160ms + var(--nr, 0) * 60ms);
+    }
+    svg .springt-auf {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .schnellt-heraus {
+      transform-origin: left;
+      animation: herausschnellen 0.6s var(--feder) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 120ms + var(--nr, 0) * 80ms);
+    }
+    /* Linie (mit pathLength={1}) zeichnet sich von links nach rechts, Stücke eines Rings wachsen aus ihrem Anfang */
+    .zeichnet-sich {
+      stroke-dasharray: 1.02 1;
+      animation: zeichnen 0.9s var(--feder-satt) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 160ms);
+    }
+    .ring-stueck {
+      animation: ring-waechst 0.95s var(--feder-satt) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 140ms + var(--nr, 0) * 110ms);
+    }
+
+    /* Gesicht des Hilfe-Bots: Er blinzelt ab und zu, und solange er überlegt, wandern seine Augen */
+    [data-bot-augen] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blinzeln 5.4s ease-in-out infinite;
+    }
+    [data-bot-augen="denkt"] {
+      animation: umschauen 0.85s ease-in-out infinite;
+    }
+
+    /* Fenster und Blätter: Nach dem Aufspringen kommt der Inhalt der Reihe nach von unten */
+    :is([data-slot="dialog-content"], [data-slot="sheet-content"])[data-state="open"] > *:not([data-slot$="-close"]) {
+      animation: aufsteigen 0.5s var(--feder-weich) 0.06s backwards;
+      &:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      &:nth-child(3) {
+        animation-delay: 0.14s;
+      }
+      &:nth-child(n + 4) {
+        animation-delay: 0.18s;
+      }
+    }
+    /* Menüs: Die Einträge fallen nacheinander aus dem Knopf */
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[data-state="open"] > *,
+    [data-slot="dropdown-menu-content"][data-state="open"] > [data-slot="dropdown-menu-group"] > * {
+      animation: einfallen 0.42s var(--feder-weich) backwards;
+      animation-delay: calc(min(sibling-index(), 12) * 16ms);
+    }
+    /* Auswahllisten nur mit Deckkraft: Sie messen beim Öffnen, wo ihre Einträge stehen */
+    [data-slot="select-item"] {
+      animation: seite-herein 0.3s ease-out 0.05s backwards;
+    }
+    /* Menü am Handy: Die Gruppen kommen nacheinander von links */
+    [data-mobile="true"][data-state="open"] :is([data-sidebar="header"], [data-sidebar="group"], [data-sidebar="footer"]) {
+      animation: von-links 0.55s var(--feder-weich) 0.05s backwards;
+      &:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      &:nth-child(3) {
+        animation-delay: 0.15s;
+      }
+      &:nth-child(n + 4) {
+        animation-delay: 0.2s;
+      }
+    }
+
+    /* Meldungen (Sonner) schwingen herein und rücken mit einer Feder nach. Beim Wegwischen folgen sie direkt dem Finger. */
+    [data-sonner-toast][data-styled="true"]:not([data-swiping="true"]) {
+      transition:
+        transform 0.62s var(--feder-weich),
+        opacity 0.3s,
+        height 0.5s var(--feder-weich),
+        box-shadow 0.2s !important;
+    }
+
     /* Kacheln im Blatt „Mehr“ (Handy): fallen nacheinander von unten ein (--nr setzt die Leiste) */
     [data-mehr-kachel] {
       animation: hochkommen 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -569,6 +771,81 @@ html[data-aussehen] [data-app-huelle] {
   }
 }
 
+@keyframes wachsen {
+  from {
+    width: 0;
+  }
+}
+@keyframes einfallen {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes herausschnellen {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes zeichnen {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+@keyframes ring-waechst {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+@keyframes aufsteigen {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes von-links {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+/* Auswahlliste rollt sich vom gewählten Eintrag nach oben und unten auf (nur Zuschnitt, nichts verschiebt sich) */
+@keyframes aufrollen {
+  from {
+    opacity: 0;
+    clip-path: inset(38% 4% 38% 4% round 12px);
+  }
+  to {
+    clip-path: inset(-24px -24px -24px -24px round 12px);
+  }
+}
+@keyframes aufspringen {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -30deg;
+  }
+}
+@keyframes blinzeln {
+  0%,
+  91%,
+  100% {
+    scale: 1;
+  }
+  94%,
+  96% {
+    scale: 1 0.1;
+  }
+}
+@keyframes umschauen {
+  0%,
+  100% {
+    translate: -1.6px 0;
+  }
+  50% {
+    translate: 1.6px 0;
+  }
+}
 @keyframes marker {
   from {
     background-size: 0% 0.28em;
@@ -708,6 +985,72 @@ html[data-aussehen] [data-app-huelle] {
     background-position: -60% 0;
   }
 }
+/* Hell, Dunkel und das nächste Design breiten sich als Kreis aus dem Knopf aus (bewegung/kreis-wechsel.ts): das alte Bild
+   bleibt stehen, das neue liegt darüber und wird größer. Klicks gehen derweil durch. */
+html[data-kreis]::view-transition {
+  pointer-events: none;
+}
+html[data-kreis]::view-transition-old(root),
+html[data-kreis]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Kopfzeile: Je weiter man hinunterscrollt, desto deutlicher schwebt sie über dem Inhalt */
+@supports (animation-timeline: scroll()) {
+  [data-kopf] {
+    animation: kopf-hebt linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 6rem;
+  }
+}
+@keyframes kopf-hebt {
+  to {
+    box-shadow: 0 14px 26px -18px rgb(34 48 63 / 0.45);
+  }
+}
+
+/* Breite Tabellen am Handy (`data-quer` am Rollbereich): Rechts läuft die Tabelle weich aus, solange dort noch etwas kommt,
+   und ist am Ende der Strecke wieder ganz scharf. Die erste Spalte (`data-steht`) bleibt stehen, die Zahlen gleiten weich darunter.
+   Passt alles hinein, gibt es keine Strecke und damit auch keinen Verlauf. */
+@property --quer-rand {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  [data-quer] {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--quer-rand)), transparent);
+    animation: quer-rand linear both;
+    animation-timeline: scroll(self inline);
+  }
+  [data-quer] [data-steht]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 100%;
+    width: 1.5rem;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--card), transparent);
+    animation: quer-deckt linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 1.5rem;
+  }
+}
+@keyframes quer-rand {
+  from,
+  85% {
+    --quer-rand: 3rem;
+  }
+  to {
+    --quer-rand: 0px;
+  }
+}
+@keyframes quer-deckt {
+  from {
+    opacity: 0;
+  }
+}
 /* ===== KI ENDE: Kleine Bewegungen in der ganzen App ===== */
 
 /* Drucken (Zertifikat, Klassenlisten): nur der Inhalt, ohne Hülle */
@@ -736,9 +1079,19 @@ html[data-aussehen] [data-app-huelle] {
     padding: 0 !important;
     max-width: none !important;
   }
-  /* Karten, die beim Hinscrollen erscheinen (components/erscheinen.tsx): gedruckt sofort ganz sichtbar */
-  [data-erscheinen] {
+  /* Was noch auf das Hinscrollen wartet (components/bewegung/welle.ts): gedruckt sofort ganz sichtbar */
+  [data-wartet] {
     opacity: 1 !important;
+  }
+  /* Auch die kleinen Bewegungen darin (Zeilen einer Tabelle, Balken, Linien) stehen schon an ihrem Ende */
+  main *,
+  main *::before,
+  main *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Liegt die Maus beim Drucken auf einer Kachel, wäre sie sonst schräg auf dem Papier */
+  [data-neigung] {
     transform: none !important;
   }
 }

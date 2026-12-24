@@ -7,7 +7,7 @@
 //  3. Ab welcher Klasse darf man Tutor werden? Wer unterschreibt das Blatt (Lehrperson im Fach oder Klassenvorstand),
 //     und darf die Lehrperson gleich in der App unterschreiben?
 //  4. Kontakt bei Problemen (steht ganz oben auf der Hilfe-Seite) und Endung der Schul-Adressen.
-//  5. Hilfe-Bot ein/aus, auch als Knopf auf jeder Seite.
+//  5. Hilfe-Bot ein/aus, auf Wunsch auch als Griff am Rand jeder Seite.
 //  6. Beispieldaten und Beispiel-Schulen ein/aus.
 //
 // Jede Karte speichert für sich, sofort beim Umschalten (Schalter) oder mit „Speichern“ (Textfelder).
@@ -230,11 +230,11 @@ function HilfeBotKarte() {
       <div className="grid grid-cols-1 gap-4">
         <SchalterZeile titel="Bot auf der Hilfe-Seite" text="Unter deinem Kontakt. Standard: an" an={p.bot.an} onChange={(an) => plattformSpeichern({ bot: { ...p.bot, an } })} />
         <SchalterZeile
-          titel="Kleiner Knopf auf jeder Seite"
-          text="Unten rechts, öffnet den Bot als Fenster. Standard: an"
-          an={p.bot.an && p.bot.ueberall}
+          titel="Griff auf jeder Seite"
+          text="Klebt schmal am rechten Rand, lässt sich verschieben und öffnet den Bot als Fenster. Standard: aus"
+          an={p.bot.an && p.bot.knopf}
           disabled={!p.bot.an}
-          onChange={(ueberall) => plattformSpeichern({ bot: { ...p.bot, ueberall } })}
+          onChange={(knopf) => plattformSpeichern({ bot: { ...p.bot, knopf } })}
         />
       </div>
     </Panel>
@@ -249,6 +249,8 @@ function KontaktKarte() {
   const [domain, setDomain] = useState(p.schulDomain)
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
   const geaendert = name.trim() !== p.kontakt.name || klasse.trim() !== p.kontakt.klasse || email.trim() !== p.kontakt.email || domain.trim() !== p.schulDomain
+  const s = plattformStandard
+  const istStandard = name === s.kontakt.name && klasse === s.kontakt.klasse && email === s.kontakt.email && domain === s.schulDomain
 
   return (
     <Panel title="Kontakt bei Problemen" description="Steht ganz oben auf der Hilfe-Seite, auf der Startseite und auf jedem Bestätigungsblatt. „In Teams schreiben“ öffnet den Chat mit dieser Adresse." action={<Symbol icon={Mail} />}>
@@ -283,8 +285,8 @@ function KontaktKarte() {
           <Button
             type="button"
             variant="ghost"
+            disabled={istStandard}
             onClick={() => {
-              const s = plattformStandard
               setName(s.kontakt.name)
               setKlasse(s.kontakt.klasse)
               setEmail(s.kontakt.email)

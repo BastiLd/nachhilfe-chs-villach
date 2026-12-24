@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -22,7 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 const SIDEBAR_WIDTH = "16.5rem" // 264 px laut Design-System
 const SIDEBAR_WIDTH_MOBILE = "18rem"
@@ -131,10 +132,9 @@ function SidebarProvider({
             ...style,
           } as React.CSSProperties
         }
-        className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-          className
-        )}
+        // Ohne „has-data-[variant=inset]“ aus der Vorlage: Das hieß, dass der Browser bei jeder Änderung die ganze App
+        // durchsucht (auf /look sind das 11.000 Elemente). Die Spielart „inset“ verwenden wir nicht.
+        className={cn("group/sidebar-wrapper flex min-h-svh w-full", className)}
         {...props}
       >
         {children}
@@ -144,6 +144,21 @@ function SidebarProvider({
 }
 
 const nieAendern = () => () => {}
+
+/**
+ * Handy-Fassung? Der Server kennt die Bildschirmbreite nicht und zeichnet immer die breite Fassung. Beim Übernehmen
+ * der Seite im Browser muss genau diese zuerst entstehen (sonst meldet React einen Fehler und baut alles neu). Darum
+ * zählt „schmal“ erst, wenn das Bauteil selbst übernommen ist, nicht schon, wenn der Rahmen darüber es weiß.
+ */
+function useSchmal() {
+  const { isMobile } = useSidebar()
+  const uebernommen = React.useSyncExternalStore(
+    nieAendern,
+    () => true,
+    () => false
+  )
+  return uebernommen && isMobile
+}
 
 function Sidebar({
   side = "left",
@@ -158,16 +173,8 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile: schmal, state, openMobile, setOpenMobile } = useSidebar()
-  // Der Server kennt die Bildschirmbreite nicht und zeichnet immer die breite Fassung. Beim Übernehmen
-  // der Seite im Browser muss genau diese zuerst entstehen (sonst meldet React einen Fehler und baut
-  // die Leiste neu). Darum zählt „schmal“ erst, wenn dieses Bauteil selbst übernommen ist.
-  const uebernommen = React.useSyncExternalStore(
-    nieAendern,
-    () => true,
-    () => false
-  )
-  const isMobile = uebernommen && schmal
+  const { state, openMobile, setOpenMobile } = useSidebar()
+  const isMobile = useSchmal()
 
   if (collapsible === "none") {
     return (
@@ -192,7 +199,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground data-[side=left]:shadow-[-3rem_0_0_var(--sidebar)] [&>button]:hidden"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -256,12 +263,14 @@ function Sidebar({
   )
 }
 
+/** Text und Symbol nennen, was der nächste Druck macht (am Handy liegt das offene Menü über diesem Knopf) */
 function SidebarTrigger({
   className,
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, open } = useSidebar()
+  const isMobile = useSchmal()
 
   return (
     <Button
@@ -269,6 +278,7 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
+      aria-label={isMobile ? "Menü öffnen" : open ? "Menü einklappen" : "Menü ausklappen"}
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
@@ -276,23 +286,22 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
-      <span className="sr-only">Seitenleiste ein- oder ausklappen</span>
+      <SymbolWechsel icon={isMobile ? PanelLeft : open ? PanelLeftClose : PanelLeftOpen} />
     </Button>
   )
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, open } = useSidebar()
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Seitenleiste ein- oder ausklappen"
+      data-ohne-druck=""
+      aria-label={open ? "Menü einklappen" : "Menü ausklappen"}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Seitenleiste ein- oder ausklappen"
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

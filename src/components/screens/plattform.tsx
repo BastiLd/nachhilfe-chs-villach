@@ -547,7 +547,7 @@ export function WerbungScreen() {
             const Icon = stufenSymbol[k]
             const anzahl = d.schulen.filter((x) => x.lizenz === k).length
             return (
-              <li key={k} className="grid grid-cols-1 content-start gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
+              <li key={k} data-neigung="" className="grid grid-cols-1 content-start gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
                 <span className={cn("flex size-11 items-center justify-center rounded-tile", stufenText[k].farbe)}>
                   <Icon className="size-5" aria-hidden="true" />
                 </span>

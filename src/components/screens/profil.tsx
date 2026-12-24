@@ -1834,7 +1834,8 @@ function RechtlichesKarte({ kontakt }: { kontakt: string }) {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="group grid h-full grid-cols-1 gap-1 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70 transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  data-neigung=""
+                  className="group grid h-full grid-cols-1 gap-1 rounded-tile bg-vertieft/70 p-4 ring-1 ring-linie/70 transition-[translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <l.icon className="size-5 text-marke" aria-hidden="true" />
                   <span className="flex items-center gap-1 font-bold">

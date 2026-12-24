@@ -62,7 +62,8 @@ const KartenBild = memo(function KartenBild({ tutorId }: { tutorId: string }) {
   const avatar = useAvatar(tutorId)
   const { foto, fehler } = useAnzeigeFoto(tutorId)
   return (
-    <div className="absolute inset-0 flex items-end justify-center" style={{ background: hintergrundFarbe[avatar.hintergrund] }}>
+    // content-visibility: Karten außerhalb des Bildschirms kosten den Browser fast nichts (eine Figur hat rund 200 Teile)
+    <div className="absolute inset-0 flex items-end justify-center overflow-hidden [content-visibility:auto]" style={{ background: hintergrundFarbe[avatar.hintergrund] }}>
       {foto ? <KartenFoto src={foto} onFehler={fehler} /> : <AvatarFigure config={avatar} crop="ganz" winken className="h-[96%] w-auto translate-y-[2%]" />}
     </div>
   )

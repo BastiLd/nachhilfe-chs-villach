@@ -504,7 +504,7 @@ function WochenRaster({
                       onClick={() => onWahl(e.id)}
                       aria-pressed={auswahlId === e.id}
                       aria-label={`${artLabel[e.art]}: ${e.titel}, ${e.von} bis ${e.bis} Uhr`}
-                      title={e.titel}
+                      data-tipp={e.titel}
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       className={cn(
@@ -587,7 +587,7 @@ function MonatsRaster({ monat, eintraege, heute, gewaehlt, onWahl }: { monat: IS
               aria-pressed={an}
               aria-current={istHeute ? "date" : undefined}
               aria-label={`${datumLang(t)}${istHeute ? ", heute" : ""}${frei ? `, schulfrei: ${frei}` : ""}, ${amTag.length === 0 ? "kein Eintrag" : amTag.length === 1 ? "1 Eintrag" : `${amTag.length} Einträge`}`}
-              title={frei}
+              data-tipp={frei}
               style={frei && !an ? { backgroundImage: freiMuster } : undefined}
               className={cn(
                 "flex aspect-square min-h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-ctl text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/60 @xl:aspect-auto @xl:h-[4.5rem] @xl:text-body",

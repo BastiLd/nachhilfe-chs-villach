@@ -33,7 +33,7 @@ const schritte: Schritt[] = [
   { ziel: ['[data-tour="faecher"]'], titel: "Wobei brauchst du Hilfe?", text: "Tipp ein Fach an, und du siehst alle, die dir darin helfen können." },
   { ziel: ['[data-tour-nav="/tutoren"]'], titel: "Alle Tutoren auf einen Blick", text: "Wer hilft in welchem Fach, und wann hat die Person Zeit? Mit „In Teams schreiben“ meldest du dich direkt.", braucht: "/tutoren" },
   { ziel: ['[data-tour-nav="/tutor-werden"]'], titel: "Selbst Tutor werden", text: "Gut in einem Fach? Hier meldest du dich an. Deine Eingaben bleiben gespeichert, auch wenn du die App schließt.", braucht: "/tutor-werden" },
-  { ziel: ['[data-tour-nav="/hilfe"]', '[data-tour="bot"]'], titel: "Hilfe, wenn etwas unklar ist", text: "Dort erreichst du {kontakt} über Teams, und der Hilfe-Bot beantwortet Fragen sofort." },
+  { ziel: ['[data-tour-nav="/hilfe"]'], titel: "Hilfe, wenn etwas unklar ist", text: "Dort erreichst du {kontakt} über Teams, und der Hilfe-Bot beantwortet Fragen sofort.", braucht: "/hilfe" },
   { ziel: ['[data-tour="glocke"]'], titel: "Neuigkeiten", text: "Bei der Glocke erfährst du, wenn sich etwas tut, zum Beispiel wenn du als Tutor freigegeben wirst." },
 ]
 
@@ -110,13 +110,14 @@ export function Tour() {
       if (r.top < 72 || r.bottom > window.innerHeight - 16) el.scrollIntoView({ block: "center", behavior: ruhig ? "auto" : "smooth" })
     }
     const t = window.setTimeout(messen, el ? 60 : 400)
-    const spaeter = window.setTimeout(messen, 500)
+    // Noch einmal, wenn Scrollen und Einblenden (die Karten setzen sich mit einer Feder) sicher vorbei sind
+    const spaeter = [500, 1100].map((ms) => window.setTimeout(messen, ms))
     window.addEventListener("resize", messen)
     window.addEventListener("scroll", messen, true)
     return () => {
       weg = true
       window.clearTimeout(t)
-      window.clearTimeout(spaeter)
+      spaeter.forEach(window.clearTimeout)
       window.removeEventListener("resize", messen)
       window.removeEventListener("scroll", messen, true)
     }

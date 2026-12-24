@@ -510,7 +510,7 @@ function Zuschnitt({ start, onSpeichern, onAnderes, onAbbrechen }: { start: Foto
         <Button type="button" variant="outline" size="icon" aria-label="Vergrößern" disabled={lage.zoom >= maxZoom - 0.001} onClick={() => setLage((l) => zoomeUm(quelle, l, l.zoom * 1.25, MITTE))}>
           <Plus />
         </Button>
-        <Button type="button" variant="outline" onClick={dreheFoto} className="ml-1 shrink-0 max-sm:size-10 max-sm:px-0" title="Um 90 Grad drehen">
+        <Button type="button" variant="outline" onClick={dreheFoto} className="ml-1 shrink-0 max-sm:size-10 max-sm:px-0" data-tipp="Um 90 Grad drehen">
           <RotateCw />
           <span className="max-sm:sr-only">Drehen</span>
         </Button>

@@ -1337,11 +1337,14 @@ export function personFortsetzen(id: string, vonId: string) {
 export function teamNachrichtSenden(von: string, text: string) {
   const d = bestand()
   const inhalt = text.trim()
-  if (!inhalt || !istTeamMitglied(d, von)) return
+  // Ist der Chat aus, sieht ihn nur der Plattform-Admin: Er kann schon vorschreiben, Bescheid bekommt noch niemand
+  const an = d.plattform.teamChat.an
+  const darf = an ? istTeamMitglied(d, von) : teamMitglieder(d).some((p) => p.id === von && p.rollen.includes("plattform"))
+  if (!inhalt || !darf) return
   const zeit = stempelNach(neueste(d.teamNachrichten.map((n) => n.zeit)))
   schreibe((g) => {
     let neu = fuegeHinzu(g, "teamNachrichten", { id: neueId("tn"), von, zeit, text: inhalt })
-    for (const m of teamMitglieder(d)) {
+    for (const m of an ? teamMitglieder(d) : []) {
       if (m.id === von) continue
       const href = m.rollen.includes("plattform") ? "/plattform/nachrichten" : "/team-chat"
       if (d.benachrichtigungen.some((b) => b.an === m.id && b.art === "team" && !b.gelesen)) continue

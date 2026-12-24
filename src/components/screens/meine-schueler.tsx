@@ -54,7 +54,7 @@ export function MeineSchuelerScreen() {
           // Online-Punkt nur, wenn die Person ihn eingeschaltet hat UND die Schule ihn erlaubt
           const online = d.privatsphaere[id]?.onlineStatus === true && d.einstellungen.datenschutz.onlineStatusErlaubt
           return (
-            <li key={id} className="grid grid-cols-1 content-start gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+            <li key={id} data-neigung="" className="grid grid-cols-1 content-start gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 transition-[translate] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <div className="flex items-center gap-4">
                 <PersonAvatar id={id} size="xl" online={online} />
                 <div className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">

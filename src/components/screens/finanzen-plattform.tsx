@@ -12,13 +12,14 @@ import { toast } from "sonner"
 
 import { useZiel } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
+import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { Panel } from "@/components/ds"
 import { BalkenListe, Plaetze } from "@/components/finanzen/balken"
 import { MonatsDiagramm, MonatsTabelle } from "@/components/finanzen/monats-diagramm"
 import { RechnungDialog } from "@/components/finanzen/rechnung-dialog"
 import { RechnungenListe } from "@/components/finanzen/rechnungen-liste"
-import { FIN_FARBEN, LizenzBadge, SchulKachel, ZaehlZahl } from "@/components/finanzen/teile"
+import { FIN_FARBEN, LizenzBadge, SchulKachel } from "@/components/finanzen/teile"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { personVon, vollerName } from "@/lib/abfragen"
@@ -72,17 +73,17 @@ export function FinanzenPlattformScreen() {
       <Anfragen d={d} onAnsehen={(r) => dialog.oeffnen(r.id)} onAnnehmen={annehmen} onAblehnen={ablehnen.oeffnen} />
 
       <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label={`Einnahmen ${jahr}`} value={<ZaehlZahl wert={k.einnahmen} format={euro} />} icon={Wallet} farbe="minze" hint={`Lizenzen ${euro(k.lizenzen)}${NBSP}· Werbung ${euro(k.werbung)}`} />
+        <StatTile label={`Einnahmen ${jahr}`} value={<Hochzaehlen ziel={k.einnahmen} format={euro} schritt={100} />} icon={Wallet} farbe="minze" hint={`Lizenzen ${euro(k.lizenzen)}${NBSP}· Werbung ${euro(k.werbung)}`} />
         <StatTile
           label={`Im ${monatLang(d.heute).split(" ")[0]} bisher`}
-          value={<ZaehlZahl wert={k.dieserMonat} format={euro} />}
+          value={<Hochzaehlen ziel={k.dieserMonat} format={euro} schritt={100} />}
           icon={CalendarRange}
           farbe="himmel"
           hint={<MonatsVergleich jetzt={k.dieserMonat} vormonat={k.vormonat} />}
         />
         <StatTile
           label="Offen"
-          value={<ZaehlZahl wert={k.offen.cent} format={euro} />}
+          value={<Hochzaehlen ziel={k.offen.cent} format={euro} schritt={100} />}
           icon={Hourglass}
           farbe="butter"
           emphasis={k.ueberfaellig.anzahl > 0}
@@ -107,7 +108,7 @@ export function FinanzenPlattformScreen() {
         />
         <StatTile
           label="Ergebnis bisher"
-          value={<ZaehlZahl wert={k.ergebnis} format={(n) => euro(n, { vorzeichen: true })} />}
+          value={<Hochzaehlen ziel={k.ergebnis} format={(n) => euro(n, { vorzeichen: true })} schritt={100} />}
           icon={PiggyBank}
           farbe="lila"
           hint={`Ausgaben ${euro(k.kosten)}${NBSP}· bis Ende August ${euro(k.prognose.ergebnis, { vorzeichen: true })} erwartet`}

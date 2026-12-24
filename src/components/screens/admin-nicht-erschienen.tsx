@@ -203,7 +203,7 @@ function FallKarte({
                     {s.rolle}: <span className="font-bold tabular-nums">{s.imRaum ?? 0} min</span> <span className="text-foreground/80">von {minuten} min</span>
                   </dt>
                   <dd className="h-2.5 overflow-hidden rounded-[5px] bg-card" aria-hidden="true">
-                    <span className="block h-full rounded-[5px] bg-marke" style={{ width: `${Math.min(100, Math.round(((s.imRaum ?? 0) / Math.max(minuten, 1)) * 100))}%` }} />
+                    <span className="waechst block h-full rounded-[5px] bg-marke" style={{ width: `${Math.min(100, Math.round(((s.imRaum ?? 0) / Math.max(minuten, 1)) * 100))}%` }} />
                   </dd>
                 </div>
               ))}

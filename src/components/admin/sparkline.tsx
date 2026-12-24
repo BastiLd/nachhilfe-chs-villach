@@ -39,17 +39,20 @@ export function Sparkline({ punkte, unit }: Props) {
         aria-label={`${unit} pro Woche: ${punkte.map((p) => `${p.label} ${p.wert}`).join(", ")}`}
         className="overflow-visible"
       >
-        <path d={area} fill="var(--primary)" fillOpacity={0.1} />
-        <path d={line} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="var(--primary)" fillOpacity={0.1} className="blendet-ein" style={{ "--nr": 9 } as React.CSSProperties} />
+        <path d={line} pathLength={1} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="zeichnet-sich" />
         {active !== null ? <line x1={x(shown)} x2={x(shown)} y1={0} y2={H} stroke="var(--border)" strokeWidth={1} /> : null}
-        <circle cx={x(shown)} cy={y(values[shown])} r={4} fill="var(--primary)" stroke="var(--card)" strokeWidth={2} />
+        {/* Der Punkt springt am Ende der Linie auf und federt dann von Woche zu Woche */}
+        <g className="transition-transform duration-500 ease-feder motion-reduce:transition-none" style={{ transform: `translate(${x(shown)}px, ${y(values[shown])}px)` }}>
+          <circle r={4} fill="var(--primary)" stroke="var(--card)" strokeWidth={2} className="springt-auf" style={{ "--nr": 9 } as React.CSSProperties} />
+        </g>
         {values.map((_, i) => (
           <rect key={i} x={x(i) - (step || W) / 2} y={0} width={step || W} height={H} fill="transparent" onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} />
         ))}
       </svg>
       {active !== null ? (
         <div
-          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded-[8px] bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-weich ring-1 ring-linie"
+          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded-[8px] transition-[left] duration-500 ease-feder-weich motion-reduce:transition-none motion-safe:animate-in motion-safe:fade-in-0 bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-weich ring-1 ring-linie"
           style={{ left: Math.min(Math.max(x(shown), 40), W - 40) }}
         >
           <span className="text-muted-foreground">{punkte[shown].label}</span>{" "}

@@ -11,6 +11,7 @@ import { ArrowRight, CalendarCheck, CalendarX, Check, Clock, History, MapPin, Me
 import { toast } from "sonner"
 
 import { Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
+import { jubeln } from "@/components/bewegung/jubel"
 import { DatumBlock, FachTag, StatusBadge, type StatusArt } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -108,7 +109,10 @@ export function BuchungenScreen() {
     const vorname = vornameVon(d, t.tutorId)
     if (t.rueckmeldungTutor === "offen") toast.success("Danke für deine Rückmeldung", { description: `Jetzt fehlt noch die Antwort von ${vorname}.` })
     else if (t.rueckmeldungTutor !== wert) toast.info("Danke für deine Rückmeldung", { description: `${vorname} hat etwas anderes gemeldet. Die Verwaltung klärt das und gibt euch Bescheid.` })
-    else if (wert === "ja") toast.success("Termin abgeschlossen", { description: `Die Stunde zählt jetzt für das Zertifikat von ${vorname}.` })
+    else if (wert === "ja") {
+      jubeln()
+      toast.success("Termin abgeschlossen", { description: `Die Stunde zählt jetzt für das Zertifikat von ${vorname}.` })
+    }
     else toast.success("Danke für deine Rückmeldung", { description: "Der Termin gilt als nicht stattgefunden." })
   }
 

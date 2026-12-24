@@ -5,8 +5,10 @@ import { Slot } from "radix-ui"
 
 // Knöpfe laut Design-System: Radius 12 px, Schrift „Button“ 15/20 Bold.
 // Gefüllte Knöpfe sind leicht dreidimensional (Schatten „3D-Knopf“) und sinken beim Drücken ein.
+// `feder-knopf` (globals.css): schnell hinunter, mit Feder wieder herauf. Neigen und Wackeln kommen für alle Knöpfe der App
+// aus components/bewegung/knopf-physik.ts.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-bold whitespace-nowrap transition-[background-color,color,box-shadow,transform,translate,scale] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-bold whitespace-nowrap feder-knopf outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

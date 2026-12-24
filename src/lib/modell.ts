@@ -405,8 +405,8 @@ export type PlattformEinstellungen = {
   schulDomain: string
   /** Team-Chat für SV, Verwaltung und wen der Plattform-Admin sonst dazunimmt (Standard: aus) */
   teamChat: { an: boolean; name: string; mitglieder: string[]; ganzeSv: boolean; alleSchuladmins: boolean }
-  /** Hilfe-Bot: auf der Hilfe-Seite und (wenn gewünscht) als kleiner Knopf auf jeder Seite */
-  bot: { an: boolean; ueberall: boolean }
+  /** Hilfe-Bot: auf der Hilfe-Seite (`an`) und, wenn gewünscht, zusätzlich als Griff am Rand jeder Seite (`knopf`, Standard: aus) */
+  bot: { an: boolean; knopf: boolean }
   /** QR-Code: Link, gewähltes Design, eigene Anpassung und gemerkte Designs */
   qr: { link: string; design: string; anpassung: QrAnpassung; favoriten: string[] }
   /**

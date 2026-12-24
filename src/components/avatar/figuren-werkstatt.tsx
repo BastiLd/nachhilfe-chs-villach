@@ -252,7 +252,7 @@ function Satz({ satz }: { satz: { id: string; titel: string; crop: AvatarCrop; k
             <li key={`${satz.id}-${i}`} className="grid grid-cols-1 justify-items-center gap-1">
               <div
                 data-kachel={[satz.id, k.label, bg, breit, hoch].join("|")}
-                className="overflow-hidden rounded-[14px]"
+                className="overflow-hidden rounded-[14px] [content-visibility:auto]"
                 style={{ background: bg, width: breit, height: hoch }}
               >
                 <AvatarFigure
@@ -310,7 +310,7 @@ function HereinlaufenProbe() {
           reduce={reduce}
           von="-75%"
           dauer={1.5}
-          title="Figur läuft herein"
+          data-tipp="Figur läuft herein"
           className="absolute inset-x-0 top-[4%] bottom-[3%] flex justify-center"
         />
       </div>

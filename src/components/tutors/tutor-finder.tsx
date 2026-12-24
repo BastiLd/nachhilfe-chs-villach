@@ -7,13 +7,14 @@
 // Das Fach steht in der Adresse (?fach=…), damit ein Klick auf einen Fach-Anhänger der Startseite
 // immer das richtige Fach zeigt. ?buchen=<id> öffnet gleich den Buchungsdialog (z. B. „Nochmal buchen“).
 
-import { memo, useId, useMemo, useState } from "react"
+import { memo, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTags } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -46,6 +47,9 @@ type SortKey = keyof typeof sortOptions
 
 const ALLE = "alle"
 
+/** Farbe der Markierung hinter dem gewählten Fach */
+const fachLook = (fach: string) => (fach === ALLE ? "bg-marke-hell" : fachFarbKlasse[fachFarbe(fach)])
+
 /** Alles, was Karte und Listenzeile über eine Tutorin oder einen Tutor zeigen */
 type Zeile = { tutor: TutorEintrag; id: string; name: string; klasse?: string; naechster?: Slot; binIch: boolean }
 
@@ -65,7 +69,6 @@ function zeilenVon(d: Daten, ich: string, istTutor: boolean, buchen: boolean): Z
 export function TutorFinder() {
   const pathname = usePfad()
   // Eigene Namen für die gleitenden Markierungen: Die Seite kann (versteckt) ein zweites Mal im Speicher liegen
-  const markeId = useId()
   const params = useSearchParams()
   const mobil = useIsMobile()
   const bereit = useBereit()
@@ -196,8 +199,9 @@ export function TutorFinder() {
         <div
           role="group"
           aria-label="Nach Fach filtern"
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
+          className="relative -mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
         >
+          <GleitMarke className={cn("rounded-[10px] ring-2 ring-tinte/80 transition-colors duration-300 dark:ring-foreground/60", fachLook(fach))} />
           {[ALLE, ...faecher].map((f) => {
             const active = fach === f
             return (
@@ -211,13 +215,7 @@ export function TutorFinder() {
                   active ? "text-tinte dark:text-foreground" : "bg-vertieft/70 text-muted-foreground hover:bg-vertieft hover:text-foreground"
                 )}
               >
-                {active ? (
-                  <motion.span
-                    layoutId={`fach-${markeId}`}
-                    className={cn("absolute inset-0 rounded-[10px] ring-2 ring-tinte/80 dark:ring-foreground/60", f === ALLE ? "bg-marke-hell" : fachFarbKlasse[fachFarbe(f)])}
-                    transition={{ type: "spring", stiffness: 480, damping: 34 }}
-                  />
-                ) : null}
+                {active ? <GleitZiel className={cn("rounded-[10px] ring-2 ring-tinte/80 dark:ring-foreground/60", fachLook(f))} /> : null}
                 <span className="relative">{f === ALLE ? "Alle Fächer" : f}</span>
               </button>
             )
@@ -242,7 +240,8 @@ export function TutorFinder() {
               Filter zurücksetzen
             </Button>
           ) : null}
-          <div className="flex rounded-[12px] bg-vertieft p-1" role="group" aria-label="Darstellung">
+          <div className="relative flex rounded-[12px] bg-vertieft p-1" role="group" aria-label="Darstellung">
+            <GleitMarke className="rounded-[9px] bg-card shadow-weich" />
             {(
               [
                 ["raster", LayoutGrid, "Als Karten zeigen"],
@@ -254,14 +253,14 @@ export function TutorFinder() {
                 type="button"
                 aria-pressed={ansicht === key}
                 aria-label={label}
-                title={label}
+                data-tipp={ansicht === key ? "" : label}
                 onClick={() => setGewaehlteAnsicht(key)}
                 className={cn(
                   "relative flex size-10 items-center justify-center rounded-[9px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   ansicht === key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {ansicht === key ? <motion.span layoutId={`ansicht-${markeId}`} className="absolute inset-0 rounded-[9px] bg-card shadow-weich" transition={{ type: "spring", stiffness: 480, damping: 34 }} /> : null}
+                {ansicht === key ? <GleitZiel className="rounded-[9px] bg-card shadow-weich" /> : null}
                 <Icon className="relative size-[18px]" aria-hidden="true" />
               </button>
             ))}

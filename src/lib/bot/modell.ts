@@ -179,31 +179,41 @@ export function vorhersage(n: Netz, m: Map<number, number>): Float32Array {
   return z
 }
 
+/** So lange rechnet das Netz höchstens am Stück (ms): kürzer als ein Bild, damit Animationen daneben auch am Handy flüssig bleiben */
+const AM_STUECK = 7
+
 /**
  * Netz lernen (nur einmal je Seitenaufruf; weitere Aufrufe bekommen dasselbe Ergebnis). Läuft in Häppchen und gibt
- * zwischendurch an den Browser ab. `fortschritt` bekommt Werte von 0 bis 1.
+ * zwischendurch an den Browser ab. `fortschritt` bekommt Werte von 0 bis 1, in Schritten von einem Prozent.
  */
 export function lerne(fortschritt?: (anteil: number) => void): Promise<Netz> {
   if (netz) return Promise.resolve(netz)
   if (lernen) return lernen
   lernen = (async () => {
+    let seit = performance.now()
+    const durchatmen = async () => {
+      if (performance.now() - seit < AM_STUECK) return
+      await new Promise((ok) => setTimeout(ok, 0))
+      seit = performance.now()
+    }
     const r = zufall(20261130)
     const klassen = ABSICHTEN.map((a) => a.id)
     const daten: { m: Map<number, number>; c: number }[] = []
-    ABSICHTEN.forEach((a, c) => {
+    for (const [c, a] of ABSICHTEN.entries()) {
       const gruss = a.id === "hallo" || a.id === "tschuess" || a.id === "danke" || a.id === "ok"
       for (const b of a.beispiele) {
         for (const v of varianten(normalisiere(b), r, 4, gruss)) daten.push({ m: merkmale(verstehe(v).korrigiert), c })
+        await durchatmen()
       }
-    })
+    }
     const k = klassen.length
     const gewichte = new Float32Array(k * DIM)
     const bias = new Float32Array(k)
     const n: Netz = { klassen, gewichte, bias }
     const RUNDEN = 7
-    const HAEPPCHEN = 350
     const reihe = daten.map((_, i) => i)
     let schritt = 0
+    let prozent = 0
     const gesamt = RUNDEN * daten.length
     for (let runde = 0; runde < RUNDEN; runde++) {
       // Mischen (Fisher-Yates)
@@ -223,10 +233,12 @@ export function lerne(fortschritt?: (anteil: number) => void): Promise<Netz> {
           bias[kk] -= rate * fehler * 0.1
         }
         schritt++
-        if (schritt % HAEPPCHEN === 0) {
-          fortschritt?.(schritt / gesamt)
-          await new Promise((ok) => setTimeout(ok, 0))
+        const jetzt = Math.floor((schritt / gesamt) * 100)
+        if (jetzt > prozent) {
+          prozent = jetzt
+          fortschritt?.(jetzt / 100)
         }
+        await durchatmen()
       }
     }
     fortschritt?.(1)

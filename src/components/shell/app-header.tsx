@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Bell, CheckCheck, CircleQuestionMark, Languages, LogOut, Palette, Smartphone, Sparkles, Trash2, UserRoundCog } from "lucide-react"
 import { toast } from "sonner"
 
+import { kreisWechsel } from "@/components/bewegung/kreis-wechsel"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { ViewAsSwitcher } from "@/components/shell/view-as-switcher"
@@ -38,9 +39,9 @@ export function AppHeader() {
   const { persona } = useAnsicht()
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1.5 border-b border-linie/80 bg-background/85 px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:h-kopf md:px-rand">
+    <header data-kopf="" className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1.5 border-b border-linie/80 bg-background/85 px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:h-kopf md:px-rand">
       {/* Am Handy öffnet dieser Knopf das ganze Menü, für jede Rolle */}
-      <SidebarTrigger className="size-10 md:-ml-1 md:size-9" aria-label="Menü öffnen oder schließen" />
+      <SidebarTrigger className="size-10 md:-ml-1 md:size-9" />
       <div className="flex min-w-0 flex-1 items-center gap-3 md:ml-2">
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
@@ -141,6 +142,7 @@ function UserMenu() {
   const { persona, bereich, tab } = useAnsicht()
   const router = useRouter()
   const [abmelden, setAbmelden] = useState(false)
+  const knopf = useRef<HTMLButtonElement>(null)
   // Öffentliche Vorschau: Der Plattform-Admin hat sich mit Passwort angemeldet und kann sich hier wieder abmelden
   const angemeldet = useAngemeldet()
   const mitAnmeldung = OEFFENTLICH && angemeldet
@@ -149,7 +151,7 @@ function UserMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-lg" className="rounded-[14px] p-0" aria-label="Konto-Menü öffnen">
+          <Button ref={knopf} variant="ghost" size="icon-lg" className="rounded-[14px] p-0" aria-label="Konto-Menü öffnen">
             {bereit ? <PersonAvatar id={persona.id} /> : <span aria-hidden="true" className="size-10 rounded-[12px] bg-vertieft" />}
           </Button>
         </DropdownMenuTrigger>
@@ -199,7 +201,7 @@ function UserMenu() {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-label text-muted-foreground uppercase">Darstellung</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(modus) => kreisWechsel(knopf.current, () => setTheme(modus))}>
             <DropdownMenuRadioItem value="light">Hell</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dark">Dunkel</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="system">Wie am Gerät</DropdownMenuRadioItem>

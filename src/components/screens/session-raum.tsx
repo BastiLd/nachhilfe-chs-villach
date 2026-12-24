@@ -35,6 +35,7 @@ import { toast } from "sonner"
 
 import { FotoBild, useAnzeigeFoto } from "@/components/avatar/foto-bild"
 import { Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
+import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTag, Panel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -335,10 +336,11 @@ function Raum({
             damit Mikrofon und „Verlassen“ erreichbar sind, auch wenn das große Whiteboard den Bildschirm füllt.
             (Am Handy liegt dort schon die untere Leiste.) */}
         <div className="flex flex-wrap items-center justify-center gap-2 rounded-card bg-card p-2 shadow-weich ring-1 ring-linie/70 md:sticky md:bottom-4 md:z-10 md:shadow-schwebend xl:col-start-1 xl:row-start-3 xl:justify-self-center">
-          <RaumKnopf icon={mikro ? Mic : MicOff} label="Mikrofon" an={mikro} onClick={() => onMikro(!mikro)} />
-          <RaumKnopf icon={kamera ? Video : VideoOff} label="Kamera" an={kamera} onClick={() => onKamera(!kamera)} />
-          <RaumKnopf icon={stream ? MonitorOff : MonitorUp} label="Teilen" an={!!stream} onClick={teilen} />
-          <RaumKnopf icon={Hand} label="Hand" an={hand} onClick={() => setHand((h) => !h)} />
+          {/* Mikrofon und Kamera zeigen im Symbol den Stand (so kennt man es aus Teams), der Hinweis sagt, was der Druck macht */}
+          <RaumKnopf icon={mikro ? Mic : MicOff} label="Mikrofon" tipp={mikro ? "Mikrofon ausschalten" : "Mikrofon einschalten"} an={mikro} onClick={() => onMikro(!mikro)} />
+          <RaumKnopf icon={kamera ? Video : VideoOff} label="Kamera" tipp={kamera ? "Kamera ausschalten" : "Kamera einschalten"} an={kamera} onClick={() => onKamera(!kamera)} />
+          <RaumKnopf icon={stream ? MonitorOff : MonitorUp} label={stream ? "Beenden" : "Teilen"} tipp={stream ? "Teilen beenden" : "Bildschirm teilen"} an={!!stream} onClick={teilen} />
+          <RaumKnopf icon={Hand} label="Hand" tipp={hand ? "Hand senken" : "Hand heben"} an={hand} onClick={() => setHand((h) => !h)} />
           <Button variant="gefahr" size="lg" className="h-14 max-sm:w-full" onClick={() => setFrage(true)}>
             <LogOut />
             Verlassen
@@ -501,22 +503,22 @@ function Raum({
   )
 }
 
-function RaumKnopf({ icon: Icon, label, an, onClick }: { icon: LucideIcon; label: string; an: boolean; onClick: () => void }) {
+/** `tipp`: was der nächste Druck macht (Hinweisblase und Name für Vorlese-Programme) */
+function RaumKnopf({ icon, label, tipp, an, onClick }: { icon: LucideIcon; label: string; tipp: string; an: boolean; onClick: () => void }) {
   return (
-    <motion.button
+    <button
       type="button"
-      aria-pressed={an}
+      aria-label={tipp}
+      data-tipp={tipp}
       onClick={onClick}
-      whileTap={{ scale: 0.94 }}
       className={cn(
         "flex h-14 w-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-ctl text-[0.7rem] font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         an ? "bg-marke-hell text-marke-tief" : "bg-vertieft text-muted-foreground hover:text-foreground"
       )}
     >
-      <Icon className="size-5" aria-hidden="true" />
+      <SymbolWechsel icon={icon} className="size-5" />
       {label}
-      <span className="sr-only">{an ? " (an)" : " (aus)"}</span>
-    </motion.button>
+    </button>
   )
 }
 
@@ -635,7 +637,7 @@ function Whiteboard({ className }: { className?: string }) {
         <h2 className="px-2 text-label text-muted-foreground uppercase max-sm:sr-only">Whiteboard</h2>
         <div role="group" aria-label="Werkzeug" className="flex gap-1">
           {werkzeuge.map((w) => (
-            <Button key={w.key} variant={werkzeug === w.key ? "secondary" : "ghost"} size="icon" aria-label={w.label} title={w.label} aria-pressed={werkzeug === w.key} onClick={() => setWerkzeug(w.key)}>
+            <Button key={w.key} variant={werkzeug === w.key ? "secondary" : "ghost"} size="icon" aria-label={w.label} aria-pressed={werkzeug === w.key} onClick={() => setWerkzeug(w.key)}>
               <w.icon className="size-5" />
             </Button>
           ))}
@@ -646,7 +648,6 @@ function Whiteboard({ className }: { className?: string }) {
             variant="ghost"
             size="icon"
             aria-label="Rückgängig"
-            title="Rückgängig"
             disabled={!formen.length && !geleert}
             onClick={() => {
               if (geleert) {
@@ -661,7 +662,6 @@ function Whiteboard({ className }: { className?: string }) {
             variant="ghost"
             size="icon"
             aria-label="Alles löschen"
-            title="Alles löschen"
             disabled={!formen.length}
             onClick={() => {
               setGeleert(formen)
@@ -678,7 +678,6 @@ function Whiteboard({ className }: { className?: string }) {
               key={s.wert}
               type="button"
               aria-label={s.name}
-              title={s.name}
               aria-pressed={farbe === s.wert}
               onClick={() => setFarbe(s.wert)}
               className="group flex size-10 items-center justify-center rounded-ctl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

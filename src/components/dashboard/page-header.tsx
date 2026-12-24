@@ -12,11 +12,11 @@ type Props = {
  */
 export function ChsBand({ className = "" }: { className?: string }) {
   return (
+    // Die vier Farben schnellen beim Auftritt nacheinander von links heraus (--nr: Platz in der Reihe, globals.css)
     <span aria-hidden="true" className={`flex h-1.5 w-16 overflow-hidden rounded-full ${className}`}>
-      <span className="flex-1 bg-(--chs-tuerkis)" />
-      <span className="flex-1 bg-(--chs-rot)" />
-      <span className="flex-1 bg-(--chs-orange)" />
-      <span className="flex-1 bg-(--chs-blau) dark:bg-[#6f86a8]" />
+      {["bg-(--chs-tuerkis)", "bg-(--chs-rot)", "bg-(--chs-orange)", "bg-(--chs-blau) dark:bg-[#6f86a8]"].map((farbe, i) => (
+        <span key={farbe} className={`schnellt-heraus flex-1 ${farbe}`} style={{ "--nr": i } as React.CSSProperties} />
+      ))}
     </span>
   )
 }

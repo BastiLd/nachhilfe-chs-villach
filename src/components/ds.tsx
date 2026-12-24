@@ -2,7 +2,6 @@
 
 import { Ban, CircleCheck, CircleHelp, CircleX, Clock, GraduationCap, Hourglass, ListOrdered, Reply } from "lucide-react"
 
-import { Erscheinen } from "@/components/erscheinen"
 import { fachFarbKlasse, fachFarbe } from "@/lib/data-design"
 import { datumTeile, type ISODatum } from "@/lib/dates"
 import { cn } from "@/lib/utils"
@@ -118,7 +117,7 @@ export function MailAdresse({ adresse, className }: { adresse: string; className
   )
 }
 
-/** Karte mit Überschrift (H2) und optionaler Aktion rechts. Erscheint ruhig, sobald sie ins Bild kommt. */
+/** Karte mit Überschrift (H2) und optionaler Aktion rechts */
 export function Panel({
   title,
   description,
@@ -135,7 +134,7 @@ export function Panel({
   contentClassName?: string
 }) {
   return (
-    <Erscheinen as="section" className={cn("grid grid-cols-1 content-start gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", className)}>
+    <section className={cn("grid grid-cols-1 content-start gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", className)}>
       {title ? (
         // Die Aktion bleibt rechts neben dem Titel, solange dem Titel 11rem bleiben; erst darunter bricht sie um
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
@@ -147,7 +146,7 @@ export function Panel({
         </div>
       ) : null}
       <div className={contentClassName}>{children}</div>
-    </Erscheinen>
+    </section>
   )
 }
 

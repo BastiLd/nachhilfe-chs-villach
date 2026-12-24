@@ -232,7 +232,7 @@ export function ExpertenBereich({ a, basis, aendern, geaendert, mitSchrift, onMi
                 key={d}
                 type="button"
                 aria-pressed={an}
-                title={info?.text ?? "Keine Dekoration"}
+                data-tipp={info?.text ?? "Keine Dekoration"}
                 onClick={() => aendern((alt) => mitExperte(alt, { deko: d }, basis))}
                 className={cn(
                   "flex min-h-14 items-center gap-2.5 rounded-tile bg-card px-3 py-2 text-left ring-1 ring-linie transition-[box-shadow,background-color] outline-none hover:bg-vertieft/50 focus-visible:ring-3 focus-visible:ring-ring/50",

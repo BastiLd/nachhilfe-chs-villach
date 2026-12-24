@@ -510,7 +510,7 @@ export function DatenschutzText() {
           zeilen={[
             ["Der Tag (kein Zeitpunkt)", "Wer du bist: kein Name, keine Klasse, keine Kennung, keine IP-Adresse"],
             ["Die geöffnete Seite, nur die Adresse ohne Anhang (zum Beispiel „/tutoren“)", "Suchbegriffe, Eingaben, Texte und alles, was du in Teams schreibst"],
-            ["Bestimmte Knöpfe mit festem Namen: „In Teams schreiben“, ein angetipptes Fach, „Hilfe-Bot geöffnet“", "Welche Person du angeschrieben oder angesehen hast"],
+            ["Bestimmte Knöpfe mit festem Namen: „In Teams schreiben“, ein angetipptes Fach, „Hilfe-Bot benutzt“", "Welche Person du angeschrieben oder angesehen hast"],
             ["Ob Handy oder Computer, und in welchem Bereich (Schüler, SV, Lehrperson …)", "Die Reihenfolge deiner Klicks oder wie lange du bleibst"],
           ]}
         />

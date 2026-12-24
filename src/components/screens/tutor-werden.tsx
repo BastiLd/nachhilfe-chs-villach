@@ -43,6 +43,7 @@ import {
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
+import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { FachTag, FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -120,7 +121,7 @@ export function TutorWerdenScreen() {
           {/* Drei Spalten erst, wenn neben der Seitenleiste wirklich Platz dafür ist */}
           <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
             {punkte.map((p) => (
-              <li key={p.titel} className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
+              <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
                 {/* Die Pastelltöne haben eine dunkle Fassung: Im dunklen Design bleibt die Farbe, nur das Symbol wird hell */}
                 <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground", p.farbe)}>
                   <p.icon className="size-6" aria-hidden="true" />
@@ -945,6 +946,8 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
             disabled={!alle || gesperrt || !personVon(d, b.personId)?.foto}
             onClick={() => {
               if (anmeldungSenden(b.id)) {
+                jubeln(36)
+                abheben()
                 toast.success("Gesendet!", { description: "Die Schülervertretung sieht sich deine Anmeldung an. Du bekommst hier und bei der Glocke Bescheid." })
                 window.scrollTo({ top: 0 })
               }

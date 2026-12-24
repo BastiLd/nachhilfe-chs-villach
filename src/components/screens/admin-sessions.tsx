@@ -193,8 +193,8 @@ export function AdminSessionsScreen() {
                         // Das Schild bleibt 24 px hoch; die Tippfläche darum ist 40 px (negativer Rand, damit die Zeile nicht wächst)
                         <Link
                           href={href}
-                          className="group/klaerung -my-2 inline-flex min-h-10 items-center gap-1 rounded-[8px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                          title="Zum Klärungsfall"
+                          className="group/klaerung -my-2 inline-flex min-h-10 items-center gap-1 rounded-[8px] pr-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          data-tipp="Zum Klärungsfall"
                         >
                           <StatusBadge status={status} label={label} />
                           <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover/klaerung:translate-x-0.5" aria-hidden="true" />

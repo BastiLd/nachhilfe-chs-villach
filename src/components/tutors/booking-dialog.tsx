@@ -12,6 +12,7 @@ import { CalendarX, CircleCheck, MapPin, MessageCircle, Send, Video } from "luci
 import { toast } from "sonner"
 
 import { Hinweis, Leer } from "@/components/bausteine"
+import { abheben } from "@/components/bewegung/jubel"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -179,6 +180,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
     event.preventDefault()
     if (!slot) return
     terminAnfragen({ schuelerId: ich, tutorId, fach: gewaehltesFach, datum: slot.datum, von: slot.von, bis: slot.bis, ort: gewaehlterOrt, thema })
+    abheben()
     setGesendet(true)
     schliessen()
     toast.success(`Anfrage an ${vorname} gesendet`, {

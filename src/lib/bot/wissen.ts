@@ -226,7 +226,7 @@ export const ABSICHTEN: Absicht[] = [
     thema: "Smalltalk",
     beispiele: ["tschüss", "bye", "bis bald", "baba", "ciao", "pfiat di", "bis später", "schönen tag noch", "ich geh jetzt"],
     stichwoerter: ["tschuess"],
-    antwort: () => ({ text: ["Tschüss und viel Erfolg! Du findest mich jederzeit unter „Hilfe“ oder unten rechts."] }),
+    antwort: () => ({ text: ["Tschüss und viel Erfolg! Du findest mich jederzeit unter „Hilfe“."] }),
   },
   {
     id: "ok",

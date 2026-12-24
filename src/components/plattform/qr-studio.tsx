@@ -180,16 +180,24 @@ export function QrStudio() {
             ["Startseite", ""],
             ["Tutor werden", "tutor-werden/"],
             ["Tutoren", "tutoren/"],
-          ].map(([name, pfad]) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setLink(`${qr.link.replace(/\/(tutor-werden|tutoren)\/?$/, "/").replace(/\/?$/, "/")}${pfad}`)}
-              className="rounded-[8px] bg-vertieft px-2.5 py-1 font-bold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {name}
-            </button>
-          ))}
+          ].map(([name, pfad]) => {
+            const ziel = `${qr.link.replace(/\/(tutor-werden|tutoren)\/?$/, "/").replace(/\/?$/, "/")}${pfad}`
+            const gewaehlt = link.trim().replace(/\/?$/, "/") === ziel
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={gewaehlt}
+                onClick={() => setLink(ziel)}
+                className={cn(
+                  "rounded-[8px] px-2.5 py-1 font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  gewaehlt ? "bg-marke-hell text-marke-tief" : "bg-vertieft text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {name}
+              </button>
+            )
+          })}
           {!linkOk && link ? <span className="font-bold text-schlecht-text">Der Link muss mit https:// beginnen.</span> : null}
         </div>
       </Panel>
@@ -309,6 +317,7 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         type="button"
         onClick={onWahl}
         aria-pressed={gewaehlt}
+        data-neigung=""
         className={cn(
           // Fokus mit dickerem Ring: Beim gewählten Design ist der normale Ring schon in der Hauptfarbe
           "grid w-full grid-cols-1 gap-1.5 rounded-tile bg-card p-2 text-left ring-2 outline-none transition-[box-shadow,translate] focus-visible:ring-4 focus-visible:ring-ring/60 motion-safe:hover:-translate-y-0.5",
@@ -319,7 +328,8 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         <img src={src} alt="" loading="lazy" className="aspect-square w-full object-contain" />
         <span className="text-xs leading-tight font-bold text-pretty hyphens-auto">{design.name}</span>
         {gewaehlt ? (
-          <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-marke text-primary-foreground">
+          // Heller Rand: Sonst verschmilzt der Haken mit dem gleichfarbigen Quadrat des QR-Codes darunter
+          <span className="springt-auf absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-[8px] bg-marke text-primary-foreground ring-3 ring-card">
             <Check className="size-3.5" aria-hidden="true" />
           </span>
         ) : null}
@@ -328,11 +338,11 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         <button
           type="button"
           onClick={onFavorit}
-          aria-pressed={favorit}
           aria-label={`${design.name} ${favorit ? "aus den Favoriten nehmen" : "merken"}`}
+          data-tipp={favorit ? "Aus den Favoriten nehmen" : "Merken"}
           className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-weich outline-none hover:text-schlecht focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Heart className={cn("size-4", favorit && "fill-schlecht text-schlecht")} aria-hidden="true" />
+          <Heart key={String(favorit)} className={cn("springt-auf size-4", favorit && "fill-schlecht text-schlecht")} aria-hidden="true" />
         </button>
       ) : null}
     </div>

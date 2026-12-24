@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
+import { jubeln } from "@/components/bewegung/jubel"
 import { DatumBlock, FachTag, Panel, StatusBadge, type StatusArt } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -174,6 +175,7 @@ export function SessionsScreen() {
     } else if (andere !== wert) {
       toast.info("Eure Antworten sind verschieden", { description: "Die Verwaltung sieht sich das an und meldet sich bei euch beiden." })
     } else if (wert === "ja") {
+      jubeln()
       toast.success("Termin abgeschlossen", { description: `${stundenText(dauer(t))} Stunden zählen jetzt für dein Zertifikat.` })
     } else {
       toast.success("Als nicht stattgefunden vermerkt", { description: "Für diesen Termin werden keine Stunden gezählt." })

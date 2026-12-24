@@ -224,6 +224,20 @@ Dazu am 8. Dezember 2026 (Branch `claude/pruefung-politur`):
 - [x] Seltener Ladefehler behoben: Bei sehr schnellem Laden hat der Browser die fertige Seite manchmal verworfen und neu aufgebaut (kurzes Flackern, React-Fehler 418, am Testserver etwa jeder 15. Aufruf). Ursache war das kleine Start-Skript im `<head>`, das aus einer „use client“-Datei kam. Es steht jetzt in `src/lib/start-skript.ts`, danach 0 Fehler bei 400 Aufrufen
 - [x] Meldungen (z. B. „Wichtig: Mathe-Tutoren gesucht“) liegen nicht mehr über den drei Schaltern im Band „Design-Prototyp“, sie erscheinen knapp darunter
 
+Dazu am 24. Dezember 2026 (Pull Request 8 und Branch `claude/project-thread-gkvyi5`):
+
+- [x] Ganze App vor dem Gespräch mit dem Admin durchgesehen: Markierungen sitzen richtig, lange Texte brechen um, keine Meldung liegt über Knöpfen, die Anmeldeseite der echten App erscheint auch bei „Weniger Bewegung“
+- [x] Umschalter nennen und zeigen, was der nächste Klick tut: „Als Tabelle anzeigen“ wird danach zu „Als Diagramm anzeigen“, mit passendem Symbol. Genauso alle anderen (Hell/Dunkel, Beispiele, Einblenden, Pausieren …)
+- [x] Jede Seite blendet weich von oben nach unten ein, Inhalte weiter unten beim Hinscrollen. Kommt etwas dazu oder fällt weg, rückt der Rest sanft nach
+- [x] Knöpfe geben nach und wackeln beim Loslassen, Markierungen gleiten wie ein Gummiband zum Gewählten, Karten neigen sich am Computer zur Maus, Hell und Dunkel breiten sich als Kreis aus
+- [x] Statistik mit neuen Diagrammen (Fläche, Balken, Ring): zeichnen sich beim Erscheinen, zeigen Werte beim Darüberfahren oder Antippen
+- [x] Hilfe-Bot rechts unten ist standardmäßig aus. Der Plattform-Admin kann ihn als schmalen Griff am rechten Rand einschalten (Regeln & Benachrichtigungen); unter „Hilfe“ ist er immer da
+- [x] Chats am Handy gleiten über die Liste und wieder hinaus, Blätter von unten und das Menü lassen sich mit dem Finger wegziehen
+- [x] Fehler behoben: Eine Nachricht des Plattform-Admins an das Team ging verloren, solange der Team-Chat ausgeschaltet war
+- [x] Statistik und Finanzen am Handy: Schrift im Liniendiagramm gut lesbar, die Tabelle „Angebot und Nachfrage“ passt ganz hinein, die Monatstabelle lässt sich wischen und der Monat bleibt dabei stehen
+- [x] Drucken repariert: Die Klassenliste kommt auch mit Strg+P (vorher leere Seite), Diagramme und Tabellen stehen vollständig auf dem Papier
+- [x] Jeder Knopf einmal gedrückt und 14 ganze Abläufe (buchen, absagen, chatten, freigeben …) am Handy und am Computer durchgespielt
+
 Noch offen:
 
 - [ ] Scan der Handskizzen in den Styleguide einfügen (Seite 6, Platz ist vorbereitet)
