@@ -535,7 +535,7 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
             </div>
             <p className={cn("text-xs font-bold", lesbar.stufe === "gut" ? "text-gut-text" : lesbar.stufe === "achtung" ? "text-achtung-text" : "text-schlecht-text")}>{lesbar.text}</p>
           </div>
-          <div className="grid grid-cols-2 content-start gap-x-3 gap-y-4 sm:gap-x-4">
+          <div className="grid grid-cols-2 content-start gap-x-3 gap-y-4 max-[359px]:grid-cols-1 sm:gap-x-4">
             <FarbFeld label="Punkte" wert={d.vorne} onChange={(vorne) => setze({ vorne })} />
             <FarbFeld
               label="Verlauf zu"
@@ -555,7 +555,7 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
               onChange={(hinten) => setze({ hinten })}
               extra={
                 <label className="flex items-center gap-1.5 text-xs font-bold">
-                  <input type="checkbox" checked={d.hinten === "transparent"} onChange={(e) => setze({ hinten: e.target.checked ? "transparent" : "#ffffff" })} className="size-4 accent-(--ds-primaer)" />
+                  <input type="checkbox" checked={d.hinten === "transparent"} onChange={(e) => setze({ hinten: e.target.checked ? "transparent" : "#ffffff" })} className="size-4" />
                   durchsichtig
                 </label>
               }
@@ -566,13 +566,13 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
             <Auswahl label="Zeichen in der Mitte" wert={d.logo} werte={logos} namen={logoName} onChange={(logo) => setze({ logo })} />
             <Auswahl label="Rahmen" wert={d.rahmen} werte={rahmenArten} namen={rahmenName} onChange={(rahmen) => setze({ rahmen })} />
             {d.rahmen !== "keiner" ? (
-              <Feld label="Text im Rahmen" className="col-span-2" hinweis="Höchstens 28 Zeichen. Großbuchstaben wirken am besten.">
+              <Feld label="Text im Rahmen" className="col-span-full" hinweis="Höchstens 28 Zeichen. Großbuchstaben wirken am besten.">
                 {(id) => <Input id={id} value={d.rahmenText} maxLength={28} onChange={(e) => setze({ rahmenText: e.target.value })} />}
               </Feld>
             ) : null}
           </div>
         </div>
-        <DialogFooter className="sticky bottom-0 z-10 mb-0 flex-row justify-between">
+        <DialogFooter className="sticky bottom-0 z-10 mb-0 flex-row justify-between max-[359px]:px-3">
           <Button variant="ghost" onClick={() => onChange({})}>
             <RotateCcw />
             Zurücksetzen

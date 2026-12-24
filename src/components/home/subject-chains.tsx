@@ -254,7 +254,7 @@ function Anhaenger({
             "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(34_48_63/0.08)]",
             // Beim Zeigen reicht das Schwingen. Ein Rahmen steht nur bei der Tastatur da, eng um den Anhänger.
             "transition-[box-shadow,filter] group-hover:brightness-[1.04] group-has-[a:focus-visible]:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_2px_var(--ds-karte),0_0_0_5px_var(--ring)]",
-            "w-[min(104px,29cqw)] px-1.5 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-1.5 @[51rem]:pt-7 @[51rem]:pb-4"
+            "w-[min(104px,29cqw)] px-1 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-1.5 @[51rem]:pt-7 @[51rem]:pb-4"
           )}
           style={{ background: farbe.vorne, color: farbe.text }}
         >
@@ -275,7 +275,7 @@ function Anhaenger({
           >
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
-          <span className="relative max-w-full font-heading text-[0.76rem] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
+          <span className="relative max-w-full font-heading text-[min(0.76rem,4.3cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
           <span className="relative text-xs font-bold opacity-70">
             {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"}
           </span>

@@ -272,17 +272,17 @@ function Verlauf({ d, k }: { d: Daten; k: ReturnType<typeof kennzahlen> }) {
         />
       }
     >
-      <div className="grid grid-cols-1 gap-5">
+      <div className="@container grid grid-cols-1 gap-5">
         {ansicht === "diagramm" ? <MonatsDiagramm werte={k.verlauf} /> : <MonatsTabelle werte={k.verlauf} />}
 
-        <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
           <div className="grid grid-cols-1 gap-1">
             <p className="text-label text-muted-foreground uppercase">Erwartet bis Ende August</p>
             <p className="text-small text-muted-foreground">
               Wenn die Werbung wie jetzt weiterläuft (im Juli und August ruht sie), die offenen Rechnungen bezahlt werden und keine Lizenz dazukommt.
             </p>
           </div>
-          <dl className="grid grid-cols-3 gap-4 text-right sm:gap-6">
+          <dl className="grid grid-cols-3 gap-4 @2xl:gap-6 @2xl:text-right">
             <div>
               <dt className="text-xs text-muted-foreground">Einnahmen</dt>
               <dd className="font-heading text-h3 whitespace-nowrap tabular-nums">{euro(k.prognose.einnahmen)}</dd>

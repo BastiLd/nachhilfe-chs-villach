@@ -59,7 +59,7 @@ export function SzenenReihe({ titel, ich, szenen }: { titel: string; ich: string
                 </span>
               </div>
               <div className="grid min-w-0 flex-1 grid-cols-1 content-center gap-1 p-4 @2xl:content-start @2xl:p-5">
-                <h3 className="font-heading text-h3 text-balance">{s.titel}</h3>
+                <h3 className="font-heading text-h3 text-balance max-[359px]:hyphens-auto [hyphenate-limit-chars:12_4_4]">{s.titel}</h3>
                 <p className="text-small text-muted-foreground">{s.text}</p>
               </div>
             </div>

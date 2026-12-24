@@ -419,6 +419,64 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Häkchen und Auswahlpunkte im Stil der App statt in dem des Browsers: kräftiger Rand, runde Ecken, und der Haken
+     springt mit einer Feder hinein. Die Größe kommt aus der Klasse am Einsatzort (size-4, size-5). */
+  input:where([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid color-mix(in oklab, var(--ds-gedaempft) 78%, var(--ds-karte));
+    border-radius: 0.4rem;
+    background-color: var(--ds-karte);
+    color: var(--primary-foreground);
+    cursor: pointer;
+  }
+  input:where([type="radio"]) {
+    border-radius: 999px;
+  }
+  input:where([type="checkbox"], [type="radio"])::before {
+    content: "";
+    background-color: currentColor;
+    scale: 0;
+    transition:
+      scale 0.35s var(--feder),
+      rotate 0.35s var(--feder);
+  }
+  input:where([type="checkbox"])::before {
+    width: 0.75rem;
+    height: 0.75rem;
+    clip-path: polygon(12% 46%, 1% 58%, 38% 94%, 99% 20%, 86% 9%, 37% 69%);
+    rotate: -30deg;
+  }
+  input:where([type="radio"])::before {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+  }
+  input:where([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--ds-primaer);
+    background-color: var(--ds-primaer);
+  }
+  input:where([type="checkbox"], [type="radio"]):checked::before {
+    scale: 1;
+    rotate: 0deg;
+  }
+  input:where([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input:where([type="checkbox"], [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Kontrast-Modus von Windows: dort gelten die Farben des Systems, also auch seine Häkchen */
+  @media (forced-colors: active) {
+    input:where([type="checkbox"], [type="radio"]) {
+      appearance: auto;
+    }
+  }
   /* Tastatur-Fokus für alles, was keinen eigenen Fokus-Stil hat (Text-Links, Aufklapper …): ein klarer Ring in der
      Hauptfarbe statt des blassen Browser-Rings. Wer eigene Ringe zeichnet, setzt outline-none (Utility, gewinnt). */
   :where(a, summary, button, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {

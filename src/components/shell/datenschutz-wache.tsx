@@ -141,21 +141,21 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
       <fieldset className="grid grid-cols-1 gap-2">
         <legend className="mb-2 font-bold">Dürfen wir das?</legend>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Meinen Namen und meine Klasse zeigen</span> <span className="rounded-[5px] bg-marke-hell px-1.5 py-0.5 text-xs font-bold text-marke-tief">nötig</span>
             <span className={cn("block", leise)}>Angemeldete deiner Schule sehen, wer du bist, zum Beispiel in der Tutoren-Übersicht. Ohne das funktioniert die App nicht. Ich habe die Datenschutz-Info gelesen.</span>
           </span>
         </label>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Mein Profilbild zeigen</span> <span className={cn("text-xs", leise)}>empfohlen</span>
             <span className={cn("block", leise)}>Ein echtes Foto von dir, das du selbst hochlädst. Für Tutorinnen und Tutoren ist es Pflicht, für alle anderen empfohlen. Ohne Foto sieht man deine gezeichnete Figur.</span>
           </span>
         </label>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Anonyme Statistik</span> <span className={cn("text-xs", leise)}>hilft uns, abwählbar</span>
             <span className={cn("block", leise)}>Hilft uns, die Seite zu verbessern: Gezählt wird nur, welche Seiten und Knöpfe genutzt werden. Anonym, ohne Namen, ohne Verlauf, keine Cookies. Du kannst sie jederzeit ausschalten.</span>

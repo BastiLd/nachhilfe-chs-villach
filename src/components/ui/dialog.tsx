@@ -73,7 +73,7 @@ function DialogContent({
           // --fenster-rand: der Abstand zum Rand. Kopf und Fuß rechnen damit und reichen so genau bis an die Kante.
           "[--fenster-rand:1.25rem] sm:[--fenster-rand:1.5rem]",
           // Springt mit einer Feder auf; der Inhalt kommt kurz danach der Reihe nach (globals.css)
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card bg-popover p-(--fenster-rand) text-body text-popover-foreground shadow-schwebend ring-1 ring-linie duration-150 outline-none data-open:duration-550 data-open:ease-feder sm:max-w-sm data-open:animate-in data-open:fade-in-0 motion-safe:data-open:slide-in-from-bottom-6 motion-safe:data-open:zoom-in-90 data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-bottom-3 motion-safe:data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card bg-popover p-(--fenster-rand) text-body text-popover-foreground shadow-schwebend ring-1 ring-linie duration-150 outline-none data-open:duration-550 data-open:ease-feder sm:max-w-sm data-open:animate-in data-open:fade-in-0 motion-safe:data-open:slide-in-from-bottom-6 motion-safe:data-open:zoom-in-90 data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-bottom-3 motion-safe:data-closed:zoom-out-95",
           className
         )}
         {...props}
@@ -120,7 +120,9 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-(--fenster-rand) -mb-(--fenster-rand) flex flex-col-reverse gap-2.5 rounded-b-card border-t border-linie/80 bg-[color-mix(in_oklab,var(--ds-vertieft)_55%,var(--ds-karte))] px-(--fenster-rand) py-4 sm:flex-row sm:justify-end",
+        "-mx-(--fenster-rand) -mb-(--fenster-rand) flex flex-col-reverse gap-2.5 rounded-b-card border-t border-linie/80 bg-[color-mix(in_oklab,var(--ds-vertieft)_55%,var(--ds-karte))] px-(--fenster-rand) py-4 sm:flex-row sm:flex-wrap sm:justify-end",
+        // Sehr schmale Handys: Eine lange Aufschrift bricht um, statt aus dem Fenster zu ragen
+        "max-[359px]:*:data-[slot=button]:h-auto max-[359px]:*:data-[slot=button]:min-h-10 max-[359px]:*:data-[slot=button]:py-2 max-[359px]:*:data-[slot=button]:whitespace-normal",
         className
       )}
       {...props}

@@ -480,7 +480,7 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
       </fieldset>
 
       <label className="flex cursor-pointer items-start gap-3 rounded-tile bg-vertieft/70 p-3">
-        <input type="checkbox" checked={unter14} onChange={(e) => setUnter14(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+        <input type="checkbox" checked={unter14} onChange={(e) => setUnter14(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
         <span className="grid grid-cols-1 gap-0.5 text-small">
           <span className="font-bold">Schule für Kinder unter 14</span>
           <span className="text-muted-foreground">Dann gibt es dort nie Werbung, und unter 14 braucht es das Okay der Eltern.</span>
@@ -737,7 +737,7 @@ export function SchuladminsScreen() {
               <div className="flex items-center gap-3">
                 <SchulKachel schule={s} className="size-11 text-small" />
                 <div className="grid min-w-0 flex-1 grid-cols-1">
-                  <h2 id={`admins-${s.id}`} className="font-heading text-h3 [overflow-wrap:anywhere]">
+                  <h2 id={`admins-${s.id}`} className="font-heading text-h3 [overflow-wrap:anywhere] max-[359px]:hyphens-auto">
                     {s.name}
                   </h2>
                   <p className="text-xs text-muted-foreground">{s.ort}</p>

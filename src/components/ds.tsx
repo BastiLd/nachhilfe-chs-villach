@@ -199,9 +199,9 @@ export function Panel({
   return (
     <section className={cn("grid grid-cols-1 content-start gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", className)}>
       {title ? (
-        // Die Aktion bleibt rechts neben dem Titel, solange dem Titel 11rem bleiben; erst darunter bricht sie um
+        // Die Aktion bleibt rechts neben dem Titel, solange dem Text 11 bis 12rem bleiben; erst darunter bricht sie um
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-          <div className={cn("flex min-w-[min(11rem,100%)] flex-1 gap-3.5", !description && "items-center")}>
+          <div className={cn("flex flex-1 gap-3.5", icon && description ? "min-w-[min(15.5rem,100%)]" : "min-w-[min(11rem,100%)]", !description && "items-center")}>
             {icon ? <SymbolKachel icon={icon} ton={ton} /> : null}
             <div className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
               <h2 className="font-heading text-h3 md:text-[1.25rem] md:leading-7">{title}</h2>

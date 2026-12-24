@@ -786,7 +786,7 @@ export function DatenschutzText() {
           nichts Falsches aufblitzt: eines das Farbschema, eines deine Änderungen. Sie speichern nichts und schicken nichts weg.
         </p>
         <div>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="h-auto min-h-10 max-w-full py-2 whitespace-normal">
             <Link href="/cookies">
               <ShieldCheck />
               Cookies und Speicher im Detail

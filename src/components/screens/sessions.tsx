@@ -705,7 +705,7 @@ function GrundAuswahl({ wert, onChange }: { wert: AbsageGrund | null; onChange: 
             wert === key ? "border-marke bg-marke-hell text-marke-tief" : "border-linie bg-card"
           )}
         >
-          <input type="radio" name={`${id}-grund`} className="size-4 shrink-0 accent-(--ds-primaer)" checked={wert === key} onChange={() => onChange(key)} />
+          <input type="radio" name={`${id}-grund`} className="size-4 shrink-0" checked={wert === key} onChange={() => onChange(key)} />
           {text}
         </label>
       ))}

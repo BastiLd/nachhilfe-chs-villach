@@ -212,7 +212,7 @@ export function BuchungenScreen() {
                 grund === g ? "border-marke bg-marke-hell text-marke-tief" : "border-linie hover:border-marke/40"
               )}
             >
-              <input type="radio" name={`${gruppenId}-grund`} checked={grund === g} onChange={() => setGrund(g)} className="size-4 shrink-0 accent-(--ds-primaer)" />
+              <input type="radio" name={`${gruppenId}-grund`} checked={grund === g} onChange={() => setGrund(g)} className="size-4 shrink-0" />
               {absageGruende[g]}
             </label>
           ))}

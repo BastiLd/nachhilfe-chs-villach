@@ -127,7 +127,7 @@ export function BlattUnterschreiben({
                 const an = faecher.includes(f)
                 return (
                   <label key={f} className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-tile px-3.5 ring-1 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50", an ? "bg-marke-hell/60 ring-marke/40" : "bg-card ring-linie hover:bg-vertieft")}>
-                    <input type="checkbox" checked={an} onChange={(e) => setFaecher((alt) => (e.target.checked ? blatt.faecher.filter((x) => x === f || alt.includes(x)) : alt.filter((x) => x !== f)))} className="size-5 shrink-0 accent-(--ds-primaer)" />
+                    <input type="checkbox" checked={an} onChange={(e) => setFaecher((alt) => (e.target.checked ? blatt.faecher.filter((x) => x === f || alt.includes(x)) : alt.filter((x) => x !== f)))} className="size-5 shrink-0" />
                     <FachZeichen fach={f} />
                     <span className="font-bold">{f}</span>
                   </label>
@@ -153,7 +153,7 @@ export function BlattUnterschreiben({
               ) : (
                 <>
                   <UnterschriftFeld beschriftung="Unterschrift" onChange={setPfad} />
-                  <Button type="button" variant="link" className="h-auto justify-self-start p-0" onClick={() => setMitNamen(true)}>
+                  <Button type="button" variant="link" className="h-auto justify-self-start p-0 text-left whitespace-normal" onClick={() => setMitNamen(true)}>
                     Stattdessen meinen Namen einsetzen
                   </Button>
                 </>

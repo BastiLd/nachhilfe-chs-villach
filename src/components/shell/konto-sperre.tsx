@@ -33,7 +33,7 @@ export function KontoSperre() {
   if (persona.person.status === "pausiert") {
     return (
       <Dialog open>
-        <DialogContent showCloseButton={false} onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-md">
+        <DialogContent showCloseButton={false} onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-lg">
           <FensterTitel icon={PauseCircle} ton="butter" titel="Dieses Konto ist pausiert" text={`Das Konto von ${persona.name} ruht gerade. Solange kannst du nichts buchen, schreiben oder ändern, und andere sehen dich nicht.`} />
           <div className="grid grid-cols-1 gap-1 rounded-tile bg-vertieft p-3.5 text-small">
             <p className="text-label text-muted-foreground uppercase">Grund</p>
@@ -47,12 +47,12 @@ export function KontoSperre() {
           <p className="text-small text-muted-foreground">
             Wenn du dazu etwas sagen möchtest, schreib {kontakt.name} ({kontakt.klasse}) in Teams.
           </p>
-          <DialogFooter className="grid grid-cols-1 sm:grid-cols-2">
-            <TeamsKnopf email={kontakt.email} name={kontakt.name} text="Hallo, mein Konto auf der Nachhilfe-Seite ist pausiert. Können wir kurz reden?" />
+          <DialogFooter>
             {/* Nur im Prototyp: zurück zum Plattform-Admin, der die Pause wieder beenden kann */}
             <Button asChild variant="outline">
               <Link href="/plattform/personen">Zum Plattform-Admin</Link>
             </Button>
+            <TeamsKnopf email={kontakt.email} name={kontakt.name} text="Hallo, mein Konto auf der Nachhilfe-Seite ist pausiert. Können wir kurz reden?" />
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -60,7 +60,7 @@ export function KontoSperre() {
   }
   return (
     <Dialog open>
-      <DialogContent showCloseButton={false} onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-md">
+      <DialogContent showCloseButton={false} onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-lg">
         <FensterTitel
           icon={UserX}
           ton="rosa"
@@ -68,7 +68,10 @@ export function KontoSperre() {
           text={`Das Konto von ${persona.name} wurde auf Wunsch gelöscht: Es ist sofort gesperrt und wird nach 30 Tagen endgültig entfernt. Termine sind abgesagt, Kursplätze freigegeben.`}
         />
         <p className="text-small text-muted-foreground">Im Prototyp kannst du alles auf den Anfang zurücksetzen und weiter ausprobieren.</p>
-        <DialogFooter className="grid grid-cols-1 sm:grid-cols-2">
+        <DialogFooter>
+          <Button asChild variant="outline">
+            <Link href="/datenschutz#rechte">Was gelöscht wird</Link>
+          </Button>
           <Button
             onClick={() => {
               setTheme("system")
@@ -78,9 +81,6 @@ export function KontoSperre() {
           >
             <RotateCcw />
             Prototyp zurücksetzen
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/datenschutz#rechte">Was gelöscht wird</Link>
           </Button>
         </DialogFooter>
       </DialogContent>

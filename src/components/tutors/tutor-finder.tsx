@@ -385,7 +385,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
         </div>
       </div>
       {/* Knöpfe erst ab lg rechts daneben: Neben dem Menü wäre die Beschreibung vorher nur noch eine schmale Spalte */}
-      <div className="flex gap-2 lg:flex-col lg:items-stretch">
+      <div className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
         {z.binIch ? (
           <Button asChild variant="outline" className="flex-1 lg:flex-none">
             <Link href="/profil">
@@ -403,7 +403,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
               <span className="sr-only"> bei {z.name}</span>
             </Button>
             {schreiben ? (
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" className="max-[359px]:flex-1">
                 <Link href={`/nachrichten?mit=${z.id}`}>
                   <MessageCircle />
                   Nachricht

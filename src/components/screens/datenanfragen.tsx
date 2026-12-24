@@ -422,7 +422,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
                 : `${name} ist laut Schulkonto unter 14. Buchen, Schreiben und Anmelden bleiben gesperrt, bis die Erziehungsberechtigten zugestimmt haben.`}
             </p>
             <label className="flex cursor-pointer items-start gap-3 rounded-tile bg-vertieft/70 p-3.5 ring-1 ring-linie/70 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <input type="checkbox" checked={geprueft === "formular"} onChange={(e) => setGeprueft(e.target.checked ? "formular" : null)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+              <input type="checkbox" checked={geprueft === "formular"} onChange={(e) => setGeprueft(e.target.checked ? "formular" : null)} className="mt-0.5 size-5 shrink-0" />
               <span className="text-small">
                 <span className="font-bold">Das unterschriebene Formular liegt im Sekretariat vor.</span> <span className="text-muted-foreground">Unterschrift und Name des Kindes sind geprüft.</span>
               </span>

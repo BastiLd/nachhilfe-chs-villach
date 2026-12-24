@@ -810,7 +810,7 @@ function AnmeldeFormular({
               checked={einverstanden}
               onChange={(e) => setEinverstanden(e.target.checked)}
               aria-describedby={zeige("einverstanden") ? `${id}-zustimmung` : undefined}
-              className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)"
+              className="mt-0.5 size-5 shrink-0"
             />
             {/* Tutorinnen und Tutoren stehen mit vollem Namen in der Übersicht (siehe nameFuer): Die Zustimmung nennt deshalb den Namen, nicht nur den Vornamen */}
             <span className="font-bold">Mein Name, meine Klasse und meine Fächer sind dann für alle an der Schule sichtbar.</span>

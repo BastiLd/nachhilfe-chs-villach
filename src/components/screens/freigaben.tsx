@@ -541,7 +541,7 @@ function SatzAuswahl({ legende, saetze, wert, onChange }: { legende: string; sae
             wert === s ? "border-marke bg-marke-hell text-marke-tief" : "border-linie bg-card hover:bg-vertieft/60"
           )}
         >
-          <input type="radio" name={name} checked={wert === s} onChange={() => onChange(s)} className="mt-0.5 size-4 shrink-0 accent-(--ds-primaer)" />
+          <input type="radio" name={name} checked={wert === s} onChange={() => onChange(s)} className="mt-0.5 size-4 shrink-0" />
           <span className="text-small">{s}</span>
         </label>
       ))}
