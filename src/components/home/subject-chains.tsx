@@ -200,6 +200,9 @@ function Anhaenger({
       rx.set(12)
       ry.set(index % 2 ? 20 : -16)
       schwing({ z: 0, x: 0, y: 0 })
+    } else {
+      // „Weniger Bewegung“ steht erst nach dem ersten Zeichnen fest: Da hat das Einschwingen schon begonnen und bliebe sonst schief stehen
+      for (const mv of [rz, rx, ry]) mv.set(0)
     }
     return () => {
       rz.stop()
@@ -279,7 +282,7 @@ function Anhaenger({
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
           <span className="relative max-w-full font-heading text-[min(0.76rem,4.3cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
-          <span className="relative text-xs font-bold whitespace-nowrap opacity-70">{tutorenText(subject.tutoren)}</span>
+          <span className="relative text-xs font-bold whitespace-nowrap opacity-80">{tutorenText(subject.tutoren)}</span>
         </div>
       </div>
     </motion.div>

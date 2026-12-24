@@ -309,7 +309,7 @@ function WertPanel({ d, className }: { d: Daten; className?: string }) {
 // (von den Füßen aus). Beim ersten Zeichnen bleibt es ruhig; bei „weniger Bewegung“ schaltet MotionConfig es ab.
 function Sparschwein({ hops }: { hops: number }) {
   return (
-    <span aria-hidden="true" className="flex size-16 shrink-0 items-end justify-center rounded-tile bg-minze pb-2.5 text-gut-text shadow-[inset_0_-5px_0_rgb(34_48_63/0.08)] dark:bg-vertieft dark:text-foreground">
+    <span aria-hidden="true" className="knete flex size-16 shrink-0 items-end justify-center rounded-tile bg-minze pb-2.5 text-auf-minze">
       <motion.span
         key={hops}
         className="flex"

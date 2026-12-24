@@ -794,7 +794,7 @@ function KontoKarte({ d, ich }: Teil) {
           {/* Feste Höhe: Ist der Text daneben höher, würde die winkende Hand sonst seitlich abgeschnitten */}
           <FotoBuehne f={foto} className="h-40 w-30 shrink-0 self-end @lg:h-48 @lg:w-48" />
           <div className="grid min-w-0 flex-1 grid-cols-1 content-center gap-1.5 py-4">
-            <h2 className="font-sans text-label text-foreground/75 uppercase">Mein Konto</h2>
+            <h2 className="font-sans text-label text-foreground/85 uppercase">Mein Konto</h2>
             <p className="font-heading text-h1 leading-[1.1] text-balance break-words">{persona.name}</p>
             <ul className="flex flex-wrap gap-1.5 pt-1">
               {angaben.map(([name, wert, Symbol]) => (

@@ -525,10 +525,11 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
   }
 
   return (
-    <Panel icon={Blocks} ton="pfirsich" title="Bausteine" description="Ziehen am Griff oder die Pfeile verschieben einen Baustein. Antippen klappt ihn auf.">
+    <Panel icon={Blocks} ton="pfirsich" title="Bausteine" description="Zieh einen Baustein am Griff an seinen Platz oder nimm die Pfeile. Antippen klappt ihn auf.">
       <div ref={bereich} className="grid grid-cols-1 gap-3">
         {bloecke.length === 0 ? <p className="rounded-tile bg-vertieft/70 p-4 text-small text-muted-foreground">Noch kein Baustein. Füg unten den ersten hinzu.</p> : null}
-        <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="grid grid-cols-1 gap-2">
+        {/* @container: Ist die Liste schmal (Handy), stehen Pfeile, Verdoppeln und Löschen erst im aufgeklappten Baustein. So hat sein Text Platz. */}
+        <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="@container grid grid-cols-1 gap-2">
           {bloecke.map((b, i) => (
             <BausteinKarte
               key={b.id}
@@ -612,6 +613,7 @@ function BausteinKarte({
   const Icon = blockSymbol[b.art]
   const [reiter, setReiter] = useState<"inhalt" | "aussehen" | "bewegung">("inhalt")
   const knopf = "flex size-9 shrink-0 items-center justify-center rounded-[9px] text-muted-foreground transition-colors outline-none hover:bg-vertieft hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-35"
+  const breit = "@max-md:hidden"
   const stil = (teil: Partial<BlockStil>) => onChange({ ...b, stil: { ...b.stil, ...teil } })
   // Für Vorlese-Programme: Jeder Knopf sagt, welchen Baustein er meint (sonst gäbe es fünfzehnmal „Löschen“)
   const text = kurz(b)
@@ -657,16 +659,16 @@ function BausteinKarte({
           </span>
           <ChevronDown className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-500 ease-feder", offen && "rotate-180")} aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach oben`} data-tipp="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
+        <button type="button" aria-label={`${name} nach oben`} data-tipp="Nach oben" disabled={erster} onClick={onHoch} className={cn(knopf, breit)}>
           <ArrowUp className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach unten`} data-tipp="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
+        <button type="button" aria-label={`${name} nach unten`} data-tipp="Nach unten" disabled={letzter} onClick={onRunter} className={cn(knopf, breit)}>
           <ArrowDown className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} verdoppeln`} data-tipp="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
+        <button type="button" aria-label={`${name} verdoppeln`} data-tipp="Verdoppeln" onClick={onKopie} className={cn(knopf, breit)}>
           <Copy className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} löschen`} data-tipp="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
+        <button type="button" aria-label={`${name} löschen`} data-tipp="Löschen" onClick={onWeg} className={cn(knopf, breit, "hover:bg-destructive/10 hover:text-schlecht-text")}>
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -675,6 +677,24 @@ function BausteinKarte({
         {offen ? (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
             <div className="grid grid-cols-1 gap-4 border-t border-linie p-4">
+              <div className="grid grid-cols-2 gap-2 @md:hidden">
+                <Button variant="outline" disabled={erster} onClick={onHoch}>
+                  <ArrowUp />
+                  Nach oben
+                </Button>
+                <Button variant="outline" disabled={letzter} onClick={onRunter}>
+                  <ArrowDown />
+                  Nach unten
+                </Button>
+                <Button variant="outline" onClick={onKopie}>
+                  <Copy />
+                  Verdoppeln
+                </Button>
+                <Button variant="destructive" onClick={onWeg}>
+                  <Trash2 />
+                  Löschen
+                </Button>
+              </div>
               <Segmente
                 label="Was willst du einstellen?"
                 aktiv={reiter}

@@ -384,8 +384,8 @@ export function effektiveWerte(a: Aussehen, basis: AussehenBasis): { hell: Werte
   if (akzentAnders) {
     hell.akzent = akzent
     hell.akzentHell = mische(akzent, "#FFFFFF", 0.18)
-    // Symbole in der Akzentfarbe auf Pfirsich-Kacheln und Karten: mindestens so gut sichtbar wie im Standard (3,5 : 1)
-    hell.akzentTief = lesbarGegen(mische(akzent, "#000000", 0.75), [PFIRSICH, hell.karte], 3.5, "dunkler")
+    // Symbole auf Pfirsich-Kacheln mindestens so gut sichtbar wie im Standard (3,5 : 1), als Schrift auf Karten („Wichtig“) 4,5 : 1
+    hell.akzentTief = lesbarGegen(lesbarGegen(mische(akzent, "#000000", 0.75), [PFIRSICH], 3.5, "dunkler"), [hell.karte], 4.5, "dunkler")
     dunkel.akzent = lesbarGegen(mische(akzent, "#FFFFFF", 0.85), [SCHRIFT_DUNKEL_KNOPF], 4.5, "heller")
     dunkel.akzentHell = mischeMitTon(akzent, dunkel.papier, 0.3)
     // Im Dunkeln steht die Abstufung auch als Schrift auf Pfirsich-Chips und Karten
