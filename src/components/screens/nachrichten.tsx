@@ -19,6 +19,7 @@ import {
   MapPin,
   MessageCircle,
   MessageCircleOff,
+  MessageCirclePlus,
   Paperclip,
   Search,
   Send,
@@ -28,7 +29,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
 import { Abflug } from "@/components/bewegung/abflug"
 import { wenigerBewegung } from "@/components/bewegung/feder"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
@@ -37,7 +38,7 @@ import { FachTag, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -338,14 +339,16 @@ function PersonenAuswahl({ d, ich, open, onOpenChange, onWahl }: { d: Daten; ich
       }}
     >
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_auto_minmax(0,1fr)] sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Neue Nachricht</DialogTitle>
-          <DialogDescription>
-            {personal
+        <FensterTitel
+          icon={MessageCirclePlus}
+          ton="lila"
+          titel="Neue Nachricht"
+          text={
+            personal
               ? "Du kannst allen aktiven Personen der Schule schreiben."
-              : "Du kannst deinen Tutorinnen und Tutoren, deinen Schülerinnen und Schülern, den Lehrpersonen deiner Förderkurse und der Verwaltung schreiben."}
-          </DialogDescription>
-        </DialogHeader>
+              : "Du kannst deinen Tutorinnen und Tutoren, deinen Schülerinnen und Schülern, den Lehrpersonen deiner Förderkurse und der Verwaltung schreiben."
+          }
+        />
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name oder Klasse" aria-label="Person suchen" className="pl-9" />
@@ -880,6 +883,8 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
         onOpenChange={(o) => {
           if (!o) melden.schliessen()
         }}
+        icon={Flag}
+        ton="rosa"
         titel="Nachricht melden"
         text="Die Verwaltung sieht nur diese eine Nachricht, deinen Grund und dass du sie gemeldet hast. Den restlichen Chat sieht sie nicht."
         bestaetigen="Melden"
@@ -917,6 +922,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
       <Rueckfrage
         open={blockFrage}
         onOpenChange={setBlockFrage}
+        icon={Ban}
         titel={`${vorname} blockieren?`}
         text="Ihr könnt euch dann beide nicht mehr schreiben. Der bisherige Chat bleibt sichtbar, und du kannst die Blockierung jederzeit aufheben. Gemeinsame Termine bleiben bestehen."
         bestaetigen="Blockieren"
@@ -1059,12 +1065,7 @@ function VorschlagDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : schliessen())}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Termin vorschlagen</DialogTitle>
-          <DialogDescription>
-            {vorname} sieht den Vorschlag im Chat und kann annehmen oder ablehnen. Erst dann steht der Termin fest.
-          </DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={CalendarPlus} ton="minze" titel="Termin vorschlagen" text={`${vorname} sieht den Vorschlag im Chat und kann annehmen oder ablehnen. Erst dann steht der Termin fest.`} />
         <form
           className="grid grid-cols-1 gap-4"
           onSubmit={(e) => {

@@ -250,6 +250,20 @@ export function Hinweis({ art = "info", titel, children, className }: { art?: ke
 // Rückfrage vor heiklen Aktionen (Absagen, Löschen, Ablehnen)
 // ---------------------------------------------------------------------------
 
+/**
+ * Kopf eines Fensters: links ein farbiges Zeichen, daneben der Titel. Die Erklärung steht am Handy in voller Breite darunter,
+ * sonst unter dem Titel. Geht es um eine Person, winkt dort sie selbst (fenster-kopf.tsx).
+ */
+export function FensterTitel({ icon, ton = "himmel", titel, text }: { icon: LucideIcon; ton?: KachelTon; titel: React.ReactNode; text?: React.ReactNode }) {
+  return (
+    <DialogHeader className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 sm:gap-y-1.5">
+      <SymbolKachel icon={icon} ton={ton} />
+      <DialogTitle className="flex min-h-11 items-center text-balance">{titel}</DialogTitle>
+      {text ? <DialogDescription className="col-span-2 sm:col-span-1 sm:col-start-2">{text}</DialogDescription> : null}
+    </DialogHeader>
+  )
+}
+
 export function Rueckfrage({
   open,
   onOpenChange,
@@ -282,13 +296,7 @@ export function Rueckfrage({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader className="flex-row gap-3.5">
-          <SymbolKachel icon={icon ?? (gefaehrlich ? TriangleAlert : CircleQuestionMark)} ton={ton ?? (gefaehrlich ? "rosa" : "himmel")} />
-          <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-1.5">
-            <DialogTitle className="flex min-h-11 items-center text-balance">{titel}</DialogTitle>
-            {text ? <DialogDescription>{text}</DialogDescription> : null}
-          </div>
-        </DialogHeader>
+        <FensterTitel icon={icon ?? (gefaehrlich ? TriangleAlert : CircleQuestionMark)} ton={ton ?? (gefaehrlich ? "rosa" : "himmel")} titel={titel} text={text} />
         {children}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

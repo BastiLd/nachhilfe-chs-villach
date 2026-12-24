@@ -548,6 +548,7 @@ export function AllesLoeschenKnopf({ className }: { className?: string }) {
       <Rueckfrage
         open={offen}
         onOpenChange={setOffen}
+        icon={Trash2}
         titel="Alles auf diesem Gerät löschen?"
         text="Das entfernt beide Einträge aus dem Browser-Speicher: deine Änderungen im Prototyp (Termine, Nachrichten, Datenanfragen, Avatare, Profilfotos, Einstellungen, Kenntnisnahme) und das gewählte Farbschema. Die Beispieldaten sind danach wieder wie am Anfang, und die Datenschutz-Info erscheint noch einmal. Das lässt sich nicht rückgängig machen."
         bestaetigen="Alles löschen"

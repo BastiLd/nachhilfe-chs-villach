@@ -18,10 +18,11 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, ImagePlus, Minus, Plus, RotateCw } from "lucide-react"
+import { Check, Crop, ImagePlus, Minus, Plus, RotateCw } from "lucide-react"
 
+import { FensterTitel } from "@/components/bausteine"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { bytesVon, FOTO_KANTE, FOTO_ZIEL_BYTES } from "@/lib/fotos"
 import { cn } from "@/lib/utils"
 
@@ -430,12 +431,12 @@ function Zuschnitt({ start, onSpeichern, onAnderes, onAbbrechen }: { start: Foto
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>Foto zuschneiden</DialogTitle>
-        <DialogDescription>
-          Zieh das Foto zurecht und zoome, bis dein Gesicht gut im Rahmen sitzt. Dein Foto sehen alle an deiner Schule, entfernen kannst du es jederzeit. Im Prototyp bleibt es nur in diesem Browser.
-        </DialogDescription>
-      </DialogHeader>
+      <FensterTitel
+        icon={Crop}
+        ton="lila"
+        titel="Foto zuschneiden"
+        text="Zieh das Foto zurecht und zoome, bis dein Gesicht gut im Rahmen sitzt. Dein Foto sehen alle an deiner Schule, entfernen kannst du es jederzeit. Im Prototyp bleibt es nur in diesem Browser."
+      />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="grid grid-cols-1 gap-2">

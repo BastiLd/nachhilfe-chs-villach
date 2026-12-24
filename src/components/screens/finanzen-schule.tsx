@@ -11,13 +11,13 @@ import { ArrowRight, Check, CircleCheck, Eye, Hourglass, PiggyBank, ReceiptText,
 import { toast } from "sonner"
 
 import { useAdmin, useZiel } from "@/components/admin/teile"
-import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { type KachelTon, Panel, SymbolKachel } from "@/components/ds"
 import { RechnungDialog } from "@/components/finanzen/rechnung-dialog"
 import { RechnungenListe } from "@/components/finanzen/rechnungen-liste"
 import { FIN_FARBEN, LizenzBadge, stufenSymbol, ZaehlZahl } from "@/components/finanzen/teile"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Regler } from "@/components/ui/regler"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { eigeneSchule } from "@/lib/abfragen"
@@ -84,6 +84,7 @@ export function FinanzenSchuleScreen() {
       <Rueckfrage
         open={zurueck.offen}
         onOpenChange={zurueck.setOffen}
+        icon={Undo2}
         titel="Anfrage zurückziehen?"
         text="Die Plattform sieht eure Anfrage dann nicht mehr. Eure Lizenz bleibt, wie sie ist. Ihr könnt jederzeit neu anfragen."
         bestaetigen="Zurückziehen"
@@ -475,10 +476,7 @@ function AnfrageDialog({ offen, start, onOpenChange, onSenden }: { offen: boolea
   return (
     <Dialog open={offen} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Werbefrei anfragen</DialogTitle>
-          <DialogDescription>Die Plattform bekommt eure Anfrage, stellt die Lizenz um und schickt dann die Rechnung. Bis dahin bleibt alles, wie es ist.</DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={Sparkles} ton="lila" titel="Werbefrei anfragen" text="Die Plattform bekommt eure Anfrage, stellt die Lizenz um und schickt dann die Rechnung. Bis dahin bleibt alles, wie es ist." />
         <fieldset className="grid grid-cols-1 gap-2">
           <legend className="mb-2 text-label text-muted-foreground uppercase">Welche Lizenz?</legend>
           {wahl.map((w) => {

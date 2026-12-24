@@ -28,14 +28,14 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
 import { FachTag, type KachelTon, StatusBadge, SymbolKachel } from "@/components/ds"
 import { fachBild } from "@/components/fach-zeichen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Belegung, Einklappen, useFrage, wartelisteVon } from "@/components/screens/kurse"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -457,12 +457,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       {/* Nachricht an alle: geht einzeln in jede Unterhaltung, niemand sieht die anderen Empfänger */}
       <Dialog open={nachricht.offen} onOpenChange={(o) => (o ? setNachricht({ ...nachricht, offen: true }) : nachrichtSchliessen())}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Nachricht an alle</DialogTitle>
-            <DialogDescription>
-              Geht einzeln an {personen(empfaenger.length)} von „{kurs.titel}“. Niemand sieht, wer sie sonst noch bekommt.
-            </DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={MessagesSquare} ton="lila" titel="Nachricht an alle" text={`Geht einzeln an ${personen(empfaenger.length)} von „${kurs.titel}“. Niemand sieht, wer sie sonst noch bekommt.`} />
           <Feld label="Nachricht" hinweis="Der Kursname steht automatisch davor. Bitte keine Gesundheits- oder Familienangaben.">
             {(id) => <Textarea id={id} rows={4} maxLength={500} value={nachricht.text} placeholder="z. B. Bitte bringt nächstes Mal das Formelheft mit." onChange={(ev) => setNachricht({ ...nachricht, text: ev.target.value })} />}
           </Feld>
@@ -489,6 +484,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       <Rueckfrage
         open={terminFrage.offen}
         onOpenChange={terminFrage.setOffen}
+        icon={CalendarX}
         titel={termin ? `Termin am ${datumKurz(termin.datum)} absagen?` : "Termin absagen?"}
         text={
           <>
@@ -508,6 +504,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       <Rueckfrage
         open={absagenOffen}
         onOpenChange={setAbsagenOffen}
+        icon={CalendarX}
         titel={`„${kurs.titel}“ absagen?`}
         text={
           <>

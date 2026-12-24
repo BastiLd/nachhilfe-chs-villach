@@ -12,9 +12,11 @@ import { Check, FileSignature, PenLine, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis } from "@/components/bausteine"
+import { FachZeichen } from "@/components/fach-zeichen"
+import { FensterKopf } from "@/components/fenster-kopf"
 import { BREITE, HOEHE, UnterschriftFeld } from "@/components/tutors/unterschrift-feld"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { personVon, vollerName } from "@/lib/abfragen"
 import { blattNichtUnterschreiben, blattUnterschreiben } from "@/lib/aktionen"
@@ -111,12 +113,11 @@ export function BlattUnterschreiben({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Bestätigungsblatt von {name}</DialogTitle>
-          <DialogDescription>
-            {schueler?.vorname ?? "Die Person"}{schueler?.klasse ? ` aus der ${schueler.klasse}` : ""} möchte Nachhilfe geben. Mit Ihrer Unterschrift bestätigen Sie, dass die Leistungen in den angekreuzten Fächern dafür reichen.
-          </DialogDescription>
-        </DialogHeader>
+        <FensterKopf
+          personId={b.personId}
+          titel={`Bestätigungsblatt von ${name}`}
+          text={`${schueler?.vorname ?? "Die Person"}${schueler?.klasse ? ` aus der ${schueler.klasse}` : ""} möchte Nachhilfe geben. Mit Ihrer Unterschrift bestätigen Sie, dass die Leistungen in den angekreuzten Fächern dafür reichen.`}
+        />
 
         {art === "unterschreiben" ? (
           <>
@@ -127,6 +128,7 @@ export function BlattUnterschreiben({
                 return (
                   <label key={f} className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-tile px-3.5 ring-1 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50", an ? "bg-marke-hell/60 ring-marke/40" : "bg-card ring-linie hover:bg-vertieft")}>
                     <input type="checkbox" checked={an} onChange={(e) => setFaecher((alt) => (e.target.checked ? blatt.faecher.filter((x) => x === f || alt.includes(x)) : alt.filter((x) => x !== f)))} className="size-5 shrink-0 accent-(--ds-primaer)" />
+                    <FachZeichen fach={f} />
                     <span className="font-bold">{f}</span>
                   </label>
                 )
@@ -184,10 +186,10 @@ export function BlattUnterschreiben({
               {(id) => <Textarea id={id} value={grund} maxLength={300} onChange={(e) => setGrund(e.target.value)} placeholder="Zum Beispiel: Die Note reicht dafür noch nicht." aria-invalid={geprueft && !!fehler.grund} className="min-h-24" />}
             </Feld>
             <DialogFooter className="gap-2 sm:justify-between">
-              <Button type="button" variant="ghost" onClick={() => { setArt("unterschreiben"); setGeprueft(false) }}>
+              <Button type="button" variant="outline" onClick={() => { setArt("unterschreiben"); setGeprueft(false) }}>
                 Zurück
               </Button>
-              <Button type="button" variant="destructive" onClick={ablehnen}>
+              <Button type="button" variant="gefahr" onClick={ablehnen}>
                 Nicht unterschreiben
               </Button>
             </DialogFooter>

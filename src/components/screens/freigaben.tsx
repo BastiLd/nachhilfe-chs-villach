@@ -254,6 +254,7 @@ export function FreigabenScreen() {
       <Rueckfrage
         open={ablehnen.offen}
         onOpenChange={ablehnen.setOffen}
+        icon={X}
         titel={`Anmeldung von ${vornameZu(ablehnen.ziel)} ablehnen?`}
         text={`${vornameZu(ablehnen.ziel)} bekommt Bescheid und liest deine Begründung. Eine neue Anmeldung ist jederzeit möglich.`}
         bestaetigen="Anmeldung ablehnen"
@@ -294,6 +295,8 @@ export function FreigabenScreen() {
       <Rueckfrage
         open={pause.offen}
         onOpenChange={pause.setOffen}
+        icon={Pause}
+        ton="butter"
         titel={`${pauseName} pausieren?`}
         text={`${pauseName} steht dann nicht mehr in der Tutoren-Übersicht und kann die Pause nicht selbst beenden. ${pauseName} liest deine Begründung.`}
         bestaetigen="Pausieren"

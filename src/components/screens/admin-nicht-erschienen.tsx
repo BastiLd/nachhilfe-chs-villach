@@ -5,7 +5,7 @@
 
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { CircleAlert, CircleCheck, Mail, MapPin, MessageCircle, Video } from "lucide-react"
+import { CalendarCheck, CalendarX, CircleAlert, CircleCheck, Mail, MapPin, MessageCircle, Video } from "lucide-react"
 import { toast } from "sonner"
 
 import { nameVon, ortText, useAbgang, useAdmin, useZiel, type Abgang } from "@/components/admin/teile"
@@ -93,6 +93,7 @@ export function NichtErschienenScreen() {
       <Rueckfrage
         open={frage.offen}
         onOpenChange={frage.setOffen}
+        icon={zaehlt ? CalendarCheck : CalendarX}
         titel={zaehlt ? "Gilt als stattgefunden?" : "Gilt als nicht stattgefunden?"}
         text={
           ziel

@@ -20,21 +20,23 @@ import {
   Mail,
   Megaphone,
   Plus,
+  School,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  UserMinus,
   UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { type KachelTon, MailAdresse, pastell, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -292,10 +294,7 @@ export function SchulenScreen() {
 
       <Dialog open={neuOffen} onOpenChange={setNeuOffen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Schule hinzufügen</DialogTitle>
-            <DialogDescription>Die Schule erscheint sofort in der Liste. Schuladmins lädst du danach ein.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={School} ton="butter" titel="Schule hinzufügen" text="Die Schule erscheint sofort in der Liste. Schuladmins lädst du danach ein." />
           <SchuleNeuFormular vorhandene={d.schulen} onFertig={() => setNeuOffen(false)} />
         </DialogContent>
       </Dialog>
@@ -488,7 +487,7 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
         </span>
       </label>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <DialogFooter className="mt-1">
         <Button type="button" variant="outline" onClick={onFertig}>
           Abbrechen
         </Button>
@@ -496,7 +495,7 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
           <Plus />
           Schule anlegen
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }
@@ -806,10 +805,7 @@ export function SchuladminsScreen() {
 
       <Dialog open={einladen.offen} onOpenChange={(offen) => setEinladen((e) => ({ ...e, offen }))}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Schuladmin einladen</DialogTitle>
-            <DialogDescription>Nur erwachsene Mitarbeitende der Schule. Pro Schule sind mehrere Schuladmins möglich.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={UserPlus} ton="lila" titel="Schuladmin einladen" text="Nur erwachsene Mitarbeitende der Schule. Pro Schule sind mehrere Schuladmins möglich." />
           <EinladenFormular key={einladen.n} schulen={d.schulen} start={einladen.schuleId} onFertig={() => setEinladen((e) => ({ ...e, offen: false }))} />
         </DialogContent>
       </Dialog>
@@ -817,6 +813,7 @@ export function SchuladminsScreen() {
       <Rueckfrage
         open={entfernen.offen}
         onOpenChange={(offen) => setEntfernen((e) => ({ ...e, offen }))}
+        icon={UserMinus}
         titel={entfernen.ziel ? `${entfernen.ziel.name} entfernen?` : "Schuladmin entfernen?"}
         text={entfernen.ziel ? `${entfernen.ziel.name} verliert den Zugang zur Verwaltung der Schule ${entfernen.ziel.schulName}.` : undefined}
         bestaetigen={entfernen.ziel && entfernen.ziel.bleiben !== "aktive" ? "Trotzdem entfernen" : "Entfernen"}
@@ -912,7 +909,7 @@ function EinladenFormular({ schulen, start, onFertig }: { schulen: Schule[]; sta
           />
         )}
       </Feld>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <DialogFooter className="mt-1">
         <Button type="button" variant="outline" onClick={onFertig}>
           Abbrechen
         </Button>
@@ -920,7 +917,7 @@ function EinladenFormular({ schulen, start, onFertig }: { schulen: Schule[]; sta
           <Mail />
           Einladen
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }

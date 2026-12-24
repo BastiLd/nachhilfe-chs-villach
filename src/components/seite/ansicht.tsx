@@ -12,10 +12,10 @@ import { animate, motion, useInView, useScroll, useSpring, useTransform, type Ta
 import { Check, CircleCheck, Info, Quote, ShieldCheck, TriangleAlert } from "lucide-react"
 
 import { ChsBand } from "@/components/dashboard/page-header"
-import { pastell } from "@/components/ds"
+import { pastell, type Pastell } from "@/components/ds"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
-import { bloeckeVon, leseZeile, sichererLink, type BlockStil, type EigeneSeite, type SeitenBlock, type ZahlKachel } from "@/lib/seite"
+import { bloeckeVon, kartenTeile, leseZeile, sichererLink, type BlockStil, type EigeneSeite, type SeitenBlock, type ZahlKachel } from "@/lib/seite"
 import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
@@ -141,7 +141,8 @@ function Huelle({ stil, vorschau, children }: { stil: BlockStil; vorschau?: bool
       {children}
     </motion.div>
   )
-  const abstand = stil.abstand === "eng" ? "py-0" : stil.abstand === "weit" ? "py-6" : "py-1.5"
+  // Alles außer „voll“ liegt in derselben Spalte: Ein mittig gesetzter Knopf steht so genau unter der Mitte der Karten darüber
+  const abstand = cn(stil.abstand === "eng" ? "py-0" : stil.abstand === "weit" ? "py-6" : "py-1.5", stil.breite !== "voll" && "max-w-3xl")
   if (!vorschau && stil.mitwandern && stil.mitwandern !== "nein") return <Mitwandern staerke={stil.mitwandern === "stark" ? 46 : 20} className={abstand}>{kasten}</Mitwandern>
   return <div className={abstand}>{kasten}</div>
 }
@@ -163,6 +164,8 @@ function Mitwandern({ staerke, className, children }: { staerke: number; classNa
 // ---------------------------------------------------------------------------
 
 const kachelFarbe: Record<ZahlKachel["farbe"], string> = pastell
+/** Farben der Karten einer Liste, der Reihe nach */
+const kartenReihe: Pastell[] = ["minze", "himmel", "butter", "lila", "pfirsich", "rosa"]
 
 /** Zählt eine Zahl von 0 hoch, sobald sie zu sehen ist („100 %“, „12“, „3 Fächer“). Anderes („1:1“) bleibt stehen. */
 function Zahl({ wert, hochzaehlen }: { wert: string; hochzaehlen: boolean }) {
@@ -212,28 +215,64 @@ function Inhalt({ b }: { b: SeitenBlock }) {
         </p>
       )
     case "liste": {
-      const Liste = b.form === "nummern" ? "ol" : "ul"
+      if (b.form === "karten")
+        return (
+          <ul className={cn("grid w-full grid-cols-1 gap-3 text-left @md:grid-cols-2", b.punkte.length % 3 === 0 && "@5xl:grid-cols-3")}>
+            {b.punkte.map((p, i) => {
+              const { titel, text } = kartenTeile(p)
+              return (
+                <li
+                  key={i}
+                  data-neigung=""
+                  className={cn("grid grid-cols-1 content-start gap-1 rounded-tile p-4 pb-5 shadow-[inset_0_-3px_0_rgb(34_48_63/0.07)]", b.punkte.length % 3 ? "@md:last:odd:col-span-2" : "@md:@max-5xl:last:odd:col-span-2", pastell[kartenReihe[i % kartenReihe.length]])}
+                >
+                  {titel ? <p className="font-heading text-h3">{titel}</p> : null}
+                  <p className="text-small leading-normal text-foreground">
+                    <Zeile text={text} />
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        )
+      if (b.form === "nummern")
+        return (
+          <ol className="grid w-full grid-cols-1 text-left">
+            {/* Schritte an einer Linie: So liest man sie als Weg, nicht als Aufzählung */}
+            {b.punkte.map((p, i) => (
+              <li key={i} className="group/schritt relative flex items-start gap-3.5 pb-4 last:pb-0">
+                <span aria-hidden="true" className={cn("absolute top-9 bottom-0 left-[1.0625rem] w-0.5 rounded-full group-last/schritt:hidden", farbig ? "bg-current/25" : "bg-linie")} />
+                <span aria-hidden="true" className={cn("flex size-9 shrink-0 items-center justify-center rounded-[11px] font-heading text-[1.0625rem] font-extrabold tabular-nums", farbig ? "bg-current/20" : "knete springt-auf bg-marke-hell text-marke-tief")}>
+                  {i + 1}
+                </span>
+                <span className="min-w-0 pt-1.5 leading-[1.6]">
+                  <span className="sr-only">{i + 1}. </span>
+                  <Zeile text={p} aufFarbe={farbig} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        )
       return (
-        <Liste className="grid w-full grid-cols-1 gap-2.5 text-left">
+        <ul className="grid w-full grid-cols-1 gap-2.5 text-left">
           {b.punkte.map((p, i) => (
             <li key={i} className="flex items-start gap-3">
               <span
                 aria-hidden="true"
                 className={cn(
                   "mt-0.5 flex shrink-0 items-center justify-center font-bold",
-                  b.form === "punkte" ? "mt-2.5 size-2 rounded-full" : "size-6 rounded-[8px] text-xs tabular-nums",
+                  b.form === "punkte" ? "mt-2.5 size-2 rounded-full" : "size-6 rounded-[8px]",
                   farbig ? "bg-current/20" : b.form === "punkte" ? "bg-marke" : "bg-marke-hell text-marke-tief"
                 )}
               >
-                {b.form === "nummern" ? i + 1 : b.form === "haken" ? <Check className="size-4" /> : null}
+                {b.form === "haken" ? <Check className="size-4" /> : null}
               </span>
               <span className="min-w-0 leading-[1.6]">
-                {b.form === "nummern" ? <span className="sr-only">{i + 1}. </span> : null}
                 <Zeile text={p} aufFarbe={farbig} />
               </span>
             </li>
           ))}
-        </Liste>
+        </ul>
       )
     }
     case "hinweis": {
@@ -283,7 +322,9 @@ function Inhalt({ b }: { b: SeitenBlock }) {
               className={cn(
                 "grid grid-cols-1 gap-1 text-left",
                 b.form === "kachel" ? "rounded-tile bg-card p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie" : "rounded-tile p-5 dark:bg-vertieft dark:text-foreground",
-                b.form === "gross" && kachelFarbe[k.farbe]
+                b.form === "gross" && kachelFarbe[k.farbe],
+                // Drei und mehr untereinander (schmal): Zahl links, Erklärung rechts, sonst wird die Reihe sehr hoch
+                b.kacheln.length >= 3 && "@max-md:grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] @max-md:items-center @max-md:gap-x-4 @max-md:py-4"
               )}
             >
               <span className={cn("font-heading text-h1 leading-none whitespace-nowrap @2xl:text-display", b.form === "kachel" && "text-marke-tief")}>
@@ -349,6 +390,43 @@ function LeseBalken() {
   return <motion.div aria-hidden="true" style={{ scaleX }} className="nicht-drucken fixed inset-x-0 top-0 z-40 h-1 origin-left bg-[linear-gradient(90deg,var(--chs-tuerkis),var(--chs-orange),var(--chs-rot))]" />
 }
 
+type Ueberschrift = Extract<SeitenBlock, { art: "ueberschrift" }>
+
+/** Standard-Modus: Jede große Überschrift beginnt ein neues Kapitel */
+function kapitelVon(bloecke: SeitenBlock[]) {
+  const kapitel: { titel?: Ueberschrift; bloecke: SeitenBlock[] }[] = []
+  for (const b of bloecke) {
+    if (b.art === "ueberschrift" && b.stufe === 2) kapitel.push({ titel: b, bloecke: [] })
+    else if (kapitel.length) kapitel[kapitel.length - 1].bloecke.push(b)
+    else kapitel.push({ bloecke: [b] })
+  }
+  return kapitel
+}
+
+/** Der Text des Standard-Modus als ein Blatt: links das Kapitel, rechts, was dazu gilt (am Handy untereinander) */
+function Blatt({ bloecke, vorschau }: { bloecke: SeitenBlock[]; vorschau?: boolean }) {
+  return (
+    <div className="grid grid-cols-1 divide-y divide-linie/70 rounded-band bg-card px-5 shadow-weich ring-1 ring-linie/70 @2xl:px-8">
+      {kapitelVon(bloecke).map((k, i) => (
+        <section key={k.titel?.id ?? i} className="grid grid-cols-1 gap-x-8 gap-y-2 py-5 @2xl:py-7 @3xl:grid-cols-[13rem_minmax(0,1fr)]">
+          {k.titel ? (
+            <Huelle stil={k.titel.stil} vorschau={vorschau}>
+              <Inhalt b={k.titel} />
+            </Huelle>
+          ) : null}
+          <div className={cn("grid min-w-0 grid-cols-1 content-start gap-2", !k.titel && "@3xl:col-span-2")}>
+            {k.bloecke.map((b) => (
+              <Huelle key={b.id} stil={b.stil} vorschau={vorschau}>
+                <Inhalt b={b} />
+              </Huelle>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
 /**
  * Die Bausteine einer Seite. `vorschau`: im Editor, dann spielen die Animationen sofort ab, und Lesebalken und
  * Mitwandern (beide hängen am Scrollen des Fensters) bleiben weg.
@@ -359,7 +437,17 @@ export function SeitenAnsicht({ seite, vorschau }: { seite: EigeneSeite; vorscha
     <>
       {seite.fortschritt && !vorschau ? <LeseBalken /> : null}
       <div className={cn("@container grid grid-cols-1 gap-2", seitenFlaeche[seite.flaeche])}>
-        {bloecke.map((b) => (b.art === "bild" && !b.daten ? null : <Huelle key={b.id} stil={b.stil} vorschau={vorschau}><Inhalt b={b} /></Huelle>))}
+        {seite.modus === "standard" ? (
+          bloecke.length ? <Blatt bloecke={bloecke} vorschau={vorschau} /> : null
+        ) : (
+          bloecke.map((b) =>
+            b.art === "bild" && !b.daten ? null : (
+              <Huelle key={b.id} stil={b.stil} vorschau={vorschau}>
+                <Inhalt b={b} />
+              </Huelle>
+            )
+          )
+        )}
       </div>
     </>
   )

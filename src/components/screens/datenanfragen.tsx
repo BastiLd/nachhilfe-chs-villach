@@ -9,17 +9,17 @@
 import { useId, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Ban, Check, ChevronDown, Clock, Eye, FileClock, History, Hourglass, ShieldCheck, Trash2, TriangleAlert } from "lucide-react"
+import { Ban, Check, ChevronDown, Clock, Eye, FileClock, FolderOpen, History, Hourglass, ShieldCheck, Trash2, TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { DatenPaketVon, fristEnde } from "@/components/screens/profil"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { anstehende, gegebeneMinuten, meineDaten, personVon, profilVon, vollerName } from "@/lib/abfragen"
 import { datenAnfrageErledigen, elternAnfrageHinfaellig } from "@/lib/aktionen"
@@ -555,10 +555,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
 
       <Dialog open={paketOffen} onOpenChange={setPaketOffen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Datenpaket von {name}</DialogTitle>
-            <DialogDescription>Übersicht für die Verwaltung: ohne Wortlaut von Nachrichten, ohne Themen und Absagegründe, ohne Privatsphäre-Einstellungen.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={FolderOpen} titel={`Datenpaket von ${name}`} text="Übersicht für die Verwaltung: ohne Wortlaut von Nachrichten, ohne Themen und Absagegründe, ohne Privatsphäre-Einstellungen." />
           <DatenPaketVon d={d} personId={a.personId} fuerVerwaltung />
         </DialogContent>
       </Dialog>
@@ -566,6 +563,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
       <Rueckfrage
         open={frage === "loeschen"}
         onOpenChange={(o) => setFrage(o ? "loeschen" : null)}
+        icon={Trash2}
         titel={`Konto von ${name} löschen?`}
         text={`Das Konto wird sofort gesperrt und nach 30 Tagen endgültig gelöscht. ${
           kommende.length === 0 ? "" : kommende.length === 1 ? "Der kommende Termin wird abgesagt, die andere Person bekommt Bescheid. " : `Die ${kommende.length} kommenden Termine werden abgesagt, die anderen bekommen Bescheid. `
@@ -577,6 +575,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
       <Rueckfrage
         open={frage === "ablehnen"}
         onOpenChange={(o) => setFrage(o ? "ablehnen" : null)}
+        icon={X}
         titel={eltern ? "Zustimmung als abgelehnt eintragen?" : `${datenAnfrageArten[a.art]} ablehnen?`}
         text={
           eltern

@@ -8,18 +8,19 @@ import { useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { motion } from "motion/react"
-import { CalendarX, CircleCheck, MapPin, MessageCircle, Send, Video } from "lucide-react"
+import { CalendarX, CircleCheck, Hourglass, MapPin, MessageCircle, SearchX, Send, Smile, Video, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { Hinweis, Leer } from "@/components/bausteine"
+import { FensterTitel, Hinweis, Leer } from "@/components/bausteine"
 import { abheben } from "@/components/bewegung/jubel"
-import { DatumBlock } from "@/components/ds"
+import { DatumBlock, type KachelTon } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
 import { FensterKopf } from "@/components/fenster-kopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BUCHBAR_TAGE, darfNachricht, freieTage, istMorgen, offeneAnfragen, orteVon, ortText } from "@/components/tutors/tutor-daten"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { nameFuer, personVon, tutorenListe, vornameVon } from "@/lib/abfragen"
 import { terminAnfragen } from "@/lib/aktionen"
@@ -62,7 +63,8 @@ export function BookingDialog({ tutorId, fach, open, onOpenChange }: Props) {
   const fokus = useFokusZurueck()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg" {...fokus}>
+      {/* pb-0: Der Fuß klebt beim Rollen unten. Mit einem Rand darunter bliebe dort ein weißer Streifen. */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto pb-0 sm:max-w-lg" {...fokus}>
         <Inhalt key={tutorId} tutorId={tutorId} wunschFach={fach} schliessen={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
@@ -86,26 +88,22 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
   // Nach dem Absenden schließt der Dialog. Bis er weg ist, bleibt die Bestätigung stehen
   // (sonst würde kurz „Stunde belegt“ oder die Grenze für offene Anfragen aufblitzen).
   if (gesendet) {
-    return (
-      <Sperre titel="Anfrage gesendet" text={`${vorname} bekommt jetzt Bescheid.`} schliessen={schliessen}>
-        <CircleCheck className="size-10 text-gut" aria-hidden="true" />
-      </Sperre>
-    )
+    return <Sperre icon={CircleCheck} ton="minze" titel="Anfrage gesendet" text={`${vorname} bekommt jetzt Bescheid.`} schliessen={schliessen} />
   }
 
   // Kennung aus der Adresse (?buchen=…), die es nicht (mehr) gibt: kein „Unbekannt“ als Name zeigen
   if (!personVon(d, tutorId)) {
-    return <Sperre titel="Niemanden gefunden" text="Diese Person gibt es hier nicht (mehr). In der Suche findest du alle, die gerade Nachhilfe geben." schliessen={schliessen} />
+    return <Sperre icon={SearchX} ton="himmel" titel="Niemanden gefunden" text="Diese Person gibt es hier nicht (mehr). In der Suche findest du alle, die gerade Nachhilfe geben." schliessen={schliessen} />
   }
   if (tutorId === ich) {
-    return <Sperre titel="Das bist du" text="Bei dir selbst kannst du keinen Termin buchen. Andere finden dich mit diesem Profil in der Suche." schliessen={schliessen} />
+    return <Sperre icon={Smile} ton="himmel" titel="Das bist du" text="Bei dir selbst kannst du keinen Termin buchen. Andere finden dich mit diesem Profil in der Suche." schliessen={schliessen} />
   }
   if (!eintrag) {
     return <Sperre titel="Gerade nicht buchbar" text={`${name} gibt im Moment keine Nachhilfe. Such dir gern jemand anderen für dein Fach.`} schliessen={schliessen} />
   }
   if (elternOkOffen(d, ich)) {
     return (
-      <Sperre titel="Buchen geht noch nicht" schliessen={schliessen}>
+      <Sperre icon={Hourglass} titel="Buchen geht noch nicht" schliessen={schliessen}>
         <Hinweis art="achtung" titel="Das Okay deiner Eltern fehlt noch">
           <p>Du kannst dich schon umsehen. Buchen und Schreiben geht, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
         </Hinweis>
@@ -129,7 +127,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
   const offene = offeneAnfragen(d, ich).length
   if (offene >= grenze) {
     return (
-      <Sperre titel="Zu viele offene Anfragen" schliessen={schliessen}>
+      <Sperre icon={Hourglass} titel="Zu viele offene Anfragen" schliessen={schliessen}>
         <Hinweis art="achtung" titel={`Du hast schon ${offene} offene Anfragen`}>
           <p>
             An deiner Schule sind höchstens {grenze} gleichzeitig erlaubt, damit Termine für alle frei bleiben. Warte auf eine Antwort oder zieh eine Anfrage zurück.
@@ -198,6 +196,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
         <div className="flex flex-wrap gap-2">
           {profil.faecher.map((f) => (
             <Chip key={f} name={`${id}-fach`} checked={gewaehltesFach === f} onChange={() => setFach(f)} farbe={fachFarbKlasse[fachFarbe(f)]}>
+              <FachZeichen fach={f} className={cn("transition-colors", gewaehltesFach === f && "bg-card")} />
               {f}
             </Chip>
           ))}
@@ -260,7 +259,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
 
       {/* Bleibt beim Rollen unten stehen: Am Handy ist das Formular höher als der Bildschirm, und so sieht man immer,
           was gerade gewählt ist und wo es weitergeht. */}
-      <DialogFooter className="sticky bottom-0 z-10 flex-col gap-3 sm:items-center">
+      <DialogFooter className="sticky bottom-0 z-10 mb-0 flex-col gap-3 sm:items-center">
         <p className="min-w-0 flex-1 text-small" aria-live="polite">
           {slot ? (
             <>
@@ -289,15 +288,12 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
 }
 
 /** Dialog-Inhalt, wenn (noch) nicht gebucht werden kann: Titel, Erklärung, Schließen */
-function Sperre({ titel, text, schliessen, children }: { titel: string; text?: string; schliessen: () => void; children?: React.ReactNode }) {
+function Sperre({ icon = CalendarX, ton = "butter", titel, text, schliessen, children }: { icon?: LucideIcon; ton?: KachelTon; titel: string; text?: string; schliessen: () => void; children?: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-5">
-      <DialogHeader className="pr-6">
-        <DialogTitle>{titel}</DialogTitle>
-        {text ? <DialogDescription>{text}</DialogDescription> : <DialogDescription className="sr-only">Hinweis zur Buchung</DialogDescription>}
-      </DialogHeader>
+      <FensterTitel icon={icon} ton={ton} titel={titel} text={text ?? <span className="sr-only">Hinweis zur Buchung</span>} />
       {children}
-      <DialogFooter>
+      <DialogFooter className="mb-0">
         <Button type="button" variant="outline" onClick={schliessen}>
           Schließen
         </Button>
@@ -320,7 +316,7 @@ function Chip({ name, checked, onChange, farbe, children }: { name: string; chec
   return (
     <label
       className={cn(
-        "flex h-10 cursor-pointer items-center rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[box-shadow,background-color] has-focus-visible:ring-marke",
+        "flex h-11 cursor-pointer items-center gap-2 rounded-[12px] pr-3.5 pl-2 text-small font-bold ring-2 transition-[box-shadow,background-color] has-focus-visible:ring-marke",
         checked ? cn(farbe, "text-tinte ring-tinte/80 dark:text-foreground dark:ring-foreground/60") : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
       )}
     >

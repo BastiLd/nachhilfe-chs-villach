@@ -13,15 +13,15 @@ import { cn } from "@/lib/utils"
 export function FensterKopf({ personId, titel, text, className }: { personId: string; titel: React.ReactNode; text?: React.ReactNode; className?: string }) {
   const { hintergrund } = useAvatar(personId)
   return (
-    <DialogHeader className={cn("gap-0", className)}>
+    <DialogHeader className={cn("shrink-0 gap-0", className)}>
       <div
-        className="-mx-(--fenster-rand) -mt-(--fenster-rand) flex h-28 items-stretch gap-3 overflow-hidden rounded-t-card pr-14 pl-(--fenster-rand) shadow-[inset_0_-3px_0_rgb(34_48_63/0.07)] sm:h-32 sm:gap-4"
+        className="relative -mx-(--fenster-rand) -mt-(--fenster-rand) flex h-28 shrink-0 items-stretch gap-3 overflow-hidden rounded-t-card pr-12 pl-(--fenster-rand) after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-tinte/7 sm:h-32 sm:gap-4 sm:pr-14"
         style={{ backgroundColor: hintergrundFarbe[hintergrund] }}
       >
         <span aria-hidden="true" className="relative w-24 shrink-0 sm:w-28">
           <KartenBild tutorId={personId} />
         </span>
-        <DialogTitle className="self-center pr-0 text-balance">{titel}</DialogTitle>
+        <DialogTitle className="self-center pr-0 text-balance max-sm:text-[1.25rem] max-sm:leading-6.5">{titel}</DialogTitle>
       </div>
       {text ? <DialogDescription className="pt-4">{text}</DialogDescription> : null}
     </DialogHeader>

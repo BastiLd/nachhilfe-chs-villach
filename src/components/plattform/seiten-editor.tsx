@@ -283,6 +283,7 @@ export function SeitenEditor() {
       <Rueckfrage
         open={frage === "standard"}
         onOpenChange={(offen) => !offen && setFrage(null)}
+        icon={RotateCcw}
         titel="Standard-Text wiederherstellen?"
         text="Titel, Einleitung, Text und alle Bausteine werden durch die mitgelieferten Regeln ersetzt. Ob die Seite im Menü steht, bleibt wie es ist. Das lässt sich nicht rückgängig machen."
         bestaetigen="Wiederherstellen"
@@ -295,6 +296,8 @@ export function SeitenEditor() {
       <Rueckfrage
         open={frage === "umwandeln"}
         onOpenChange={(offen) => !offen && setFrage(null)}
+        icon={Blocks}
+        ton="pfirsich"
         titel="Text in Bausteine umwandeln?"
         text="Aus deinem Text entstehen Bausteine, die du danach einzeln gestalten kannst. Die bisherigen Bausteine im erweiterten Modus werden dabei ersetzt. Dein Text bleibt erhalten."
         bestaetigen="Umwandeln"
@@ -749,11 +752,11 @@ function InhaltFelder({ b, onChange }: { b: SeitenBlock; onChange: (neu: SeitenB
     case "liste":
       return (
         <div className="grid grid-cols-1 gap-3">
-          <Feld label="Punkte" hinweis={`Ein Punkt je Zeile. ${formatHinweis}`}>
+          <Feld label="Punkte" hinweis={`Ein Punkt je Zeile. ${b.form === "karten" ? "Was am Anfang fett steht, wird die Überschrift der Karte. " : ""}${formatHinweis}`}>
             {(id) => <Textarea id={id} value={b.punkte.join("\n")} maxLength={4000} onChange={(e) => onChange({ ...b, punkte: e.target.value.split("\n") })} />}
           </Feld>
           <Gruppe titel="Form">
-            <Segmente label="Form der Liste" aktiv={b.form} onChange={(form) => onChange({ ...b, form })} werte={[{ key: "punkte", label: "Punkte" }, { key: "nummern", label: "Nummern" }, { key: "haken", label: "Häkchen" }]} />
+            <Segmente label="Form der Liste" aktiv={b.form} onChange={(form) => onChange({ ...b, form })} werte={[{ key: "punkte", label: "Punkte" }, { key: "nummern", label: "Nummern" }, { key: "haken", label: "Häkchen" }, { key: "karten", label: "Karten" }]} />
           </Gruppe>
         </div>
       )

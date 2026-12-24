@@ -194,6 +194,7 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={absage.offen}
         onOpenChange={(open) => !open && absage.schliessen()}
+        icon={CalendarX}
         titel={absageTermin?.status === "bestaetigt" ? "Termin absagen?" : "Anfrage zurückziehen?"}
         text={absageTermin ? `${absageTermin.fach} bei ${nameFuer(d, absageTermin.tutorId, ich)} am ${datumKurz(absageTermin.datum)}, ${zeitspanne(absageTermin.von, absageTermin.bis)}.` : undefined}
         bestaetigen={absageTermin?.status === "bestaetigt" ? "Termin absagen" : "Anfrage zurückziehen"}
@@ -230,6 +231,8 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={nein.offen}
         onOpenChange={(open) => !open && nein.schliessen()}
+        icon={CalendarX}
+        ton="butter"
         titel="Hat der Termin nicht stattgefunden?"
         text={
           neinTermin
@@ -243,6 +246,7 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={ablehnen.offen}
         onOpenChange={(open) => !open && ablehnen.schliessen()}
+        icon={X}
         titel="Vorschlag ablehnen?"
         text={ablehnTermin ? `Die Anfrage bei ${nameFuer(d, ablehnTermin.tutorId, ich)} ist damit beendet. Du kannst jederzeit eine neue Zeit anfragen.` : undefined}
         bestaetigen="Vorschlag ablehnen"

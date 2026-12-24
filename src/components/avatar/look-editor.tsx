@@ -333,6 +333,8 @@ export function LookEditor() {
       <Rueckfrage
         open={anfangOffen}
         onOpenChange={setAnfangOffen}
+        icon={RotateCcw}
+        ton="butter"
         titel="Auf Anfang setzen?"
         text="Deine Figur sieht dann wieder so aus wie ganz am Anfang. Mit „Rückgängig“ holst du deinen jetzigen Look zurück, solange du auf dieser Seite bleibst."
         bestaetigen="Auf Anfang"

@@ -321,6 +321,7 @@ function BeispielKarte() {
       <Rueckfrage
         open={frage !== null}
         onOpenChange={(o) => !o && setFrage(null)}
+        icon={Database}
         titel={frage ? "Beispieldaten einschalten?" : "Beispieldaten ausschalten?"}
         text="Dabei fällt alles weg, was du im Prototyp an einzelnen Personen, Anmeldungen oder Terminen geändert hast. Deine Einstellungen (Menüs, Regeln, QR-Code, Aussehen) bleiben."
         bestaetigen={frage ? "Einschalten" : "Ausschalten"}

@@ -109,6 +109,8 @@ export function useFotoVerwaltung(personId: string) {
       <Rueckfrage
         open={entfernen.offen}
         onOpenChange={(offen) => setEntfernen((r) => ({ ...r, offen }))}
+        icon={Trash2}
+        ton="rosa"
         titel="Foto entfernen?"
         text={
           entfernen.sichtbar

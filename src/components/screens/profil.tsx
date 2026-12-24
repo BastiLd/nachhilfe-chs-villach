@@ -28,6 +28,7 @@ import {
   Mail,
   MessageCircle,
   Palette,
+  PenLine,
   PencilLine,
   Plus,
   Save,
@@ -37,6 +38,7 @@ import {
   Undo2,
   UserRound,
   UserRoundX,
+  UserX,
   UsersRound,
   Video,
   X,
@@ -46,7 +48,7 @@ import { toast } from "sonner"
 
 import { FotoBuehne, fotoHinweis, FotoKnoepfe, useFotoVerwaltung } from "@/components/avatar/foto-bereich"
 import { FotoBild } from "@/components/avatar/foto-bild"
-import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
+import { ChipAuswahl, Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Schalter, SchalterZeile } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
 import { FachZeichen } from "@/components/fach-zeichen"
@@ -56,7 +58,7 @@ import { useAnsicht } from "@/components/shell/use-ansicht"
 import { KartenBild, KartenMarke } from "@/components/tutors/karten-bild"
 import { ortText as ortName } from "@/components/tutors/tutor-daten"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAktiverAbschnitt } from "@/hooks/use-aktiver-abschnitt"
@@ -848,6 +850,7 @@ function KontoKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage}
         onOpenChange={setFrage}
+        icon={PenLine}
         titel="Berichtigung anfragen?"
         text={`Die Verwaltung bekommt Bescheid, dass an ${persona.klasse ? "deinem Namen oder deiner Klasse" : "deinen Angaben"} etwas nicht stimmt, und meldet sich bei dir. Sie antwortet innerhalb eines Monats. Du musst hier nichts eintippen.`}
         bestaetigen="Anfrage senden"
@@ -1159,6 +1162,7 @@ function TutorBereich({ d, ich, profil }: Teil & { profil: TutorProfil }) {
       <Rueckfrage
         open={zurueckgeben}
         onOpenChange={setZurueckgeben}
+        icon={UserX}
         titel="Tutor-Rolle wirklich zurückgeben?"
         text={
           <>
@@ -1711,10 +1715,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
 
       <Dialog open={ansehen} onOpenChange={setAnsehen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Meine Daten</DialogTitle>
-            <DialogDescription>Das ist alles, was die App über {persona.name} gespeichert hat. Tippe auf eine Zeile, um sie auf- oder zuzuklappen.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={FolderOpen} ton="himmel" titel="Meine Daten" text={`Das ist alles, was die App über ${persona.name} gespeichert hat. Tippe auf eine Zeile, um sie auf- oder zuzuklappen.`} />
           <DatenPaketVon d={d} personId={ich} />
         </DialogContent>
       </Dialog>
@@ -1722,6 +1723,8 @@ function MeineDatenKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage === "auskunft"}
         onOpenChange={(offen) => setFrage(offen ? "auskunft" : null)}
+        icon={FileSearch}
+        ton="lila"
         titel="Auskunft anfragen?"
         text="Die Verwaltung bekommt deine Anfrage und antwortet innerhalb eines Monats. Tipp: Was die App über dich gespeichert hat, siehst du mit „Meine Daten ansehen“ sofort und ohne zu warten."
         bestaetigen="Auskunft anfragen"
@@ -1733,6 +1736,8 @@ function MeineDatenKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage === "einschraenkung"}
         onOpenChange={(offen) => setFrage(offen ? "einschraenkung" : null)}
+        icon={CirclePause}
+        ton="butter"
         titel="Einschränkung anfragen?"
         text="Du verlangst, dass die Schule deine Daten vorerst nicht weiter verwendet: Sie bleiben gespeichert, aber es passiert nichts Neues damit, bis die Sache geklärt ist (Art. 18 DSGVO). Das passt zum Beispiel, solange eine Berichtigung oder ein Widerspruch geprüft wird."
         bestaetigen="Einschränkung anfragen"
@@ -1752,6 +1757,8 @@ function MeineDatenKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage === "widerspruch"}
         onOpenChange={(offen) => setFrage(offen ? "widerspruch" : null)}
+        icon={Hand}
+        ton="pfirsich"
         titel="Widerspruch einlegen?"
         text="Du sagst der Schule: Ich will nicht, dass meine Daten in dieser App verwendet werden (Art. 21 DSGVO). Die Schule muss dann damit aufhören, außer sie hat zwingende Gründe, und diese Gründe muss sie dir nennen."
         bestaetigen="Widerspruch einlegen"
@@ -1771,6 +1778,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage === "loeschung"}
         onOpenChange={(offen) => setFrage(offen ? "loeschung" : null)}
+        icon={Trash2}
         titel="Löschung anfragen?"
         text="Die Verwaltung prüft deine Anfrage und antwortet innerhalb eines Monats. Bis dahin kannst du die App normal weiter nutzen und die Anfrage mit der Verwaltung noch klären."
         bestaetigen="Löschung anfragen"
@@ -1797,6 +1805,7 @@ function MeineDatenKarte({ d, ich }: Teil) {
       <Rueckfrage
         open={frage === "kenntnis"}
         onOpenChange={(offen) => setFrage(offen ? "kenntnis" : null)}
+        icon={Undo2}
         titel="Kenntnisnahme zurücknehmen?"
         text="Die Datenschutz-Info erscheint dann sofort wieder, und du bestätigst sie neu. Deine Termine, Nachrichten und Einstellungen bleiben, wie sie sind."
         bestaetigen="Zurücknehmen"

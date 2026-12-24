@@ -251,6 +251,8 @@ export function PersonenScreen() {
       <Rueckfrage
         open={pauseOffen}
         onOpenChange={setPauseOffen}
+        icon={Pause}
+        ton="butter"
         titel={`${pauseName} pausieren?`}
         text={`${pauseName} kann dann nichts mehr tun und ist für andere nicht zu sehen, bis du die Pause beendest. ${pauseName} liest deine Begründung.`}
         bestaetigen="Pausieren"
@@ -289,6 +291,8 @@ function PersonEinladen({ open, onOpenChange }: { open: boolean; onOpenChange: (
     <Rueckfrage
       open={open}
       onOpenChange={onOpenChange}
+      icon={UserPlus}
+      ton="minze"
       titel="Person hinzufügen"
       text="In der echten App kommt jede Person mit dem Schulkonto (Microsoft) dazu. Im Prototyp legst du sie hier an."
       bestaetigen="Hinzufügen"

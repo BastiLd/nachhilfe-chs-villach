@@ -21,7 +21,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowDownRight, ArrowUpRight, ChartBar, ChartLine, ChartNoAxesCombined, EyeOff, Minus, Plus, RotateCcw, ShieldCheck, Table2, Trash2, X, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, radioPfeile, Rueckfrage } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, radioPfeile, Rueckfrage } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { zeige } from "@/components/bewegung/sprung"
 import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
@@ -30,7 +30,7 @@ import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Balken, Balkenstueck, Funke, Linie, Tabelle, zahl } from "@/components/plattform/diagramme"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { tutorenListe } from "@/lib/abfragen"
@@ -191,6 +191,7 @@ export function StatistikScreen() {
       <Rueckfrage
         open={leeren}
         onOpenChange={setLeeren}
+        icon={Trash2}
         titel="Eigene Zähler leeren?"
         text="Alle Zähler auf diesem Gerät werden gelöscht. Die Beispielzahlen bleiben."
         bestaetigen="Leeren"
@@ -476,13 +477,7 @@ function NeueAuswertung({ offen, onZu }: { offen: boolean; onZu: () => void }) {
   return (
     <Dialog open={offen} onOpenChange={(o) => (o ? null : onZu())}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-heading text-h2">
-            <ChartNoAxesCombined className="size-5" aria-hidden="true" />
-            Neue Auswertung
-          </DialogTitle>
-          <DialogDescription>Wähle, was gezählt wird und wie es dargestellt wird. Auswerten lässt sich nur, was anonym gezählt wird.</DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={ChartNoAxesCombined} titel="Neue Auswertung" text="Wähle, was gezählt wird und wie es dargestellt wird. Auswerten lässt sich nur, was anonym gezählt wird." />
         <div className="grid grid-cols-1 gap-4">
           <Feld label="Was soll gezählt werden?">
             {(id) => (

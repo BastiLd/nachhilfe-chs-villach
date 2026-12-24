@@ -7,7 +7,7 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { ArrowRight, CalendarRange, ChartColumn, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, School, Server, TrendingUp, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowRight, CalendarRange, ChartColumn, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, School, Server, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { useZiel } from "@/components/admin/teile"
@@ -230,6 +230,7 @@ function AblehnenFrage({ d, ziel, offen, setOffen }: { d: Daten; ziel: Rechnung 
     <Rueckfrage
       open={offen}
       onOpenChange={setOffen}
+      icon={X}
       titel="Anfrage ablehnen?"
       text={ziel ? `${schulName(d, ziel.schuleId)} bleibt bei der jetzigen Lizenz und bekommt Bescheid.` : undefined}
       bestaetigen="Ablehnen"

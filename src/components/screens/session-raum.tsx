@@ -496,6 +496,7 @@ function Raum({
       <Rueckfrage
         open={frage}
         onOpenChange={setFrage}
+        icon={LogOut}
         titel="Raum verlassen?"
         text={`Whiteboard, Raum-Chat und Dateiliste werden dabei geleert. ${t.datum === d.heute ? "Gespeichert wird nur, wie lange du im Raum warst." : "Weil der Termin nicht heute ist, wird nichts gespeichert."}`}
         bestaetigen="Verlassen"

@@ -505,6 +505,7 @@ export function KurseScreen() {
       <Rueckfrage
         open={abmelden.offen}
         onOpenChange={abmelden.setOffen}
+        icon={LogOut}
         titel={zielStatus === "warteliste" ? "Warteliste verlassen?" : `Von „${ziel?.titel ?? ""}“ abmelden?`}
         text={
           zielStatus === "warteliste"
@@ -522,6 +523,8 @@ export function KurseScreen() {
       <Rueckfrage
         open={konflikt.offen}
         onOpenChange={konflikt.setOffen}
+        icon={CalendarClock}
+        ton="butter"
         titel="Da hast du schon etwas vor"
         text={
           konflikt.ziel

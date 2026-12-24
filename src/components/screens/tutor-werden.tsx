@@ -23,6 +23,7 @@ import {
   Clock,
   Coffee,
   Download,
+  Eraser,
   ExternalLink,
   FileSignature,
   FileText,
@@ -31,6 +32,7 @@ import {
   Languages,
   Lightbulb,
   MapPin,
+  PenLine,
   PencilLine,
   Plus,
   Printer,
@@ -137,12 +139,12 @@ export function TutorWerdenScreen() {
           <h2 id="tutor-werden-punkte" className="font-heading text-h2">
             Was du als Tutorin oder Tutor machst
           </h2>
-          {/* Drei Spalten erst, wenn neben der Seitenleiste wirklich Platz dafür ist */}
-          <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
+          {/* Drei Karten erst, wenn neben der Seitenleiste wirklich Platz dafür ist. Schmal ist es eine Karte mit drei Zeilen: So ist man schneller beim Formular. */}
+          <ul className="grid grid-cols-1 @max-2xl:divide-y @max-2xl:divide-linie/70 @max-2xl:rounded-card @max-2xl:bg-card @max-2xl:px-4 @max-2xl:shadow-weich @max-2xl:ring-1 @max-2xl:ring-linie/70 @2xl:grid-cols-3 @2xl:gap-klein">
             {punkte.map((p) => (
-              <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
-                <SymbolKachel icon={p.icon} ton={p.ton} mass="gross" />
-                <div className="grid grid-cols-1 gap-1">
+              <li key={p.titel} data-neigung="" className="flex gap-3.5 @max-2xl:py-4 @2xl:flex-col @2xl:gap-3 @2xl:rounded-card @2xl:bg-card @2xl:p-5 @2xl:shadow-weich @2xl:ring-1 @2xl:ring-linie/70">
+                <SymbolKachel icon={p.icon} ton={p.ton} mass="gross" className="@max-2xl:size-11 @max-2xl:rounded-[13px] @max-2xl:[&>svg]:size-[21px]" />
+                <div className="grid grid-cols-1 gap-0.5 @2xl:gap-1">
                   <h3 className="font-heading text-h3">{p.titel}</h3>
                   <p className="text-small text-muted-foreground">{p.text}</p>
                 </div>
@@ -455,6 +457,8 @@ function AnmeldeFormular({
   )
 
   const gewaehlt = alleFaecher.filter((f) => faecher.includes(f))
+  // Frage 2 (Lehrperson) kommt erst dazu, wenn ein Fach gewählt ist: Die Nummern danach zählen mit, damit keine fehlt
+  const ab2 = gewaehlt.length ? 2 : 1
   // Wer unterschreibt, stellt der Plattform-Admin ein: die Lehrperson im Fach (Standard) oder der Klassenvorstand.
   // Ist für die Klasse kein Klassenvorstand eingetragen, trägt man die Lehrperson wie sonst selbst ein.
   const nachKlasse = d.plattform.unterschrift.durch === "klassenvorstand"
@@ -555,7 +559,7 @@ function AnmeldeFormular({
         {/* Fächer */}
         <div className="grid grid-cols-1 gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <h3 className="font-heading text-h3">1. In welchen Fächern hilfst du?</h3>
+            <FrageTitel nr={1}>In welchen Fächern hilfst du?</FrageTitel>
             <p className="text-small text-muted-foreground tabular-nums" aria-live="polite">
               {faecher.length} von {MAX_FAECHER} gewählt
             </p>
@@ -584,7 +588,7 @@ function AnmeldeFormular({
         {gewaehlt.length ? (
           <div className="grid grid-cols-1 gap-3">
             <div className="grid grid-cols-1 gap-1">
-              <h3 className="font-heading text-h3">{kv ? "2. Wer unterschreibt?" : `2. Wer unterrichtet dich in ${gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?`}</h3>
+              <FrageTitel nr={2}>{kv ? "Wer unterschreibt?" : `Wer unterrichtet dich in ${gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?`}</FrageTitel>
               <p className="text-small text-muted-foreground">
                 {kv
                   ? "An der CHS bestätigt dein Klassenvorstand mit einer Unterschrift, dass du die Fächer gut kannst."
@@ -674,14 +678,14 @@ function AnmeldeFormular({
 
         {/* Sprachen */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">3. In welchen Sprachen kannst du erklären?</h3>
+          <FrageTitel nr={ab2 + 1}>In welchen Sprachen kannst du erklären?</FrageTitel>
           <ChipAuswahl label="Sprachen" werte={sprachenListe} gewaehlt={sprachen} onChange={setSprachen} />
           <FeldFehler text={zeige("sprachen")} />
         </div>
 
         {/* Beschreibung */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">4. Stell dich kurz vor</h3>
+          <FrageTitel nr={ab2 + 2}>Stell dich kurz vor</FrageTitel>
           <Feld label="Über dich und wie du erklärst" fehler={zeige("beschreibung")}>
             {(feldId) => (
               <Textarea
@@ -709,7 +713,7 @@ function AnmeldeFormular({
 
         {/* Freie Zeiten */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">5. Wann hast du Zeit?</h3>
+          <FrageTitel nr={ab2 + 3}>Wann hast du Zeit?</FrageTitel>
           <p className="text-small text-muted-foreground">Trag ein, wann du in einer normalen Schulwoche Nachhilfe geben kannst. Das steht dann in der Übersicht und lässt sich jederzeit ändern.</p>
           <ul className="relative grid grid-cols-1 gap-2">
             <AnimatePresence initial={false} mode="popLayout">
@@ -840,6 +844,7 @@ function AnmeldeFormular({
       <Rueckfrage
         open={verwerfen}
         onOpenChange={setVerwerfen}
+        icon={Eraser}
         titel="Alle Angaben leeren?"
         text="Was du bisher eingetragen hast, wird gelöscht. Du kannst danach neu anfangen."
         bestaetigen="Alles leeren"
@@ -878,6 +883,16 @@ function AppHinweis({ d, name, inApp }: { d: Daten; name: string; inApp: boolean
     </p>
   ) : (
     <p className="text-xs text-muted-foreground">Nicht in der App gefunden. Dann unterschreibt die Lehrperson auf dem ausgedruckten Blatt.</p>
+  )
+}
+
+/** Überschrift einer Frage im Formular: links ihre Nummer auf einer Kachel */
+function FrageTitel({ nr, children }: { nr: number; children: React.ReactNode }) {
+  return (
+    <h3 className="flex items-start gap-3 font-heading text-h3">
+      <span className="knete springt-auf flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-marke-hell text-base font-extrabold text-marke-tief tabular-nums">{nr}</span>
+      <span className="self-center">{children}</span>
+    </h3>
   )
 }
 
@@ -1064,6 +1079,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
       <Rueckfrage
         open={aendern}
         onOpenChange={setAendern}
+        icon={PenLine}
         titel="Angaben ändern?"
         text={
           hochgeladen
@@ -1076,6 +1092,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
       <Rueckfrage
         open={zurueckziehen}
         onOpenChange={setZurueckziehen}
+        icon={Undo2}
         titel="Anmeldung zurückziehen?"
         text="Deine Anmeldung wird gelöscht, samt Blättern, Beschreibung und freien Zeiten. Du kannst dich später neu anmelden."
         bestaetigen="Zurückziehen"
@@ -1290,6 +1307,7 @@ function WartetAufFreigabe({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ic
       <Rueckfrage
         open={zurueckziehen}
         onOpenChange={setZurueckziehen}
+        icon={Undo2}
         titel="Anmeldung zurückziehen?"
         text="Deine Anmeldung wird gelöscht, samt Blättern, Beschreibung und freien Zeiten. Du kannst dich später neu anmelden."
         bestaetigen="Zurückziehen"

@@ -11,11 +11,11 @@ import { toast } from "sonner"
 
 import { Aufklapp, ListenKopf, nameVon, RollenChips, useAdmin, useZiel, Zelle } from "@/components/admin/teile"
 import { FotoBild } from "@/components/avatar/foto-bild"
-import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { MailAdresse, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -608,10 +608,7 @@ function EinladenDialog({ d, open, onOpenChange, onEinladen }: { d: Daten; open:
             if (ok) schliessen(false)
           }}
         >
-          <DialogHeader>
-            <DialogTitle>Jemanden einladen</DialogTitle>
-            <DialogDescription>Die Person bekommt Zugang, sobald sie sich mit ihrem Schulkonto anmeldet.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={UserPlus} ton="minze" titel="Jemanden einladen" text="Die Person bekommt Zugang, sobald sie sich mit ihrem Schulkonto anmeldet." />
 
           <Segmente
             label="Rolle"

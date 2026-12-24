@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Bell, CheckCheck, CircleQuestionMark, LogOut, MonitorSmartphone, Moon, Palette, Smartphone, Sparkles, Sun, Trash2, UserRoundCog } from "lucide-react"
 import { toast } from "sonner"
 
+import { FensterTitel } from "@/components/bausteine"
 import { BenachrichtigungSymbol } from "@/components/benachrichtigung-symbol"
 import { kreisWechsel } from "@/components/bewegung/kreis-wechsel"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -17,7 +18,7 @@ import { ViewAsSwitcher } from "@/components/shell/view-as-switcher"
 import { KartenBild } from "@/components/tutors/karten-bild"
 import { ECHT } from "@/lib/fassung"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -251,15 +252,17 @@ function UserMenu() {
 
       <Dialog open={abmelden} onOpenChange={setAbmelden}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Abmelden</DialogTitle>
-            <DialogDescription>
-              {/* Öffentliche Vorschau: Nur wer sich mit Passwort angemeldet hat, liest das hier */}
-              {mitAnmeldung
+          <FensterTitel
+            icon={LogOut}
+            ton="pfirsich"
+            titel="Abmelden"
+            text={
+              // Öffentliche Vorschau: Nur wer sich mit Passwort angemeldet hat, liest das hier
+              mitAnmeldung
                 ? "Du bist auf diesem Gerät angemeldet. „Abmelden“ schließt Schuladmin und Plattform-Admin wieder, alles andere bleibt. Auf einem geteilten Gerät kannst du auch alles entfernen, was der Prototyp hier gespeichert hat."
-                : "Im Prototyp gibt es noch keine Anmeldung, du bist als Testperson unterwegs. In der echten App meldest du dich hier vom Schulkonto ab. Auf einem geteilten Gerät kannst du jetzt alles entfernen, was der Prototyp hier gespeichert hat."}
-            </DialogDescription>
-          </DialogHeader>
+                : "Im Prototyp gibt es noch keine Anmeldung, du bist als Testperson unterwegs. In der echten App meldest du dich hier vom Schulkonto ab. Auf einem geteilten Gerät kannst du jetzt alles entfernen, was der Prototyp hier gespeichert hat."
+            }
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setAbmelden(false)}>
               Zurück

@@ -15,10 +15,10 @@ import { AnimatePresence, motion } from "motion/react"
 import { Check, CircleCheck, Download, FileImage, FileText, Heart, Link2, Palette, RotateCcw, ScanLine, Search, Share2, Store, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, KopierSymbol, Segmente, useKurzeMarke } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, KopierSymbol, Segmente, useKurzeMarke } from "@/components/bausteine"
 import { Panel, SymbolKachel } from "@/components/ds"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { plattformSpeichern } from "@/lib/aktionen"
@@ -395,13 +395,7 @@ function Marktplatz({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Store className="size-5 text-marke" aria-hidden="true" />
-            Marktplatz
-          </DialogTitle>
-          <DialogDescription>{alle.length} Designs. Antippen wählt das Design, das Herz merkt es dir.</DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={Store} ton="minze" titel="Marktplatz" text={`${alle.length} Designs. Antippen wählt das Design, das Herz merkt es dir.`} />
         <div className="grid grid-cols-1 gap-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -475,9 +469,24 @@ function FarbFeld({ label, wert, onChange, extra }: { label: string; wert: strin
   return (
     <Feld label={label}>
       {(id) => (
-        <div className="flex flex-wrap items-center gap-2">
-          <input id={id} type="color" value={wert} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border-2 border-input bg-card p-1" />
-          <Input value={wert} onChange={(e) => /^#[0-9a-f]{0,6}$/i.test(e.target.value) && onChange(e.target.value)} className="h-11 w-28 shrink-0 font-mono uppercase" aria-label={`${label} als Farbcode`} maxLength={7} />
+        <div className="grid grid-cols-1 justify-items-start gap-1.5">
+          {/* Farbtupfer und Farbcode in einem Feld */}
+          <div className="flex h-11 w-full items-center gap-1.5 rounded-lg border-2 border-input bg-card pl-1.5 transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+            <input
+              id={id}
+              type="color"
+              value={wert}
+              onChange={(e) => onChange(e.target.value)}
+              className="springt-auf size-8 shrink-0 cursor-pointer appearance-none rounded-[8px] bg-transparent outline-none [&::-moz-color-swatch]:rounded-[8px] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-[8px] [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:shadow-[inset_0_0_0_1.5px_rgb(34_48_63/0.18)] [&::-webkit-color-swatch-wrapper]:p-0"
+            />
+            <Input
+              value={wert}
+              onChange={(e) => /^#[0-9a-f]{0,6}$/i.test(e.target.value) && onChange(e.target.value)}
+              className="h-full border-0 bg-transparent px-1 font-mono uppercase focus-visible:ring-0"
+              aria-label={`${label} als Farbcode`}
+              maxLength={7}
+            />
+          </div>
           {extra}
         </div>
       )}
@@ -514,20 +523,19 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
   const lesbar = lesbarkeit(d)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>Anpassen</DialogTitle>
-          <DialogDescription>Ausgangspunkt: {basis.name}. Alles gilt sofort, „Zurücksetzen“ holt das Design zurück.</DialogDescription>
-        </DialogHeader>
+      {/* pb-0: Der Fuß klebt beim Rollen unten, darunter bliebe sonst ein weißer Streifen */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto pb-0 sm:max-w-3xl">
+        <FensterTitel icon={Palette} ton="lila" titel="Anpassen" text={`Ausgangspunkt: ${basis.name}. Alles gilt sofort, „Zurücksetzen“ holt das Design zurück.`} />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-[14rem_1fr]">
-          <div className="grid content-start gap-2">
-            <div className="rounded-tile bg-[repeating-conic-gradient(#f0f2f4_0_25%,#ffffff_0_50%)] bg-[length:16px_16px] p-3 ring-1 ring-linie">
+          {/* Die Vorschau bleibt beim Rollen stehen: So sieht man jede Änderung sofort, auch am Handy */}
+          <div className="sticky z-10 flex items-center gap-4 self-start max-md:-top-(--fenster-rand) max-md:-mx-(--fenster-rand) max-md:border-y max-md:border-linie/80 max-md:bg-popover max-md:px-(--fenster-rand) max-md:py-3 md:top-0 md:grid md:gap-2">
+            <div className="w-32 shrink-0 rounded-tile bg-[repeating-conic-gradient(#f0f2f4_0_25%,#ffffff_0_50%)] bg-[length:16px_16px] p-2 ring-1 ring-linie md:w-auto md:p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {svg ? <img src={svgAdresse(svg)} alt="Vorschau" className="w-full" /> : null}
             </div>
             <p className={cn("text-xs font-bold", lesbar.stufe === "gut" ? "text-gut-text" : lesbar.stufe === "achtung" ? "text-achtung-text" : "text-schlecht-text")}>{lesbar.text}</p>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 content-start gap-x-3 gap-y-4 sm:gap-x-4">
             <FarbFeld label="Punkte" wert={d.vorne} onChange={(vorne) => setze({ vorne })} />
             <FarbFeld
               label="Verlauf zu"
@@ -558,19 +566,22 @@ function AnpassenFenster({ open, onOpenChange, link, basis, anpassung, onChange 
             <Auswahl label="Zeichen in der Mitte" wert={d.logo} werte={logos} namen={logoName} onChange={(logo) => setze({ logo })} />
             <Auswahl label="Rahmen" wert={d.rahmen} werte={rahmenArten} namen={rahmenName} onChange={(rahmen) => setze({ rahmen })} />
             {d.rahmen !== "keiner" ? (
-              <Feld label="Text im Rahmen" className="sm:col-span-2" hinweis="Höchstens 28 Zeichen. Großbuchstaben wirken am besten.">
+              <Feld label="Text im Rahmen" className="col-span-2" hinweis="Höchstens 28 Zeichen. Großbuchstaben wirken am besten.">
                 {(id) => <Input id={id} value={d.rahmenText} maxLength={28} onChange={(e) => setze({ rahmenText: e.target.value })} />}
               </Feld>
             ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter className="sticky bottom-0 z-10 mb-0 flex-row justify-between">
           <Button variant="ghost" onClick={() => onChange({})}>
             <RotateCcw />
             Zurücksetzen
           </Button>
-          <Button onClick={() => onOpenChange(false)}>Fertig</Button>
-        </div>
+          <Button onClick={() => onOpenChange(false)}>
+            <Check />
+            Fertig
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )
