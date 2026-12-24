@@ -20,7 +20,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_10%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--primary)_18%)] motion-safe:active:scale-[0.97] aria-expanded:bg-secondary",
         ghost: "text-foreground hover:bg-muted active:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_8%)] motion-safe:active:scale-[0.96] aria-expanded:bg-muted",
         destructive:
-          "bg-destructive/10 text-schlecht-text hover:bg-destructive/20 active:bg-destructive/30 focus-visible:ring-destructive/20 dark:bg-destructive/20",
+          "bg-destructive/10 text-schlecht-text hover:bg-destructive/20 active:bg-destructive/30 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:bg-destructive/40 dark:focus-visible:ring-destructive/50",
         success: "bg-gut-flaeche text-white shadow-knopf hover:brightness-110 active:translate-y-[3px] active:shadow-knopf-gedrueckt",
         gefahr: "bg-gefahr text-white shadow-knopf hover:brightness-110 active:translate-y-[3px] active:shadow-knopf-gedrueckt",
         link: "text-primary underline-offset-4 hover:underline active:opacity-75",

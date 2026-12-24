@@ -82,7 +82,7 @@ export function TeamChatVerwaltung() {
                   <li key={m.id} className="flex items-center gap-2.5 rounded-tile bg-vertieft/60 p-2">
                     <PersonAvatar id={m.id} size="sm" />
                     <div className="grid min-w-0 flex-1 grid-cols-1 leading-tight">
-                      <span className="truncate text-small font-bold">{vollerName(m)}</span>
+                      <span className="text-small font-bold text-pretty">{vollerName(m)}</span>
                       <span className="text-xs text-muted-foreground">{warum}</span>
                     </div>
                     {einzeln ? (
@@ -175,7 +175,7 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
       </header>
       {!chat.an && darfLoeschen ? (
         <Hinweis art="achtung" className="m-4 mb-0">
-          <p>Der Chat ist aus: Nur du siehst ihn. Schalte ihn links ein, damit die Mitglieder mitlesen und schreiben können.</p>
+          <p>Der Chat ist aus: Nur du siehst ihn. Mit dem Schalter „Team-Chat eingeschaltet“ machst du ihn an, damit die Mitglieder mitlesen und schreiben können.</p>
         </Hinweis>
       ) : null}
       <div className="flex-1 overflow-y-auto px-4 py-4 md:px-5" aria-live="polite">

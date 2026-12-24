@@ -10,7 +10,7 @@
 
 import { useId, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, ClipboardCheck, Clock, FileSignature, FileText, Hourglass, Languages, MessageCircleQuestion, Pause, Play, TriangleAlert, Users, X } from "lucide-react"
+import { Check, ClipboardCheck, Clock, Eye, FileSignature, FileText, Hourglass, Languages, MessageCircleQuestion, Pause, Play, Users, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Aufklapp, nameVon, useAbgang, useZiel, type Abgang } from "@/components/admin/teile"
@@ -81,7 +81,7 @@ export function FreigabenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <div className="grid grid-cols-2 gap-klein @container lg:grid-cols-4">
+      <div className={cn("grid grid-cols-2 gap-klein", siehtBlaetter ? "lg:grid-cols-4" : "max-lg:[&>:last-child]:col-span-2 lg:grid-cols-3")}>
         <StatTile label="Warten auf Freigabe" value={offen.length} icon={ClipboardCheck} farbe="lila" emphasis={offen.length > 0} hint={offen.length ? "Blätter sind hochgeladen" : "alles erledigt"} />
         {siehtBlaetter ? <StatTile nr={1} label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
         <StatTile nr={2} label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
@@ -96,7 +96,7 @@ export function FreigabenScreen() {
 
       <section aria-labelledby="freigaben-offen" className="grid grid-cols-1 gap-klein">
         <h2 id="freigaben-offen" className="font-heading text-h2">
-          Warten auf deine Entscheidung
+          {darf ? "Warten auf deine Entscheidung" : "Warten auf eine Entscheidung"}
         </h2>
         {offen.length ? (
           <ul className="relative grid grid-cols-1 gap-klein">
@@ -143,7 +143,8 @@ export function FreigabenScreen() {
               return (
                 <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
                   <PersonAvatar id={b.personId} size="default" />
-                  <div className="grid min-w-0 flex-1 grid-cols-1">
+                  {/* Am Handy rutscht der Stand unter den Text, sonst bliebe für den Namen nur eine schmale Spalte */}
+                  <div className="grid min-w-0 flex-1 basis-52 grid-cols-1">
                     <span className="font-bold">
                       {nameVon(d, b.personId)}
                       {p?.klasse ? <span className="font-normal text-muted-foreground"> · {p.klasse}</span> : null}
@@ -511,8 +512,8 @@ function AnmeldungsKarte({
             </Button>
           </div>
         ) : (
-          <p className="flex items-start gap-2 text-small text-muted-foreground @2xl:w-44">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p className="flex items-start gap-2 text-small text-muted-foreground @2xl:w-44 @2xl:justify-end">
+            <Eye className="mt-px size-4 shrink-0" aria-hidden="true" />
             Nur zum Mitlesen
           </p>
         )}

@@ -9,7 +9,7 @@
 
 import { memo, useId, useMemo, useState } from "react"
 import Link from "next/link"
-import { usePathname, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
 
@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { usePfad } from "@/hooks/use-pfad"
 import { klasseFuer, nameFuer, tutorenListe, type TutorEintrag } from "@/lib/abfragen"
 import { fachFarbKlasse, fachFarbe } from "@/lib/data-design"
 import type { Daten } from "@/lib/modell"
@@ -62,7 +63,7 @@ function zeilenVon(d: Daten, ich: string, istTutor: boolean, buchen: boolean): Z
 }
 
 export function TutorFinder() {
-  const pathname = usePathname()
+  const pathname = usePfad()
   // Eigene Namen für die gleitenden Markierungen: Die Seite kann (versteckt) ein zweites Mal im Speicher liegen
   const markeId = useId()
   const params = useSearchParams()
@@ -372,7 +373,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
                 {profil.sprachen.join(", ")}
               </span>
             </li>
-            {zeigtStunden(d, z.id, ich) ? <li>{stundenGegeben(z.tutor.minuten)}</li> : null}
+            {zeigtStunden(d, z.id) ? <li>{stundenGegeben(z.tutor.minuten)}</li> : null}
           </ul>
         </div>
       </div>

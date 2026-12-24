@@ -5,18 +5,16 @@
 //
 //  1. <NeuigkeitenStart />: auf der Startseite die neuesten Neuigkeiten (ungelesene und alles aus den letzten
 //     14 Tagen, höchstens zwei). „Wichtig“ steht mit Farbband da. Gibt es nichts Aktuelles, steht dort nichts.
-//  2. <NeuigkeitenMelder />: Beim Öffnen der App erscheint oben rechts einmal eine kleine Meldung, wenn es eine
-//     ungelesene Neuigkeit gibt (wie die Benachrichtigung eines Teams-Beitrags). Nicht während der kurzen Führung
-//     und nicht auf der Seite „Neuigkeiten“ selbst.
+//  2. <NeuigkeitenMelder />: Gibt es eine ungelesene Neuigkeit, steht unter der Kopfzeile eine schmale Leiste mit
+//     „Ansehen“ und „Ausblenden“. Nicht während der kurzen Führung und nicht auf Seiten, die sie schon selbst zeigen.
 
-import { useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { ArrowRight, Megaphone, Newspaper } from "lucide-react"
-import { toast } from "sonner"
+import { ArrowRight, Megaphone, Newspaper, X } from "lucide-react"
 
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { Button } from "@/components/ui/button"
 import { kenntnisAktuell, kontoGesperrt, neuigkeitenFuer, neuigkeitenUngelesen } from "@/lib/abfragen"
 import { relativeZeit, tageZwischen } from "@/lib/dates"
 import { useBereit, useTourGesehen } from "@/lib/prototype-store"
@@ -40,7 +38,7 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
         <h2 id="start-neuigkeiten" className="font-heading text-h2">
           Neuigkeiten
         </h2>
-        <Link href="/neuigkeiten" className="inline-flex min-h-10 items-center gap-1 text-small font-bold text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief">
+        <Link href="/neuigkeiten" className="-mr-2 inline-flex min-h-10 items-center gap-1 rounded-[8px] px-2 text-small font-bold text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief">
           Alle ansehen
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
@@ -72,7 +70,7 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
                 </span>
                 {n.bilder[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.bilder[0].daten} alt="" loading="lazy" className="hidden size-20 shrink-0 rounded-[10px] bg-vertieft object-cover sm:block" />
+                  <img src={n.bilder[0].daten} alt="" loading="lazy" className="hidden h-20 w-auto max-w-36 shrink-0 self-center rounded-[10px] bg-vertieft object-contain sm:block" />
                 ) : null}
               </Link>
             </li>
@@ -83,41 +81,51 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
   )
 }
 
-/** Neuigkeiten, für die in diesem Tab schon eine Meldung kam (nicht bei jedem Seitenwechsel wieder) */
-const gemeldet = new Set<string>()
-
+/**
+ * Schmale Leiste unter der Kopfzeile, solange es eine ungelesene Neuigkeit gibt. Sie steht im Fluss der Seite und
+ * verdeckt deshalb nie etwas (eine schwebende Meldung lag vorher über Überschriften, Knöpfen und offenen Fenstern).
+ */
 export function NeuigkeitenMelder() {
-  const router = useRouter()
-  const { ich, bereich, pathname, daten: d } = useAnsicht()
+  const { ich, bereich, pathname, daten: d, tab } = useAnsicht()
   const bereit = useBereit()
   const tourGesehen = useTourGesehen()
+  // In diesem Tab weggeklickt: Die Leiste bleibt weg, die Neuigkeit bleibt ungelesen (Zähler im Menü und Glocke)
+  const [weg, setWeg] = useState<string[]>([])
   // Erst wenn nichts anderes davor liegt: Begrüßung, Datenschutz-Dialog, Sperre, die kurze Führung
-  const frei = bereit && !wirdBegruesst(d.begruesst, pathname) && kenntnisAktuell(d, ich) && !kontoGesperrt(d, ich) && !(bereich === "student" && pathname === "/" && !tourGesehen) && pathname !== "/neuigkeiten"
-  const offen = frei ? neuigkeitenUngelesen(d, ich).filter((id) => !gemeldet.has(`${ich}:${id}`)) : []
-  const schluessel = offen.join(",")
+  const frei = bereit && !wirdBegruesst(d.begruesst, pathname) && kenntnisAktuell(d, ich) && !kontoGesperrt(d, ich) && !(bereich === "student" && pathname === "/" && !tourGesehen)
+  // Diese Seiten zeigen die Neuigkeiten schon selbst (<NeuigkeitenStart /> oder die ganze Liste)
+  const stehtSchonDa = pathname === "/neuigkeiten" || pathname === "/lehrer" || (pathname === "/" && !tab("/buchungen"))
+  const ids = frei && !stehtSchonDa ? neuigkeitenUngelesen(d, ich).filter((id) => !weg.includes(`${ich}:${id}`)) : []
+  const offen = neuigkeitenFuer(d, ich).filter((n) => ids.includes(n.id))
+  const erste = offen[0]
+  if (!erste) return null
+  const weitere = offen.length - 1
 
-  useEffect(() => {
-    if (!schluessel) return
-    const ids = schluessel.split(",")
-    const alle = neuigkeitenFuer(d, ich).filter((n) => ids.includes(n.id))
-    const erste = alle[0]
-    if (!erste) return
-    // Kurz warten, bis die Seite steht. Gemerkt wird erst, wenn die Meldung wirklich erscheint: Wird vorher neu
-    // gezeichnet, läuft die Wartezeit einfach noch einmal an.
-    const t = window.setTimeout(() => {
-      ids.forEach((id) => gemeldet.add(`${ich}:${id}`))
-      toast(`${erste.wichtig ? "Wichtig" : "Neuigkeit"}: ${erste.titel}`, {
-        description: alle.length > 1 ? `und ${alle.length - 1} weitere ${alle.length === 2 ? "Neuigkeit" : "Neuigkeiten"}` : erste.text.slice(0, 90) + (erste.text.length > 90 ? " …" : ""),
-        position: "top-right",
-        duration: 9000,
-        action: { label: "Ansehen", onClick: () => router.push(`/neuigkeiten#${erste.id}`) },
-      })
-    }, 900)
-    return () => window.clearTimeout(t)
-    // Nur wenn sich ändert, WELCHE Neuigkeiten offen sind (nicht bei jeder anderen Änderung am Bestand)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schluessel, ich])
-
-  return null
+  return (
+    <aside aria-label="Ungelesene Neuigkeit" className={cn("nicht-drucken border-b border-linie/80 bg-card px-4 md:px-rand", erste.wichtig && "shadow-[inset_4px_0_0_var(--ds-akzent)]")}>
+      <div className="mx-auto flex max-w-[1400px] items-center gap-2.5 py-2 sm:gap-3">
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", erste.wichtig ? "bg-cta text-(--ds-auf-akzent)" : "bg-himmel text-[#1f5d99] dark:bg-vertieft dark:text-foreground")}>
+          {erste.wichtig ? <Megaphone className="size-4" aria-hidden="true" /> : <Newspaper className="size-4" aria-hidden="true" />}
+        </span>
+        <p className="min-w-0 flex-1 text-small text-pretty">
+          <b className="text-foreground">
+            {erste.wichtig ? "Wichtig" : "Neuigkeit"}: {erste.titel}
+          </b>
+          {weitere > 0 ? (
+            <span className="text-muted-foreground">
+              {" "}
+              und {weitere} weitere {weitere === 1 ? "Neuigkeit" : "Neuigkeiten"}
+            </span>
+          ) : null}
+        </p>
+        <Button asChild size="sm" variant="secondary">
+          <Link href={`/neuigkeiten#${erste.id}`}>Ansehen</Link>
+        </Button>
+        <Button size="icon-sm" variant="ghost" aria-label="Neuigkeit ausblenden" onClick={() => setWeg((alt) => [...alt, ...offen.map((n) => `${ich}:${n.id}`)])}>
+          <X />
+        </Button>
+      </div>
+    </aside>
+  )
 }
 // ===== KI ENDE: Neuigkeiten auf der Startseite und Meldung beim Öffnen (ganze Datei) =====

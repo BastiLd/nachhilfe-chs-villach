@@ -98,7 +98,7 @@ function NotificationMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-1rem))] rounded-tile p-2">
-        <DropdownMenuLabel className="px-2 py-1.5 font-heading text-h3">Benachrichtigungen</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2 py-1.5 font-heading text-h3 font-bold text-foreground">Benachrichtigungen</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {liste.length ? (
           <DropdownMenuGroup>

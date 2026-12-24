@@ -17,6 +17,7 @@ import { ArrowRight, Bot, ExternalLink, RotateCcw, Send, Sparkles, X } from "luc
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
+import { useAusDemWeg } from "@/hooks/use-aus-dem-weg"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { antworte, lerne, netzFertig, neuerVerlauf, type BotAntwort, type BotKontext, type Verlauf } from "@/lib/bot/bot"
@@ -107,7 +108,7 @@ function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSch
         <div className="grid min-w-0 flex-1 grid-cols-1 leading-tight">
           <h2 className="font-heading text-h3">Hilfe-Bot</h2>
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {lernAnteil >= 1 ? "Bereit · läuft nur in deinem Browser" : `Lernt gerade dazu … ${Math.round(lernAnteil * 100)} %`}
+            {lernAnteil >= 1 ? "Bereit · läuft nur hier im Browser" : `Lernt gerade dazu … ${Math.round(lernAnteil * 100)} %`}
           </p>
         </div>
         {eintraege.length ? (
@@ -202,7 +203,7 @@ function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSch
         }}
       >
         <label htmlFor={eingabeId} className="sr-only">
-          Deine Frage an den Bot
+          Frage an den Bot
         </label>
         <textarea
           id={eingabeId}
@@ -267,13 +268,18 @@ export function HilfeBot() {
   )
 }
 
-/** Runder Knopf unten rechts auf jeder Seite (außer der Hilfe-Seite, dort ist der Bot schon da) */
+// Hier steht unten rechts selbst etwas Wichtiges (Senden im Chat, die Auswahl bei „Dein Look“): kein Knopf darüber.
+// Der Bot ist dort über „Hilfe“ im Menü erreichbar.
+const OHNE_KNOPF = ["/hilfe", "/nachrichten", "/lehrer/nachrichten", "/admin/nachrichten", "/plattform/nachrichten", "/team-chat", "/look", "/session-raum"]
+
+/** Runder Knopf unten rechts auf jeder Seite. Beim Hinunterscrollen geht er aus dem Weg, damit er nichts verdeckt. */
 export function BotKnopf() {
   const { daten: d, pathname } = useAnsicht()
   const bereit = useBereit()
   const mobil = useIsMobile()
   const ruhig = useWenigerBewegung()
   const [offen, setOffen] = useState(false)
+  const ausDemWeg = useAusDemWeg()
   const bot = d.plattform.bot
   // Tastatur: Beim Öffnen springt der Fokus ins Fenster (der Knopf verschwindet ja), Escape schließt es von überall,
   // und danach steht der Fokus wieder auf dem Knopf
@@ -294,14 +300,14 @@ export function BotKnopf() {
       window.removeEventListener("keydown", taste)
     }
   }, [offen])
-  if (!bereit || !bot.an || !bot.ueberall || pathname === "/hilfe") return null
+  if (!bereit || !bot.an || !bot.ueberall || OHNE_KNOPF.includes(pathname)) return null
   // Am Handy liegt unten die Leiste: Der Knopf sitzt darüber
   const unten = mobil ? "bottom-[calc(7.5rem+env(safe-area-inset-bottom))]" : "bottom-4 md:bottom-6"
 
   return (
     <>
       <AnimatePresence>
-        {!offen ? (
+        {!offen && !ausDemWeg ? (
           <motion.button
             key="knopf"
             ref={knopf}

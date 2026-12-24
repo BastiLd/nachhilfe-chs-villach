@@ -31,7 +31,7 @@ import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { StatusBadge } from "@/components/ds"
+import { MailAdresse, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -405,8 +405,8 @@ function SchulDetails({ schule, onWeg }: { schule: Schule; onWeg: () => void }) 
               <li key={a.id} className="flex items-center gap-3 rounded-tile bg-vertieft/70 p-2.5">
                 <AdminBild id={a.id} status={a.status} />
                 <span className="grid min-w-0 flex-1 grid-cols-1">
-                  <span className="truncate font-bold">{a.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">{a.email}</span>
+                  <span className="font-bold text-pretty">{a.name}</span>
+                  <MailAdresse adresse={a.email} className="text-xs text-muted-foreground" />
                 </span>
                 <StatusBadge status={a.status} />
               </li>
@@ -713,7 +713,7 @@ export function SchuladminsScreen() {
     <div className="grid grid-cols-1 gap-gross">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-small text-muted-foreground">
-          {gesamt} Schuladmins an {mitAdmin} {mitAdmin === 1 ? "Schule" : "Schulen"}{offen ? `, ${offen} davon noch eingeladen` : ""}
+          {gesamt} {gesamt === 1 ? "Schuladmin" : "Schuladmins"} an {mitAdmin} {mitAdmin === 1 ? "Schule" : "Schulen"}{offen ? `, ${offen} davon noch eingeladen` : ""}
           {ohneAdmin ? `. ${ohneAdmin === 1 ? "1 Schule wartet" : `${ohneAdmin} Schulen warten`} noch auf einen Schuladmin.` : ""}
         </p>
         <Button onClick={() => einladenFuer(d.schulen[0]?.id ?? "")} disabled={d.schulen.length === 0}>
@@ -779,7 +779,7 @@ export function SchuladminsScreen() {
                       <AdminBild id={a.id} status={a.status} />
                       <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
                         <p className="font-heading text-h3 [overflow-wrap:anywhere]">{a.name}</p>
-                        <p className="text-small [overflow-wrap:anywhere] text-muted-foreground">{a.email}</p>
+                        <MailAdresse adresse={a.email} className="text-small text-muted-foreground" />
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                           <StatusBadge status={a.status} />
                           <span className="text-xs text-muted-foreground">

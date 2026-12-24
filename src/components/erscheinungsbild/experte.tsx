@@ -255,7 +255,7 @@ export function ExpertenBereich({ a, basis, aendern, geaendert, mitSchrift, onMi
       </Abschnitt>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linie pt-5">
-        <p className="text-small text-muted-foreground">Zurück zum Aussehen, mit dem die App kommt: Veilchen, Marille, 12 px, ohne Dekoration.</p>
+        <p className="text-small text-muted-foreground">Zurück zum Aussehen, mit dem die App kommt: CHS-Türkis, CHS-Orange, 10 px Rundung, ohne Dekoration.</p>
         <Button type="button" variant="outline" onClick={() => aendern(() => ({ ...basis }))}>
           <RotateCcw />
           Alles auf Standard

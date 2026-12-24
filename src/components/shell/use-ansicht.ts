@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect } from "react"
-import { usePathname } from "next/navigation"
 
+import { usePfad } from "@/hooks/use-pfad"
 import { personVon, vollerName } from "@/lib/abfragen"
 import { SCHULE_ID, TESTPERSONEN, type Daten, type Person } from "@/lib/modell"
 import { alleTabs, bereichFuer, menueFuer, modulSeiten, tabAn, tabBereichVon, type Ansicht, type Bereich } from "@/lib/nav"
@@ -67,7 +67,7 @@ function personaFuer(d: Daten, ansicht: Ansicht): Persona {
  * gerade eingeschaltet ist: Dann zeigen sie den passenden Knopf, sonst den Weg über Teams.
  */
 export function useAnsicht() {
-  const pathname = usePathname()
+  const pathname = usePfad()
   const d = useDaten()
   const ausAdresse = bereichFuer(pathname)
   const gemerkt = useZuletztBereich()

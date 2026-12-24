@@ -37,16 +37,27 @@ const schritte: Schritt[] = [
   { ziel: ['[data-tour="glocke"]'], titel: "Neuigkeiten", text: "Bei der Glocke erfährst du, wenn sich etwas tut, zum Beispiel wenn du als Tutor freigegeben wirst." },
 ]
 
-type Kasten = { x: number; y: number; b: number; h: number }
+type Kasten = { x: number; y: number; b: number; h: number; mehr: boolean }
 
-function sichtbaresZiel(regeln: string[]): HTMLElement | null {
-  for (const regel of regeln) {
+/** Am Handy steht nicht jeder Menüpunkt in der unteren Leiste: Dann zeigt die Führung auf „Mehr“ und sagt das auch dazu */
+const MEHR = '[data-tour="mehr"]'
+
+function sichtbaresZiel(schritt: Schritt): HTMLElement | null {
+  for (const regel of schritt.braucht ? [...schritt.ziel, MEHR] : schritt.ziel) {
     for (const el of document.querySelectorAll<HTMLElement>(regel)) {
       const r = el.getBoundingClientRect()
       if (r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden") return el
     }
   }
   return null
+}
+
+/** Schneidet einen Kasten so zu, dass er mit etwas Abstand in den Bildschirm passt */
+function imBild(k: { x: number; y: number; b: number; h: number }, breit: number, hoch: number) {
+  const luft = 5
+  const x = Math.max(luft, k.x)
+  const y = Math.max(luft, k.y)
+  return { x, y, b: Math.min(breit - luft, k.x + k.b) - x, h: Math.min(hoch - luft, k.y + k.h) - y }
 }
 
 export function Tour() {
@@ -87,12 +98,12 @@ export function Tour() {
     let weg = false
     const messen = () => {
       if (weg) return
-      const el = sichtbaresZiel(schritt.ziel)
+      const el = sichtbaresZiel(schritt)
       if (!el) return setKasten(null)
       const r = el.getBoundingClientRect()
-      setKasten({ x: r.left, y: r.top, b: r.width, h: r.height })
+      setKasten({ x: r.left, y: r.top, b: r.width, h: r.height, mehr: el.matches(MEHR) })
     }
-    const el = sichtbaresZiel(schritt.ziel)
+    const el = sichtbaresZiel(schritt)
     // Liegt das Ziel außerhalb des Bildes (Fächer-Band weiter unten), erst hinrollen
     if (el) {
       const r = el.getBoundingClientRect()
@@ -139,7 +150,8 @@ export function Tour() {
   const rand = 8
   const breit = typeof window !== "undefined" ? window.innerWidth : 1200
   const hoch = typeof window !== "undefined" ? window.innerHeight : 800
-  const k = kasten ? { x: kasten.x - rand, y: kasten.y - rand, b: kasten.b + rand * 2, h: kasten.h + rand * 2 } : null
+  // Der Rahmen bleibt ganz im Bild: In der unteren Leiste und am Rand wären seine Kanten sonst abgeschnitten
+  const k = kasten ? imBild({ x: kasten.x - rand, y: kasten.y - rand, b: kasten.b + rand * 2, h: kasten.h + rand * 2 }, breit, hoch) : null
   // Die Karte steht unter dem Ziel, wenn dort Platz ist, sonst darüber; ohne Ziel in der Mitte
   const karteB = Math.min(340, breit - 24)
   const unten = k ? k.y + k.h + 14 : hoch / 2 - 90
@@ -184,7 +196,10 @@ export function Tour() {
               <X />
             </Button>
           </div>
-          <p className="text-small text-muted-foreground">{schritt.text}</p>
+          <p className="text-small text-muted-foreground">
+            {schritt.text}
+            {kasten?.mehr ? " Du findest es unten rechts unter „Mehr“." : null}
+          </p>
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={beenden} className="h-9 rounded-[8px] px-2 text-small font-bold text-muted-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
               Überspringen

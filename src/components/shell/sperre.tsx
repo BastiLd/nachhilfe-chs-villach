@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
-import { usePathname } from "next/navigation"
 
+import { usePfad } from "@/hooks/use-pfad"
 import { appConfig } from "@/lib/config"
 import { bereichFuer } from "@/lib/nav"
 import { useAngemeldet, useBereit, useOberAdmin } from "@/lib/prototype-store"
@@ -18,7 +18,7 @@ import { OEFFENTLICH } from "@/lib/schloss"
  * nach einem Rollenwechsel kurz die 404-Seite auf, solange die neue Seite noch lädt.
  */
 export function Sperre({ children, ersatz }: { children: ReactNode; ersatz: ReactNode }) {
-  const pathname = usePathname()
+  const pathname = usePfad()
   const bereit = useBereit()
   const angemeldet = useAngemeldet()
   const oberAdmin = useOberAdmin()

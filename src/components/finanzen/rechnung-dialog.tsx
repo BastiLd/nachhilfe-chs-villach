@@ -79,7 +79,7 @@ function Angabe({ titel, children }: { titel: string; children: React.ReactNode 
 // Wird eine Rechnung bezahlt, während sie offen ist, landet ein Stempel schräg auf dem Blatt: groß und
 // durchsichtig von oben, dann federnd an seinen Platz (wie ein echter Stempel). Ist sie schon bezahlt,
 // steht er ruhig da (AnimatePresence ohne Start-Animation).
-// Am Handy steht er unter den Posten neben „Gesamt“ (im Fluss, verdeckt also keinen Text), ab sm schräg oben rechts.
+// Am Handy steht er unter den Posten neben „Gesamt“ (im Fluss, verdeckt also keinen Text), ab sm schräg oben, links neben dem Stand.
 function Stempel({ sichtbar, am }: { sichtbar: boolean; am?: string }) {
   return (
     <AnimatePresence initial={false}>
@@ -91,7 +91,7 @@ function Stempel({ sichtbar, am }: { sichtbar: boolean; am?: string }) {
           animate={{ opacity: 1, scale: 1, rotate: -9 }}
           exit={{ opacity: 0, scale: 0.9 }}
           transition={{ type: "spring", stiffness: 420, damping: 17 }}
-          className="pointer-events-none -my-2 mr-3 grid justify-items-center justify-self-end rounded-[10px] border-[3px] border-double border-gut-text/80 px-3 py-1.5 text-gut-text/90 sm:absolute sm:top-5 sm:right-24 sm:m-0"
+          className="pointer-events-none -my-2 mr-3 grid justify-items-center justify-self-end rounded-[10px] border-[3px] border-double border-gut-text/80 px-3 py-1.5 text-gut-text/90 sm:absolute sm:top-5 sm:right-36 sm:m-0"
         >
           <span className="font-heading text-[1.35rem] leading-none font-extrabold tracking-[0.12em] uppercase">Bezahlt</span>
           {am ? <span className="mt-0.5 text-[0.7rem] font-bold tabular-nums">{datumZahlen(am)}</span> : null}

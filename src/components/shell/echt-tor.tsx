@@ -8,7 +8,6 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
 import { LogIn, ShieldCheck } from "lucide-react"
 
@@ -16,7 +15,7 @@ import { AppLogo } from "@/components/app-logo"
 import { ChsBand } from "@/components/dashboard/page-header"
 import { Spruch } from "@/components/spruch"
 import { Button } from "@/components/ui/button"
-import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
+import { usePfad } from "@/hooks/use-pfad"
 import { appConfig } from "@/lib/config"
 import { OFFENE_SEITEN } from "@/lib/fassung"
 import { footerLinks } from "@/lib/nav"
@@ -36,7 +35,7 @@ function Rechtliches({ className }: { className?: string }) {
 }
 
 export function EchtTor({ children }: { children: ReactNode }) {
-  const pathname = usePathname()
+  const pathname = usePfad()
   const offen = OFFENE_SEITEN.some((s) => pathname === s || pathname.startsWith(`${s}/`))
   return offen ? <OffeneHuelle>{children}</OffeneHuelle> : <Anmeldung />
 }
@@ -80,14 +79,14 @@ function OffeneHuelle({ children }: { children: ReactNode }) {
 
 /** Anmeldeseite der echten App. Den Knopf verbindet Schritt B mit dem Schulkonto (Microsoft). */
 export function Anmeldung() {
-  const ruhig = useWenigerBewegung()
-  const herein = (verzoegerung: number) =>
-    ruhig ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: verzoegerung, ease: [0.22, 1, 0.36, 1] as const } }
+  // Gilt auch bei „weniger Bewegung“: Dann blendet Motion nur ein, ohne Verschieben (MotionProvider). Den Zielwert darf
+  // man nie weglassen, denn vom Server kommt die Seite schon durchsichtig, und sie bliebe es dann für immer.
+  const herein = (verzoegerung: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: verzoegerung, ease: [0.22, 1, 0.36, 1] as const } })
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-5 py-10">
       <motion.div {...herein(0)} className="grid w-full max-w-md grid-cols-1 gap-6 rounded-band bg-card p-7 text-center shadow-weich ring-1 ring-linie/70 md:p-9">
         <div className="grid grid-cols-1 justify-items-center gap-3">
-          <motion.div {...(ruhig ? {} : { initial: { scale: 0.7, rotate: -8 }, animate: { scale: 1, rotate: 0 }, transition: { type: "spring" as const, stiffness: 260, damping: 16, delay: 0.1 } })}>
+          <motion.div initial={{ scale: 0.7, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}>
             <AppLogo className="size-20 drop-shadow-[0_6px_10px_rgb(34_48_63/0.18)]" />
           </motion.div>
           <ChsBand />

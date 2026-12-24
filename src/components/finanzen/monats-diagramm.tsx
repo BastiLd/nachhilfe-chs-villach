@@ -291,7 +291,7 @@ export function MonatsTabelle({ werte }: { werte: MonatsWert[] }) {
   const summe = (f: (m: MonatsWert) => number) => werte.filter((m) => m.art !== "prognose").reduce((s, m) => s + f(m), 0)
   const zelle = "px-2.5 py-2 text-right tabular-nums whitespace-nowrap"
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div tabIndex={0} role="region" aria-label="Tabelle Einnahmen und Ausgaben, waagrecht rollbar" className="-mx-1 overflow-x-auto rounded-[6px] px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <table className="w-full min-w-[40rem] text-small">
         <caption className="sr-only">Einnahmen und Ausgaben je Monat im Schuljahr, in Euro</caption>
         <thead>

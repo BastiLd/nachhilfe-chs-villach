@@ -96,8 +96,14 @@ export function StartseiteEinfach() {
             href="/tutoren"
             className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-small font-bold text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief"
           >
-            Alle {d.einstellungen.faecher.length} Fächer und {sichtbar.length} Tutorinnen und Tutoren ansehen
-            <ArrowRight className="size-4" aria-hidden="true" />
+            {/* Der Pfeil hängt am letzten Wort: Bricht der Satz am Handy um, steht er sonst weit rechts allein */}
+            <span className="text-balance">
+              Alle {d.einstellungen.faecher.length} Fächer und {sichtbar.length} Tutorinnen und Tutoren{" "}
+              <span className="whitespace-nowrap">
+                ansehen
+                <ArrowRight className="ml-1.5 inline size-4 align-[-0.2em]" aria-hidden="true" />
+              </span>
+            </span>
           </Link>
         </p>
       </section>
@@ -133,7 +139,7 @@ export function StartseiteEinfach() {
           title="Neu dabei"
           description="Diese Tutorinnen und Tutoren sind zuletzt dazugekommen."
           action={
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="-my-2 -mr-4">
               <Link href="/tutoren">
                 Alle ansehen
                 <ArrowRight />

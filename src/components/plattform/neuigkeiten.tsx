@@ -145,7 +145,7 @@ export function NeuigkeitenSenden() {
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:items-start">
         <Panel title={alt ? "Neuigkeit bearbeiten" : "Neue Neuigkeit"} description={alt ? `Gesendet ${relativeZeit(alt.am, d.heute)} an: ${neuigkeitAnText(alt)}. Beim Ändern wird niemand neu benachrichtigt.` : "Kurz und klar. Das Wichtigste gehört in den Titel."} contentClassName="grid grid-cols-1 gap-5">
           <Feld label="Titel" hinweis={`${titel.length} von ${TITEL_MAX} Zeichen`}>
-            {(id) => <Input id={id} value={titel} maxLength={TITEL_MAX} onChange={(e) => setTitel(e.target.value)} placeholder="Zum Beispiel: Neu: Tutoren für Italienisch" />}
+            {(id) => <Input id={id} value={titel} maxLength={TITEL_MAX} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Neue Tutoren in Italienisch" />}
           </Feld>
           <Feld label="Text" hinweis={`${text.length} von ${TEXT_MAX} Zeichen. Eine Leerzeile macht einen neuen Absatz, Adressen (https://…) werden anklickbar.`}>
             {(id) => <Textarea id={id} value={text} maxLength={TEXT_MAX} rows={7} onChange={(e) => setText(e.target.value)} placeholder="Was ist neu, und was sollen die anderen jetzt tun?" />}

@@ -317,7 +317,7 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" loading="lazy" className="aspect-square w-full object-contain" />
-        <span className="truncate text-xs font-bold">{design.name}</span>
+        <span className="text-xs leading-tight font-bold text-pretty hyphens-auto">{design.name}</span>
         {gewaehlt ? (
           <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-marke text-primary-foreground">
             <Check className="size-3.5" aria-hidden="true" />
@@ -401,7 +401,7 @@ function Marktplatz({
                 setSuche(e.target.value)
                 setSeiten(1)
               }}
-              placeholder="z. B. Türkis, Punkte, Halloween, Rahmen"
+              placeholder="z. B. Punkte, Halloween"
               aria-label="Designs suchen"
               className="h-11 pl-10"
             />
@@ -420,7 +420,8 @@ function Marktplatz({
             ]}
           />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        {/* Etwas Luft ringsum: Sonst schneidet der Rollbereich die Rahmen der Kacheln am Rand ab */}
+        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 py-1">
           {sichtbar.length ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {sichtbar.map((d) => (
@@ -463,9 +464,9 @@ function FarbFeld({ label, wert, onChange, extra }: { label: string; wert: strin
   return (
     <Feld label={label}>
       {(id) => (
-        <div className="flex items-center gap-2">
-          <input id={id} type="color" value={wert} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border-2 border-input bg-card p-1" />
-          <Input value={wert} onChange={(e) => /^#[0-9a-f]{0,6}$/i.test(e.target.value) && onChange(e.target.value)} className="h-11 w-28 font-mono uppercase" aria-label={`${label} als Farbcode`} maxLength={7} />
+        <div className="flex flex-wrap items-center gap-2">
+          <input id={id} type="color" value={wert} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border-2 border-input bg-card p-1" />
+          <Input value={wert} onChange={(e) => /^#[0-9a-f]{0,6}$/i.test(e.target.value) && onChange(e.target.value)} className="h-11 w-28 shrink-0 font-mono uppercase" aria-label={`${label} als Farbcode`} maxLength={7} />
           {extra}
         </div>
       )}
@@ -589,7 +590,7 @@ function TeilenTexte({ link, ab, name }: { link: string; ab: number; name: strin
     <Panel title="3. Weitersagen" description="Mundpropaganda wirkt am besten: auf den Accounts der CHS und privat, in den Klassengruppen und über die Lehrpersonen. Texte zum Kopieren:">
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {texte.map((t) => (
-          <li key={t.titel} className="grid grid-cols-1 gap-2 rounded-tile bg-vertieft/60 p-4">
+          <li key={t.titel} className="grid grid-cols-1 content-start gap-2 rounded-tile bg-vertieft/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold">{t.titel}</h3>
               <Button

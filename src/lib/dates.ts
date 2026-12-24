@@ -319,12 +319,12 @@ export function minutenZwischen(von: Uhrzeit, bis: Uhrzeit) {
   return zahl(bis) - zahl(von)
 }
 
-/** 870 → „14 h 30 min“ */
+/** 870 → „14 h 30 min“ (geschützte Leerzeichen, damit am Zeilenende nie „1“ allein steht) */
 export function dauerText(minuten: number) {
   const h = Math.floor(minuten / 60)
   const m = minuten % 60
-  if (!h) return `${m} min`
-  return m ? `${h} h ${m} min` : `${h} h`
+  if (!h) return `${m}\u00a0min`
+  return m ? `${h}\u00a0h\u00a0${m}\u00a0min` : `${h}\u00a0h`
 }
 
 /** 870 → „14,5“ (Stunden mit einer Nachkommastelle) */

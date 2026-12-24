@@ -15,9 +15,10 @@ import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
 import { RechnungDialog } from "@/components/finanzen/rechnung-dialog"
 import { RechnungenListe } from "@/components/finanzen/rechnungen-liste"
-import { FIN_FARBEN, LizenzBadge, Regler, stufenSymbol, ZaehlZahl } from "@/components/finanzen/teile"
+import { FIN_FARBEN, LizenzBadge, stufenSymbol, ZaehlZahl } from "@/components/finanzen/teile"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Regler } from "@/components/ui/regler"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { eigeneSchule } from "@/lib/abfragen"
 import { werbepartner } from "@/lib/data-design"
@@ -297,8 +298,8 @@ function WertPanel({ d, className }: { d: Daten; className?: string }) {
           </div>
         </dl>
         <p className="text-xs text-muted-foreground">
-          Gezählt sind abgeschlossene Nachhilfe-Stunden von Schülerinnen und Schülern in diesem Schuljahr. Die {w.kursEinheiten === 1 ? "eine Einheit" : `${w.kursEinheiten} Einheiten`} der
-          Förderkurse halten Lehrpersonen, sie sind nicht eingerechnet. Eine Schätzung, z. B. für die Direktion oder den Elternverein.
+          Gezählt sind abgeschlossene Nachhilfe-Stunden von Schülerinnen und Schülern in diesem Schuljahr. {w.kursEinheiten ? `Die ${w.kursEinheiten === 1 ? "eine Einheit" : `${w.kursEinheiten} Einheiten`} der Förderkurse halten Lehrpersonen, sie sind nicht eingerechnet. ` : ""}
+          Eine Schätzung, z. B. für die Direktion oder den Elternverein.
         </p>
       </div>
     </Panel>

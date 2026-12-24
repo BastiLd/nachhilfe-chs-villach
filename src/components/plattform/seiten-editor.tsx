@@ -55,6 +55,7 @@ import { Panel } from "@/components/ds"
 import { SeitenAnsicht } from "@/components/seite/ansicht"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Regler } from "@/components/ui/regler"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { plattformSpeichern, regelnBausteinZurueck } from "@/lib/aktionen"
@@ -620,7 +621,7 @@ function BausteinKarte({
           </span>
           <span className="grid min-w-0 grid-cols-1 leading-tight">
             <span className="text-small font-bold">{blockNamen[b.art].name}</span>
-            <span className="truncate text-xs text-muted-foreground">{text}</span>
+            <span className="line-clamp-2 text-xs break-words text-muted-foreground">{text}</span>
           </span>
         </button>
         <button type="button" aria-label={`${name} nach oben`} title="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
@@ -944,7 +945,16 @@ function BewegungFelder({ stil, onChange }: { stil: BlockStil; onChange: (teil: 
       {animation !== "keine" ? (
         <>
           <Feld label={`Verzögerung: ${((stil.verzoegerung ?? 0) / 10).toLocaleString("de-AT", { minimumFractionDigits: 1 })} Sekunden`} hinweis="Lässt Bausteine nacheinander erscheinen.">
-            {(id) => <input id={id} type="range" min={0} max={10} step={1} value={stil.verzoegerung ?? 0} onChange={(e) => onChange({ verzoegerung: Number(e.target.value) })} className="h-10 w-full accent-(--ds-primaer)" />}
+            {(id) => (
+              <Regler
+                id={id}
+                wert={stil.verzoegerung ?? 0}
+                min={0}
+                max={10}
+                textWert={`${((stil.verzoegerung ?? 0) / 10).toLocaleString("de-AT", { minimumFractionDigits: 1 })} Sekunden`}
+                onChange={(verzoegerung) => onChange({ verzoegerung })}
+              />
+            )}
           </Feld>
           <SchalterZeile titel="Jedes Mal abspielen" text="Aus: nur beim ersten Hineinscrollen. Ein: jedes Mal, wenn der Baustein wieder ins Bild kommt." an={!!stil.jedesMal} onChange={(jedesMal) => onChange({ jedesMal })} />
         </>

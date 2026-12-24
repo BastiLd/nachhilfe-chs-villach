@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils"
 const BREITE = 136 // Breite des Mittelstücks
 const M = BREITE / 2
 const HUB = 40 // so weit wölbt sich die Fassung über die Leiste
-const LEISTE = 66 // Höhe der Leiste
+const LEISTE = 70 // Höhe der Leiste (unter einem zweizeiligen Namen wie „Tutor-Profil“ bleibt etwas Luft)
 const KNOPF_R = 29
 const LOCH_R = 36 // Knopf + Lücke
 const RING_R = 45 // äußerer Rand der Fassung
@@ -140,7 +140,7 @@ function Leiste() {
         </svg>
         <div className="grid grid-cols-2 rounded-tr-[18px] bg-(--ds-leiste) pb-[env(safe-area-inset-bottom)]">
           <TabLink tab={dritter} active={unter(dritter.href)} zahl={dritter.zahl} />
-          <button type="button" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className={tabKlasse("text-white/70 hover:text-white")} style={{ height: LEISTE }}>
+          <button type="button" data-tour="mehr" aria-haspopup="dialog" aria-expanded={mehr} onClick={() => setMehr(true)} className={tabKlasse("text-white/70 hover:text-white")} style={{ height: LEISTE }}>
             <span className="relative flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden="true" />
             </span>
@@ -165,7 +165,6 @@ function Leiste() {
         >
           <Link
             href={hauptHref}
-            data-tour-nav={hauptHref}
             data-statistik="tutor-finden"
             aria-label={hauptText}
             className="flex size-full items-center justify-center rounded-full bg-cta text-(--ds-leiste-symbol) shadow-(--ds-schatten-hauptknopf) outline-none focus-visible:ring-4 focus-visible:ring-cta/40 active:scale-95"
@@ -173,8 +172,10 @@ function Leiste() {
             <HauptSymbol className="size-6" aria-hidden="true" />
           </Link>
         </motion.div>
+        {/* Rahmen für die Führung (shell/tour.tsx): umschließt Knopf und Namen, sonst liefe er mitten durch den Namen */}
+        <span aria-hidden="true" data-tour-nav={hauptHref} className="pointer-events-none absolute bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 h-20 w-22 -translate-x-1/2" />
         {/* Auf derselben Linie wie die erste Zeile der anderen Namen */}
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(15px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] leading-[1.15] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(19px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] leading-[1.15] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
           {hauptText}
         </span>
       </div>

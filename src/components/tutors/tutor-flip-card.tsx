@@ -117,7 +117,7 @@ export const TutorFlipCard = memo(function TutorFlipCard({ tutor, hinweis, onBuc
   const schreiben = chat && !binIch && darfNachricht(d, ich, tutorId)
   const zeiten = freieZeitenText(profil)
   // Zeile unter dem Namen: Stunden nur mit Freigabe, dazu wo die Nachhilfe stattfindet
-  const kurz = [zeigtStunden(d, tutorId, ich) ? stundenGegeben(tutor.minuten) : null, ...orte.map((o) => ortText[o])].filter(Boolean).join(" · ")
+  const kurz = [zeigtStunden(d, tutorId) ? stundenGegeben(tutor.minuten) : null, ...orte.map((o) => ortText[o])].filter(Boolean).join(" · ")
 
   useEffect(() => {
     const target = pendingFocus.current
