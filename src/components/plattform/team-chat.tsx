@@ -7,10 +7,12 @@
 // Die privaten Chats zwischen Schülerinnen und Schülern sind etwas anderes (Menüpunkt „Nachrichten“, Standard aus).
 
 import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { MessagesSquare, Send, Trash2, UserPlus, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, SchalterZeile } from "@/components/bausteine"
+import { Abflug } from "@/components/bewegung/abflug"
 import { Panel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -149,6 +151,7 @@ export function TeamChatSeite() {
 function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; darfLoeschen?: boolean }) {
   const chat = d.plattform.teamChat
   const [text, setText] = useState("")
+  const [gesendet, setGesendet] = useState(0)
   const unten = useRef<HTMLDivElement>(null)
   const liste = [...d.teamNachrichten].sort((a, b) => a.zeit.localeCompare(b.zeit))
   const anzahl = liste.length
@@ -159,6 +162,7 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
   function senden() {
     if (!text.trim()) return
     teamNachrichtSenden(ich, text)
+    setGesendet((n) => n + 1)
     setText("")
   }
 
@@ -178,28 +182,39 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
           <p>Der Chat ist aus: Nur du siehst ihn. Mit dem Schalter „Team-Chat eingeschaltet“ machst du ihn an, damit die Mitglieder mitlesen und schreiben können.</p>
         </Hinweis>
       ) : null}
-      <div className="flex-1 overflow-y-auto px-4 py-4 md:px-5" aria-live="polite">
+      <div data-ohne-welle="" className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 md:px-5" aria-live="polite">
         {liste.length ? (
           <ul className="grid grid-cols-1 gap-2.5">
-            {liste.map((n) => {
-              const eigene = n.von === ich
-              return (
-                <li key={n.id} className={cn("group flex max-w-[85%] gap-2.5", eigene ? "flex-row-reverse justify-self-end" : "justify-self-start")}>
-                  <PersonAvatar id={n.von} size="sm" />
-                  <div className={cn("grid grid-cols-1 gap-0.5 rounded-tile px-3.5 py-2.5", eigene ? "bg-marke-hell" : "bg-vertieft")}>
-                    <p className="text-xs font-bold text-muted-foreground">
-                      {eigene ? "Du" : vollerName(personVon(d, n.von))} · {chatZeit(n.zeit, d.heute)}
-                    </p>
-                    <p className="break-words whitespace-pre-line">{n.text}</p>
-                  </div>
-                  {darfLoeschen ? (
-                    <Button size="icon-sm" variant="ghost" className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100" aria-label="Nachricht löschen" onClick={() => teamNachrichtLoeschen(n.id)}>
-                      <Trash2 />
-                    </Button>
-                  ) : null}
-                </li>
-              )
-            })}
+            <AnimatePresence initial={false}>
+              {liste.map((n) => {
+                const eigene = n.von === ich
+                return (
+                  <motion.li
+                    key={n.id}
+                    layout="position"
+                    initial={{ opacity: 0, y: 20, scale: 0.84 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.16 } }}
+                    transition={{ type: "spring", stiffness: 440, damping: 25, mass: 0.75, opacity: { duration: 0.15 } }}
+                    style={{ originX: eigene ? 1 : 0, originY: 1 }}
+                    className={cn("group flex max-w-[85%] gap-2.5", eigene ? "flex-row-reverse justify-self-end" : "justify-self-start")}
+                  >
+                    <PersonAvatar id={n.von} size="sm" />
+                    <div className={cn("grid grid-cols-1 gap-0.5 rounded-tile px-3.5 py-2.5", eigene ? "bg-marke-hell" : "bg-vertieft")}>
+                      <p className="text-xs font-bold text-muted-foreground">
+                        {eigene ? "Du" : vollerName(personVon(d, n.von))} · {chatZeit(n.zeit, d.heute)}
+                      </p>
+                      <p className="break-words whitespace-pre-line">{n.text}</p>
+                    </div>
+                    {darfLoeschen ? (
+                      <Button size="icon-sm" variant="ghost" className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100" aria-label="Nachricht löschen" onClick={() => teamNachrichtLoeschen(n.id)}>
+                        <Trash2 />
+                      </Button>
+                    ) : null}
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
           </ul>
         ) : (
           <p className="py-10 text-center text-small text-muted-foreground">Noch keine Nachrichten. Schreib die erste!</p>
@@ -229,7 +244,7 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
           className="max-h-40 min-h-11 flex-1 resize-none"
         />
         <Button type="submit" size="icon-lg" disabled={!text.trim()} aria-label="Senden">
-          <Send />
+          <Abflug icon={Send} nr={gesendet} />
         </Button>
       </form>
     </section>

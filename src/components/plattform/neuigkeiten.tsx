@@ -20,6 +20,7 @@ import { Eye, ImagePlus, LoaderCircle, Megaphone, Pencil, Send, Trash2, Users, X
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage, SchalterZeile } from "@/components/bausteine"
+import { abheben } from "@/components/bewegung/jubel"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/ds"
 import { NeuigkeitKarte } from "@/components/neuigkeiten/karte"
@@ -109,6 +110,7 @@ export function NeuigkeitenSenden() {
     }
     const anzahl = neuigkeitSenden(ich, { titel, text, bilder, an, wichtig })
     if (anzahl === null) return
+    abheben()
     toast.success(`Gesendet an ${anzahl} ${anzahl === 1 ? "Person" : "Personen"}`, { description: "Alle sehen jetzt einen Hinweis bei der Glocke." })
     // Der Speicher im Browser ist klein: Passt die Neuigkeit (mit Bildern) nicht mehr hinein, wäre sie nach dem Neuladen weg
     window.setTimeout(() => {

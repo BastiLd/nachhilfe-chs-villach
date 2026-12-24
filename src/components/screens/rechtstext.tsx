@@ -13,7 +13,6 @@ import { Check, ClipboardList, CircleHelp, Cookie, Database, FlaskConical, ListO
 import { toast } from "sonner"
 
 import { Rueckfrage } from "@/components/bausteine"
-import { Erscheinen } from "@/components/erscheinen"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { eigeneSchule } from "@/lib/abfragen"
@@ -122,8 +121,7 @@ export function Rechtstext({ kapitel, children }: { kapitel: Kapitel[]; children
         {children}
       </div>
 
-      {/* Unten endet das Verzeichnis über dem Hilfe-Bot-Knopf (der sitzt rechts unten über allem) */}
-      <nav aria-label="Inhalt dieser Seite" className="sticky top-24 hidden max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-card bg-card p-3 shadow-weich ring-1 ring-linie/70 @min-[56rem]:block">
+      <nav aria-label="Inhalt dieser Seite" className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-card bg-card p-3 shadow-weich ring-1 ring-linie/70 @min-[56rem]:block">
         <p className="px-2.5 pt-1 pb-2 text-label text-muted-foreground uppercase">Inhalt</p>
         <Verzeichnis kapitel={kapitel} aktiv={aktiv} onWahl={setAktiv} />
       </nav>
@@ -135,8 +133,7 @@ export function Rechtstext({ kapitel, children }: { kapitel: Kapitel[]; children
 /** Ein Abschnitt als Karte mit Nummer und Überschrift (H2). Die id ist die Sprungmarke. */
 export function Abschnitt({ id, nr, titel, children }: Kapitel & { children: React.ReactNode }) {
   return (
-    // Erscheint ruhig beim Hinscrollen (gedruckt ist alles sofort sichtbar)
-    <Erscheinen as="section" id={id} aria-labelledby={`${id}-titel`} className="grid scroll-mt-24 grid-cols-1 gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-7">
+    <section id={id} aria-labelledby={`${id}-titel`} className="grid scroll-mt-24 grid-cols-1 gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-7">
       <div className="flex items-start gap-3">
         {nr !== undefined ? (
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marke-hell font-heading text-h3 text-marke-tief tabular-nums" aria-hidden="true">
@@ -152,7 +149,7 @@ export function Abschnitt({ id, nr, titel, children }: Kapitel & { children: Rea
       <div className="@container grid grid-cols-1 gap-3.5 text-body leading-[1.6] [&_a:not([data-slot=button])]:font-bold [&_a:not([data-slot=button])]:text-marke-tief [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-2 [&_h3]:mt-2 [&_h3]:font-heading [&_h3]:text-h3">
         {children}
       </div>
-    </Erscheinen>
+    </section>
   )
 }
 

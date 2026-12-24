@@ -230,7 +230,7 @@ export function summeMitVergleich(daten: Zaehlung[], a: Pick<Auswertung, "art" |
 const bereichName: Record<string, string> = { student: "Schüler und Tutoren", sv: "Schülervertretung", lehrperson: "Lehrpersonen", schuladmin: "Schuladmins", plattform: "Plattform-Admin" }
 const klickName: Record<string, string> = {
   teams: "In Teams schreiben",
-  "hilfe-bot": "Hilfe-Bot geöffnet",
+  "hilfe-bot": "Hilfe-Bot benutzt",
   "blatt-pdf": "Blatt als PDF geholt",
   "anmeldung-senden": "Tutor-Anmeldung gesendet",
   "app-installieren": "App-Anleitung geöffnet",
@@ -271,7 +271,7 @@ export function anzeigeName(gruppe: Gruppe, name: string) {
 export const standardAuswertungen: Auswertung[] = [
   { id: "aufrufe", titel: "Seitenaufrufe", text: "Wie oft Seiten der App geöffnet wurden.", art: "seite", gruppe: "tag", form: "zahl", tage: 30 },
   { id: "teams", titel: "„In Teams schreiben“", text: "So oft wurde ein Tutor über Teams angeschrieben: das eigentliche Ziel der App.", art: "klick", filter: "=teams", gruppe: "tag", form: "zahl", tage: 30 },
-  { id: "bot", titel: "Hilfe-Bot geöffnet", art: "klick", filter: "=hilfe-bot", gruppe: "tag", form: "zahl", tage: 30 },
+  { id: "bot", titel: "Hilfe-Bot benutzt", text: "So viele Gespräche mit dem Bot haben begonnen. Was gefragt wird, zählt niemand mit.", art: "klick", filter: "=hilfe-bot", gruppe: "tag", form: "zahl", tage: 30 },
   { id: "aufrufe-verlauf", titel: "Seitenaufrufe je Tag", text: "Steigt es? Wann ist am meisten los?", art: "seite", gruppe: "tag", form: "linie", tage: 30 },
   { id: "teams-verlauf", titel: "Kontakte über Teams je Tag", art: "klick", filter: "=teams", gruppe: "tag", form: "linie", tage: 30 },
   { id: "seiten", titel: "Meistbesuchte Seiten", text: "Was wird wirklich gebraucht, was kann weg?", art: "seite", gruppe: "name", form: "balken", tage: 30 },

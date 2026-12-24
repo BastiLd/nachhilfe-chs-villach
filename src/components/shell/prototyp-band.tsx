@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { FlaskConical, Moon, Palette, Sun, Users } from "lucide-react"
+import { FlaskConical, Moon, Palette, Sun, UserRoundX, UsersRound } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { Rueckfrage } from "@/components/bausteine"
+import { kreisWechsel } from "@/components/bewegung/kreis-wechsel"
+import { SymbolWechsel } from "@/components/bewegung/symbol-wechsel"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { beispieldatenSetzen, einstellungenSpeichern } from "@/lib/aktionen"
 import { einstellungenStandard } from "@/lib/beispiel"
@@ -19,11 +21,11 @@ const knopf =
 /**
  * Schmales Band unter der Kopfzeile: Auf jeder Seite steht, dass dies ein Prototyp mit erfundenen
  * Personen ist und als wen man die App gerade sieht (Testperson, kein echtes Konto).
- * Zum Ausprobieren (z. B. für die Schülervertretung) stehen rechts zwei Schalter:
+ * Zum Ausprobieren (z. B. für die Schülervertretung) stehen rechts drei Knöpfe. Auf jedem steht, was er macht:
  *  „Design“ springt mit jedem Klick zum nächsten Design (Standard, CHS-Zweige, Klassik …), „Hell/Dunkel“ wechselt den Modus,
- *  „Beispiele“ blendet die erfundenen Schülerinnen, Tutoren und Termine ein oder aus (die öffentliche Vorschau startet
- *  ohne, wie am ersten Tag). Beim Umschalten gehen eigene Änderungen verloren, nur der eigene Name bleibt.
- * Beides gilt nur auf diesem Gerät. Dieselben Designs stellt die Verwaltung unter Einstellungen → Erscheinungsbild ein.
+ *  „Mit/Ohne Beispiele(n)“ blendet die erfundenen Schülerinnen, Tutoren und Termine ein oder aus (die öffentliche Vorschau
+ *  startet ohne, wie am ersten Tag). Beim Umschalten gehen eigene Änderungen verloren, nur der eigene Name bleibt.
+ * Alles gilt nur auf diesem Gerät. Dieselben Designs stellt die Verwaltung unter Einstellungen → Erscheinungsbild ein.
  * Der Knopf zeigt den Namen des Designs; eine Meldung gibt es bewusst nicht (sie läge beim Durchschalten über dem Knopf).
  * Andere Meldungen (z. B. „Gespeichert“) rücken unter das Band: Es meldet seine
  * Unterkante als --meldung-oben am <html>, die Meldungen (Toaster in app/layout.tsx) richten sich danach.
@@ -78,8 +80,9 @@ export function PrototypBand() {
   const naechste = vorlagen[(nr + 1) % vorlagen.length]
   const dunkel = bereit && resolvedTheme === "dark"
 
-  function designWechseln() {
-    einstellungenSpeichern({ aussehen: vorlageAnwenden(naechste, false, basis) })
+  // Das neue Aussehen breitet sich als Kreis aus dem gedrückten Knopf aus
+  function designWechseln(e: React.MouseEvent<HTMLButtonElement>) {
+    kreisWechsel(e.currentTarget, () => einstellungenSpeichern({ aussehen: vorlageAnwenden(naechste, false, basis) }))
     setAnsage(`Design: ${naechste.name}. ${naechste.text}.`)
   }
 
@@ -109,7 +112,7 @@ export function PrototypBand() {
         </p>
         {bereit ? (
           <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5" role="group" aria-label="Aussehen ausprobieren">
-            <button type="button" onClick={designWechseln} className={knopf} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
+            <button type="button" onClick={designWechseln} className={knopf} data-tipp={`Nächstes Design: ${naechste.name}`} aria-label={`Design: ${aktuell?.name ?? "eigenes"}. Klicken für das nächste Design: ${naechste.name}`}>
               <Palette className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
               Design: {aktuell?.name ?? "eigenes"}
               <span className="hidden font-normal text-foreground/90 tabular-nums sm:inline" aria-hidden="true">
@@ -120,13 +123,14 @@ export function PrototypBand() {
               type="button"
               onClick={() => setBeispielFrage(true)}
               className={knopf}
-              aria-pressed={d.plattform.beispieldaten}
+              data-tipp={d.plattform.beispieldaten ? "Erfundene Personen ausblenden" : "Erfundene Personen einblenden"}
             >
-              <Users className="size-3.5 shrink-0 text-marke" aria-hidden="true" />
-              Beispiele: {d.plattform.beispieldaten ? "an" : "aus"}
+              {/* Wie bei „Dunkel“ und „Hell“ daneben: Da steht, was man nach dem Drücken bekommt */}
+              <SymbolWechsel icon={d.plattform.beispieldaten ? UserRoundX : UsersRound} className="size-3.5 text-marke" />
+              {d.plattform.beispieldaten ? "Ohne Beispiele" : "Mit Beispielen"}
             </button>
-            <button type="button" onClick={() => setTheme(dunkel ? "light" : "dark")} className={knopf} aria-label={dunkel ? "Zum hellen Modus wechseln" : "Zum dunklen Modus wechseln"}>
-              {dunkel ? <Sun className="size-3.5 shrink-0" aria-hidden="true" /> : <Moon className="size-3.5 shrink-0" aria-hidden="true" />}
+            <button type="button" onClick={(e) => kreisWechsel(e.currentTarget, () => setTheme(dunkel ? "light" : "dark"))} className={knopf} aria-label={dunkel ? "Zum hellen Modus wechseln" : "Zum dunklen Modus wechseln"}>
+              <SymbolWechsel icon={dunkel ? Sun : Moon} className="size-3.5" />
               {/* Am Handy nur Sonne oder Mond (der Name steht im aria-label), sonst passen die drei Schalter nicht in eine Zeile */}
               <span className="hidden sm:inline">{dunkel ? "Hell" : "Dunkel"}</span>
             </button>

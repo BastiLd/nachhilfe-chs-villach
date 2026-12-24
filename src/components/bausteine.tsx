@@ -4,12 +4,14 @@
 // Hinweis, Rückfrage vor heiklen Aktionen, beschriftetes Feld.
 
 import { useEffect, useId, useRef, useState } from "react"
-import { motion } from "motion/react"
+import { animate, motion, useMotionValue, useTransform, useVelocity } from "motion/react"
 import { Check, Copy, Info, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react"
 
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useHuepfen } from "@/hooks/use-huepfen"
+import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
@@ -34,11 +36,11 @@ export function Segmente<T extends string>({
   label: string
   className?: string
 }) {
-  const id = useId()
   return (
     // Passt nicht alles in eine Zeile (Handy), brechen die Knöpfe um und füllen jede Zeile ganz aus: So steht jede
     // Auswahl vollständig da, nichts ist abgeschnitten und nichts muss seitlich gewischt werden.
-    <div role="group" aria-label={label} className={cn("flex w-fit max-w-full flex-wrap gap-1 rounded-tile bg-vertieft p-1", className)}>
+    <div role="group" aria-label={label} className={cn("relative flex w-fit max-w-full flex-wrap gap-1 rounded-tile bg-vertieft p-1", className)}>
+      <GleitMarke className="rounded-[12px] bg-card shadow-weich" />
       {werte.map((w) => (
         <button
           key={w.key}
@@ -50,9 +52,7 @@ export function Segmente<T extends string>({
             aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:bg-card/50 hover:text-foreground"
           )}
         >
-          {aktiv === w.key ? (
-            <motion.span layoutId={`segment-${id}`} className="absolute inset-0 rounded-[12px] bg-card shadow-weich" transition={{ type: "spring", stiffness: 480, damping: 34 }} />
-          ) : null}
+          {aktiv === w.key ? <GleitZiel className="rounded-[12px] bg-card shadow-weich" /> : null}
           <span className="relative">{w.label}</span>
           {w.zahl !== undefined ? <SegmentZahl zahl={w.zahl} /> : null}
         </button>
@@ -92,7 +92,24 @@ export function radioPfeile(e: React.KeyboardEvent<HTMLElement>) {
   knoepfe[ziel].click()
 }
 
+/** Weg des Knopfs im Schalter (px) */
+const SCHALTER_WEG = 24
+
 export function Schalter({ an, onChange, label, disabled }: { an: boolean; onChange: (an: boolean) => void; label: string; disabled?: boolean }) {
+  const ruhig = useWenigerBewegung()
+  const x = useMotionValue(an ? SCHALTER_WEG : 0)
+  // Je schneller er rutscht, desto länger und flacher wird er; am Rand prallt er kurz ab
+  const tempo = useVelocity(x)
+  const lang = useTransform(tempo, (v) => 1 + Math.min(0.32, Math.abs(v) / 1500))
+  const flach = useTransform(tempo, (v) => 1 - Math.min(0.2, Math.abs(v) / 2400))
+  // Lang wird er nach hinten: Die vordere Kante bleibt, wo sie ist, und stößt nicht aus dem Schalter
+  const vorne = useTransform(tempo, (v) => (v < 0 ? 0 : v > 0 ? 1 : 0.5))
+  useEffect(() => {
+    const ziel = an ? SCHALTER_WEG : 0
+    if (ruhig) return x.jump(ziel)
+    const lauf = animate(x, ziel, { type: "spring", stiffness: 560, damping: 23, mass: 0.8 })
+    return () => lauf.stop()
+  }, [an, ruhig, x])
   return (
     <button
       type="button"
@@ -105,11 +122,19 @@ export function Schalter({ an, onChange, label, disabled }: { an: boolean; onCha
         // Die unsichtbare Fläche davor macht die Tippfläche 48 px hoch; sichtbar bleibt der Schalter 32 px
         "group/schalter relative flex h-8 w-14 shrink-0 items-center rounded-[10px] p-1 transition-colors outline-none before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
         // „Aus“ muss sich klar vom Hintergrund abheben (mindestens 3 : 1), darum kein blasses Grau
-        an ? "justify-end bg-marke enabled:hover:bg-[color-mix(in_oklch,var(--ds-primaer),white_12%)]" : "justify-start bg-gedaempft/80 enabled:hover:bg-gedaempft"
+        an ? "bg-marke enabled:hover:bg-[color-mix(in_oklch,var(--ds-primaer),white_12%)]" : "bg-gedaempft/80 enabled:hover:bg-gedaempft"
       )}
     >
       {/* Beim Drücken zieht sich der Knopf etwas in die Breite, als ob er gleich losrutscht */}
-      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-6 rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)] transition-[scale] duration-150 motion-safe:group-enabled/schalter:group-active/schalter:scale-x-[1.22] motion-safe:group-enabled/schalter:group-active/schalter:scale-y-[0.9]" />
+      <motion.span
+        style={{ x, scaleX: lang, scaleY: flach, originX: vorne }}
+        className="flex size-6 items-center justify-center rounded-[7px] bg-white shadow-[0_2px_0_rgb(34_48_63/0.2)] transition-[scale] duration-150 motion-safe:group-enabled/schalter:group-active/schalter:scale-x-[1.22] motion-safe:group-enabled/schalter:group-active/schalter:scale-y-[0.9]"
+      >
+        {/* Das Häkchen zeichnet sich beim Einschalten: So sieht man „an“ auch ohne die Farbe */}
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22303f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
+          <path d="M5 12.5 10 17.5 19 7" pathLength={1} strokeDasharray="1 2" className={cn("motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300", an ? "[stroke-dashoffset:0] motion-safe:delay-100" : "[stroke-dashoffset:1.4]")} />
+        </svg>
+      </motion.span>
     </button>
   )
 }

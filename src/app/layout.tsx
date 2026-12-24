@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Suspense } from "react"
 import { Bricolage_Grotesque, Open_Sans, Plus_Jakarta_Sans } from "next/font/google"
 
+import { Bewegung } from "@/components/bewegung/bewegung"
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
 import { NeuLaden } from "@/components/shell/neu-laden"
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <HeuteProvider heute={heute}>
               <TooltipProvider delayDuration={300}>
                 {children}
+                <Bewegung />
                 {/* Herunterziehen am Handy: prüft auf eine neue Version und lädt neu */}
                 <Suspense fallback={null}>
                   <NeuLaden />

@@ -92,7 +92,6 @@ export function Farbwahl({
               key={f.wert}
               type="button"
               aria-label={f.name}
-              title={f.name}
               aria-pressed={an}
               onClick={() => onChange(f.wert)}
               className={cn(
@@ -109,7 +108,7 @@ export function Farbwahl({
         <button
           type="button"
           aria-label={eigen ? `Eigene Farbe ${wert}` : ausVorlage ? `Farbe der Vorlage ${ausVorlage.vorlage}: ${ausVorlage.name}, als eigene Farbe bearbeiten` : "Eigene Farbe wählen"}
-          title={ausVorlage ? `${ausVorlage.name} (${ausVorlage.vorlage})` : "Eigene Farbe"}
+          data-tipp={offen && !eigen ? "Farbfeld schließen" : ausVorlage ? `${ausVorlage.name} (${ausVorlage.vorlage}) anpassen` : eigen ? "Deine eigene Farbe" : "Eigene Farbe wählen"}
           aria-pressed={!gewaehlt}
           aria-expanded={offen}
           aria-controls={`${id}-eigen`}

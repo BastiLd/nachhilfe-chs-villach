@@ -10,10 +10,7 @@ import { ECHT } from "@/lib/fassung"
 import { OEFFENTLICH } from "@/lib/schloss"
 import { cn } from "@/lib/utils"
 
-/**
- * Fußzeile unter jeder Seite. Am Handy bleibt unten Platz für die Leiste, am Computer rechts Platz für den
- * Hilfe-Bot-Knopf (sonst läge er am Seitenende über „Impressum“).
- */
+/** Fußzeile unter jeder Seite. Am Handy bleibt unten Platz für die Leiste. */
 export function AppFooter() {
   const pathname = usePfad()
   // Öffentliche Vorschau: Auf der Startseite ist der Name der geheime Weg zum Plattform-Admin (dreimal tippen)
@@ -22,7 +19,7 @@ export function AppFooter() {
   return (
     <footer
       className={cn(
-        "mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 pt-4 pb-8 text-small text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-rand md:pr-28",
+        "mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 pt-4 pb-8 text-small text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-rand",
         "max-md:pb-[calc(8rem+env(safe-area-inset-bottom))]"
       )}
     >

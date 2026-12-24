@@ -7,6 +7,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
+import { useFensterWelle } from "@/components/bewegung/use-fenster-welle"
 import { useFokusZurueck } from "@/components/ui/fokus-zurueck"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -39,7 +40,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/30 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 z-50 bg-black/30 duration-200 data-open:animate-in data-open:duration-300 data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -127,8 +128,10 @@ function useWegwischen(side: "top" | "right" | "bottom" | "left", schliessen: Re
       aktiv = false
       const groesse = senkrecht ? el.offsetHeight : el.offsetWidth
       const zu = weg > groesse / 3 || (tempo > 0.5 && weg > 24)
-      const dauer = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180
-      el.style.transition = `transform ${dauer}ms cubic-bezier(0.2, 0, 0, 1)`
+      const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const dauer = ruhig ? 0 : zu ? 180 : 520
+      // Zurück schnellt es mit einer Feder, wie an einem Gummiband
+      el.style.transition = `transform ${dauer}ms ${zu ? "cubic-bezier(0.2, 0, 0, 1)" : "var(--feder)"}`
       if (zu) {
         setze(groesse + 24)
         window.setTimeout(() => {
@@ -175,15 +178,25 @@ function SheetContent({
   const fokus = useFokusZurueck(onOpenAutoFocus, onCloseAutoFocus)
   const schliessen = React.useRef<HTMLButtonElement>(null)
   const wisch = useWegwischen(side, schliessen)
+  const fenster = useFensterWelle()
+  const ref = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      wisch(el)
+      fenster(el)
+    },
+    [wisch, fenster]
+  )
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
-        ref={wisch}
+        ref={ref}
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-open:slide-in-from-left-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=top]:data-open:slide-in-from-top-10 data-closed:animate-out data-closed:fade-out-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=top]:data-closed:slide-out-to-top-10",
+          // Fährt ganz vom Rand herein und schwingt kurz über. Damit dabei am Rand keine Lücke aufgeht, reicht ein Schatten in
+          // der Farbe des Blatts über den Bildschirm hinaus.
+          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground duration-200 ease-in data-open:duration-600 data-open:ease-feder-weich data-[side=bottom]:shadow-[0_3rem_0_var(--popover)] data-[side=left]:shadow-[-3rem_0_0_var(--popover)] data-[side=right]:shadow-[3rem_0_0_var(--popover)] data-[side=top]:shadow-[0_-3rem_0_var(--popover)] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in motion-reduce:data-open:fade-in-0 motion-safe:data-[side=bottom]:data-open:slide-in-from-bottom motion-safe:data-[side=left]:data-open:slide-in-from-left motion-safe:data-[side=right]:data-open:slide-in-from-right motion-safe:data-[side=top]:data-open:slide-in-from-top data-closed:animate-out motion-reduce:data-closed:fade-out-0 motion-safe:data-[side=bottom]:data-closed:slide-out-to-bottom motion-safe:data-[side=left]:data-closed:slide-out-to-left motion-safe:data-[side=right]:data-closed:slide-out-to-right motion-safe:data-[side=top]:data-closed:slide-out-to-top",
           className
         )}
         {...props}

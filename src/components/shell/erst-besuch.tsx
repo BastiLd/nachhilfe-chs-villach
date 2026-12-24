@@ -29,6 +29,32 @@ export function wirdBegruesst(begruesst: boolean, pathname: string) {
   return !begruesst && pathname === "/"
 }
 
+/**
+ * Hat React dieses Element schon übernommen? Eine offizielle Abfrage gibt es nicht, aber an jedem übernommenen
+ * Element hängt ein Schlüssel „__react…“. Ändert React das einmal, greift unten die Höchstdauer.
+ */
+const uebernommen = (el: Element | null | undefined) => !el || Object.keys(el).some((k) => k.startsWith("__react"))
+
+/**
+ * Wartet, bis auch der Seiteninhalt übernommen ist und den eigenen Stand zeigt. React übernimmt die Seite stückweise,
+ * erst die Hülle, ein paar Bilder später den Inhalt (in Next.js liegt jede Seite in einer eigenen <Activity>). Deckte man
+ * schon mit der Hülle auf, stünden kurz die Beispieldaten da.
+ */
+function wennInhaltDa(los: () => void) {
+  const start = performance.now()
+  let treffer = 0
+  let bild = 0
+  const schau = () => {
+    const seite = document.querySelector("[data-seite] > *")
+    // Zweimal hintereinander: Den eigenen Stand zeichnet React erst direkt nach der Übernahme
+    treffer = uebernommen(seite) && uebernommen(seite?.lastElementChild) ? treffer + 1 : 0
+    if (treffer >= 2 || performance.now() - start > 1200) return los()
+    bild = requestAnimationFrame(schau)
+  }
+  bild = requestAnimationFrame(schau)
+  return () => cancelAnimationFrame(bild)
+}
+
 export function ErstBesuch() {
   const router = useRouter()
   const pathname = usePfad()
@@ -41,9 +67,9 @@ export function ErstBesuch() {
   useLayoutEffect(() => {
     if (!bereit) return
     const html = document.documentElement
-    html.removeAttribute(LOKAL)
     if (weiter) html.setAttribute(ERSTBESUCH, "")
     else html.removeAttribute(ERSTBESUCH)
+    if (html.hasAttribute(LOKAL)) return wennInhaltDa(() => html.removeAttribute(LOKAL))
   }, [bereit, weiter])
 
   useEffect(() => {

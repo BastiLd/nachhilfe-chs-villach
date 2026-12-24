@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
+import { useFensterWelle } from "@/components/bewegung/use-fenster-welle"
 import { useFokusZurueck } from "@/components/ui/fokus-zurueck"
 
 function Dialog({
@@ -41,7 +42,8 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/30 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        // Bewusst ohne Unschärfe (backdrop-blur): Auf einem Gerät blieb die Schicht einmal unscharf über der nächsten Seite liegen
+        "fixed inset-0 isolate z-50 bg-black/30 duration-150 data-open:animate-in data-open:duration-300 data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -60,13 +62,16 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   const fokus = useFokusZurueck(onOpenAutoFocus, onCloseAutoFocus)
+  const fenster = useFensterWelle()
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={fenster}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card bg-popover p-6 text-body text-popover-foreground shadow-schwebend ring-1 ring-linie duration-100 outline-none data-open:duration-200 data-open:ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          // Springt mit einer Feder auf; der Inhalt kommt kurz danach der Reihe nach (globals.css)
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card bg-popover p-6 text-body text-popover-foreground shadow-schwebend ring-1 ring-linie duration-150 outline-none data-open:duration-550 data-open:ease-feder sm:max-w-sm data-open:animate-in data-open:fade-in-0 motion-safe:data-open:slide-in-from-bottom-6 motion-safe:data-open:zoom-in-90 data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-bottom-3 motion-safe:data-closed:zoom-out-95",
           className
         )}
         {...props}

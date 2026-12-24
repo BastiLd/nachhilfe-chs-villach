@@ -21,7 +21,7 @@ import {
   MessageCircleOff,
   Paperclip,
   Search,
-  SendHorizontal,
+  Send,
   ShieldCheck,
   SquarePen,
   Video,
@@ -29,6 +29,9 @@ import {
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
+import { Abflug } from "@/components/bewegung/abflug"
+import { wenigerBewegung } from "@/components/bewegung/feder"
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTag, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -164,6 +167,7 @@ export function NachrichtenLaden() {
 export function NachrichtenScreen() {
   const { ich, bereich, daten: d } = useAnsicht()
   const mit = useSearchParams().get("mit")
+  const amHandy = useIsMobile()
   const [suche, setSuche] = useState("")
   const [auswahlOffen, setAuswahlOffen] = useState(false)
 
@@ -203,7 +207,9 @@ export function NachrichtenScreen() {
 
   return (
     <>
-      <div id={CHATS_ID} className={cn(kartenRahmen, "grid scroll-mt-24 grid-cols-1 md:h-[calc(100dvh-21rem)] md:min-h-[440px] lg:grid-cols-[272px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]")}>
+      {/* Am Handy klebt der offene Chat am Bildschirm: Solange blendet diese Karte nicht ein (eine Karte in Bewegung wäre
+          sein Bezug, und er säße kurz an der falschen Stelle) */}
+      <div id={CHATS_ID} data-ohne-welle={mit && amHandy ? "" : undefined} className={cn(kartenRahmen, "grid scroll-mt-24 grid-cols-1 md:h-[calc(100dvh-21rem)] md:min-h-[440px] lg:grid-cols-[272px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]")}>
         {/* Liste: auf schmalen Bildschirmen die erste Ansicht, am Computer die linke Spalte */}
         <aside ref={liste} className={cn("flex min-h-0 flex-col lg:border-r lg:border-linie", mit && "max-lg:hidden")} aria-label="Deine Chats">
           <div className="grid grid-cols-1 gap-2 p-3 md:p-4">
@@ -227,7 +233,10 @@ export function NachrichtenScreen() {
               Kein Chat mit „{suche.trim()}“ gefunden.
             </p>
           ) : (
-            <ul className="grid min-h-0 grid-cols-1 content-start gap-1 overflow-y-auto px-2 pt-1 pb-2">
+            <ul className="relative grid min-h-0 grid-cols-1 content-start gap-1 overflow-y-auto px-2 pt-1 pb-2">
+              <li aria-hidden="true" className="contents">
+                <GleitMarke className="rounded-tile bg-marke-hell" />
+              </li>
               {sichtbar.map((c) => {
                 const partner = personVon(d, c.partnerId)
                 const klasse = klasseFuer(d, c.partnerId, ich)
@@ -241,7 +250,7 @@ export function NachrichtenScreen() {
                       data-chat-partner={c.partnerId}
                       className="relative flex w-full items-center gap-3 rounded-tile p-2.5 text-left outline-none hover:bg-vertieft/70 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      {aktiv ? <motion.span layoutId="chat-aktiv" className="absolute inset-0 rounded-tile bg-marke-hell" transition={{ type: "spring", stiffness: 480, damping: 36 }} /> : null}
+                      {aktiv ? <GleitZiel className="rounded-tile bg-marke-hell" /> : null}
                       <PersonAvatar id={c.partnerId} online={zeigtOnline(d, c.partnerId)} className="relative" />
                       <span className="relative grid min-w-0 flex-1 grid-cols-1 gap-0.5">
                         <span className="flex items-baseline justify-between gap-2">
@@ -401,6 +410,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
   const ungelesen = verlauf.filter((e) => e.n.von !== ich && e.n.zeit > (unterhaltung?.gelesenBis[ich] ?? "")).length
 
   const [text, setText] = useState("")
+  const [gesendet, setGesendet] = useState(0)
   const [infoOffen, setInfoOffen] = useState(false)
   const [vorschlagOffen, setVorschlagOffen] = useState(false)
   // Die gemeldete Nachricht bleibt beim Schließen stehen, damit der Dialog nicht mitten im Ausblenden springt
@@ -468,10 +478,9 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
     }
   }, [amHandy])
 
-  // Kommt man mit offenem Chat auf die Seite (Neuladen, Link aus einer Benachrichtigung), gleitet die Seite kurz
-  // herein (translate). Solange hinge der Chat am Handy (fixed) an der gleitenden Seite statt am Bildschirm, stünde
-  // um die Höhe der Kopfzeile zu tief und spränge danach nach oben. Der Chat deckt die Seite ohnehin ganz ab:
-  // das Hereingleiten darum sofort beenden, noch bevor gezeichnet wird.
+  // Kommt man mit offenem Chat auf die Seite (Neuladen, Link aus einer Benachrichtigung), blendet die Seite gerade ein.
+  // Solange läge der Chat am Handy (fixed) mit ihr zusammen unter der Kopfzeile. Er deckt die Seite ohnehin ganz ab:
+  // das Einblenden darum sofort beenden, noch bevor gezeichnet wird.
   useLayoutEffect(() => {
     if (!amHandy) return
     for (let el = bereichRef.current?.parentElement; el && el !== document.body; el = el.parentElement) {
@@ -485,10 +494,14 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
     if (uid && ungelesen > 0) unterhaltungGelesen(uid, ich)
   }, [uid, ungelesen, ich])
 
-  // Bei neuen Nachrichten nur den Chat-Bereich ans Ende schieben, nicht die ganze Seite
+  // Bei neuen Nachrichten nur den Chat-Bereich ans Ende schieben, nicht die ganze Seite. Beim Öffnen steht er sofort
+  // dort, danach rollt er weich nach.
+  const gezeigt = useRef<string | undefined>(undefined)
   useEffect(() => {
     const el = box.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: gezeigt.current === uid && !wenigerBewegung() ? "smooth" : "instant" })
+    gezeigt.current = uid
   }, [uid, verlauf.length])
 
   const zurueck = (
@@ -653,9 +666,11 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
               return (
                 <motion.div
                   key={n.id}
-                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                  // Springt aus der eigenen Ecke auf: rechts unten von mir, links unten von der anderen Person
+                  initial={{ opacity: 0, y: 20, scale: 0.84 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                  transition={{ type: "spring", stiffness: 440, damping: 25, mass: 0.75, opacity: { duration: 0.15 } }}
+                  style={{ originX: eigene ? 1 : 0, originY: 1 }}
                   className="grid grid-cols-1 gap-3"
                 >
                   {neuerTag ? <p className="mx-auto rounded-[8px] bg-vertieft px-3 py-1 text-xs font-bold text-muted-foreground">{relativerTag(tag, d.heute)}</p> : null}
@@ -763,6 +778,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
             e.preventDefault()
             if (!text.trim()) return
             senden(text)
+            setGesendet((n) => n + 1)
             setText("")
           }}
         >
@@ -782,11 +798,11 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
                 toast.info("Nur der Dateiname wurde gesendet", { description: "Der Prototyp lädt keine Dateiinhalte hoch. Die Datei selbst bleibt auf deinem Gerät." })
               }}
             />
-            <Button type="button" variant="ghost" size="icon" aria-label="Datei anhängen" title="Datei anhängen (im Prototyp wird nur der Dateiname gesendet)" onClick={() => dateiFeld.current?.click()}>
+            <Button type="button" variant="ghost" size="icon" aria-label="Datei anhängen" data-tipp="Datei anhängen (im Prototyp wird nur der Dateiname gesendet)" onClick={() => dateiFeld.current?.click()}>
               <Paperclip className="size-5" />
             </Button>
             {vorschlagWahl.length ? (
-              <Button type="button" variant="ghost" size="icon" aria-label="Termin vorschlagen" title="Termin vorschlagen" onClick={() => setVorschlagOffen(true)}>
+              <Button type="button" variant="ghost" size="icon" aria-label="Termin vorschlagen" onClick={() => setVorschlagOffen(true)}>
                 <CalendarPlus className="size-5" />
               </Button>
             ) : null}
@@ -802,7 +818,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
               className="min-w-0 flex-1"
             />
             <Button type="submit" size="icon" aria-label="Senden" disabled={!text.trim()}>
-              <SendHorizontal />
+              <Abflug icon={Send} nr={gesendet} />
             </Button>
           </div>
           <p id={hinweisId} className="px-1 text-[0.7rem] text-muted-foreground">

@@ -192,7 +192,7 @@ export function FotoKnoepfe({ f, kompakt = false, knapp = false }: { f: FotoVerw
           {f.laedt ? "Wird geöffnet …" : knapp ? (da ? "Ändern" : "Hochladen") : lang}
         </Button>
         {da ? (
-          <Button type="button" variant="destructive" onClick={f.entfernen} title="Foto entfernen" className={kompakt ? "size-10 px-0" : undefined}>
+          <Button type="button" variant="destructive" onClick={f.entfernen} data-tipp="Foto entfernen" className={kompakt ? "size-10 px-0" : undefined}>
             <Trash2 />
             <span className={kompakt ? "sr-only" : undefined}>Foto entfernen</span>
           </Button>
@@ -223,7 +223,7 @@ export function FotoAvatar({ f }: { f: FotoVerwaltung }) {
       type="button"
       tabIndex={-1}
       aria-hidden="true"
-      title="Foto ändern"
+      data-tipp="Foto ändern"
       onClick={f.waehlen}
       whileHover={reduce ? undefined : { y: -3, rotate: -3 }}
       whileTap={reduce ? undefined : { scale: 0.95 }}
@@ -281,7 +281,7 @@ export function FotoBereich({ personId, className }: { personId: string; classNa
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          title="Foto ändern"
+          data-tipp="Foto ändern"
           onClick={f.waehlen}
           whileHover={reduce ? undefined : { y: -2, rotate: -3 }}
           whileTap={reduce ? undefined : { scale: 0.94 }}
@@ -295,7 +295,7 @@ export function FotoBereich({ personId, className }: { personId: string; classNa
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          title="Foto hochladen"
+          data-tipp="Foto hochladen"
           onClick={f.waehlen}
           whileHover={reduce ? undefined : { y: -2 }}
           whileTap={reduce ? undefined : { scale: 0.94 }}

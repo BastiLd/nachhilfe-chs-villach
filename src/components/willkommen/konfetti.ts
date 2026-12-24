@@ -1,5 +1,6 @@
 // ===== KI START: Konfetti zum Abschluss (ganze Datei) =====
-// Ein kurzer Konfetti-Wurf, wenn die Begrüßung fertig ist („Los geht’s“). Er läuft bewusst außerhalb von React
+// Ein kurzer Konfetti-Wurf, wenn die Begrüßung fertig ist („Los geht’s“) und bei großen Erfolgen in der App
+// (bewegung/jubel.ts). Er läuft bewusst außerhalb von React
 // in einer eigenen Ebene am <body>: Next hält die Begrüßung nach dem Wechsel in die App unsichtbar bereit,
 // darum fliegt das Konfetti über der Startseite zu Ende und räumt sich danach selbst weg.
 // Nur transform und opacity werden animiert (Web Animations API, läuft auf der Grafikkarte).

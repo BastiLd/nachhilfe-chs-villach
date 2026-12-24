@@ -43,6 +43,7 @@ import {
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
+import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { FachTag, FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
@@ -945,6 +946,8 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
             disabled={!alle || gesperrt || !personVon(d, b.personId)?.foto}
             onClick={() => {
               if (anmeldungSenden(b.id)) {
+                jubeln(36)
+                abheben()
                 toast.success("Gesendet!", { description: "Die Schülervertretung sieht sich deine Anmeldung an. Du bekommst hier und bei der Glocke Bescheid." })
                 window.scrollTo({ top: 0 })
               }

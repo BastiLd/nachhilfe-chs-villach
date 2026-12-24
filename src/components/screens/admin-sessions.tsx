@@ -194,7 +194,7 @@ export function AdminSessionsScreen() {
                         <Link
                           href={href}
                           className="group/klaerung -my-2 inline-flex min-h-10 items-center gap-1 rounded-[8px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                          title="Zum Klärungsfall"
+                          data-tipp="Zum Klärungsfall"
                         >
                           <StatusBadge status={status} label={label} />
                           <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover/klaerung:translate-x-0.5" aria-hidden="true" />

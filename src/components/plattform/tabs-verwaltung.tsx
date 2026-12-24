@@ -153,7 +153,7 @@ export function TabsVerwaltung() {
                             <p className="text-small text-muted-foreground">{t.info}</p>
                           </div>
                           {t.fest ? (
-                            <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground" title="Bleibt immer sichtbar">
+                            <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground" data-tipp="Bleibt immer sichtbar">
                               <Lock className="size-4" aria-hidden="true" />
                               <span className="max-sm:sr-only">immer</span>
                             </span>

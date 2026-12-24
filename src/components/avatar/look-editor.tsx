@@ -26,6 +26,8 @@ import { AvatarFigure, type AvatarCrop, type AvatarTeil } from "@/components/ava
 import { FotoBereich } from "@/components/avatar/foto-bereich"
 import { HereinLaufen } from "@/components/avatar/herein-laufen"
 import { Rueckfrage } from "@/components/bausteine"
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
+import { jubeln } from "@/components/bewegung/jubel"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
@@ -208,6 +210,7 @@ export function LookEditor() {
     // Einmal sagen, wo der Look überall auftaucht; danach reicht der Haken oben
     if (!gemeldet.current) {
       gemeldet.current = true
+      jubeln()
       toast.success("Dein Look ist gespeichert", {
         id: "look-gespeichert",
         description: mitFoto ? "Gerade sehen andere dein Foto. Deine Figur erscheint wieder, sobald du das Foto entfernst." : `Er erscheint ${wo}. Jede weitere Änderung wird sofort gespeichert.`,
@@ -260,11 +263,11 @@ export function LookEditor() {
         {/* Unter lg nur Symbole: Am Tablet mit offener Seitenleiste ist die Spalte so schmal wie am Handy,
             mit Beschriftung bräche sonst die Überschrift um */}
         <div className="flex shrink-0 gap-2">
-          <Button variant="outline" onClick={rueckgaengig} disabled={verlauf.length === 0} title="Rückgängig" className="max-lg:size-10 max-lg:px-0">
+          <Button variant="outline" onClick={rueckgaengig} disabled={verlauf.length === 0} data-tipp="Letzte Änderung zurücknehmen" className="max-lg:size-10 max-lg:px-0">
             <Undo2 />
             <span className="max-lg:sr-only">Rückgängig</span>
           </Button>
-          <Button variant="ghost" onClick={() => setAnfangOffen(true)} disabled={!bereit || amAnfang} title="Auf Anfang" className="max-lg:size-10 max-lg:px-0">
+          <Button variant="ghost" onClick={() => setAnfangOffen(true)} disabled={!bereit || amAnfang} data-tipp="Zurück zum gespeicherten Look" className="max-lg:size-10 max-lg:px-0">
             <RotateCcw />
             <span className="max-lg:sr-only">Auf Anfang</span>
           </Button>
@@ -604,19 +607,20 @@ function Laden({
     <div className="lg:relative lg:min-h-(--buehne)">
     <div className="rounded-card bg-card shadow-weich ring-1 ring-linie/70 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:overflow-hidden">
       {/* Symbolleiste: Knöpfe, die zum Abschnitt springen; der aktive zeigt seinen Namen */}
-      <motion.nav
+      <nav
         ref={leiste}
-        layoutRoot
         aria-label="Bereiche des Looks"
         // 1 px unter die Bühne geschoben: Bei krummen Höhen (dvh) bliebe sonst eine haarfeine Fuge, durch die die Liste blitzt
         className="sticky top-[calc(4rem+var(--klebt)-1px)] z-10 rounded-t-card border-b border-linie bg-card md:top-[calc(72px+var(--klebt)-1px)] lg:static"
       >
-        <motion.ul
+        <ul
           ref={reihe}
-          layoutScroll
           className="relative flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]"
           style={{ maskImage: randBlende, WebkitMaskImage: randBlende }}
         >
+          <li aria-hidden="true" className="contents">
+            <GleitMarke className="rounded-[12px] bg-marke-hell" />
+          </li>
           {abschnitte.map((a) => {
             const ist = aktiv === a.id
             return (
@@ -624,22 +628,22 @@ function Laden({
                 <button
                   type="button"
                   aria-current={ist ? "true" : undefined}
-                  title={ist ? undefined : a.titel}
+                  data-tipp={ist ? "" : a.titel}
                   onClick={() => springe(a.id)}
                   className={cn(
                     "relative flex h-11 min-w-10 items-center justify-center gap-2 rounded-[12px] px-2.5 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
                     ist ? "text-marke-tief" : "text-muted-foreground hover:bg-vertieft hover:text-foreground"
                   )}
                 >
-                  {ist ? <motion.span layoutId={`laden-markierung-${uid}`} className="absolute inset-0 rounded-[12px] bg-marke-hell" transition={{ type: "spring", stiffness: 420, damping: 32 }} /> : null}
+                  {ist ? <GleitZiel className="rounded-[12px] bg-marke-hell" /> : null}
                   <a.icon className="relative size-5 shrink-0" />
                   <span className={ist ? "relative text-small font-bold whitespace-nowrap" : "sr-only"}>{ist ? a.kurz : a.titel}</span>
                 </button>
               </li>
             )
           })}
-        </motion.ul>
-      </motion.nav>
+        </ul>
+      </nav>
 
       <div ref={liste} className="px-4 md:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
         {abschnitte.map((a) => {
@@ -832,7 +836,7 @@ function FarbKacheln({
             role="radio"
             aria-checked={gewaehlt}
             aria-label={namen[i] ?? `Farbe ${i + 1}`}
-            title={namen[i]}
+            data-tipp={namen[i]}
             disabled={gesperrt}
             tabIndex={gewaehlt ? 0 : -1}
             onClick={() => onWahl(i)}

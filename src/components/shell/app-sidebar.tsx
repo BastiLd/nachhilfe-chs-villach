@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react"
 import Link from "next/link"
-import { motion } from "motion/react"
 
 import { AppLogo } from "@/components/app-logo"
+import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { Spruch } from "@/components/spruch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import {
@@ -82,7 +82,8 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-0">
-        <nav ref={menue} aria-label="Hauptmenü">
+        <nav ref={menue} aria-label="Hauptmenü" className="relative">
+          <GleitMarke className="rounded-r-[8px] bg-white/10 shadow-[inset_4px_0_0_var(--ds-akzent)] group-data-[collapsible=icon]:rounded-[8px]" />
           {nav.map((group, index) => (
             <SidebarGroup key={group.label ?? index} className="py-1.5 pr-3 pl-0 group-data-[collapsible=icon]:pr-1.5 group-data-[collapsible=icon]:pl-1.5">
               {group.label ? <SidebarGroupLabel className="h-auto min-h-8 py-1.5 pl-5 text-label tracking-[0.1em] text-white/55 uppercase">{group.label}</SidebarGroupLabel> : null}
@@ -101,15 +102,7 @@ export function AppSidebar() {
                         className="relative h-auto min-h-11 ring-inset rounded-none rounded-r-[8px] py-2 pr-1 pl-5 leading-tight font-semibold text-white/75 hover:bg-white/6 hover:text-white data-[active=true]:bg-transparent data-[active=true]:font-bold data-[active=true]:text-white group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-[8px] group-data-[collapsible=icon]:p-0! [&>span:last-child]:whitespace-normal"
                       >
                         <Link href={item.href} data-tour-nav={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
-                          {/* ===== KI START: gleitende Markierung ===== */}
-                          {active ? (
-                            <motion.span
-                              layoutId="nav-markierung"
-                              className="absolute inset-0 -z-0 rounded-r-[8px] bg-white/10 shadow-[inset_4px_0_0_var(--ds-akzent)] group-data-[collapsible=icon]:rounded-[8px]"
-                              transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            />
-                          ) : null}
-                          {/* ===== KI ENDE: gleitende Markierung ===== */}
+                          {active ? <GleitZiel className="rounded-r-[8px] bg-white/10 shadow-[inset_4px_0_0_var(--ds-akzent)] group-data-[collapsible=icon]:rounded-[8px]" /> : null}
                           <item.icon className="relative" />
                           <span className="relative group-data-[collapsible=icon]:hidden">
                             {item.title}

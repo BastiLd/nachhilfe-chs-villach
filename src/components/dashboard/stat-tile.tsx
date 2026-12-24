@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 
 import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
-import { Erscheinen } from "@/components/erscheinen"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -27,14 +26,14 @@ const farben = {
   rosa: "bg-rosa text-[#a3304f]",
 } as const
 
-/** Kennzahl-Kachel (Radius 16 px, weicher Schatten). `nr`: Platz in der Reihe, damit die Kacheln leicht gestaffelt erscheinen. Eine Zahl zählt beim Erscheinen hoch. */
-export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", children, emphasis, className, nr = 0 }: Props & { nr?: number }) {
+/** Kennzahl-Kachel (Radius 16 px, weicher Schatten). Eine Zahl zählt beim Erscheinen hoch, die Kachel neigt sich zur Maus. */
+export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", children, emphasis, className }: Props) {
   return (
-    <Erscheinen
-      nr={nr}
+    <div
+      data-neigung=""
       className={cn(
         // content-start: Nebeneinander stehen die Zahlen so immer auf derselben Höhe, auch wenn ein Hinweis zwei Zeilen hat
-        "grid grid-cols-1 content-start gap-3 rounded-tile bg-card p-4 sm:p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-[translate] motion-safe:hover:-translate-y-0.5",
+        "grid grid-cols-1 content-start gap-3 rounded-tile bg-card p-4 sm:p-5 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie",
         emphasis && "ring-2 ring-achtung/70",
         className
       )}
@@ -44,7 +43,7 @@ export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", child
         <p className="min-w-0 pt-0.5 text-label text-muted-foreground break-words uppercase hyphens-auto">{label}</p>
         <span
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground",
+            "springt-auf flex size-9 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground",
             emphasis ? "bg-butter text-[#7a5a00]" : farben[farbe]
           )}
         >
@@ -56,6 +55,6 @@ export function StatTile({ label, value, hint, icon: Icon, farbe = "lila", child
         {children}
       </div>
       {hint ? <div className="text-small text-muted-foreground">{hint}</div> : null}
-    </Erscheinen>
+    </div>
   )
 }

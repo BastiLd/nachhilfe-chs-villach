@@ -310,7 +310,7 @@ function HereinlaufenProbe() {
           reduce={reduce}
           von="-75%"
           dauer={1.5}
-          title="Figur läuft herein"
+          data-tipp="Figur läuft herein"
           className="absolute inset-x-0 top-[4%] bottom-[3%] flex justify-center"
         />
       </div>

@@ -743,7 +743,7 @@ export const plattformStandard: PlattformEinstellungen = {
   kontakt: { name: "Bastian Klaus", klasse: "2BKMD", email: "klaus.bastian@edu.chs-villach.at" },
   schulDomain: "edu.chs-villach.at",
   teamChat: { an: false, name: "SV-Team", mitglieder: [], ganzeSv: true, alleSchuladmins: false },
-  bot: { an: true, ueberall: true },
+  bot: { an: true, knopf: false },
   qr: { link: "https://bastild.github.io/nachhilfe-chs-villach/", design: "chs-klassik", anpassung: {}, favoriten: [] },
   // Zum Start gibt es keine Schuladmins: Der Plattform-Admin vergibt alle Rollen und beantwortet Datenanfragen selbst
   verwaltung: { schuladmin: false, datenanfragenSv: false },

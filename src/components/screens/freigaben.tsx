@@ -15,6 +15,7 @@ import { toast } from "sonner"
 
 import { Aufklapp, nameVon, useAbgang, useZiel, type Abgang } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
+import { jubeln } from "@/components/bewegung/jubel"
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { FachTags, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
@@ -83,9 +84,9 @@ export function FreigabenScreen() {
     <div className="grid grid-cols-1 gap-gross">
       <div className={cn("grid grid-cols-2 gap-klein", siehtBlaetter ? "lg:grid-cols-4" : "max-lg:[&>:last-child]:col-span-2 lg:grid-cols-3")}>
         <StatTile label="Warten auf Freigabe" value={offen.length} icon={ClipboardCheck} farbe="lila" emphasis={offen.length > 0} hint={offen.length ? "Blätter sind hochgeladen" : "alles erledigt"} />
-        {siehtBlaetter ? <StatTile nr={1} label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
-        <StatTile nr={2} label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
-        <StatTile nr={3} label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
+        {siehtBlaetter ? <StatTile label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
+        <StatTile label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
+        <StatTile label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
       </div>
 
       {!darf ? (
@@ -110,6 +111,7 @@ export function FreigabenScreen() {
                   darf={darf}
                   abgang={abgang}
                   onFreigeben={() => {
+                    jubeln()
                     bewerbungFreigeben(b.id, ich)
                     toast.success(`${vornameZu(b.id)} gibt jetzt Nachhilfe`, { description: "Das Profil steht ab sofort in der Tutoren-Übersicht." })
                   }}

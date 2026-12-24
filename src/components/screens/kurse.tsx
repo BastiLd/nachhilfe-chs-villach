@@ -12,6 +12,7 @@ import { BookOpen, Check, ChevronDown, LogOut, MapPin, MessageCircle, Plus, User
 import { toast } from "sonner"
 
 import { Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
+import { jubeln } from "@/components/bewegung/jubel"
 import { DatumBlock, FachTag, StatusBadge } from "@/components/ds"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -233,8 +234,8 @@ export function KursKarte({
                   onClick={() => setAlleOffen((o) => !o)}
                   className="mt-1 flex h-10 items-center justify-between gap-2 rounded-[10px] px-2 text-small font-bold text-marke-tief outline-none hover:bg-card/70 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  Alle {kurs.termine.length} Termine
-                  <ChevronDown className={cn("size-4 transition-transform duration-200", alleOffen && "rotate-180")} aria-hidden="true" />
+                  {alleOffen ? "Weniger anzeigen" : `Alle ${kurs.termine.length} Termine anzeigen`}
+                  <ChevronDown className={cn("size-4 transition-transform duration-500 ease-feder", alleOffen && "rotate-180")} aria-hidden="true" />
                 </button>
                 <Einklappen offen={alleOffen}>
                   <TerminListe termine={kurs.termine} heute={heute} className="px-2" />
@@ -328,6 +329,7 @@ export function KurseScreen() {
   function anmelden(kurs: Kurs) {
     const neu = kursAnmelden(kurs.id, ich)
     if (neu === "angemeldet") {
+      jubeln()
       toast.success(`Du bist bei „${kurs.titel}“ dabei`, { description: "Die Termine stehen jetzt in deinem Kalender." })
     } else if (neu === "warteliste") {
       toast.success("Du stehst auf der Warteliste", { description: "Wird ein Platz frei, rückst du automatisch nach und bekommst Bescheid." })
@@ -341,6 +343,7 @@ export function KurseScreen() {
     // Dieselbe Aktion wie „Nachrücken lassen“ bei der Lehrperson: Freie Plätze gehen der Reihe nach an die
     // Warteliste. Die Anmeldung bleibt dieselbe (kein Ab- und Neuanmelden, keine zweite Meldung an die Lehrperson).
     if (kursNachruecken(kurs.id, ich).includes(ich)) {
+      jubeln()
       toast.success(`Du bist bei „${kurs.titel}“ dabei`, { description: "Die Termine stehen jetzt in deinem Kalender." })
     } else {
       toast.info("Der Platz war gerade wieder weg", { description: "Du stehst weiter auf der Warteliste." })

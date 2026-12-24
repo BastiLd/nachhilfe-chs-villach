@@ -246,7 +246,7 @@ export function SeitenEditor() {
                     type="button"
                     aria-pressed={geraet === key}
                     aria-label={name}
-                    title={name}
+                    data-tipp={name}
                     onClick={() => setGeraet(key)}
                     className={cn(
                       "flex size-8 items-center justify-center rounded-[8px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -406,7 +406,7 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
               type="button"
               whileTap={{ scale: 0.9 }}
               aria-label={k.name}
-              title={k.name}
+              data-tipp={k.name}
               tabIndex={i === leisteFokus ? 0 : -1}
               onFocus={() => setLeisteFokus(i)}
               onClick={() => tun(k)}
@@ -600,7 +600,8 @@ function BausteinKarte({
         <button
           type="button"
           aria-label={`${name} verschieben (Pfeil hoch oder runter)`}
-          title="Zum Verschieben ziehen"
+          data-tipp="Zum Verschieben ziehen"
+          data-ohne-druck=""
           onPointerDown={(e) => griff.start(e)}
           onKeyDown={(e) => {
             if (e.key === "ArrowUp" && !erster) {
@@ -615,7 +616,7 @@ function BausteinKarte({
         >
           <GripVertical className="size-4.5" aria-hidden="true" />
         </button>
-        <button type="button" onClick={onOffen} aria-expanded={offen} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[9px] px-1.5 py-1 text-left outline-none transition-colors hover:bg-vertieft/60 focus-visible:ring-3 focus-visible:ring-ring/50">
+        <button type="button" onClick={onOffen} aria-expanded={offen} data-tipp={offen ? "Zuklappen" : "Bearbeiten"} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[9px] px-1.5 py-1 text-left outline-none transition-colors hover:bg-vertieft/60 focus-visible:ring-3 focus-visible:ring-ring/50">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-marke-hell text-marke-tief">
             <Icon className="size-4" aria-hidden="true" />
           </span>
@@ -623,17 +624,18 @@ function BausteinKarte({
             <span className="text-small font-bold">{blockNamen[b.art].name}</span>
             <span className="line-clamp-2 text-xs break-words text-muted-foreground">{text}</span>
           </span>
+          <ChevronDown className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-500 ease-feder", offen && "rotate-180")} aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach oben`} title="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
+        <button type="button" aria-label={`${name} nach oben`} data-tipp="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
           <ArrowUp className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach unten`} title="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
+        <button type="button" aria-label={`${name} nach unten`} data-tipp="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
           <ArrowDown className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} verdoppeln`} title="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
+        <button type="button" aria-label={`${name} verdoppeln`} data-tipp="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
           <Copy className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} löschen`} title="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
+        <button type="button" aria-label={`${name} löschen`} data-tipp="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -778,7 +780,7 @@ function InhaltFelder({ b, onChange }: { b: SeitenBlock; onChange: (neu: SeitenB
               </Button>
               <div className="flex flex-wrap gap-1.5 sm:col-span-3" role="group" aria-label={`Farbe der Kachel ${i + 1}`}>
                 {(["lila", "himmel", "minze", "pfirsich", "butter", "rosa"] as const).map((f) => (
-                  <button key={f} type="button" aria-pressed={k.farbe === f} aria-label={hintergrundNamen[f]} title={hintergrundNamen[f]} onClick={() => setzeKachel(i, { farbe: f })} className={cn("size-7 rounded-[8px] ring-1 ring-linie outline-none transition-shadow hover:ring-2 hover:ring-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50", farbKlasse[f], k.farbe === f && "ring-2 ring-foreground")} />
+                  <button key={f} type="button" aria-pressed={k.farbe === f} aria-label={hintergrundNamen[f]} onClick={() => setzeKachel(i, { farbe: f })} className={cn("size-7 rounded-[8px] ring-1 ring-linie outline-none transition-shadow hover:ring-2 hover:ring-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50", farbKlasse[f], k.farbe === f && "ring-2 ring-foreground")} />
                 ))}
               </div>
             </div>

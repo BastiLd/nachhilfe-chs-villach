@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
 import { cn } from "@/lib/utils"
 
 type Slice = { key: string; label: string; wert: number }
@@ -42,12 +43,12 @@ export function StatusRing({ data, unit }: { data: Slice[]; unit: string }) {
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             role="img"
             aria-label={`${unit} nach Status: ${data.map((d) => `${d.label} ${d.wert}`).join(", ")}`}
-            className="-rotate-90"
+            className="-rotate-90 overflow-visible"
           >
             <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--muted)" strokeWidth={STROKE} />
             {arcs
               .filter((a) => a.wert > 0)
-              .map((a) => (
+              .map((a, i) => (
                 <circle
                   key={a.key}
                   cx={SIZE / 2}
@@ -55,17 +56,21 @@ export function StatusRing({ data, unit }: { data: Slice[]; unit: string }) {
                   r={R}
                   fill="none"
                   stroke={a.color}
-                  strokeWidth={STROKE}
+                  strokeWidth={active === a.key ? STROKE + 5 : STROKE}
                   strokeDasharray={`${Math.max(a.length - GAP, 0.1)} ${C}`}
                   strokeDashoffset={-a.offset}
-                  className={cn("transition-opacity duration-200", active && active !== a.key ? "opacity-30" : "opacity-100")}
+                  // Die Stücke wachsen beim Auftritt nacheinander aus ihrem Anfang; das gezeigte wird mit einer Feder dicker
+                  className={cn("ring-stueck transition-[opacity,stroke-width] duration-450 ease-feder", active && active !== a.key ? "opacity-30" : "opacity-100")}
+                  style={{ "--nr": i } as React.CSSProperties}
                   onPointerEnter={() => setActive(a.key)}
                   onPointerDown={() => setActive(a.key)}
                 />
               ))}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
-            <span className="font-heading text-[2rem] leading-none font-extrabold tracking-tight tabular-nums">{activeSlice ? activeSlice.wert : total}</span>
+            <span className="font-heading text-[2rem] leading-none font-extrabold tracking-tight tabular-nums">
+              <Hochzaehlen ziel={activeSlice ? activeSlice.wert : total} />
+            </span>
             <span className="max-w-24 text-xs text-muted-foreground">{activeSlice ? `${activeSlice.label} · ${percent(activeSlice.wert)}` : unit}</span>
           </div>
         </div>

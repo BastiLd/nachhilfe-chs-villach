@@ -328,11 +328,11 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         <button
           type="button"
           onClick={onFavorit}
-          aria-pressed={favorit}
           aria-label={`${design.name} ${favorit ? "aus den Favoriten nehmen" : "merken"}`}
+          data-tipp={favorit ? "Aus den Favoriten nehmen" : "Merken"}
           className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-weich outline-none hover:text-schlecht focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Heart className={cn("size-4", favorit && "fill-schlecht text-schlecht")} aria-hidden="true" />
+          <Heart key={String(favorit)} className={cn("springt-auf size-4", favorit && "fill-schlecht text-schlecht")} aria-hidden="true" />
         </button>
       ) : null}
     </div>
