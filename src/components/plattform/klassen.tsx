@@ -6,7 +6,8 @@
 // Drucken: eine Klasse oder alle, jede auf einer eigenen Seite. Gedruckt wird nur die Liste, immer schwarz auf weiß
 // (auch im dunklen Design), ohne Menü und Knöpfe.
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { Printer, School, UserRoundCog, Users } from "lucide-react"
 
 import { Leer, radioPfeile } from "@/components/bausteine"
@@ -54,12 +55,29 @@ export function KlassenScreen() {
 
   // Drucken: erst die gewählten Klassen in den Druckbereich legen, dann den Dialog des Browsers öffnen
   const [druck, setDruck] = useState<string[] | null>(null)
+  /** Strg+P statt des Knopfs: Der Browser druckt schon von selbst */
+  const vonSelbst = useRef(false)
+  // (Steht vor dem Drucken: Das Fenster des Browsers hält alles an, bis es zu ist, und meldet sich dann gleich)
   useEffect(() => {
-    if (!druck) return
-    const fertig = () => setDruck(null)
-    window.addEventListener("afterprint", fertig, { once: true })
-    window.print()
-    return () => window.removeEventListener("afterprint", fertig)
+    const vorher = () => {
+      // Dann kommt die gerade gezeigte Klasse aufs Papier, nicht ein leeres Blatt
+      if (druck || !klasse) return
+      vonSelbst.current = true
+      flushSync(() => setDruck([klasse]))
+    }
+    const nachher = () => {
+      vonSelbst.current = false
+      setDruck(null)
+    }
+    window.addEventListener("beforeprint", vorher)
+    window.addEventListener("afterprint", nachher)
+    return () => {
+      window.removeEventListener("beforeprint", vorher)
+      window.removeEventListener("afterprint", nachher)
+    }
+  }, [druck, klasse])
+  useEffect(() => {
+    if (druck && !vonSelbst.current) window.print()
   }, [druck])
 
   function setzeKv(wert: string) {

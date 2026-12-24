@@ -328,7 +328,8 @@ function DesignKachel({ design, link, gewaehlt, onWahl, favorit, onFavorit }: { 
         <img src={src} alt="" loading="lazy" className="aspect-square w-full object-contain" />
         <span className="text-xs leading-tight font-bold text-pretty hyphens-auto">{design.name}</span>
         {gewaehlt ? (
-          <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-marke text-primary-foreground">
+          // Heller Rand: Sonst verschmilzt der Haken mit dem gleichfarbigen Quadrat des QR-Codes darunter
+          <span className="springt-auf absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-[8px] bg-marke text-primary-foreground ring-3 ring-card">
             <Check className="size-3.5" aria-hidden="true" />
           </span>
         ) : null}

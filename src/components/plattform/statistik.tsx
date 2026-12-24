@@ -245,7 +245,7 @@ function Kachel({ id, neigt, className, children, ref }: { id: string; neigt?: b
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.6, rotate: -4, transition: { duration: 0.2 } }}
       transition={{ type: "spring", stiffness: 360, damping: 28 }}
-      className="grid min-w-0 scroll-mt-28 grid-cols-1"
+      className="grid min-w-0 scroll-mt-28 grid-cols-1 print:break-inside-avoid"
     >
       <div data-neigung={neigt ? "" : undefined} className={cn(kachel, "grid min-w-0 grid-cols-1 content-start", className)}>
         {children}
@@ -404,28 +404,33 @@ function Angebot({ d, daten, tage, onAus, ref }: { d: Daten; daten: Zaehlung[]; 
   return (
     <Kachel ref={ref} id="angebot" className="gap-3">
       <KachelKopf titel="Angebot und Nachfrage je Fach" text="Viel angetippt, aber wenige Tutoren? Dort lohnt sich Werbung fürs Tutor-Werden." onAus={onAus} />
-      {/* Am Handy breiter als die Kachel: Der Bereich lässt sich wischen und mit der Tastatur (Tab, dann Pfeile) rollen */}
-      <div tabIndex={0} role="region" aria-label="Tabelle Angebot und Nachfrage, waagrecht rollbar" className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {/* Am Handy steht die Einschätzung unter dem Fach statt in einer vierten Spalte: So passt alles hinein, nichts ist abgeschnitten */}
+      <div className="@container">
         <table className="w-full text-small">
           <thead className="text-left text-muted-foreground">
             <tr>
               <th className="py-1 pr-3 font-bold">Fach</th>
               <th className="px-3 py-1 text-right font-bold">Tutoren</th>
-              <th className="px-3 py-1 text-right font-bold">Angetippt</th>
-              <th className="py-1 pl-3 font-bold">Einschätzung</th>
+              <th className="py-1 pl-3 text-right font-bold @md:pr-3">Angetippt</th>
+              <th className="hidden py-1 pl-3 font-bold @md:table-cell">Einschätzung</th>
             </tr>
           </thead>
           <tbody>
             {zeilen.map((z, nr) => {
               const knapp = z.klicks > 0 && z.tutoren <= 1
+              const einschaetzung = knapp ? "Tutoren fehlen" : z.tutoren === 0 ? "kein Angebot" : "passt"
+              const ton = knapp ? "font-bold text-achtung-text" : "font-normal text-muted-foreground"
               return (
                 <tr key={z.fach} className="faellt-ein border-t border-linie transition-colors hover:bg-vertieft/60" style={{ "--nr": nr } as React.CSSProperties}>
-                  <td className="py-1.5 pr-3 font-bold">{z.fach}</td>
+                  <td className="py-1.5 pr-3 font-bold hyphens-auto [overflow-wrap:anywhere]">
+                    {z.fach}
+                    <span className={cn("block text-xs @md:hidden", ton)}>{einschaetzung}</span>
+                  </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">{z.tutoren}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums">
+                  <td className="py-1.5 pl-3 text-right tabular-nums @md:pr-3">
                     <Hochzaehlen ziel={z.klicks} format={zahl} />
                   </td>
-                  <td className={cn("py-1.5 pl-3", knapp ? "font-bold text-achtung-text" : "text-muted-foreground")}>{knapp ? "Tutoren fehlen" : z.tutoren === 0 ? "kein Angebot" : "passt"}</td>
+                  <td className={cn("hidden py-1.5 pl-3 @md:table-cell", ton)}>{einschaetzung}</td>
                 </tr>
               )
             })}

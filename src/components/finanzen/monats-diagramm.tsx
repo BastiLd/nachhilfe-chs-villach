@@ -290,13 +290,17 @@ export function MonatsDiagramm({ werte }: { werte: MonatsWert[] }) {
 export function MonatsTabelle({ werte }: { werte: MonatsWert[] }) {
   const summe = (f: (m: MonatsWert) => number) => werte.filter((m) => m.art !== "prognose").reduce((s, m) => s + f(m), 0)
   const zelle = "px-2.5 py-2 text-right tabular-nums whitespace-nowrap"
+  // Am Handy bleibt der Monat stehen, während die Zahlen daneben vorbeigleiten
+  const steht = "sticky left-0 z-1 bg-card py-2 pr-2.5 text-left"
   return (
-    <div tabIndex={0} role="region" aria-label="Tabelle Einnahmen und Ausgaben, waagrecht rollbar" className="-mx-1 overflow-x-auto rounded-[6px] px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    // Der Rahmen bei Tastatur-Auswahl sitzt außen: Der Rollbereich läuft rechts weich aus und nähme ihn mit
+    <div className="-mx-2 rounded-[6px] px-2 has-[[data-quer]:focus-visible]:ring-3 has-[[data-quer]:focus-visible]:ring-ring/50">
+    <div data-quer="" tabIndex={0} role="region" aria-label="Tabelle Einnahmen und Ausgaben, waagrecht rollbar" className="overflow-x-auto outline-none">
       <table className="w-full min-w-[40rem] text-small">
         <caption className="sr-only">Einnahmen und Ausgaben je Monat im Schuljahr, in Euro</caption>
         <thead>
           <tr className="border-b border-linie text-label text-muted-foreground uppercase">
-            <th scope="col" className="py-2 pr-2.5 text-left">
+            <th scope="col" data-steht="" className={steht}>
               Monat
             </th>
             <th scope="col" className={zelle}>
@@ -322,9 +326,14 @@ export function MonatsTabelle({ werte }: { werte: MonatsWert[] }) {
         <tbody>
           {werte.map((m) => (
             <tr key={m.monat} className={cn("border-b border-linie/70", m.art === "prognose" && "text-muted-foreground", m.art === "laufend" && "font-bold")}>
-              <th scope="row" className="py-2 pr-2.5 text-left font-bold whitespace-nowrap">
+              <th scope="row" data-steht="" className={cn(steht, "font-bold whitespace-nowrap")}>
                 {monatLang(m.monat)}
-                {m.art !== "vorbei" ? <span className="font-medium text-muted-foreground">{m.art === "prognose" ? `${NBSP}· Prognose` : `${NBSP}· bisher`}</span> : null}
+                {m.art !== "vorbei" ? (
+                  <span className="font-medium text-muted-foreground max-sm:block max-sm:text-xs">
+                    <span className="max-sm:hidden">{NBSP}· </span>
+                    {m.art === "prognose" ? "Prognose" : "bisher"}
+                  </span>
+                ) : null}
               </th>
               <td className={zelle}>{euro(m.werbung)}</td>
               <td className={zelle}>{euro(m.jaehrlich)}</td>
@@ -337,7 +346,7 @@ export function MonatsTabelle({ werte }: { werte: MonatsWert[] }) {
         </tbody>
         <tfoot>
           <tr className="font-bold">
-            <th scope="row" className="py-2 pr-2.5 text-left">
+            <th scope="row" data-steht="" className={steht}>
               Bisher im Schuljahr
             </th>
             <td className={zelle}>{euro(summe((m) => m.werbung))}</td>
@@ -349,6 +358,7 @@ export function MonatsTabelle({ werte }: { werte: MonatsWert[] }) {
           </tr>
         </tfoot>
       </table>
+    </div>
     </div>
   )
 }
