@@ -13,6 +13,7 @@ import { Printer, School, UserRoundCog, Users } from "lucide-react"
 import { Leer, radioPfeile } from "@/components/bausteine"
 import { Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
+import { StufenReihen } from "@/components/stufen-reihen"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { vollerName } from "@/lib/abfragen"
@@ -93,29 +94,35 @@ export function KlassenScreen() {
     <>
       <div className="nicht-drucken grid grid-cols-1 gap-gross">
         <Panel title="Klassen" description="Die Zahl sagt, wie viele Schülerinnen und Schüler in der Klasse eingetragen sind." action={<Button variant="outline" onClick={() => setDruck(klassen.filter((k) => (anzahl.get(k) ?? 0) > 0))}><Printer />Alle Klassen drucken</Button>}>
-          <div role="radiogroup" aria-label="Klasse wählen" onKeyDown={radioPfeile} className="flex flex-wrap gap-2">
-            {klassen.map((k) => {
-              const an = k === klasse
-              const n = anzahl.get(k) ?? 0
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={an}
-                  tabIndex={an ? 0 : -1}
-                  onClick={() => setWahl(k)}
-                  className={cn(
-                    "flex h-11 min-w-20 items-center justify-center gap-2 rounded-ctl px-3 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring active:scale-[0.97]",
-                    an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-foreground ring-transparent hover:ring-linie",
-                    !n && !an && "text-muted-foreground"
-                  )}
-                >
-                  {k}
-                  <span className={cn("rounded-[6px] px-1.5 text-xs tabular-nums", an ? "bg-card" : "bg-card/70")}>{n}</span>
-                </button>
-              )
-            })}
+          <div role="radiogroup" aria-label="Klasse wählen" onKeyDown={radioPfeile} className="@container">
+            <StufenReihen klassen={klassen}>
+              {(reihe) => (
+                <div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-6">
+                  {reihe.map((k) => {
+                    const an = k === klasse
+                    const n = anzahl.get(k) ?? 0
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        role="radio"
+                        aria-checked={an}
+                        tabIndex={an ? 0 : -1}
+                        onClick={() => setWahl(k)}
+                        className={cn(
+                          "flex h-11 items-center justify-between gap-2 rounded-ctl px-3 text-small font-bold ring-2 outline-none transition-colors focus-visible:ring-ring active:scale-[0.97]",
+                          an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-foreground ring-transparent hover:ring-linie",
+                          !n && !an && "text-muted-foreground"
+                        )}
+                      >
+                        {k}
+                        <span className={cn("rounded-[6px] px-1.5 text-xs tabular-nums", an ? "bg-card" : "bg-card/70")}>{n}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </StufenReihen>
           </div>
         </Panel>
 

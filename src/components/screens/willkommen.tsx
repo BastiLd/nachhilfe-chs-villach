@@ -124,6 +124,8 @@ const HELL = {
   "--ds-glanz": "rgb(255 255 255 / 0.55)",
   "--ds-knete": "inset 0 -2.5px 0 rgb(34 48 63 / 0.09), inset 0 1.5px 0 rgb(255 255 255 / 0.6)",
   "--ds-kaestchen": "rgb(220 224 229 / 0.75)",
+  "--ds-kontur": "rgb(34 48 63 / 0.88)",
+  "--ds-kontur-schatten": "#22303f",
   "--background": "#f3f4f6",
   "--foreground": "#22303f",
   "--card": "#ffffff",

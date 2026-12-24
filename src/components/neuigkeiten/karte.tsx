@@ -5,18 +5,21 @@
 //  - Absätze und Zeilenumbrüche bleiben so, wie sie geschrieben wurden. Adressen (https://…) werden anklickbar.
 //  - Bilder: eines steht groß da, zwei oder drei nebeneinander. Ein Klick öffnet das Bild in voller Größe.
 //  - „Wichtig“ bekommt ein Band in der Akzentfarbe, „Neu“ eine Marke, solange man sie noch nicht gelesen hat.
+//  - Ist die Karte breit genug (Computer), steht das Bild rechts neben dem Text. Ohne Bild hält dort die Figur, die sie
+//    geschickt hat, ein Schild mit Megafon oder Zeitung.
 // Dieselbe Karte zeigt die Vorschau beim Schreiben (Plattform → Neuigkeiten senden).
 
 import { useState } from "react"
-import { Megaphone } from "lucide-react"
+import { Megaphone, Newspaper } from "lucide-react"
 
 import { MitPunkten } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
+import { SchildFigur } from "@/components/schild-figur"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { neuigkeitAnText, personVon, vollerName } from "@/lib/abfragen"
 import { relativeZeit } from "@/lib/dates"
 import type { Neuigkeit } from "@/lib/modell"
-import { useDaten } from "@/lib/prototype-store"
+import { useAvatar, useDaten } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 const ADRESSE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/g
@@ -106,42 +109,51 @@ export function NeuigkeitKarte({
 }) {
   const d = useDaten()
   const von = personVon(d, n.von)
+  const figur = useAvatar(n.von)
   return (
     <article
       id={n.id}
       aria-labelledby={`${n.id}-titel`}
-      className={cn("relative grid scroll-mt-24 grid-cols-1 gap-4 overflow-hidden rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", n.wichtig && "ring-2 ring-cta/70", className)}
+      className={cn("@container relative scroll-mt-24 overflow-hidden rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6", n.wichtig && "ring-2 ring-cta/70", className)}
     >
       {n.wichtig ? <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-cta" /> : null}
-      <header className="grid grid-cols-1 gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {n.wichtig ? (
-            <span className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-cta px-2.5 text-xs font-bold text-(--ds-auf-akzent)">
-              <Megaphone className="size-3.5" aria-hidden="true" />
-              Wichtig
-            </span>
-          ) : null}
-          {neu ? <span className="inline-flex h-6 items-center rounded-[8px] bg-marke px-2.5 text-xs font-bold text-primary-foreground">Neu</span> : null}
+      <div className={cn("grid grid-cols-1 gap-4 @3xl:items-start @3xl:gap-x-8", n.bilder.length ? "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]" : "@3xl:grid-cols-[minmax(0,1fr)_12rem]")}>
+        <div className="grid min-w-0 grid-cols-1 gap-4">
+          <header className="grid grid-cols-1 gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {n.wichtig ? (
+                <span className="inline-flex h-6 items-center gap-1 rounded-[8px] bg-cta px-2.5 text-xs font-bold text-(--ds-auf-akzent)">
+                  <Megaphone className="size-3.5" aria-hidden="true" />
+                  Wichtig
+                </span>
+              ) : null}
+              {neu ? <span className="inline-flex h-6 items-center rounded-[8px] bg-marke px-2.5 text-xs font-bold text-primary-foreground">Neu</span> : null}
+            </div>
+            <h2 id={`${n.id}-titel`} className="font-heading text-h2 text-pretty [overflow-wrap:anywhere]">
+              {n.titel}
+            </h2>
+            <p className="flex items-center gap-x-2 text-small text-muted-foreground">
+              <PersonAvatar id={n.von} size="sm" />
+              <MitPunkten className="min-w-0 flex-1">
+                <b className="text-foreground">{von ? vollerName(von) : "Schülervertretung"}</b>
+                {von ? <span>Schülervertretung</span> : null}
+                <span>
+                  {zeitText ?? relativeZeit(n.am, d.heute)}
+                  {n.geaendertAm && !zeitText ? " (bearbeitet)" : null}
+                </span>
+                {mitEmpfaenger ? <span>An: {neuigkeitAnText(n)}</span> : null}
+              </MitPunkten>
+            </p>
+          </header>
+          <TextMitLinks text={n.text} className="max-w-prose" />
         </div>
-        <h2 id={`${n.id}-titel`} className="font-heading text-h2 text-pretty [overflow-wrap:anywhere]">
-          {n.titel}
-        </h2>
-        <p className="flex items-center gap-x-2 text-small text-muted-foreground">
-          <PersonAvatar id={n.von} size="sm" />
-          <MitPunkten className="min-w-0 flex-1">
-            <b className="text-foreground">{von ? vollerName(von) : "Schülervertretung"}</b>
-            {von ? <span>Schülervertretung</span> : null}
-            <span>
-              {zeitText ?? relativeZeit(n.am, d.heute)}
-              {n.geaendertAm && !zeitText ? " (bearbeitet)" : null}
-            </span>
-            {mitEmpfaenger ? <span>An: {neuigkeitAnText(n)}</span> : null}
-          </MitPunkten>
-        </p>
-      </header>
-      <TextMitLinks text={n.text} />
-      <Bilder bilder={n.bilder} titel={n.titel} />
-      {children ? <footer className="flex flex-wrap gap-2 border-t border-linie/70 pt-3">{children}</footer> : null}
+        {n.bilder.length ? (
+          <Bilder bilder={n.bilder} titel={n.titel} />
+        ) : (
+          <SchildFigur config={figur} icon={n.wichtig ? Megaphone : Newspaper} farbe={n.wichtig ? "pfirsich" : "himmel"} className="hidden self-center justify-self-center text-[0.95rem] @3xl:block" />
+        )}
+      </div>
+      {children ? <footer className="mt-4 flex flex-wrap gap-2 border-t border-linie/70 pt-3">{children}</footer> : null}
     </article>
   )
 }

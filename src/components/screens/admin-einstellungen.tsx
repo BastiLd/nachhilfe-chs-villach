@@ -13,6 +13,7 @@ import { GespeichertFahne, GespeichertMarke, useAbgang, useAdmin, useGespeichert
 import { Feld, Hinweis, Schalter, SchalterZeile } from "@/components/bausteine"
 import { Panel } from "@/components/ds"
 import { ErscheinungsbildPanel } from "@/components/erscheinungsbild/panel"
+import { StufenReihen } from "@/components/stufen-reihen"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -435,50 +436,55 @@ function ListenEditor({
 
   const mitSchloss = werte.some((w) => gesperrt(w))
 
+  // layoutRoot: Rutscht die ganze Karte (weil darüber etwas wächst), wandern die Chips ruhig mit statt nachzufliegen
+  const liste = (reihe: string[], label: string) => (
+    <motion.ul layoutRoot className="flex flex-wrap gap-2" aria-label={label}>
+      <AnimatePresence initial={false} mode="popLayout">
+        {reihe.map((w) => {
+          const grund = gesperrt(w)
+          return (
+            <motion.li
+              key={w}
+              layout="position"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={abgang}
+              transition={{ type: "spring", stiffness: 520, damping: 32 }}
+              className={cn("inline-flex h-10 items-center rounded-[10px] pl-3 text-tinte", farbe ? farbe(w) : "bg-vertieft")}
+            >
+              <span className="text-small font-bold">{w}</span>
+              {grund ? (
+                <button
+                  type="button"
+                  aria-label={`${w}: kann nicht entfernt werden. Warum?`}
+                  onClick={() => toast.info(`„${w}“ wird noch gebraucht`, { description: grund })}
+                  className="flex size-10 items-center justify-center rounded-[10px] opacity-60 outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <Lock className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`${w} entfernen`}
+                  onClick={() => entfernen(w)}
+                  className="group/x flex size-10 items-center justify-center rounded-[10px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="flex size-6 items-center justify-center rounded-[7px] transition-colors group-hover/x:bg-foreground/10">
+                    <X className="size-3.5" aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+            </motion.li>
+          )
+        })}
+      </AnimatePresence>
+    </motion.ul>
+  )
+
   return (
     <div className="grid grid-cols-1 gap-4">
-      {/* layoutRoot: Rutscht die ganze Karte (weil darüber etwas wächst), wandern die Chips ruhig mit statt nachzufliegen */}
-      <motion.ul layoutRoot className="flex flex-wrap gap-2" aria-label={art === "Fach" ? "Fächer" : "Klassen"}>
-        <AnimatePresence initial={false} mode="popLayout">
-          {sortiert.map((w) => {
-            const grund = gesperrt(w)
-            return (
-              <motion.li
-                key={w}
-                layout="position"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={abgang}
-                transition={{ type: "spring", stiffness: 520, damping: 32 }}
-                className={cn("inline-flex h-10 items-center rounded-[10px] pl-3 text-tinte", farbe ? farbe(w) : "bg-vertieft")}
-              >
-                <span className="text-small font-bold">{w}</span>
-                {grund ? (
-                  <button
-                    type="button"
-                    aria-label={`${w}: kann nicht entfernt werden. Warum?`}
-                    onClick={() => toast.info(`„${w}“ wird noch gebraucht`, { description: grund })}
-                    className="flex size-10 items-center justify-center rounded-[10px] opacity-60 outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <Lock className="size-3.5" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={`${w} entfernen`}
-                    onClick={() => entfernen(w)}
-                    className="group/x flex size-10 items-center justify-center rounded-[10px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <span className="flex size-6 items-center justify-center rounded-[7px] transition-colors group-hover/x:bg-foreground/10">
-                      <X className="size-3.5" aria-hidden="true" />
-                    </span>
-                  </button>
-                )}
-              </motion.li>
-            )
-          })}
-        </AnimatePresence>
-      </motion.ul>
+      {/* Klassen stehen je Schulstufe in einer eigenen Reihe, Fächer alle zusammen */}
+      {art === "Klasse" ? <StufenReihen klassen={sortiert}>{(reihe, stufe) => liste(reihe, stufe === null ? "Übrige Klassen" : `${stufe}. Klassen`)}</StufenReihen> : liste(sortiert, "Fächer")}
 
       {mitSchloss ? (
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">

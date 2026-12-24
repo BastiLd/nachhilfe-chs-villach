@@ -278,6 +278,9 @@
   --ds-glanz: rgb(255 255 255 / 0.55);
   --ds-knete: inset 0 -2.5px 0 rgb(34 48 63 / 0.09), inset 0 1.5px 0 rgb(255 255 255 / 0.6);
   --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 75%, transparent);
+  /* Aufkleber: dunkle Kontur und harter Schatten der gezeichneten Dinge (Schild, Sprechblasen, Karten in den Bildern) */
+  --ds-kontur: color-mix(in oklab, var(--ds-tinte) 88%, transparent);
+  --ds-kontur-schatten: var(--ds-tinte);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25);
   --ds-schatten-schwebend: 0 20px 40px rgb(34 48 63 / 0.16);
 
@@ -357,6 +360,8 @@
   --ds-glanz: rgb(255 255 255 / 0.16);
   --ds-knete: inset 0 -2.5px 0 rgb(0 0 0 / 0.24), inset 0 1.5px 0 rgb(255 255 255 / 0.14);
   --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 60%, transparent);
+  --ds-kontur: #58708f;
+  --ds-kontur-schatten: rgb(0 0 0 / 0.5);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.15);
   --ds-schatten-schwebend: 0 20px 40px rgb(0 0 0 / 0.45);
   --primary-foreground: #0f1820;
@@ -444,6 +449,12 @@
   background-size: 1.375rem 1.375rem;
   background-position: center;
   mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+
+/* Gezeichnetes Ding wie ein Aufkleber: dunkle Kontur, harter Schatten nach rechts unten. Der Schatten wächst mit der Schrift. */
+@utility aufkleber {
+  border: 2px solid var(--ds-kontur);
+  box-shadow: 0.2em 0.2em 0 var(--ds-kontur-schatten);
 }
 
 /* Knopf mit eigener Kante: Er sinkt beim Drücken sofort ein und schnellt beim Loslassen mit einer Feder wieder hoch.
@@ -1344,7 +1355,8 @@ html[data-kreis]::view-transition-new(root) {
 
 /* ===== KI START: Figur mit Schild (components/schild-figur.tsx) =====
    Leere Seiten und ruhige Momente: Das Schild springt auf, die Figur taucht dahinter auf, die Rauten schweben. Fährt man
-   darüber, reckt sie sich und kippt das Schild. */
+   darüber, reckt sie sich und kippt das Schild. Figuren hinter einer Kante (data-gucker) tauchen nacheinander auf, recken
+   sich unter der Maus und ducken sich, wenn man auf sie drückt. */
 @layer components {
   [data-schild] {
     rotate: -2deg;
@@ -1357,7 +1369,7 @@ html[data-kreis]::view-transition-new(root) {
     }
     [data-guckt] {
       animation: guckt-hervor 0.75s var(--feder) backwards;
-      animation-delay: calc(var(--welle, 0ms) + 340ms);
+      animation-delay: calc(var(--welle, 0ms) + 340ms + var(--nr, 0) * 110ms);
       transition: transform 0.55s var(--feder);
     }
     [data-raute] {
@@ -1365,7 +1377,7 @@ html[data-kreis]::view-transition-new(root) {
       animation-delay: calc(var(--nr, 0) * -1.4s);
     }
     @media (hover: hover) {
-      :is([data-leer], [data-schild-figur]):hover {
+      :is([data-leer], [data-schild-buehne], [data-schild-figur]):hover {
         & [data-guckt] {
           transform: translateY(-0.5em);
         }
@@ -1373,15 +1385,126 @@ html[data-kreis]::view-transition-new(root) {
           rotate: 2.5deg;
         }
       }
+      [data-gucker]:hover [data-guckt] {
+        transform: translateY(-0.7em) rotate(-3deg);
+      }
+    }
+    [data-gucker]:active [data-guckt] {
+      transform: translateY(3.2em);
+      transition-duration: 0.18s;
+      transition-timing-function: ease-out;
     }
   }
 }
 @keyframes guckt-hervor {
   from {
-    transform: translateY(3.6em);
+    transform: translateY(4.6em);
   }
 }
 /* ===== KI ENDE: Figur mit Schild ===== */
+
+/* ===== KI START: Szenen der Startseite (components/home/szenen.tsx) =====
+   Fährt man über eine Karte, spielt ihr Bild einmal ab: Die Lupe sucht über die Karten und die gefundene springt vor, die
+   Sprechblasen ploppen nacheinander auf, im Buch wird eine Seite umgeblättert und das Licht geht auf. Bei Lehrpersonen
+   (szenen-lehrer.tsx) schreibt der Stift die Unterschrift. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-idee] {
+      animation: schweben 4.4s ease-in-out infinite;
+    }
+    [data-karte],
+    [data-nickt] {
+      transition: transform 0.5s var(--feder);
+    }
+    [data-blatt] {
+      transform-origin: 32px 20px;
+    }
+    @media (hover: hover) {
+      [data-szene]:hover {
+        & [data-lupe] {
+          animation: lupe-sucht 1.9s ease-in-out;
+        }
+        & [data-karte] {
+          transform: translateY(0.25em);
+        }
+        & [data-karte="gefunden"] {
+          transform: translateY(-0.45em) scale(1.05);
+          transition-delay: 1.1s;
+        }
+        & [data-blase] {
+          animation: plopp 0.55s var(--feder) backwards;
+          animation-delay: calc(var(--nr, 0) * 380ms);
+        }
+        & [data-nickt] {
+          transform: translateY(-0.3em);
+          transition-delay: calc(var(--nr, 0) * 380ms);
+        }
+        & [data-blatt] {
+          animation: umblaettern 1.1s ease-in-out;
+        }
+        & [data-idee] {
+          animation: idee 1.1s var(--feder);
+        }
+        & [data-unterschrift] {
+          animation: unterschreiben 1.5s ease-in-out;
+        }
+        & [data-stift] {
+          animation: stift-schreibt 1.5s ease-in-out;
+        }
+      }
+    }
+  }
+}
+@keyframes lupe-sucht {
+  25% {
+    transform: translate(-5.2em, -1.2em) rotate(-10deg);
+  }
+  60% {
+    transform: translate(-0.4em, -2.6em) rotate(8deg);
+  }
+}
+@keyframes umblaettern {
+  to {
+    transform: scaleX(-1);
+  }
+}
+@keyframes unterschreiben {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes stift-schreibt {
+  0% {
+    transform: translate(-4.6em, 0);
+  }
+  18% {
+    transform: translate(-4em, -0.6em) rotate(5deg);
+  }
+  36% {
+    transform: translate(-2.9em, 0.05em);
+  }
+  54% {
+    transform: translate(-2em, -0.4em) rotate(4deg);
+  }
+  72% {
+    transform: translate(-1.1em, 0.05em);
+  }
+}
+@keyframes idee {
+  0% {
+    transform: scale(0.8);
+  }
+  35% {
+    background-color: var(--ds-butter);
+    transform: scale(1.25) rotate(8deg);
+  }
+}
+/* ===== KI ENDE: Szenen der Startseite ===== */
 
 /* Marke „Gespeichert“ auf der Bühne von „Dein Look“ (avatar/look-editor.tsx): springt auf, bleibt kurz, verblasst.
    Sie kommt und geht von selbst, ohne Zeitgeber im Code. Mit „Weniger Bewegung“ blendet sie nur ein und aus. */

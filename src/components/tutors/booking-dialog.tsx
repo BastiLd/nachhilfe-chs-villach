@@ -13,7 +13,8 @@ import { toast } from "sonner"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { abheben } from "@/components/bewegung/jubel"
-import { PersonAvatar } from "@/components/person-avatar"
+import { DatumBlock } from "@/components/ds"
+import { FensterKopf } from "@/components/fenster-kopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BUCHBAR_TAGE, darfNachricht, freieTage, istMorgen, offeneAnfragen, orteVon, ortText } from "@/components/tutors/tutor-daten"
@@ -191,16 +192,7 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
 
   return (
     <form onSubmit={senden} className="grid grid-cols-1 gap-5">
-      <DialogHeader className="flex-row items-center gap-4 pr-6 text-left">
-        {/* Am Handy eine Nummer kleiner: Sonst bricht der Titel daneben auf drei Zeilen um */}
-        <PersonAvatar id={tutorId} size="xl" lebendig className="max-sm:[&>span:first-child]:size-14 max-sm:[&>span:first-child]:rounded-[16px]" />
-        <div className="grid grid-cols-1 gap-1">
-          <DialogTitle>Termin bei {vorname} anfragen</DialogTitle>
-          <DialogDescription>
-            {vorname} sagt zu, ab oder schlägt eine andere Zeit vor. Erst mit der Zusage steht der Termin fest.
-          </DialogDescription>
-        </div>
-      </DialogHeader>
+      <FensterKopf personId={tutorId} titel={`Termin bei ${vorname} anfragen`} text={`${vorname} sagt zu, ab oder schlägt eine andere Zeit vor. Erst mit der Zusage steht der Termin fest.`} />
 
       <Auswahl legend="Fach">
         <div className="flex flex-wrap gap-2">
@@ -213,16 +205,19 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
       </Auswahl>
 
       <Auswahl legend="Wann?" hinweis={`Freie Stunden in den nächsten ${BUCHBAR_TAGE} Schultagen, je 60 Minuten.`}>
-        <ul className="grid grid-cols-1 gap-3">
+        <ul className={cn("grid grid-cols-1 gap-2.5", tage.length > 1 && "sm:grid-cols-2")}>
           {tage.map((tag) => (
-            <li key={tag.datum} className="grid grid-cols-1 gap-1.5 sm:grid-cols-[7.5rem_1fr] sm:items-center sm:gap-3">
-              <p className="text-small font-bold">
+            <li key={tag.datum} className="flex items-center gap-3 rounded-tile bg-vertieft/45 p-2 ring-1 ring-linie/70">
+              <p className="sr-only">
                 {datumKurz(tag.datum)}
-                {istMorgen(tag.datum, d.heute) ? <span className="font-medium text-muted-foreground"> · morgen</span> : null}
+                {istMorgen(tag.datum, d.heute) ? ", morgen" : ""}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <span aria-hidden="true">
+                <DatumBlock datum={tag.datum} />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                 {tag.slots.map((s) => (
-                  <Karte key={s.key} name={`${id}-slot`} checked={slotKey === s.key} onChange={() => setSlotKey(s.key)} className="h-11 justify-center px-3.5 py-0">
+                  <Karte key={s.key} name={`${id}-slot`} checked={slotKey === s.key} onChange={() => setSlotKey(s.key)} className="h-11 justify-center bg-card px-3.5 py-0">
                     <span className="sr-only">{datumKurz(s.datum)}, </span>
                     <span className="font-bold tabular-nums">{zeitspanne(s.von, s.bis)}</span>
                   </Karte>
@@ -263,27 +258,31 @@ function Inhalt({ tutorId, wunschFach, schliessen }: { tutorId: string; wunschFa
         </p>
       </div>
 
-      <p className="rounded-tile bg-vertieft px-4 py-3 text-small" aria-live="polite">
-        {slot ? (
-          <>
-            <span className="font-bold">
-              {gewaehltesFach} · {datumKurz(slot.datum)}, {zeitspanne(slot.von, slot.bis)}
-            </span>{" "}
-            · {ortText[gewaehlterOrt]}
-          </>
-        ) : (
-          <span className="text-muted-foreground">Wähl oben noch eine Stunde aus, dann kannst du anfragen.</span>
-        )}
-      </p>
-
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={schliessen}>
-          Abbrechen
-        </Button>
-        <Button type="submit" variant="cta" disabled={!slot}>
-          <Send />
-          Anfrage senden
-        </Button>
+      {/* Bleibt beim Rollen unten stehen: Am Handy ist das Formular höher als der Bildschirm, und so sieht man immer,
+          was gerade gewählt ist und wo es weitergeht. */}
+      <DialogFooter className="sticky bottom-0 z-10 flex-col gap-3 sm:items-center">
+        <p className="min-w-0 flex-1 text-small" aria-live="polite">
+          {slot ? (
+            <>
+              <span className="font-bold">
+                {datumKurz(slot.datum)}, {zeitspanne(slot.von, slot.bis)}
+              </span>
+              <br />
+              {gewaehltesFach} · {ortText[gewaehlterOrt]}
+            </>
+          ) : (
+            <span className="text-muted-foreground">Wähl oben noch eine Stunde aus, dann kannst du anfragen.</span>
+          )}
+        </p>
+        <div className="flex shrink-0 gap-2.5">
+          <Button type="button" variant="outline" onClick={schliessen}>
+            Abbrechen
+          </Button>
+          <Button type="submit" variant="cta" disabled={!slot} className="max-sm:flex-1">
+            <Send />
+            Anfrage senden
+          </Button>
+        </div>
       </DialogFooter>
     </form>
   )

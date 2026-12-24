@@ -10,32 +10,28 @@ import { AnimatePresence, motion } from "motion/react"
 import {
   ArrowRight,
   Bell,
-  BookOpen,
   CalendarClock,
   CalendarPlus,
-  CircleCheck,
   CircleHelp,
-  CircleX,
   Clock,
   GraduationCap,
   Hourglass,
   Inbox,
   MapPin,
-  MessageCircle,
   Reply,
   Search,
-  ShieldCheck,
   Users,
   Video,
   type LucideIcon,
 } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
+import { BenachrichtigungSymbol } from "@/components/benachrichtigung-symbol"
 import { PageHeader } from "@/components/dashboard/page-header"
-import { DatumBlock, FachTag, Panel, StatusBadge } from "@/components/ds"
+import { DatumBlock, FachTag, Panel, StatusBadge, SymbolKachel, WeiterLink, type Pastell } from "@/components/ds"
 import { AdSlot } from "@/components/home/ad-slot"
+import { FaecherBand } from "@/components/home/faecher-band"
 import { StartseiteEinfach } from "@/components/home/startseite-einfach"
-import { SubjectChains } from "@/components/home/subject-chains"
 import { PersonAvatar } from "@/components/person-avatar"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -59,12 +55,9 @@ import {
 } from "@/lib/abfragen"
 import { benachrichtigungGelesen } from "@/lib/aktionen"
 import { datumLang, relativeZeit, schuljahrVon, stundenText, zeitspanne } from "@/lib/dates"
-import type { Benachrichtigung, BenachrichtigungArt, Daten, Termin } from "@/lib/modell"
+import type { Benachrichtigung, Daten, Termin } from "@/lib/modell"
 import { tutorSeiten } from "@/lib/nav"
 import { cn } from "@/lib/utils"
-
-/** Die sechs Fächer an den Ketten (Sprachen und Mathematik); alle anderen findet man über den Link darunter */
-const KETTEN_FAECHER = ["Mathematik", "Deutsch", "Englisch", "Italienisch", "Spanisch", "Slowenisch"]
 
 const zahlwort = (n: number, eins: string, mehr: string) => `${n} ${n === 1 ? eins : mehr}`
 
@@ -94,7 +87,6 @@ function StartseiteMitBuchung() {
     .slice(0, 5)
   // Gezählt wird, wen die Suche für das Fach zeigt: ohne Tutor-Bereich also ohne die eigene Karte
   const buchbar = tutorenListe(d).filter((t) => istTutor || t.person.id !== ich)
-  const ketten = KETTEN_FAECHER.filter((f) => d.einstellungen.faecher.includes(f)).map((fach) => ({ fach, tutoren: buchbar.filter((t) => t.profil.faecher.includes(fach)).length }))
 
   return (
     <div className="grid grid-cols-1 gap-gross">
@@ -103,16 +95,6 @@ function StartseiteMitBuchung() {
         // Die Begrüßung mit Namen steht schon in der Kopfzeile, deshalb hier nur Titel und Datum
         title="Deine Übersicht"
         description={`Heute ist ${datumLang(heute)}`}
-        actions={
-          // Erst ab lg: Am Tablet ist neben dem Menü kein Platz für Titel UND Knopf (der Titel bräche um, der Knopf
-          // rutschte in die Datumszeile). Dort führen das Fächer-Band und „Finde Tutoren“ im Menü zur Buchung.
-          <Button asChild variant="cta" size="xl" className="hidden lg:inline-flex">
-            <Link href="/tutoren">
-              <CalendarPlus className="size-5" />
-              Session buchen
-            </Link>
-          </Button>
-        }
       />
 
       {gesperrt ? (
@@ -124,31 +106,22 @@ function StartseiteMitBuchung() {
         </Hinweis>
       ) : null}
 
-      {/* Fächer-Band mit Ketten */}
-      <section aria-labelledby="faecher-titel" data-tour="faecher" className="relative overflow-hidden rounded-band bg-card px-4 pt-5 pb-5 shadow-weich ring-1 ring-linie/70 md:px-8 md:pt-7 md:pb-7">
-        <div className="mb-5 flex items-center gap-4">
-          <PersonAvatar id={ich} size="lg" lebendig />
-          <div className="relative rounded-tile bg-vertieft px-4 py-2.5 before:absolute before:top-1/2 before:-left-1.5 before:size-3 before:-translate-y-1/2 before:rotate-45 before:bg-vertieft">
-            <h2 id="faecher-titel" className="font-heading text-h3 md:text-h2">
-              Wobei brauchst du Hilfe?
-            </h2>
-            <p className="text-small text-muted-foreground">
-              <span className="hidden md:inline">Fahr über ein Fach und gib ihm einen Schubs. Ein Klick zeigt dir, wer dir dabei hilft.</span>
-              <span className="md:hidden">Tipp ein Fach an und sieh, wer dir dabei hilft.</span>
-            </p>
-          </div>
-        </div>
-        {ketten.length ? <SubjectChains subjects={ketten} /> : null}
-        <p className="mt-1 text-center">
-          <Link
-            href="/tutoren"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-small font-bold text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief"
-          >
-            Alle {d.einstellungen.faecher.length} Fächer ansehen
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </p>
-      </section>
+      <FaecherBand
+        d={d}
+        ich={ich}
+        tutoren={buchbar}
+        ruhig={gesperrt}
+        tipp={{ maus: "Fahr über ein Fach und gib ihm einen Schubs. Ein Klick zeigt dir, wer dir dabei hilft.", finger: "Tipp ein Fach an und sieh, wer dir dabei hilft." }}
+        knopf={
+          // Erst ab lg: Am Tablet führen die Fächer selbst und „Finde Tutoren“ im Menü zur Buchung
+          <Button asChild variant="cta" size="xl" className="hidden lg:inline-flex">
+            <Link href="/tutoren">
+              <CalendarPlus className="size-5" />
+              Session buchen
+            </Link>
+          </Button>
+        }
+      />
 
       <ZuErledigen d={d} ich={ich} istTutor={istTutor} />
 
@@ -189,14 +162,7 @@ function StartseiteMitBuchung() {
         <Panel
           className="xl:col-span-2"
           title="Nächste Termine"
-          action={
-            <Button asChild variant="ghost" className="-my-2 -mr-4">
-              <Link href="/kalender">
-                Kalender
-                <ArrowRight />
-              </Link>
-            </Button>
-          }
+          action={<WeiterLink href="/kalender">Kalender</WeiterLink>}
         >
           {kommende.length ? (
             <ul className="-mx-2 grid grid-cols-1 gap-1">
@@ -240,16 +206,7 @@ function StartseiteMitBuchung() {
       <Panel
         title="Meine Tutoren"
         description="Schnell wieder anfragen"
-        action={
-          tutoren.length ? (
-            <Button asChild variant="ghost" className="-my-2 -mr-4">
-              <Link href="/meine-tutoren">
-                Alle
-                <ArrowRight />
-              </Link>
-            </Button>
-          ) : null
-        }
+        action={tutoren.length ? <WeiterLink href="/meine-tutoren">Alle ansehen</WeiterLink> : null}
       >
         {tutoren.length ? (
           // Spalten nach dem Platz im Kasten (nicht nach der Fensterbreite): So bleibt neben dem Menü immer Raum für den Namen
@@ -365,11 +322,9 @@ function ZuErledigen({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: bo
             <Link
               href={a.href}
               data-neigung=""
-              className="group flex h-full items-center gap-3 rounded-tile bg-butter/60 p-3.5 ring-1 ring-achtung/30 transition-[translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0"
+              className="group flex h-full items-center gap-3.5 rounded-card bg-butter p-3.5 shadow-weich ring-1 ring-linie/70 transition-[translate,box-shadow] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-card text-[#8a5a00] shadow-[0_2px_0_rgb(34_48_63/0.08)] dark:text-[#f5c45c]">
-                <a.icon className="size-5" aria-hidden="true" />
-              </span>
+              <SymbolKachel icon={a.icon} ton="karte" className="text-auf-butter shadow-klein dark:text-auf-butter" />
               <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
                 <span className="font-bold">{a.titel}</span>
                 <span className="text-small text-muted-foreground">{a.text}</span>
@@ -387,14 +342,7 @@ function ZuErledigen({ d, ich, istTutor }: { d: Daten; ich: string; istTutor: bo
 // Kennzahl-Kachel (sieht aus wie StatTile, ist aber ein Link und lebt im Browser)
 // ---------------------------------------------------------------------------
 
-const kachelFarben = {
-  lila: "bg-lila text-marke-tief",
-  minze: "bg-minze text-[#11704a]",
-  pfirsich: "bg-pfirsich text-cta-tief",
-  butter: "bg-butter text-[#7a5a00]",
-} as const
-
-function Kachel({ label, wert, hinweis, icon: Icon, farbe, href }: { label: string; wert: number | string; hinweis: string; icon: LucideIcon; farbe: keyof typeof kachelFarben; href: string }) {
+function Kachel({ label, wert, hinweis, icon, farbe, href }: { label: string; wert: number | string; hinweis: string; icon: LucideIcon; farbe: Pastell; href: string }) {
   // Schmale Kachel (zwei nebeneinander am kleinen Handy, vier neben dem Menü): Das Symbol rutscht neben die Zahl,
   // damit „ANSTEHENDE TERMINE“ die ganze Breite hat. Ab 8,75rem Innenbreite sitzt es wie gewohnt oben rechts.
   // Schmal bekommt die Beschriftung immer zwei Zeilen Höhe: So stehen die Zahlen einer Reihe auf einer Linie.
@@ -402,18 +350,11 @@ function Kachel({ label, wert, hinweis, icon: Icon, farbe, href }: { label: stri
     <Link
       href={href}
       data-neigung=""
-      className="@container block rounded-tile bg-card p-4 shadow-[0_5px_0_var(--ds-linie),0_14px_28px_rgb(34_48_63/0.06)] ring-1 ring-linie transition-[translate,box-shadow] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-[3px] active:shadow-[0_2px_0_var(--ds-linie)] md:p-5"
+      className="@container block rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 transition-[translate,box-shadow] outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-[3px] md:p-5"
     >
       <span className="grid grid-cols-[minmax(0,1fr)_auto] content-start gap-x-2 gap-y-3">
         <span className="col-span-2 min-h-[2lh] text-label text-muted-foreground uppercase @[8.75rem]:col-span-1 @[8.75rem]:min-h-0">{label}</span>
-        <span
-          className={cn(
-            "col-start-2 row-start-2 flex size-9 shrink-0 items-center justify-center self-end rounded-[12px] @[8.75rem]:row-start-1 @[8.75rem]:self-start dark:bg-vertieft dark:text-foreground",
-            kachelFarben[farbe]
-          )}
-        >
-          <Icon className="size-[18px]" aria-hidden="true" />
-        </span>
+        <SymbolKachel icon={icon} ton={farbe} mass="klein" className="col-start-2 row-start-2 self-end @[8.75rem]:row-start-1 @[8.75rem]:self-start" />
         {/* Ändert sich die Zahl (z. B. nach einer Buchung), hüpft sie kurz; beim ersten Zeichnen steht sie still */}
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
@@ -482,25 +423,7 @@ function TerminZeile({ t, d, ich, mitRolle }: { t: Termin; d: Daten; ich: string
   )
 }
 
-const aktivitaetStil: Record<BenachrichtigungArt, { icon: LucideIcon; className: string }> = {
-  anfrage: { icon: Inbox, className: "bg-lila text-marke-tief" },
-  bestaetigt: { icon: CircleCheck, className: "bg-minze text-gut-text" },
-  abgelehnt: { icon: CircleX, className: "bg-rosa text-[#b42339]" },
-  storniert: { icon: CircleX, className: "bg-rosa text-[#b42339]" },
-  gegenvorschlag: { icon: Reply, className: "bg-butter text-[#7a5a00]" },
-  abgeschlossen: { icon: GraduationCap, className: "bg-butter text-[#7a5a00]" },
-  nachricht: { icon: MessageCircle, className: "bg-himmel text-[#1f5d99]" },
-  kurs: { icon: BookOpen, className: "bg-pfirsich text-cta-tief" },
-  neuigkeit: { icon: Inbox, className: "bg-himmel text-[#1f5d99]" },
-  bewerbung: { icon: GraduationCap, className: "bg-lila text-marke-tief" },
-  klaerung: { icon: CircleHelp, className: "bg-butter text-[#7a5a00]" },
-  daten: { icon: ShieldCheck, className: "bg-minze text-gut-text" },
-  team: { icon: MessageCircle, className: "bg-himmel text-[#1f5d99]" },
-  system: { icon: Bell, className: "bg-himmel text-[#1f5d99]" },
-}
-
 function AktivitaetZeile({ b, text, heute }: { b: Benachrichtigung; text: string; heute: string }) {
-  const { icon: Icon, className } = aktivitaetStil[b.art]
   return (
     <li>
       <Link
@@ -510,9 +433,7 @@ function AktivitaetZeile({ b, text, heute }: { b: Benachrichtigung; text: string
         }}
         className="flex gap-3 rounded-tile p-2 transition-colors outline-none hover:bg-vertieft/60 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[12px] dark:bg-vertieft dark:text-foreground", className)}>
-          <Icon className="size-4" aria-hidden="true" />
-        </span>
+        <BenachrichtigungSymbol art={b.art} />
         <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
           <span className={cn("leading-snug", !b.gelesen && "font-bold")}>{text}</span>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

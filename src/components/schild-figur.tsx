@@ -1,10 +1,12 @@
 "use client"
 
-// ===== KI START: Figur mit Schild (ganze Datei) =====
-// Das Bild zu leeren Seiten: Eine Figur schaut über ein Schild und hält es mit beiden Händen fest. Auf dem Schild steht
-// das Symbol der Seite. Dahinter liegt ein Fleck im Pastellton, darum schweben Rauten in den Farben der CHS (wie im Logo).
+// ===== KI START: Figur mit Schild und Figuren hinter einer Kante (ganze Datei) =====
+//  - <SchildFigur />: das Bild zu leeren Seiten und zur eigenen Lage. Eine Figur schaut über ein Schild und hält es mit
+//    beiden Händen fest. Auf dem Schild steht das Symbol der Seite. Dahinter liegt ein Fleck im Pastellton, darum
+//    schweben Rauten in den Farben der CHS (wie im Logo).
+//  - <Gucker />: nur die Figur, wie sie über eine Kante schaut (Startseite, „So geht's“). Drückt man auf sie, duckt sie sich.
 // Alle Maße stehen in em: Die Schriftgröße des Elements macht das ganze Bild größer oder kleiner.
-// Reiner Schmuck für Screenreader, der Text steht immer daneben. Die Bewegungen stehen in globals.css (Schild-Figur).
+// Reiner Schmuck für Screenreader, der Text steht immer daneben. Die Bewegungen stehen in globals.css (Figur mit Schild).
 
 import type { LucideIcon } from "lucide-react"
 
@@ -37,7 +39,7 @@ const rauten = [
   { farbe: "bg-(--chs-rot)", ort: "right-[0.2em] top-[3.2em] size-[0.52em]", nr: 2 },
 ]
 
-/** Vier Finger, die von hinten über den Rand des Schilds greifen */
+/** Vier Finger, die von hinten über eine Kante greifen */
 function Hand({ haut, className }: { haut: string; className: string }) {
   const rand = mix(shade(haut, -0.2), "#A23A5C", 0.2)
   return (
@@ -76,7 +78,7 @@ export function SchildFigur({
       <span data-guckt="" className="absolute top-0 left-1/2 block size-[6.7em] -translate-x-1/2 [clip-path:inset(-3em_-3em_0)]">
         <AvatarFigure config={gesicht ? { ...config, gesicht } : config} crop="buste" lebendig className="size-full" />
       </span>
-      <span data-schild="" className="absolute inset-x-[1.7em] bottom-[0.25em] flex h-[3.2em] items-center justify-center rounded-[0.85em] border-2 border-tinte/85 bg-card shadow-[0.22em_0.22em_0_var(--ds-tinte)] dark:border-linie dark:bg-vertieft dark:shadow-[0.22em_0.22em_0_rgb(0_0_0/0.5)]">
+      <span data-schild="" className="aufkleber absolute inset-x-[1.7em] bottom-[0.25em] flex h-[3.2em] items-center justify-center rounded-[0.85em] bg-card dark:bg-vertieft">
         <Hand haut={haut} className="-top-[0.5em] left-[0.95em]" />
         <Hand haut={haut} className="-top-[0.5em] right-[0.95em] -scale-x-100" />
         <Icon className={cn("size-[1.7em]", ton.symbol)} />
@@ -84,4 +86,45 @@ export function SchildFigur({
     </span>
   )
 }
-// ===== KI ENDE: Figur mit Schild =====
+
+/**
+ * Figur, die von hinten über eine Kante schaut und sich mit beiden Händen festhält. Die Unterkante des Elements IST die
+ * Kante: Auf einer Karte steht es mit `absolute bottom-full`. Größe über die Schriftgröße (5,4em breit, 4,9em hoch).
+ */
+export function Gucker({
+  config,
+  gesicht,
+  nr = 0,
+  tief,
+  haende = true,
+  className,
+}: {
+  config: AvatarConfig
+  gesicht?: AvatarConfig["gesicht"]
+  /** Platz in der Reihe: Mehrere tauchen nacheinander auf */
+  nr?: number
+  /** So weit steht die Figur tiefer (oder höher) hinter der Kante, z. B. `translate-y-[0.4em]` (die Hände bleiben oben) */
+  tief?: string
+  /** Ohne Hände an der Kante (wenn dort schon etwas anderes liegt) */
+  haende?: boolean
+  className?: string
+}) {
+  const haut = hautfarben[config.haut] ?? hautfarben[1]
+  return (
+    <span aria-hidden="true" data-gucker="" className={cn("relative block h-[4.9em] w-[5.4em] shrink-0", className)} style={{ "--nr": nr } as React.CSSProperties}>
+      {/* Nur unten abgeschnitten: Dutt, Mütze und breite Locken haben oben und an den Seiten Platz */}
+      <span className="absolute inset-x-[-1em] -top-[3em] bottom-0 overflow-hidden">
+        <span data-guckt="" className={cn("absolute top-[2.7em] left-1/2 block size-[6.7em] -translate-x-1/2", tief)}>
+          <AvatarFigure config={gesicht ? { ...config, gesicht } : config} crop="buste" className="size-full overflow-visible" />
+        </span>
+      </span>
+      {haende ? (
+        <>
+          <Hand haut={haut} className="-bottom-[0.42em] left-[0.12em]" />
+          <Hand haut={haut} className="right-[0.12em] -bottom-[0.42em] -scale-x-100" />
+        </>
+      ) : null}
+    </span>
+  )
+}
+// ===== KI ENDE: Figur mit Schild und Figuren hinter einer Kante =====

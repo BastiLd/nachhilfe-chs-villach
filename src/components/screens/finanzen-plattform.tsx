@@ -13,7 +13,7 @@ import { toast } from "sonner"
 import { useZiel } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { Panel } from "@/components/ds"
 import { BalkenListe, Plaetze } from "@/components/finanzen/balken"
 import { MonatsDiagramm, MonatsTabelle } from "@/components/finanzen/monats-diagramm"
@@ -72,7 +72,7 @@ export function FinanzenPlattformScreen() {
 
       <Anfragen d={d} onAnsehen={(r) => dialog.oeffnen(r.id)} onAnnehmen={annehmen} onAblehnen={ablehnen.oeffnen} />
 
-      <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
+      <StatReihe>
         <StatTile label={`Einnahmen ${jahr}`} value={<Hochzaehlen ziel={k.einnahmen} format={euro} schritt={100} />} icon={Wallet} farbe="minze" hint={`Lizenzen ${euro(k.lizenzen)}${NBSP}· Werbung ${euro(k.werbung)}`} />
         <StatTile
           label={`Im ${monatLang(d.heute).split(" ")[0]} bisher`}
@@ -113,7 +113,7 @@ export function FinanzenPlattformScreen() {
           farbe="lila"
           hint={`Ausgaben ${euro(k.kosten)}${NBSP}· bis Ende August ${euro(k.prognose.ergebnis, { vorzeichen: true })} erwartet`}
         />
-      </section>
+      </StatReihe>
 
       <Verlauf d={d} k={k} />
 

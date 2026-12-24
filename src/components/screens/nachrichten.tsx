@@ -287,13 +287,13 @@ export function NachrichtenScreen() {
         {mit ? (
           <ChatBereich key={mit} d={d} ich={ich} partnerId={mit} mitLeiste={bereich === "student"} gesperrt={gesperrt} />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-3 p-8 text-center max-lg:hidden">
-            <span className="flex size-16 items-center justify-center rounded-card bg-lila text-marke-tief">
-              <MessageCircle className="size-8" aria-hidden="true" />
-            </span>
-            <p className="font-heading text-h3">Wähle links einen Chat</p>
-            <p className="max-w-sm text-small text-muted-foreground">Oder beginne mit „Neue Nachricht“ einen neuen. Ungelesene Nachrichten erkennst du an der Zahl neben dem Namen.</p>
-          </div>
+          <Leer
+            icon={MessageCircle}
+            titel="Wähle links einen Chat"
+            text="Oder beginne mit „Neue Nachricht“ einen neuen. Ungelesene Nachrichten erkennst du an der Zahl neben dem Namen."
+            farbe="lila"
+            className="justify-center rounded-none bg-transparent ring-0 max-lg:hidden"
+          />
         )}
       </div>
 

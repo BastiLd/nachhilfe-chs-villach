@@ -5,13 +5,16 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { AnimatePresence, motion } from "motion/react"
-import { Bell, CheckCheck, CircleQuestionMark, Languages, LogOut, Palette, Smartphone, Sparkles, Trash2, UserRoundCog } from "lucide-react"
+import { Bell, CheckCheck, CircleQuestionMark, LogOut, MonitorSmartphone, Moon, Palette, Smartphone, Sparkles, Sun, Trash2, UserRoundCog } from "lucide-react"
 import { toast } from "sonner"
 
+import { BenachrichtigungSymbol } from "@/components/benachrichtigung-symbol"
 import { kreisWechsel } from "@/components/bewegung/kreis-wechsel"
 import { PersonAvatar } from "@/components/person-avatar"
+import { SchildFigur } from "@/components/schild-figur"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { ViewAsSwitcher } from "@/components/shell/view-as-switcher"
+import { KartenBild } from "@/components/tutors/karten-bild"
 import { ECHT } from "@/lib/fassung"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -21,8 +24,8 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
+  DropdownMenuSegment,
+  DropdownMenuSegmente,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -30,8 +33,9 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { benachrichtigungText } from "@/lib/abfragen"
 import { glocke } from "@/lib/funktionen"
 import { alleBenachrichtigungenGelesen, benachrichtigungGelesen } from "@/lib/aktionen"
+import { hintergrundFarbe } from "@/lib/avatar"
 import { relativeZeit } from "@/lib/dates"
-import { abmelden as abmeldenAusSchloss, allesLoeschen, useAngemeldet, useBereit } from "@/lib/prototype-store"
+import { abmelden as abmeldenAusSchloss, allesLoeschen, useAngemeldet, useAvatar, useBereit } from "@/lib/prototype-store"
 import { OEFFENTLICH } from "@/lib/schloss"
 import { cn } from "@/lib/utils"
 
@@ -75,6 +79,7 @@ function NotificationMenu() {
   // Der Zähler erscheint erst, wenn der Browser den gespeicherten Stand kennt (kein Umspringen nach dem Laden)
   const bereit = useBereit()
   const neu = bereit ? alle.filter((n) => !n.gelesen).length : 0
+  const figur = useAvatar(ich)
 
   return (
     <DropdownMenu>
@@ -98,33 +103,41 @@ function NotificationMenu() {
           </AnimatePresence>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-1rem))] rounded-tile p-2">
-        <DropdownMenuLabel className="px-2 py-1.5 font-heading text-h3 font-bold text-foreground">Benachrichtigungen</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align="end" className="w-[min(23rem,calc(100vw-1rem))] p-2">
+        <div className="flex items-center justify-between gap-3 px-2 pt-1.5 pb-2.5">
+          <DropdownMenuLabel className="p-0 font-heading text-h3 font-bold text-foreground">Benachrichtigungen</DropdownMenuLabel>
+          {neu ? <span className="springt-auf rounded-[8px] bg-gefahr px-2 py-0.5 text-xs font-bold text-white tabular-nums">{neu} neu</span> : null}
+        </div>
         {liste.length ? (
-          <DropdownMenuGroup>
+          <DropdownMenuGroup className="grid grid-cols-1 gap-1">
             {liste.map((n) => (
-              <DropdownMenuItem key={n.id} asChild className="items-start gap-3 rounded-lg py-2">
+              <DropdownMenuItem key={n.id} asChild className={cn("items-start gap-3 rounded-[12px] px-2 py-2.5", !n.gelesen && "bg-marke-hell/60")}>
                 <Link href={n.href} onClick={() => benachrichtigungGelesen(n.id)}>
-                  <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-[3px] ${n.gelesen ? "bg-transparent" : "bg-primary"}`} />
-                  <span className="grid grid-cols-1 gap-0.5">
-                    <span className={n.gelesen ? "text-muted-foreground" : "font-semibold"}>
+                  {/* Das Zeichen links zeigt auf einen Blick, worum es geht. Neues ist hinterlegt und hat rechts einen Punkt. */}
+                  <BenachrichtigungSymbol art={n.art} />
+                  <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5 self-center">
+                    <span className={cn("leading-snug", n.gelesen ? "text-muted-foreground" : "font-semibold")}>
                       {benachrichtigungText(daten, n.text, ich)}
                       {n.gelesen ? null : <span className="sr-only"> (neu)</span>}
                     </span>
                     <span className="text-xs text-muted-foreground">{relativeZeit(n.zeit, daten.heute)}</span>
                   </span>
+                  {n.gelesen ? null : <span aria-hidden="true" className="mt-3 size-2.5 shrink-0 rounded-[4px] bg-primary" />}
                 </Link>
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
         ) : (
-          <p className="px-2 py-6 text-center text-small text-muted-foreground">Noch keine Benachrichtigungen.</p>
+          <div className="grid justify-items-center gap-1 px-4 pt-1 pb-4 text-center">
+            <SchildFigur config={figur} icon={Bell} farbe="butter" className="text-[0.72rem]" />
+            <p className="font-bold">Noch nichts Neues</p>
+            <p className="text-small text-muted-foreground">Sobald sich etwas tut, läutet oben die Glocke.</p>
+          </div>
         )}
         {neu ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="justify-center rounded-lg font-bold text-primary" onSelect={() => alleBenachrichtigungenGelesen(ich)}>
+            <DropdownMenuItem className="justify-center font-bold text-primary dark:text-marke-tief" onSelect={() => alleBenachrichtigungenGelesen(ich)}>
               <CheckCheck />
               Alle als gelesen markieren
             </DropdownMenuItem>
@@ -146,6 +159,7 @@ function UserMenu() {
   // Öffentliche Vorschau: Der Plattform-Admin hat sich mit Passwort angemeldet und kann sich hier wieder abmelden
   const angemeldet = useAngemeldet()
   const mitAnmeldung = OEFFENTLICH && angemeldet
+  const figur = useAvatar(persona.id)
 
   return (
     <>
@@ -155,18 +169,23 @@ function UserMenu() {
             {bereit ? <PersonAvatar id={persona.id} /> : <span aria-hidden="true" className="size-10 rounded-[12px] bg-vertieft" />}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64 rounded-tile p-2">
-          <DropdownMenuLabel className="flex items-center gap-3 py-2 font-normal">
-            <PersonAvatar id={persona.id} size="lg" />
-            <span className="grid grid-cols-1 leading-tight">
-              <span className="font-bold text-foreground">{persona.name}</span>
-              <span className="text-xs text-muted-foreground">
+        <DropdownMenuContent align="end" className="w-72 p-2">
+          {/* Oben ein Band in der eigenen Farbe mit der winkenden Figur, bis an die Kanten des Menüs */}
+          <DropdownMenuLabel
+            className="-mx-2 -mt-2 mb-2 flex h-24 items-stretch gap-2.5 overflow-hidden p-0 pr-3 pl-2.5 font-normal shadow-[inset_0_-3px_0_rgb(34_48_63/0.07)]"
+            style={{ backgroundColor: hintergrundFarbe[figur.hintergrund] }}
+          >
+            <span aria-hidden="true" className="relative w-20 shrink-0">
+              <KartenBild tutorId={persona.id} />
+            </span>
+            <span className="grid min-w-0 grid-cols-1 content-center gap-0.5 leading-tight">
+              <span className="font-heading text-[1.0625rem] font-bold break-words text-foreground">{persona.name}</span>
+              <span className="text-xs font-medium text-foreground/80">
                 {persona.klasse ? `${persona.klasse} · ` : ""}
                 {persona.rolleLabel}
               </span>
             </span>
           </DropdownMenuLabel>
-          <DropdownMenuSeparator />
           {bereich === "student" && tab("/look") ? (
             <DropdownMenuItem asChild>
               <Link href="/look">
@@ -201,22 +220,27 @@ function UserMenu() {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-label text-muted-foreground uppercase">Darstellung</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(modus) => kreisWechsel(knopf.current, () => setTheme(modus))}>
-            <DropdownMenuRadioItem value="light">Hell</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="dark">Dunkel</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="system">Wie am Gerät</DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel className="flex items-center gap-2 text-label text-muted-foreground uppercase">
-            <Languages className="size-3.5" />
-            Sprache
-          </DropdownMenuLabel>
-          <DropdownMenuRadioGroup value="de">
-            <DropdownMenuRadioItem value="de">Deutsch</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="en" disabled>
-              English <span className="ml-auto text-xs text-muted-foreground">folgt</span>
-            </DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
+          <DropdownMenuSegmente aria-label="Darstellung" value={theme ?? "system"} onValueChange={(modus) => kreisWechsel(knopf.current, () => setTheme(modus))}>
+            <DropdownMenuSegment value="light">
+              <Sun />
+              Hell
+            </DropdownMenuSegment>
+            <DropdownMenuSegment value="dark">
+              <Moon />
+              Dunkel
+            </DropdownMenuSegment>
+            <DropdownMenuSegment value="system" aria-label="Wie am Gerät">
+              <MonitorSmartphone />
+              Gerät
+            </DropdownMenuSegment>
+          </DropdownMenuSegmente>
+          <DropdownMenuLabel className="mt-2 text-label text-muted-foreground uppercase">Sprache</DropdownMenuLabel>
+          <DropdownMenuSegmente aria-label="Sprache" value="de">
+            <DropdownMenuSegment value="de">Deutsch</DropdownMenuSegment>
+            <DropdownMenuSegment value="en" disabled>
+              English (folgt)
+            </DropdownMenuSegment>
+          </DropdownMenuSegmente>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setAbmelden(true)}>
             <LogOut />

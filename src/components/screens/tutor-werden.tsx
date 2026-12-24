@@ -21,13 +21,16 @@ import {
   Check,
   CircleCheck,
   Clock,
+  Coffee,
   Download,
   ExternalLink,
   FileSignature,
   FileText,
   GraduationCap,
   Hourglass,
+  Languages,
   Lightbulb,
+  MapPin,
   PencilLine,
   Plus,
   Printer,
@@ -43,19 +46,22 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
+import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { gleiteZu, zeige as zeigeStelle } from "@/components/bewegung/sprung"
+import { PageHeader } from "@/components/dashboard/page-header"
 import { FachTag, FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
-import { PersonAvatar } from "@/components/person-avatar"
+import { SchildFigur } from "@/components/schild-figur"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BlattMiniatur } from "@/components/tutors/blatt-vorschau"
+import { orteVon, ortText } from "@/components/tutors/tutor-daten"
+import { TutorFlipCard } from "@/components/tutors/tutor-flip-card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { elternOkOffen, personVon, profilVon, vollerName } from "@/lib/abfragen"
+import { elternOkOffen, gegebeneMinuten, personVon, profilVon, tutorenListe, vollerName } from "@/lib/abfragen"
 import { anmeldungAendern, anmeldungSenden, anmeldungSpeichern, bewerbungNachricht, bewerbungZurueckziehen, blattHochladen, blattUploadEntfernen, entwurfLoeschen, entwurfSpeichern } from "@/lib/aktionen"
 import { beispielBlattBild } from "@/lib/beispiel"
 import { blattDateiname, blaetterPdf } from "@/lib/blatt-pdf"
@@ -64,7 +70,7 @@ import { appConfig } from "@/lib/config"
 import { wochentagLang } from "@/lib/data"
 import { datumZahlen, relativeZeit, tageZwischen, zeitspanne, type Uhrzeit } from "@/lib/dates"
 import type { Bestaetigungsblatt, Bewerbung, Daten, FreieZeit, TutorEntwurf, Wochentag } from "@/lib/modell"
-import { speicherOk, useBereit } from "@/lib/prototype-store"
+import { speicherOk, useAvatar, useBereit } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
 import { alleHochgeladen, blaetterAus, blattStand, darfTutorWerden, klassenvorstandVon, lehrerSchluessel, lehrpersonZuName, letzteAnmeldung } from "@/lib/tutor-anmeldung"
 import { cn } from "@/lib/utils"
@@ -90,6 +96,16 @@ const punkte: { icon: LucideIcon; ton: KachelTon; titel: string; text: string }[
 ]
 
 type Stufe = 0 | 1 | 2 | 3
+
+/** Seitenkopf: Wer schon Nachhilfe gibt, ist hier in seinem Tutor-Bereich (so heißt auch der Menüpunkt) */
+export function TutorWerdenKopf() {
+  const { istTutor } = useAnsicht()
+  return istTutor ? (
+    <PageHeader title="Mein Tutor-Bereich" description="So finden dich andere. Hier siehst du, was in der Übersicht über dich steht." />
+  ) : (
+    <PageHeader title="Tutor werden" description="Hilf anderen in deinen starken Fächern. Ab der 3. Klasse, mit dem Okay deiner Lehrperson." />
+  )
+}
 
 export function TutorWerdenScreen() {
   const { ich, istTutor, daten: d } = useAnsicht()
@@ -215,22 +231,20 @@ function Ablauf({ stufe }: { stufe: Stufe }) {
 
 function NochNicht({ klasse, ab }: { klasse?: string; ab: number }) {
   return (
-    <section className="flex flex-col items-center gap-4 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:p-10">
-      <SymbolKachel icon={Hourglass} ton="butter" mass="gross" />
-      <div className="grid max-w-xl grid-cols-1 gap-2">
-        <h2 className="font-heading text-h2">Tutor werden kannst du ab der {ab}. Klasse</h2>
-        <p className="text-muted-foreground">
-          {klasse ? `Du bist gerade in der ${klasse}. ` : ""}
-          Sobald du in der {ab}. Klasse bist, kannst du dich hier anmelden. Bis dahin findest du in der Übersicht Tutorinnen und Tutoren, die dir selbst weiterhelfen.
-        </p>
-      </div>
+    <Leer
+      ebene="h2"
+      icon={Hourglass}
+      farbe="butter"
+      titel={`Tutor werden kannst du ab der ${ab}. Klasse`}
+      text={`${klasse ? `Du bist gerade in der ${klasse}. ` : ""}Sobald du in der ${ab}. Klasse bist, kannst du dich hier anmelden. Bis dahin findest du in der Übersicht Tutorinnen und Tutoren, die dir selbst weiterhelfen.`}
+    >
       <Button asChild size="lg">
         <Link href="/tutoren">
           <Search />
           Tutoren ansehen
         </Link>
       </Button>
-    </section>
+    </Leer>
   )
 }
 
@@ -240,6 +254,11 @@ function NochNicht({ klasse, ab }: { klasse?: string; ab: number }) {
 
 function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean }) {
   const profil = profilVon(d, ich)
+  const person = personVon(d, ich)
+  const figur = useAvatar(ich)
+  // In einer Pause steht man nicht in der Liste der Übersicht: Dann entsteht der Eintrag für die Karte hier
+  const eintrag = tutorenListe(d).find((t) => t.person.id === ich) ?? (profil && person ? { person, profil, minuten: gegebeneMinuten(d, ich) } : undefined)
+  const orte = profil ? orteVon(d, profil) : []
   const sperre = profil?.sperre
   const kontakt = d.plattform.kontakt
   return (
@@ -257,36 +276,107 @@ function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean
           </div>
         </Hinweis>
       ) : null}
-      {/* Bild und Text nebeneinander erst ab lg: Am Tablet neben der Seitenleiste ragte „Tutor-Profil bearbeiten“ sonst hinaus */}
-      <section className="flex flex-col items-center gap-5 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:gap-6 sm:p-8 lg:flex-row lg:text-left">
-        <PersonAvatar id={ich} size="2xl" lebendig />
-        <div className="grid grid-cols-1 gap-3">
-          <div className="grid grid-cols-1 gap-1.5">
-            {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-center lg:justify-self-start" /> : null}
-            <h2 className="font-heading text-h2">{frisch ? "Du bist dabei!" : "Du gibst Nachhilfe"}</h2>
-            <p className="max-w-xl text-muted-foreground">
-              {frisch
-                ? "Du stehst jetzt in der Tutoren-Übersicht. Wer Hilfe braucht, schreibt dir in Teams. Fächer, Text und freie Zeiten kannst du im Profil jederzeit ändern."
-                : "Wer Hilfe braucht, findet dich in der Tutoren-Übersicht und schreibt dir in Teams. Fächer, Text und freie Zeiten änderst du in deinem Profil. Dort kannst du auch eine Pause machen."}
-            </p>
-            {profil?.faecher.length ? <FachTags faecher={profil.faecher} className="justify-center lg:justify-start" /> : null}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
-            <Button asChild>
-              <Link href="/profil#tutor-profil">
-                <UserRoundCog />
-                Tutor-Profil bearbeiten
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/tutoren">
-                <Search />
+      {/* Links die Karte, wie sie in der Übersicht steht, rechts dieselben Angaben zum Nachlesen und Ändern */}
+      <div className="@container">
+        <div className="grid grid-cols-1 items-start gap-gross @2xl:grid-cols-[17.5rem_minmax(0,1fr)] @4xl:grid-cols-[19rem_minmax(0,1fr)]">
+          {eintrag ? (
+            <section aria-labelledby="tutor-karte-titel" className="mx-auto grid w-full max-w-[20rem] grid-cols-1 gap-3">
+              <h2 id="tutor-karte-titel" className="font-heading text-h3">
                 So sehen dich andere
-              </Link>
-            </Button>
+              </h2>
+              <TutorFlipCard tutor={eintrag} />
+              <p className="text-center text-small text-balance text-muted-foreground">
+                <span className="hidden md:inline">Fahr über die Karte: Sie dreht sich um.</span>
+                <span className="md:hidden">Tipp auf die Karte: Sie dreht sich um.</span>
+              </p>
+            </section>
+          ) : null}
+          <div className="grid grid-cols-1 gap-gross">
+            <section aria-labelledby="tutor-lage" className={cn("@container rounded-card shadow-weich ring-1 ring-linie/70", profil?.pausiert ? "bg-butter" : "bg-marke-hell")}>
+              <div className="flex items-center gap-4 p-5 @lg:gap-6 md:px-6">
+                <SchildFigur
+                  config={figur}
+                  icon={frisch ? CircleCheck : profil?.pausiert ? Coffee : GraduationCap}
+                  farbe={frisch ? "minze" : "butter"}
+                  gesicht={frisch ? "lachend" : undefined}
+                  className="-ml-1.5 self-start text-[0.56rem] @lg:-my-2 @lg:ml-0 @lg:self-center @lg:text-[0.8rem]"
+                />
+                <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+                  {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-start" /> : null}
+                  <h2 id="tutor-lage" className="font-heading text-h3 text-balance md:text-h2">
+                    {frisch ? "Du bist dabei!" : profil?.pausiert ? "Du machst gerade Pause" : "Du gibst Nachhilfe"}
+                  </h2>
+                  <p className="max-w-xl text-small text-muted-foreground dark:text-foreground/80">
+                    {frisch
+                      ? "Du stehst jetzt in der Tutoren-Übersicht. Wer Hilfe braucht, schreibt dir in Teams."
+                      : profil?.pausiert
+                        ? "Du stehst nicht in der Übersicht. In deinem Profil beendest du die Pause, wann du willst."
+                        : "Wer Hilfe braucht, findet dich in der Tutoren-Übersicht und schreibt dir in Teams."}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {profil ? (
+              <Panel title="Dein Tutor-Profil" description="Das steht auf deiner Karte. Du kannst es jederzeit ändern.">
+                <dl className="grid grid-cols-1 gap-4">
+                  <Angabe icon={GraduationCap} ton="lila" titel="Fächer">
+                    <FachTags faecher={profil.faecher} />
+                  </Angabe>
+                  <Angabe icon={PencilLine} ton="himmel" titel="Über dich">
+                    <span className="block max-w-prose">{profil.beschreibung}</span>
+                  </Angabe>
+                  <Angabe icon={Clock} ton="butter" titel="Freie Zeiten">
+                    <ul className="flex flex-wrap gap-1.5">
+                      {profil.freieZeiten.map((z) => (
+                        <li key={`${z.tag}-${z.von}`} className="inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-vertieft px-2.5 text-xs font-bold">
+                          {wochentagLang[z.tag]}
+                          <span className="font-semibold text-muted-foreground tabular-nums">{zeitspanne(z.von, z.bis)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Angabe>
+                  {orte.length ? (
+                    <Angabe icon={MapPin} ton="minze" titel="Ort">
+                      {orte.map((o) => ortText[o]).join(" oder ")}
+                    </Angabe>
+                  ) : null}
+                  <Angabe icon={Languages} ton="pfirsich" titel="Sprachen">
+                    {profil.sprachen.join(", ")}
+                  </Angabe>
+                </dl>
+                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-linie/70 pt-4 sm:flex sm:flex-wrap">
+                  <Button asChild>
+                    <Link href="/profil#tutor-profil">
+                      <UserRoundCog />
+                      Tutor-Profil bearbeiten
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/tutoren">
+                      <Search />
+                      Zur Übersicht
+                    </Link>
+                  </Button>
+                </div>
+              </Panel>
+            ) : null}
           </div>
         </div>
-      </section>
+      </div>
+    </div>
+  )
+}
+
+/** Eine Angabe aus dem Tutor-Profil: Symbol, was es ist, und der Inhalt */
+function Angabe({ icon, ton, titel, children }: { icon: LucideIcon; ton: KachelTon; titel: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3.5">
+      <SymbolKachel icon={icon} ton={ton} />
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+        <dt className="text-small font-bold">{titel}</dt>
+        <dd className="text-small text-muted-foreground">{children}</dd>
+      </div>
     </div>
   )
 }

@@ -11,13 +11,14 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { FileSignature, GraduationCap, Megaphone, PenLine, Search, ShieldCheck, Users } from "lucide-react"
+import { FileSignature, Megaphone, PenLine, Search } from "lucide-react"
 
 import { Leer } from "@/components/bausteine"
+import { SoGehtsLehrer } from "@/components/home/szenen-lehrer"
+import { KontaktKarte, LageKarte } from "@/components/lage-karte"
 import { NeuigkeitenStart } from "@/components/neuigkeiten/start-karte"
 import { FachTags, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
-import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BlattUnterschreiben } from "@/components/tutors/blatt-unterschreiben"
 import { BlattMiniatur } from "@/components/tutors/blatt-vorschau"
@@ -26,12 +27,6 @@ import { personVon, tutorenListe, vollerName } from "@/lib/abfragen"
 import { relativeZeit } from "@/lib/dates"
 import type { Bestaetigungsblatt, Bewerbung, Daten } from "@/lib/modell"
 import { blaetterFuerLehrperson, blattStand, darfInAppUnterschreiben } from "@/lib/tutor-anmeldung"
-
-const punkte = [
-  { icon: GraduationCap, farbe: "bg-rosa text-[#a3304f]", titel: "Schüler helfen Schülern", text: "Schülerinnen und Schüler ab der 3. Klasse geben Jüngeren Nachhilfe in Fächern, die sie selbst gut können." },
-  { icon: FileSignature, farbe: "bg-butter text-[#7a5a00]", titel: "Sie bestätigen mit Ihrer Unterschrift", text: "Wer Nachhilfe geben möchte, nennt Sie auf einem Blatt. Sie kreuzen das Fach an und unterschreiben, gleich hier in der App oder auf dem ausgedruckten Blatt." },
-  { icon: ShieldCheck, farbe: "bg-minze text-gut-text", titel: "Die Schülervertretung gibt frei", text: "Das unterschriebene Blatt wird hochgeladen, die Schülervertretung prüft es. Termine machen sich die Schülerinnen und Schüler selbst über Teams aus." },
-]
 
 const stand: Record<Bewerbung["status"], { status: "offen" | "bestaetigt" | "rueckfrage" | "abgelehnt"; text: string }> = {
   blatt: { status: "offen", text: "Blatt erstellt" },
@@ -75,26 +70,7 @@ export function LehrerStartScreen() {
   return (
     <div className="grid grid-cols-1 gap-gross">
       <NeuigkeitenStart />
-      <section aria-labelledby="lehrer-punkte" className="@container grid grid-cols-1 gap-4">
-        <h2 id="lehrer-punkte" className="font-heading text-h2">
-          So funktioniert die Nachhilfe an der CHS
-        </h2>
-        <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
-          {punkte.map((p, i) => (
-            <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
-              <span className={`flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground ${p.farbe}`}>
-                <p.icon className="size-6" aria-hidden="true" />
-              </span>
-              <div className="grid grid-cols-1 gap-1">
-                <h3 className="font-heading text-h3">
-                  {i + 1}. {p.titel}
-                </h3>
-                <p className="text-small text-muted-foreground">{p.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SoGehtsLehrer ich={ich} />
 
       <Panel
         title="Diese Schülerinnen und Schüler haben Sie genannt"
@@ -154,42 +130,32 @@ export function LehrerStartScreen() {
         />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-klein lg:grid-cols-2">
-        <section className="flex flex-col gap-4 rounded-card bg-marke-hell/70 p-5 ring-1 ring-marke/25 md:p-6">
-          <span className="flex size-11 items-center justify-center rounded-[12px] bg-card text-marke shadow-weich">
-            <Megaphone className="size-5" aria-hidden="true" />
-          </span>
-          <div className="grid grid-cols-1 gap-1.5">
-            <h2 className="font-heading text-h3 md:text-[1.25rem]">Bitte sagen Sie es Ihren Klassen</h2>
-            <p className="text-small">
-              Je mehr davon wissen, desto besser klappt es: Wer Hilfe braucht, findet in der Übersicht jemanden. Wer ab der 3. Klasse ein Fach gut kann, kann sich als Tutorin oder Tutor
-              anmelden. Ein Satz in der Stunde genügt.
-            </p>
-          </div>
-          {tab("/lehrer/tutoren") ? (
+      <LageKarte
+        personId={ich}
+        icon={Megaphone}
+        farbe="butter"
+        gesicht="lachend"
+        flaeche="bg-marke-hell"
+        titel="Bitte sagen Sie es Ihren Klassen"
+        knopf={
+          tab("/lehrer/tutoren") ? (
             // Darf umbrechen: Auf schmalen Handys (360 px) ragte der Knopf sonst seitlich hinaus
-            <Button asChild className="h-auto min-h-10 max-w-full self-start py-2 whitespace-normal">
+            <Button asChild className="h-auto min-h-10 max-w-full py-2 whitespace-normal">
               <Link href="/lehrer/tutoren">
                 <Search />
                 {tutoren ? `${tutoren} Tutorinnen und Tutoren ansehen` : "Tutoren-Übersicht ansehen"}
               </Link>
             </Button>
-          ) : null}
-        </section>
+          ) : null
+        }
+      >
+        Je mehr davon wissen, desto besser klappt es: Wer Hilfe braucht, findet in der Übersicht jemanden. Wer ab der 3. Klasse ein Fach gut kann, kann sich selbst anmelden. Ein Satz in der Stunde
+        genügt.
+      </LageKarte>
 
-        <section className="flex flex-col gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 md:p-6">
-          <span className="flex size-11 items-center justify-center rounded-[12px] bg-himmel text-[#1f5d99] dark:text-foreground">
-            <Users className="size-5" aria-hidden="true" />
-          </span>
-          <div className="grid grid-cols-1 gap-1.5">
-            <h2 className="font-heading text-h3 md:text-[1.25rem]">Fragen oder ein Problem?</h2>
-            <p className="text-small text-muted-foreground">
-              Die Nachhilfe ist ein Projekt der Schülervertretung. Ansprechperson ist {kontakt.name} ({kontakt.klasse}), am einfachsten über Teams.
-            </p>
-          </div>
-          <TeamsKnopf email={kontakt.email} name={kontakt.name} text={`Hallo ${kontakt.name.split(" ")[0]}, ich habe eine Frage zur Nachhilfe-Seite.`} label={`${kontakt.name} in Teams schreiben`} className="self-start" />
-        </section>
-      </div>
+      <KontaktKarte d={d} titel="Fragen oder ein Problem?" vorlage={`Hallo ${kontakt.name.split(" ")[0]}, ich habe eine Frage zur Nachhilfe-Seite.`}>
+        Die Nachhilfe ist ein Projekt der Schülervertretung. Ansprechperson ist {kontakt.name} ({kontakt.klasse}), am einfachsten über Teams.
+      </KontaktKarte>
     </div>
   )
 }

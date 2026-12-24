@@ -13,7 +13,7 @@ import { Ban, Check, ChevronDown, Clock, Eye, FileClock, History, Hourglass, Shi
 import { toast } from "sonner"
 
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { DatenPaketVon, fristEnde } from "@/components/screens/profil"
@@ -109,7 +109,7 @@ function Verwaltung() {
   // @container: Spalten nach der Breite dieser Seite, nicht des Fensters (Tablet mit offener Seitenleiste ist schmal)
   return (
     <div className="@container grid grid-cols-1 gap-gross">
-      <div className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
+      <StatReihe>
         <StatTile label="Offen" value={offene.length} icon={FileClock} farbe="lila" emphasis={eilig > 0} hint={offene.length === 0 ? "Alles beantwortet" : eilig > 0 ? `${eilig} davon ${eilig === 1 ? "ist" : "sind"} bald fällig oder überfällig` : "Keine davon ist eilig"} />
         <StatTile
           label="Nächste Frist"
@@ -117,10 +117,10 @@ function Verwaltung() {
           icon={Hourglass}
           farbe="butter"
           hint={naechste ? `Antwort bis ${datumOhneTag(naechste.ende)}` : "Keine Anfrage mit Frist offen"}
-          className="[&_p.font-heading]:text-[2rem]"
+          className="[&_p.font-heading]:text-[1.625rem] @2xl:[&_p.font-heading]:text-[2rem]"
         />
         <StatTile label="Beantwortet" value={fertige.length} icon={Check} farbe="minze" hint="Erledigt oder mit Begründung abgelehnt" />
-      </div>
+      </StatReihe>
 
       <Hinweis art="datenschutz" titel="Ein Monat Zeit für jede Antwort">
         <p>

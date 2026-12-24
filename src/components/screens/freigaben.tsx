@@ -16,7 +16,7 @@ import { toast } from "sonner"
 import { Aufklapp, nameVon, useAbgang, useZiel, type Abgang } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { jubeln } from "@/components/bewegung/jubel"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { FachTags, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -82,12 +82,12 @@ export function FreigabenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <div className={cn("grid grid-cols-2 gap-klein", siehtBlaetter ? "lg:grid-cols-4" : "max-lg:[&>:last-child]:col-span-2 lg:grid-cols-3")}>
+      <StatReihe>
         <StatTile label="Warten auf Freigabe" value={offen.length} icon={ClipboardCheck} farbe="lila" emphasis={offen.length > 0} hint={offen.length ? "Blätter sind hochgeladen" : "alles erledigt"} />
         {siehtBlaetter ? <StatTile label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
         <StatTile label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
         <StatTile label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
-      </div>
+      </StatReihe>
 
       {!darf ? (
         <Hinweis art="info" titel="Du kannst hier nur mitlesen">

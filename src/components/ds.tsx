@@ -1,6 +1,7 @@
 // Kleine Bausteine aus dem Design-System: Symbol-Kachel, Fach-Tag, Status-Badge, Panel (Karte mit Titel), Datums-Block
 
-import { Ban, CircleCheck, CircleHelp, CircleX, Clock, GraduationCap, Hourglass, ListOrdered, Reply, type LucideIcon } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, Ban, CircleCheck, CircleHelp, CircleX, Clock, GraduationCap, Hourglass, ListOrdered, Reply, type LucideIcon } from "lucide-react"
 
 import { fachFarbe } from "@/lib/data-design"
 import { datumTeile, type ISODatum } from "@/lib/dates"
@@ -155,6 +156,22 @@ export function MailAdresse({ adresse, className }: { adresse: string; className
         </>
       ) : null}
     </span>
+  )
+}
+
+/** „Alle ansehen“ neben einer Überschrift: führt zur ganzen Liste. Sieht überall gleich aus und sitzt auf der Höhe des Titels. */
+export function WeiterLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "-my-1.5 -mr-2 inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-2 text-small font-bold whitespace-nowrap text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief",
+        className
+      )}
+    >
+      {children}
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </Link>
   )
 }
 

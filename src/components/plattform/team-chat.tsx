@@ -14,7 +14,7 @@ import { toast } from "sonner"
 import { Feld, Hinweis, Leer, SchalterZeile } from "@/components/bausteine"
 import { Abflug } from "@/components/bewegung/abflug"
 import { wenigerBewegung } from "@/components/bewegung/feder"
-import { Panel } from "@/components/ds"
+import { Panel, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -173,9 +173,7 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
   return (
     <section aria-label={`Team-Chat ${chat.name}`} className="flex min-h-[32rem] flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
       <header className="flex items-center gap-3 border-b border-linie/80 px-5 py-3.5">
-        <span className="flex size-10 items-center justify-center rounded-[12px] bg-marke-hell text-marke-tief">
-          <MessagesSquare className="size-5" aria-hidden="true" />
-        </span>
+        <SymbolKachel icon={MessagesSquare} ton="lila" />
         <div className="grid grid-cols-1 leading-tight">
           <h2 className="font-heading text-h3">{chat.name}</h2>
           <p className="text-xs text-muted-foreground">{teamMitglieder(d).length} Mitglieder</p>
@@ -221,7 +219,7 @@ function ChatFenster({ d, ich, darfLoeschen = false }: { d: Daten; ich: string; 
             </AnimatePresence>
           </ul>
         ) : (
-          <p className="py-10 text-center text-small text-muted-foreground">Noch keine Nachrichten. Schreib die erste!</p>
+          <Leer icon={MessagesSquare} titel="Noch ist es ruhig hier" text="Schreib die erste Nachricht: Alle im Team können sie lesen." farbe="lila" className="h-full justify-center bg-transparent ring-0" />
         )}
         <div ref={unten} />
       </div>
