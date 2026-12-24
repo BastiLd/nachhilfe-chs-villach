@@ -6,6 +6,7 @@ import { Bewegung } from "@/components/bewegung/bewegung"
 import { HeuteProvider } from "@/components/heute-provider"
 import { MotionProvider } from "@/components/motion-provider"
 import { MerkmaleOhneHuelle } from "@/components/shell/erst-besuch"
+import { KontextMenue } from "@/components/shell/kontext-menue"
 import { NeuLaden } from "@/components/shell/neu-laden"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -80,6 +81,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 {/* Gegenstück zum Skript im <head>: Seiten ohne App-Hülle lösen dessen Merkmale gleich wieder */}
                 {ECHT ? null : <MerkmaleOhneHuelle />}
                 <Bewegung />
+                {/* Rechtsklick: eigenes Menü im Aussehen der App (Umschalt + Rechtsklick bleibt das Menü des Browsers) */}
+                <KontextMenue />
                 {/* Herunterziehen am Handy: prüft auf eine neue Version und lädt neu */}
                 <Suspense fallback={null}>
                   <NeuLaden />

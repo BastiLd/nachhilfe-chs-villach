@@ -9,7 +9,7 @@ import { Activity, ArrowRight, CalendarRange, CircleAlert, CircleCheck, FileChec
 import { Sparkline } from "@/components/admin/sparkline"
 import { StatusRing } from "@/components/admin/status-ring"
 import { nameVon, prozent, useAbgang, useAdmin, type Abgang } from "@/components/admin/teile"
-import { Leer } from "@/components/bausteine"
+import { Hinweis, Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { StatTile } from "@/components/dashboard/stat-tile"
 import { MitPunkten, Panel } from "@/components/ds"
@@ -133,6 +133,17 @@ export function AdminStartScreen() {
           </Button>
         }
       />
+
+      {/* Zum Start hat die Schule keine Schuladmins (Plattform → Regeln). Der Plattform-Admin kann den Bereich trotzdem
+          über „Ansicht als“ ansehen und herzeigen: Dann steht hier, warum manches (z. B. Freigaben) fehlt. */}
+      {d.plattform.verwaltung.schuladmin ? null : (
+        <Hinweis titel="Vorschau: Die Rolle Schuladmin ruht an dieser Schule">
+          <p>
+            Freigaben, Nutzer und Meldungen landen gerade beim Plattform-Admin. Er schaltet die Rolle unter „Regeln &amp; Benachrichtigungen“ ein, mit „Diese Schule hat Schuladmins“. Dann kommen hier auch die
+            Freigaben dazu.
+          </p>
+        </Hinweis>
+      )}
 
       <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
