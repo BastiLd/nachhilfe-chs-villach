@@ -620,22 +620,41 @@ html[data-aussehen] [data-app-huelle] {
     box-decoration-break: clone;
   }
 
-  /* Kachel, die sich zur Maus neigt (bewegung/neigung.ts): Ein sanftes Licht wandert mit */
+  /* Kachel, die sich zur Maus neigt (bewegung/neigung.ts): Ein sanftes Licht wandert mit. Es liegt unter dem Inhalt,
+     sonst zöge es wie ein Schleier über Gesichter und Bilder. Auf farbigen Kacheln und auf einem farbigen Kopf in der
+     Kachel (data-buehne, oben über die ganze Breite) ist es weiß: Die Farbe der Schule würde den Ton dort nur trüben. */
   [data-neigung] {
+    --glanz: color-mix(in oklab, var(--ds-primaer) 13%, transparent);
     position: relative;
+    isolation: isolate;
+  }
+  [data-neigung][class*="bg-"]:not([class*="bg-card"], [class*="bg-vertieft"], [class*="bg-background"], [class*="bg-papier"], [class*="bg-muted"], [class*="bg-transparent"]),
+  [data-neigung] [data-buehne] {
+    --glanz: rgb(255 255 255 / 0.55);
+  }
+  [data-neigung] [data-buehne] {
+    position: relative;
+    isolation: isolate;
+  }
+  :where(.dark) [data-neigung][class*="bg-"]:not([class*="bg-card"], [class*="bg-vertieft"], [class*="bg-background"], [class*="bg-papier"], [class*="bg-muted"], [class*="bg-transparent"]),
+  :where(.dark) [data-neigung] [data-buehne] {
+    --glanz: rgb(255 255 255 / 0.12);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    [data-neigung]::after {
+    [data-neigung]::after,
+    [data-neigung] [data-buehne]::before {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: -1;
       border-radius: inherit;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.35s;
-      background: radial-gradient(13rem circle at var(--licht-x, 50%) var(--licht-y, 50%), color-mix(in oklab, var(--ds-primaer) 13%, transparent), transparent 72%);
+      background: radial-gradient(13rem circle at var(--licht-x, 50%) var(--licht-y, 50%), var(--glanz), transparent 72%);
     }
-    [data-neigung]:hover::after {
+    [data-neigung]:hover::after,
+    [data-neigung]:hover [data-buehne]::before {
       opacity: 1;
     }
   }

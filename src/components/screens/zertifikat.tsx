@@ -107,12 +107,13 @@ const leise = "text-[#5f637a]"
 function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; name: string; klasse?: string; schule: string; ort: string; heute: ISODatum }) {
   return (
     <motion.article
+      data-buehne=""
       aria-label={`Bestätigung für das Schuljahr ${z.schuljahr}`}
       initial={{ opacity: 0, y: 14, rotateX: 9 }}
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ type: "spring", stiffness: 220, damping: 24 }}
       style={{ transformPerspective: 1200 }}
-      className={`relative w-full overflow-hidden rounded-card bg-[#fffdf8] p-2 ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
+      className={`relative w-full overflow-hidden rounded-card bg-[#fffdf8] p-2 [--glanz:rgb(245_158_11/0.17)] ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
     >
       <div className="relative grid grid-cols-1 gap-5 overflow-hidden rounded-[14px] border-2 border-[#e6dcc6] px-4 py-8 text-center sm:gap-6 sm:px-12 sm:pt-10 sm:pb-14 print:gap-7 print:px-12 print:pt-12 print:pb-14">
         {/* Schmuck: Rauten in den Farben der CHS (wie im Logo der Schule) in zwei Ecken */}

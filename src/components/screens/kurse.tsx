@@ -169,7 +169,7 @@ export function KursKarte({
 
   return (
     <article data-neigung="" className="flex h-full flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
-      <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 p-5 pb-4 text-tinte", fachFarbKlasse[fachFarbe(kurs.fach)])}>
+      <div data-buehne="" className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 p-5 pb-4 text-tinte", fachFarbKlasse[fachFarbe(kurs.fach)])}>
         <SymbolKachel icon={fachBild[kurs.fach] ?? BookOpen} ton="karte" mass="gross" />
         <div className="grid grid-cols-1 gap-1.5">
           <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">

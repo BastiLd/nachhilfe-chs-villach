@@ -78,6 +78,7 @@ function SchuelerKarte({ eintrag: s, d, ich, gesperrt, mitChat }: { eintrag: Sch
       className="@container flex flex-col overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70 transition-[translate] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div
+        data-buehne=""
         className="relative flex min-h-28 items-stretch gap-3 pr-5 pl-3 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-tinte/7"
         style={{ backgroundColor: hintergrundFarbe[hintergrund] }}
       >

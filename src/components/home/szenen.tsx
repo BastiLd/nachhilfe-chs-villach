@@ -47,6 +47,7 @@ export function SzenenReihe({ titel, ich, szenen }: { titel: string; ich: string
             <div data-neigung="" data-szene="" className="flex h-full overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70 @2xl:flex-col">
               <div
                 aria-hidden="true"
+                data-buehne=""
                 className={cn(
                   "relative isolate flex w-[7.75rem] shrink-0 items-end justify-center overflow-hidden text-[0.67rem] [--ds-kaestchen:rgb(255_255_255/0.75)] @2xl:h-40 @2xl:w-full @2xl:text-[1rem] dark:[--ds-kaestchen:rgb(255_255_255/0.08)]",
                   pastell[s.ton]
