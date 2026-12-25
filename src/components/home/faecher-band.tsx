@@ -38,7 +38,7 @@ export function FaecherBand({ d, ich, tutoren, tipp, knopf, ruhig }: Props) {
   return (
     <div className="@container">
       {/* Neben den Titel passen die Figuren erst ab 58rem (vier, etwas breiter fünf), darunter haben sie einen eigenen Streifen */}
-      <div className={cn(!ruhig && "pt-[2.25rem] sm:pt-[2.75rem] @[58rem]:pt-0")}>
+      <div className={cn(!ruhig && "pt-11 sm:pt-13 @[58rem]:pt-0")}>
         <div className="relative">
           {ruhig ? null : (
             // Vor der Karte: Die Finger liegen über ihrer Kante
