@@ -159,7 +159,7 @@ function Leiste() {
         {/* Rahmen für die Führung (shell/tour.tsx): umschließt Knopf und Namen, sonst liefe er mitten durch den Namen */}
         <span aria-hidden="true" data-tour-nav={hauptHref} className="pointer-events-none absolute bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 h-20 w-22 -translate-x-1/2" />
         {/* Auf derselben Linie wie die erste Zeile der anderen Namen */}
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(19px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] leading-[1.15] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(17px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 text-[0.7rem] leading-[1.15] font-bold whitespace-nowrap text-(--ds-leiste-akzent)">
           {hauptText}
         </span>
       </div>
@@ -223,12 +223,13 @@ function Leiste() {
 }
 
 /**
- * Ein Platz in der Leiste. Die Symbole stehen oben auf einer Linie; ein langer Name („Tutor werden“, „Tutor-Profil“)
- * bricht darunter in eine zweite Zeile um, statt in den Nachbarn zu ragen (eine Spalte ist am Handy nur etwa 60 px breit).
+ * Ein Platz in der Leiste. Symbole und Namen stehen je auf einer Linie. Eine Spalte ist am Handy nur etwa 60 px breit:
+ * Ein langer Name („Tutor werden“, „Tutor-Profil“) darf ab 375 px Breite ein paar Pixel in den leeren Rand der Nachbarn
+ * ragen und bleibt so in einer Zeile. Nur auf noch schmaleren Handys bricht er in eine zweite Zeile um.
  */
 function tabKlasse(farbe: string) {
   return cn(
-    "relative flex min-w-0 flex-col items-center justify-start gap-0.5 px-0.5 pt-1.5 text-center text-[0.7rem] leading-[1.15] font-bold text-balance outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-inset",
+    "relative flex min-w-0 flex-col items-center justify-start gap-0.5 px-0.5 pt-1.5 text-center text-[0.7rem] leading-[1.15] font-bold text-balance outline-none transition-colors min-[375px]:whitespace-nowrap focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-inset",
     farbe
   )
 }

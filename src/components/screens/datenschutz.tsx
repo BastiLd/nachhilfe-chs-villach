@@ -44,7 +44,7 @@ function nummeriere(seite: string, liste: [id: string, titel: string][], ohne: s
 
 function Stand() {
   return (
-    <p className="px-1 text-small text-muted-foreground">
+    <p className="text-small text-muted-foreground">
       Stand: <span className="font-bold text-foreground">{DATENSCHUTZ_VERSION}</span> · {ECHT ? "Nachhilfe" : "Design-Prototyp"} der Schülervertretung der CHS Villach
     </p>
   )

@@ -860,7 +860,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
               <Abflug icon={Send} nr={gesendet} />
             </Button>
           </div>
-          <p id={hinweisId} className="px-1 text-[0.7rem] text-muted-foreground">
+          <p id={hinweisId} className="px-2.5 text-[0.7rem] text-muted-foreground">
             Bitte keine Gesundheits- oder Familienangaben.
           </p>
         </form>

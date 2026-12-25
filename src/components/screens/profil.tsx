@@ -1064,7 +1064,7 @@ function TutorBereich({ d, ich, profil }: Teil & { profil: TutorProfil }) {
                             </Button>
                           </div>
                           {f ? (
-                            <p className="px-1 text-small font-bold text-schlecht-text" role="alert">
+                            <p className="text-small font-bold text-schlecht-text" role="alert">
                               {f}
                             </p>
                           ) : null}
