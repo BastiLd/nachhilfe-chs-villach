@@ -1,0 +1,927 @@
+# Testfragen für den Hilfe-Bot. Aufruf: node scripts/bot-pruefen.mjs
+#
+# Jede Zeile: Frage | erlaubte Themen (durch Komma getrennt) | Rolle (fehlt sie: schueler)
+# Rollen: schueler, tutor, sv, lehrperson, schuladmin, plattform. Ein Thema ist die Kennung aus src/lib/bot/wissen/.
+# „tutor_fach“ gilt auch, wenn die Antwort Tutorinnen und Tutoren zeigt. „unbekannt“ heißt: Der Bot soll sagen,
+# dass er es nicht weiß.
+#
+# Die Fragen wurden in fünf Runden geschrieben, jede ohne in die Beispielsätze des Bots zu schauen. Wer dem Bot etwas
+# Neues beibringt, schreibt hier am besten ein paar Fragen dazu, so wie Schülerinnen und Schüler wirklich fragen.
+
+# Runde 1: die ersten Testfragen
+wo krieg ich hilfe in mathe her | tutor_fach
+ich steh in englisch auf einem 5er | tutor_fach
+gibts wen der gut in rewe is | tutor_fach
+kann mir wer bei der italienisch schularbeit helfen | tutor_fach
+wer is gut in deutsch | tutor_fach
+ich kapier nix in bwl | tutor_fach
+hab morgen test und versteh nix | tutor_finden
+i find kan tutor | tutor_finden, problem_melden
+wie such ich nach einem bestimmten fach | tutor_finden, faecher_liste
+welche gegenstände werden angeboten | faecher_liste
+muss ich dafür was zahlen | kosten
+wie teuer ist das | kosten
+verdient man als tutor etwas | kosten, tutor_vorteile
+was bringt mir das wenn ich tutor bin | kosten, tutor_vorteile
+ich will anderen helfen | tutor_werden
+wie meld ich mich als nachhilfelehrer an | tutor_werden
+welche schritte gibt es bis ich tutor bin | tutor_werden, status_anmeldung
+darf ich als erstklässler tutor sein | tutor_ab_klasse
+ich geh in die 4. klasse darf ich helfen | tutor_ab_klasse, tutor_werden
+mein lehrer weigert sich zu unterschreiben | lehrperson_unterschrift
+professor ist im krankenstand wer unterschreibt | lehrperson_unterschrift
+hab in mathe und rewe den selben prof | blatt_mehrere
+wo is der zettel zum ausdrucken | blatt_wo, drucken
+hab daheim keinen drucker | drucken
+das foto vom blatt wird nicht hochgeladen | upload_problem
+wie groß darf die datei sein | upload_problem
+der senden button is grau | senden_grau
+wie lang dauert es bis ich angenommen werde | status_anmeldung
+hat die sv meine anmeldung schon gesehen | status_anmeldung, wer_gibt_frei
+sie haben mich abgelehnt wieso | abgelehnt
+kann ich die anmeldung wieder löschen | zurueckziehen
+wer kontrolliert die anmeldungen | wer_gibt_frei
+wie ändere ich wann ich zeit hab | profil_aendern, angaben_aendern | tutor
+ich möchte ein weiteres fach anbieten | profil_aendern | tutor
+ich hab grad zu viel stress und will kurz aufhören | pause_machen | tutor
+ich mag nicht mehr tutor sein | pause_machen | tutor
+wieso scheint mein profil nicht auf | pausiert_warum | tutor
+krieg ich eine bestätigung fürs bewerben | zertifikat | tutor
+wie läuft so eine erste stunde ab | erklaer_tipps, termin_ausmachen, mitbringen | tutor
+wie treffen wir uns | wo_nachhilfe, termin_ausmachen
+können wir das auch online machen | wo_nachhilfe
+kann ich in der bibliothek lernen mit dem tutor | wo_nachhilfe
+der tutor schreibt nicht zurück | tutor_antwortet_nicht
+hab dem tutor geschrieben aber nix kommt | tutor_antwortet_nicht
+ich kann morgen doch nicht | absagen
+muss den termin verlegen | absagen
+mach meine hü | fachfrage
+löse 3x + 5 = 20 | fachfrage, rechnen
+der tutor war urgemein zu mir | problem_mit_person
+wer kann meine nachrichten lesen | chat_lesen, was_sehen_andere, nachrichten_app
+sehen die lehrer dass ich nachhilfe brauch | was_sehen_andere, lehrer_sieht_nachhilfe
+bekommen meine eltern das mit | unter14, was_sehen_andere, lehrer_sieht_nachhilfe
+wie krieg ich mein foto weg | foto
+wie lösch ich meinen account | daten_loeschen
+was wisst ihr alles über mich | was_gespeichert
+verkauft ihr meine daten | cookies_tracking
+hab ich da ein passwort | anmelden_konto
+wie logge ich mich ein | anmelden_konto
+wie melde ich mich ab | abmelden
+wie krieg ich das als app auf mein iphone | app_installieren
+die schrift ist zu klein | schrift
+es is so hell mach dunkel | darstellung
+wie schalte ich den schnee aus | dekoration, bewegung
+die animationen nerven | bewegung
+kann ich die farbe ändern | erscheinungsbild, darstellung
+geht das auch ohne internet | offline
+in welchen sprachen gibt es tutoren | sprachen
+gibts wen der slowenisch redet und mathe kann | sprachen, tutor_fach
+wer hat am montag zeit | zeit_tag, tutor_finden
+hat jemand am mittwoch nachmittag zeit für mathe | tutor_fach, zeit_tag
+was ist wenn der tutor nicht gut erklärt | tutor_wechseln, problem_mit_person, tutor_qualitaet
+kann ich den tutor wechseln | tutor_wechseln
+kann ich mehrere tutoren haben | mehrere_tutoren
+können wir zu zweit kommen | gruppe
+dürfen freunde mitkommen | gruppe
+ist das nur für die chs | nur_chs, was_ist_app
+darf jemand von einer anderen schule mitmachen | nur_chs
+wo finde ich die regeln | regeln
+wo steht der datenschutz | datenschutz
+seite lädt ewig | problem_melden
+ich hab eine idee für die app | idee, wer_gemacht, kontakt_person
+wer ist bastian | kontakt_person, wer_gemacht, tutor_person
+wie wird das wetter morgen | allgemeinwissen, unbekannt
+wer hat die wm gewonnen | allgemeinwissen, unbekannt
+was ist die hauptstadt von frankreich | allgemeinwissen, unbekannt
+wie koche ich spaghetti | allgemeinwissen, unbekannt
+wann ist weihnachten | ferien, allgemeinwissen, unbekannt
+welches handy soll ich kaufen | allgemeinwissen, unbekannt
+wann fängt die schule an | schule_allgemein, ferien, unbekannt
+asdfgh | unbekannt
+was gibt es heute in der mensa | schule_allgemein, unbekannt
+wie prüf ich so eine anmeldung | sv_freigeben | sv
+was mach ich wenn die unterschrift fehlt | sv_freigeben | sv
+wie sperr ich einen tutor | sv_pausieren | sv
+muss ich da was machen als lehrer | lehrer_aufgabe | lehrperson
+wo unterschreibe ich | lehrer_unterschreiben | lehrperson
+hafte ich dafür | lehrer_aufgabe | lehrperson
+wie ernenne ich ein neues sv mitglied | plattform_rollen | plattform
+wie drucke ich eine klassenliste | klassenlisten | plattform
+wo sehe ich die statistik | statistik | plattform
+wie viele besucher hat die seite | statistik | plattform
+wie schreib ich eine neuigkeit an alle | neuigkeit_senden | plattform
+wie schalte ich den bot auf jeder seite ein | bot_einstellen | plattform
+wo ändere ich die regeln seite | regeln_seite | plattform
+hawedere | hallo
+danke dir hat super geklappt | danke
+bist du a mensch | wer_bist_du
+wie alt bist du | wer_bist_du, spass
+
+# Runde 2
+ich such wen für mathe | tutor_fach
+bei wem kann ich englisch lernen | tutor_fach
+gibts nachhilfe für rw | tutor_fach
+ich brauch dringend hilfe vor der matheschularbeit | tutor_fach, tutor_finden
+wer von den tutoren kann am donnerstag | zeit_tag
+hat am freitag wer zeit für englisch | tutor_fach, zeit_tag
+wie schreib ich einen tutor an | kontakt_tutor
+was soll ich dem tutor schreiben | kontakt_tutor
+teams öffnet sich nicht | teams_geht_nicht
+ich hab kein teams am handy | teams_geht_nicht
+wie mach ich mir einen termin aus | termin_ausmachen
+wie lange geht so eine einheit | dauer
+kostet die nachhilfe geld | kosten
+ist das gratis | kosten
+muss ich den tutor bezahlen | kosten
+treffen wir uns in der schule oder online | wo_nachhilfe
+die tutorin meldet sich nicht | tutor_antwortet_nicht
+ich muss die stunde absagen | absagen
+ich bin krank und kann nicht zur nachhilfe | absagen
+ich komm mit dem tutor nicht klar | tutor_wechseln, problem_mit_person
+darf ich mir zwei tutoren nehmen | mehrere_tutoren
+kann meine freundin auch mitkommen | gruppe
+was muss ich zur nachhilfe mitnehmen | mitbringen
+sind die tutoren überhaupt gut | tutor_qualitaet
+ich trau mich nicht zu fragen | mut
+ist es peinlich nachhilfe zu nehmen | mut
+kannst du mir die hausaufgabe lösen | fachfrage
+ein tutor hat mich beleidigt | problem_mit_person
+ich werde gemobbt | problem_mit_person, sorgen
+wer sind die tutoren | wer_ist_tutor, tutor_finden
+welche fächer bietet ihr an | faecher_liste
+gibt es nachhilfe in französisch | tutor_fach
+spricht wer von den tutoren türkisch | sprachen
+gibt es nachhilfe auch auf englisch | sprachen, tutor_fach
+ich würd gern selber nachhilfe geben | tutor_werden
+wie bewerbe ich mich als tutor | tutor_werden
+ab wann darf man tutor werden | tutor_ab_klasse
+bin in der zweiten klasse kann ich tutor werden | tutor_ab_klasse
+welche noten brauch ich als tutor | tutor_voraussetzungen
+was hab ich davon tutor zu sein | tutor_vorteile
+wie viel zeit kostet mich das als tutor | tutor_aufwand
+was soll ich in die beschreibung schreiben | beschreibung_text
+wozu ist das bestätigungsblatt | blatt_was
+wo lade ich das blatt herunter | blatt_wo
+ich hab keinen drucker zuhause | drucken
+kann der lehrer am handy unterschreiben | unterschrift_app
+meine lehrerin will nicht unterschreiben | lehrperson_unterschrift
+ich hab die falsche lehrperson eingetragen | angaben_aendern
+wie lade ich das unterschriebene blatt hoch | hochladen
+upload funktioniert nicht | upload_problem
+warum kann ich nicht auf senden klicken | senden_grau
+sind meine eingaben weg wenn ich die seite zumache | gespeichert
+wie weit ist meine bewerbung | status_anmeldung
+ich hab eine rückfrage bekommen was jetzt | rueckfrage
+meine anmeldung wurde abgelehnt | abgelehnt
+ich will meine anmeldung zurückziehen | zurueckziehen
+wer entscheidet ob ich tutor werde | wer_gibt_frei
+wie ändere ich meine fächer | profil_aendern, angaben_aendern | tutor
+ich will eine pause machen | pause_machen | tutor
+warum bin ich nicht mehr in der liste | pausiert_warum | tutor
+bekomme ich ein zertifikat | zertifikat | tutor
+wie erkläre ich am besten | erklaer_tipps | tutor
+niemand schreibt mir | keine_anfragen | tutor
+mein schüler ist nicht gekommen | schueler_kommt_nicht | tutor
+was ist das hier für eine seite | was_ist_app
+wer hat das programmiert | wer_gemacht
+kann ich das am handy installieren | app_installieren
+wo ist die einführung | einfuehrung
+mach bitte dunkel | darstellung
+ich will den dark mode | darstellung
+wo kommen die schneeflocken her | dekoration
+mir ist das zu viel bewegung | bewegung
+kann man die schrift größer machen | schrift
+wo sehe ich neue benachrichtigungen | benachrichtigungen
+wo ist das menü am handy | menue
+brauche ich ein konto | anmelden_konto
+wie logge ich mich aus | abmelden
+die seite spinnt | problem_melden
+ich hab einen fehler gefunden | problem_melden
+wie aktualisiere ich die app | aktualisieren
+an wen kann ich mich wenden | kontakt_person
+ich hätte einen verbesserungsvorschlag | idee
+ist das schon die fertige app | prototyp
+gibt es einen chat in der app | nachrichten_app
+funktioniert das auch offline | offline
+geht das auch am tablet | geraete
+gibt es die app auf englisch | sprache_app
+gibt es regeln für die nachhilfe | regeln
+können andere schulen das auch nutzen | nur_chs
+wie viele tutoren gibt es | tutor_anzahl
+wer kann mein profil sehen | was_sehen_andere
+wie verstecke ich meinen nachnamen | privatsphaere_schalter
+wie lade ich ein profilbild hoch | foto
+mein name ist falsch geschrieben | name_aendern
+ich will dass alles von mir gelöscht wird | daten_loeschen
+welche daten speichert ihr | was_gespeichert
+benutzt ihr cookies | cookies_tracking
+ich bin erst 13 darf ich das nutzen | unter14
+erfährt meine lehrerin dass ich nachhilfe nehme | lehrer_sieht_nachhilfe
+kann die sv meine chats lesen | chat_lesen
+wer bekommt mein blatt zu sehen | wer_sieht_blatt
+wo ist das impressum | impressum
+mein konto wurde gesperrt | konto_pausiert
+wo finde ich mein profil | profil_wo
+was ist die sv | sv_was
+wie kann ich bei der sv mitmachen | sv_werden
+wo sehe ich neue anmeldungen | sv_freigeben, anzahl_offen | sv
+wie lehne ich jemanden ab | sv_freigeben | sv
+ein tutor benimmt sich daneben wie nehm ich ihn raus | sv_pausieren | sv
+wann krieg ich bescheid über neue anmeldungen | sv_benachrichtigung | sv
+jemand will seine daten gelöscht haben | datenanfragen | schuladmin
+wie lade ich einen neuen nutzer ein | nutzer_verwalten | schuladmin
+wie ändere ich die farben der schule | schuladmin_einstellen, erscheinungsbild | schuladmin
+wie füge ich ein fach hinzu | schuladmin_einstellen | schuladmin
+was wird von mir erwartet | lehrer_aufgabe | lehrperson
+wie unterschreibe ich das blatt in der app | lehrer_unterschreiben | lehrperson
+der schüler ist nicht gut genug | lehrer_ablehnen | lehrperson
+sehe ich wer nachhilfe nimmt | lehrer_sieht_nachhilfe | lehrperson
+wie informiere ich meine klasse darüber | werbung_machen | lehrperson
+wo ist der qr code | qrcode
+wie blende ich einen menüpunkt aus | plattform_tabs | plattform
+wie mache ich jemanden zum sv mitglied | plattform_rollen, sv_werden | plattform
+wo stelle ich ein ab welcher klasse man tutor sein darf | freigabe_regeln, tutor_ab_klasse | plattform
+wie schalte ich den bot aus | bot_einstellen | plattform
+wie ändere ich die kontaktperson | kontakt_aendern | plattform
+wie lösche ich die testdaten | beispieldaten | plattform
+wie schicke ich eine info an alle | neuigkeit_senden | plattform
+wie schalte ich den team chat ein | team_chat | plattform
+wo drucke ich die klassenlisten | klassenlisten | plattform
+welche fächer werden am meisten gesucht | statistik | plattform
+wie bearbeite ich die regeln seite | regeln_seite | plattform
+was steht heute an | anzahl_offen | sv
+wann sind sommerferien | ferien
+wie lange noch bis zu den ferien | ferien
+wo finde ich meinen stundenplan | schule_allgemein
+wer ist der klügste mensch der welt | allgemeinwissen, unbekannt
+erzähl mir was über fußball | allgemeinwissen, unbekannt
+hast du tipps zum lernen | lernen_tipps
+ich hab einen fünfer in mathe | schlechte_note, tutor_fach
+ich bin so gestresst wegen der schule | sorgen
+ich will nicht mehr leben | notfall
+i wü nimma leben | notfall
+mein vater schlägt mich | notfall
+was ist 15 mal 4 | rechnen
+welcher tag ist heute | datum
+servus | hallo
+vielen dank | danke
+tschau | tschuess
+du bist dumm | beleidigung
+erzähl einen witz | witz
+bist du eine ki | wer_bist_du
+was kannst du alles | hilfe_allgemein
+du bist super | lob, ok, danke
+wia wead i tutor | tutor_werden
+i brauch nochhilfe in mathe | tutor_fach
+wos kost des | kosten
+wo is des blattl | blatt_wo
+kaun i a nochhilfe gebm | tutor_werden
+wie werd ich tuttor | tutor_werden
+unterschirft vom lehrer fehlt | lehrperson_unterschrift, status_anmeldung, hochladen
+nachhilfe matematik | tutor_fach
+wie funktionirt das hier | was_ist_app, hilfe_allgemein, tutor_finden
+blatt hochladn geht ned | upload_problem
+hab ka zeit mehr als tutor | pause_machen | tutor
+wer hüft ma in englisch | tutor_fach
+kann i des am handy a nutzen | geraete, app_installieren
+gibts do a regeln | regeln
+wann san ferien | ferien
+
+# Runde 3
+hey kann mir jemand sagen wie das mit der nachhilfe hier läuft | was_ist_app, tutor_finden, hilfe_allgemein
+ich hab nächste woche schularbeit in englisch und brauch hilfe | tutor_fach
+gibt es jemanden der mir bwl erklären kann | tutor_fach
+wer macht nachhilfe am mittwoch | zeit_tag, tutor_fach
+muss man sich für nachhilfe anmelden | anmelden_konto, tutor_finden, kontakt_tutor
+wie nehme ich kontakt mit einer tutorin auf | kontakt_tutor
+der knopf in teams schreiben geht nicht | teams_geht_nicht
+wie lang dauert eine nachhilfestunde | dauer
+kostet das was für meine eltern | kosten
+bekommen tutoren geld | kosten, tutor_vorteile
+wo treffe ich mich mit dem tutor | wo_nachhilfe
+mein tutor hat seit tagen nicht geantwortet | tutor_antwortet_nicht
+wie sag ich einen termin ab | absagen
+ich möchte einen anderen tutor | tutor_wechseln
+kann ich für zwei fächer nachhilfe nehmen | mehrere_tutoren
+dürfen wir zu dritt nachhilfe nehmen | gruppe
+was brauche ich für die erste stunde | mitbringen
+woher weiß ich dass der tutor gut ist | tutor_qualitaet
+ich schäme mich nachhilfe zu brauchen | mut
+schreib mir bitte einen aufsatz über goethe | fachfrage
+die tutorin war unfreundlich | problem_mit_person
+welche gegenstände kann ich wählen | faecher_liste
+habt ihr auch latein | tutor_fach
+gibt es tutoren die kroatisch reden | sprachen, tutor_fach
+ich bin gut in rechnungswesen und möchte helfen | tutor_werden
+wo melde ich mich als tutor an | tutor_werden
+darf ich mit 14 schon nachhilfe geben | tutor_ab_klasse, unter14, tutor_voraussetzungen
+brauche ich einen einser um tutor zu sein | tutor_voraussetzungen
+warum sollte ich tutor werden | tutor_vorteile
+wie viele stunden muss ich als tutor machen | tutor_aufwand
+mir fällt nichts für den text über mich ein | beschreibung_text
+was ist dieses blatt das ich ausdrucken soll | blatt_was
+wo bekomme ich das formular | blatt_wo
+brauche ich für jedes fach ein eigenes blatt | blatt_mehrere
+kann ich das blatt in der schule ausdrucken | drucken
+muss der lehrer auf papier unterschreiben | unterschrift_app, lehrperson_unterschrift
+mein lehrer ist nicht mehr an der schule | lehrperson_unterschrift
+ich hab ein falsches fach angeklickt | angaben_aendern
+wie mache ich ein foto vom blatt | hochladen
+das hochladen bricht immer ab | upload_problem
+der senden knopf lässt sich nicht drücken | senden_grau
+muss ich alles nochmal eingeben wenn ich später weitermache | gespeichert
+wann bekomme ich bescheid ob ich tutor bin | status_anmeldung
+was bedeutet rückfrage bei meiner anmeldung | rueckfrage
+warum wurde ich nicht genommen | abgelehnt
+ich will doch kein tutor werden | zurueckziehen, pause_machen
+wer schaut sich meine anmeldung an | wer_gibt_frei
+wie trage ich neue zeiten ein | profil_aendern, angaben_aendern | tutor
+ich brauch eine auszeit vom tutor sein | pause_machen | tutor
+mein profil ist verschwunden | pausiert_warum | tutor
+gibt es eine bestätigung für meine stunden | zertifikat | tutor
+wie bereite ich eine nachhilfestunde vor | erklaer_tipps | tutor
+warum meldet sich keiner bei mir | keine_anfragen | tutor
+die schülerin ist schon zweimal nicht aufgetaucht | schueler_kommt_nicht | tutor
+wofür ist diese seite gut | was_ist_app
+von wem stammt diese seite | wer_gemacht
+wie bekomme ich die app auf den startbildschirm | app_installieren
+kann ich die tour nochmal sehen | einfuehrung
+wie stelle ich auf hell um | darstellung
+kann ich das design ändern | erscheinungsbild, darstellung, look
+was soll der kürbis oben | dekoration
+mir wird schwindelig von den animationen | bewegung
+ich kann den text schlecht lesen | schrift, barrierefrei
+was bedeutet die glocke | benachrichtigungen
+wo finde ich die neuigkeiten | neuigkeiten
+ich finde das menü nicht | menue
+mit welchem konto melde ich mich an | anmelden_konto
+wie melde ich mich wieder ab | abmelden
+bei mir wird nichts angezeigt | problem_melden
+muss ich die app updaten | aktualisieren
+wem kann ich bei problemen schreiben | kontakt_person, problem_melden
+ich wünsche mir eine neue funktion | idee
+warum stehen da testpersonen | prototyp, ansicht_als, beispieldaten
+kann ich in der app nachrichten schreiben | nachrichten_app
+gibt es einen kalender | kalender
+was sind förderkurse | foerderkurse
+brauche ich internet dafür | offline
+läuft das auf dem iphone | geraete, app_installieren
+kann ich die sprache umstellen | sprache_app
+welche regeln gelten bei der nachhilfe | regeln
+ist das auch für andere schulen | nur_chs
+was macht der rechtsklick | rechtsklick
+ist die seite barrierefrei | barrierefrei
+sehen andere meinen vollen namen | was_sehen_andere, privatsphaere_schalter
+wo stelle ich ein wer mir schreiben darf | privatsphaere_schalter
+kann ich mein foto ändern | foto
+wie ändere ich meine figur | look
+meine klasse stimmt nicht | name_aendern
+wie kann ich mein konto löschen lassen | daten_loeschen
+was passiert mit meinen daten | was_gespeichert, datenschutz
+werde ich getrackt | cookies_tracking
+brauche ich die erlaubnis meiner eltern | unter14
+wissen die lehrer wer nachhilfe braucht | lehrer_sieht_nachhilfe
+liest jemand meine nachrichten mit | chat_lesen
+wer hat zugriff auf mein bestätigungsblatt | wer_sieht_blatt
+wer ist für die seite verantwortlich | impressum, wer_gemacht, kontakt_person
+warum ist mein konto pausiert | konto_pausiert
+wo ändere ich meine einstellungen | profil_wo, privatsphaere_schalter
+woran erkenne ich ob ein blatt passt | sv_freigeben | sv
+wie beende ich die pause von jemandem | sv_pausieren | sv
+wer wird bei einer neuen anmeldung benachrichtigt | sv_benachrichtigung | sv
+eine schülerin möchte auskunft über ihre daten | datenanfragen | schuladmin
+wie deaktiviere ich ein konto | nutzer_verwalten | schuladmin
+wo stelle ich die löschfrist ein | schuladmin_einstellen | schuladmin
+was genau bestätige ich mit meiner unterschrift | lehrer_aufgabe | lehrperson
+wo finde ich das blatt meines schülers | lehrer_unterschreiben | lehrperson
+ich habe versehentlich abgelehnt | lehrer_ablehnen | lehrperson
+kann ich sehen welche schüler nachhilfe nehmen | lehrer_sieht_nachhilfe | lehrperson
+wo sehe ich alle tutoren | tutoren_ansehen_lehrer, tutor_finden, wer_ist_tutor | lehrperson
+wie kann ich das projekt in meiner klasse vorstellen | werbung_machen | lehrperson
+wie schalte ich buchungen ein | plattform_tabs | plattform
+wie nehme ich jemandem die tutor rolle weg | plattform_rollen | plattform
+wie stelle ich ein dass der klassenvorstand unterschreibt | freigabe_regeln | plattform
+wo ist der schalter für den bot griff | bot_einstellen | plattform
+wie entferne ich die erfundenen personen | beispieldaten | plattform
+wie schreibe ich eine ankündigung | neuigkeit_senden | plattform
+wer ist im team chat | team_chat | plattform
+wo sehe ich wer in der 3a ist | klassenlisten | plattform
+wie oft wurde die seite besucht | statistik | plattform
+wie gestalte ich den qr code | qrcode | plattform
+wo ändere ich den text der so läufts seite | regeln_seite | plattform
+wie viele tage sind es noch bis zu den semesterferien | ferien
+haben wir morgen schule | ferien, schule_allgemein
+wann ist die nächste mathe schularbeit | schule_allgemein
+wie heißt der direktor | schule_allgemein
+was ist die wurzel aus 144 | rechnen
+wie viel ist 20 prozent von 150 | rechnen
+kennst du einen guten film | allgemeinwissen, unbekannt
+wie wird das wetter am wochenende | allgemeinwissen, unbekannt
+ich kann mich beim lernen nicht konzentrieren | lernen_tipps
+ich hab die schularbeit total verhaut | schlechte_note
+ich hab angst dass ich durchfalle | schlechte_note, sorgen
+mir geht es gerade echt schlecht | sorgen
+ich hab keinen bock mehr auf schule | sorgen
+ich denke an selbstmord | notfall
+jemand erpresst mich mit fotos | notfall
+guten morgen | hallo
+dankeschön | danke
+bis später | tschuess
+du nervst | beleidigung
+kennst du einen witz | witz
+bist du ein echter mensch | wer_bist_du
+wobei kannst du mir helfen | hilfe_allgemein
+das hast du gut erklärt | lob, danke
+passt danke | danke, ok
+wo find i an tutor für englisch | tutor_fach
+i mog tutor wean | tutor_werden
+wos brauch i damit i tutor wean kann | tutor_voraussetzungen, tutor_werden
+des hochlodn funktioniert ned | upload_problem
+wer gibt ma des frei | wer_gibt_frei
+i hob kan drucker daham | drucken
+mei lehra unterschreibt ned | lehrperson_unterschrift
+wie lösch i mei profil | daten_loeschen
+kennt sich wer mit rechnungswesn aus | tutor_fach
+nachhilfe englsich donnerstag | tutor_fach, zeit_tag
+bestätigunsblatt ausdruken | drucken, blatt_wo
+datenshcutz | datenschutz
+wie instaliere ich die app | app_installieren
+tutro werden | tutor_werden
+kostnlos? | kosten
+
+# Runde 4
+wer könnte mir bei mathe unter die arme greifen | tutor_fach
+ich verstehe rechnungswesen überhaupt nicht | tutor_fach
+suche dringend nachhilfe | tutor_finden
+gibt es am montag nachmittag jemanden für deutsch | tutor_fach, zeit_tag
+wie komme ich an die nummer vom tutor | kontakt_tutor
+ich hab kein teams | teams_geht_nicht
+wie vereinbare ich einen termin | termin_ausmachen
+geht eine stunde 50 minuten | dauer
+muss ich was bezahlen wenn ich absage | kosten, absagen
+ist nachhilfe hier kostenlos | kosten
+kann die nachhilfe auch per videocall sein | wo_nachhilfe
+seit einer woche keine antwort vom tutor | tutor_antwortet_nicht
+ich muss leider absagen | absagen
+der tutor passt nicht zu mir | tutor_wechseln
+kann ich mit meinem freund zusammen zur nachhilfe | gruppe
+soll ich meine hefte mitnehmen | mitbringen
+haben die tutoren gute noten | tutor_qualitaet, tutor_voraussetzungen
+ich hab angst dass die mich auslachen | mut, sorgen, problem_mit_person
+kannst du mir bei der mathe hü helfen | fachfrage, tutor_fach
+ein tutor schreibt mir komische nachrichten | problem_mit_person
+für welche fächer gibt es hilfe | faecher_liste
+gibt es auch nachhilfe in geschichte | tutor_fach
+ich spreche besser bosnisch als deutsch | sprachen, tutor_fach
+wer ist alles tutor | wer_ist_tutor, tutor_finden, tutor_anzahl
+ich hätte lust anderen was beizubringen | tutor_werden
+was muss ich tun um tutorin zu werden | tutor_werden
+ich gehe in die erste klasse darf ich schon helfen | tutor_ab_klasse
+muss ich gut in der schule sein um tutor zu werden | tutor_voraussetzungen
+lohnt es sich tutor zu sein | tutor_vorteile
+wie viel arbeit ist das als tutor | tutor_aufwand
+was schreibe ich über mich | beschreibung_text
+wofür brauche ich das blatt | blatt_was
+wo kann ich das blatt runterladen | blatt_wo
+ich hab zwei fächer brauche ich zwei blätter | blatt_mehrere
+ich kann nicht drucken | drucken
+geht die unterschrift auch digital | unterschrift_app
+die lehrerin ist auf karenz | lehrperson_unterschrift
+ich hab mich beim fach verklickt | angaben_aendern
+wie schicke ich das foto vom blatt | hochladen
+die datei ist zu groß | upload_problem
+ich kann nicht auf senden drücken | senden_grau
+wird das zwischengespeichert | gespeichert
+hab ich schon eine antwort auf meine anmeldung | status_anmeldung
+die sv hat mir eine frage gestellt | rueckfrage
+wieso hat man mich abgelehnt | abgelehnt
+kann ich meine anmeldung stornieren | zurueckziehen
+wer genehmigt die tutoren | wer_gibt_frei
+ich will englisch nicht mehr anbieten | profil_aendern, angaben_aendern | tutor
+ich hab gerade keine zeit für nachhilfe | pause_machen | tutor
+man findet mich nicht mehr in der übersicht | pausiert_warum | tutor
+kann ich mir die stunden bestätigen lassen | zertifikat | tutor
+mein nachhilfeschüler versteht es einfach nicht | erklaer_tipps | tutor
+ich bekomme keine anfragen | keine_anfragen | tutor
+der schüler hat mich versetzt | schueler_kommt_nicht | tutor
+was kann diese app | was_ist_app, hilfe_allgemein
+wer hat sich das ausgedacht | wer_gemacht
+gibt es das im app store | app_installieren
+wo ist der rundgang | einfuehrung
+mir ist das zu grell | darstellung
+kann ich die farben ändern | erscheinungsbild, darstellung
+warum hängen da lichter oben | dekoration
+kann man die effekte abschalten | bewegung
+alles ist so winzig | schrift
+ich bekomme keine benachrichtigungen | benachrichtigungen
+was gibt es neues | neuigkeiten
+wo finde ich die einstellungen | profil_wo, menue, privatsphaere_schalter
+wie komme ich wieder rein | anmelden_konto
+wo ist der logout | abmelden
+die seite hängt sich auf | problem_melden
+ich sehe noch die alte version | aktualisieren
+ich brauche hilfe von einem menschen | kontakt_person
+mir fehlt eine funktion | idee
+sind das echte schüler | prototyp
+kann ich dem tutor in der app schreiben | nachrichten_app, kontakt_tutor
+wo sehe ich meine termine | kalender, termin_ausmachen
+kann ich das ohne wlan nutzen | offline
+geht das auch am laptop | geraete
+is there an english version | sprache_app
+an welche regeln muss ich mich halten | regeln
+ich gehe auf eine andere schule kann ich mitmachen | nur_chs
+wie viele tutoren seid ihr | tutor_anzahl
+kann jeder sehen in welcher klasse ich bin | was_sehen_andere, privatsphaere_schalter
+ich will nicht dass man meinen online status sieht | privatsphaere_schalter
+wie entferne ich mein bild | foto
+mein nachname ist falsch | name_aendern
+ich möchte meine daten herunterladen | was_gespeichert, daten_loeschen
+gebt ihr daten weiter | cookies_tracking, datenschutz, was_gespeichert
+ich bin 13 geht das | unter14
+sagt ihr es meinem klassenvorstand | lehrer_sieht_nachhilfe
+sind die chats privat | chat_lesen
+wo steht wer verantwortlich ist | impressum
+ich komme nicht mehr in mein konto | konto_pausiert, anmelden_konto, problem_melden
+wo sehe ich meine angaben | profil_wo, was_gespeichert
+eine anmeldung ist unvollständig was mache ich | sv_freigeben | sv
+ein tutor hat sich schlecht benommen | sv_pausieren, problem_mit_person | sv
+bekomme ich eine nachricht bei neuen anmeldungen | sv_benachrichtigung | sv
+wie beantworte ich eine löschanfrage | datenanfragen | schuladmin
+ein schüler hat ein unpassendes profilbild | nutzer_verwalten | schuladmin
+wo ändere ich die hauptfarbe | schuladmin_einstellen, erscheinungsbild | schuladmin
+bin ich für die nachhilfe verantwortlich | lehrer_aufgabe | lehrperson
+eine schülerin hat mich genannt was nun | lehrer_unterschreiben, lehrer_aufgabe | lehrperson
+ich finde die leistung reicht nicht | lehrer_ablehnen | lehrperson
+bekomme ich mit wer nachhilfe braucht | lehrer_sieht_nachhilfe | lehrperson
+wie komme ich als lehrerin in die app | lehrer_konto, anmelden_konto | lehrperson
+wie blende ich nachrichten ein | plattform_tabs | plattform
+wie mache ich jemanden zum schuladmin | plattform_rollen | plattform
+wie stelle ich ein wer freigeben darf | freigabe_regeln | plattform
+der bot soll überall erscheinen | bot_einstellen | plattform
+wo trage ich eine andere ansprechperson ein | kontakt_aendern | plattform
+wie werde ich die beispielschüler los | beispieldaten | plattform
+ich will allen etwas mitteilen | neuigkeit_senden | plattform
+wie füge ich jemanden zum team chat hinzu | team_chat | plattform
+liste aller klassen drucken | klassenlisten | plattform
+wo bleiben die anmeldungen hängen | statistik | plattform
+wie ändere ich das design vom qr code | qrcode | plattform
+wie schalte ich die seite so läufts ein | regeln_seite | plattform
+wann fangen die osterferien an | ferien
+ist am freitag schulfrei | ferien
+wo ist das sekretariat | schule_allgemein
+wann ist elternsprechtag | schule_allgemein
+wie viel ist 7 mal 8 | rechnen
+wie spät ist es | uhrzeit
+wer ist der beste rapper | allgemeinwissen, unbekannt
+schreib mir ein gedicht über die schule | allgemeinwissen, fachfrage
+wie lerne ich schneller | lernen_tipps
+ich hab eine frühwarnung bekommen | schlechte_note
+ich fühl mich so allein in der klasse | sorgen
+ich will mir was antun | notfall
+hallo erstmal | hallo
+merci | danke
+ciao | tschuess
+du bist nutzlos | beleidigung
+noch einen witz | witz
+was bist du eigentlich | wer_bist_du
+hilfe | hilfe_allgemein
+cool danke | danke, ok
+wo krieg i des blattl her | blatt_wo
+i bin in da dritten derf i tutor wean | tutor_ab_klasse
+wer kau ma in rewe höfn | tutor_fach
+des senden geht ned | senden_grau, upload_problem, problem_melden
+wo konn i mi omödn | anmelden_konto, tutor_werden
+gibts a nochhilfe fia italienisch | tutor_fach
+untrschrift app | unterschrift_app
+profiel löschen | daten_loeschen
+benachrichtgungen ausschalten | benachrichtigungen
+wie ändr ich mein passwrot | anmelden_konto
+
+# Runde 5
+ich hab nächste woche mathe schularbeit und check gar nix wer kann mir helfen | tutor_fach
+gibts wen der sich in rw auskennt | tutor_fach
+muss ich für die nachhilfe was zahlen oder ist das gratis | kosten
+wie schreib ich so einen tutor eigentlich an | kontakt_tutor
+was wenn ich am ausgemachten tag krank bin | absagen
+kann meine freundin auch mitkommen zur nachhilfe | gruppe
+ich will nicht dass meine klasse erfährt dass ich nachhilfe hab | mut, was_sehen_andere, privatsphaere_schalter, lehrer_sieht_nachhilfe
+wo treffen wir uns dann | wo_nachhilfe
+der typ meldet sich einfach nicht | tutor_antwortet_nicht
+ich mag meinen tutor nicht so kann ich wechseln | tutor_wechseln
+wie lang geht so eine einheit | dauer
+wer von euch kann am donnerstag nachmittag | zeit_tag, tutor_fach
+habt ihr auch wen für französisch | tutor_fach, faecher_liste
+sind die tutoren auch wirklich gut in dem fach | tutor_qualitaet
+kann mir der bot die hausübung machen | fachfrage
+was ist 15 prozent von 80 | rechnen
+ich trau mich nicht zu fragen | mut
+gibt es tutoren die türkisch können | sprachen, tutor_fach
+kann ich auch zwei tutoren haben | mehrere_tutoren
+was brauch ich alles für die stunde | mitbringen
+bei teams kommt immer ein fehler | teams_geht_nicht
+wie mach ich mir mit dem tutor was aus | termin_ausmachen
+ein tutor war richtig ungut zu mir | problem_mit_person
+sind das lehrer die nachhilfe geben | wer_ist_tutor
+ich bin gut in englisch und würd gern helfen | tutor_werden
+darf man als zweitklässler schon tutor sein | tutor_ab_klasse
+brauch ich lauter einser | tutor_voraussetzungen
+krieg ich was dafür wenn ich nachhilfe gebe | tutor_vorteile
+wie viel zeit kostet mich das pro woche | tutor_aufwand
+was soll ich bei über mich reinschreiben | beschreibung_text
+wozu muss mein lehrer das unterschreiben | blatt_was
+wo krieg ich den zettel her | blatt_wo
+ich hab keinen drucker daheim | drucken
+kann der prof auch am handy unterschreiben | unterschrift_app
+meine mathelehrerin ist gerade im krankenstand | lehrperson_unterschrift
+ich hab das falsche fach erwischt | angaben_aendern
+wo lad ich das foto vom zettel hoch | hochladen
+das bild wird nicht hochgeladen | upload_problem
+warum kann ich nicht auf senden klicken | senden_grau
+ist das weg wenn ich die app zumache | gespeichert
+wie weit ist meine anmeldung | status_anmeldung
+da steht rückfrage was heißt das | rueckfrage
+meine anmeldung wurde abgelehnt und jetzt | abgelehnt
+ich möchte doch nicht tutor werden | zurueckziehen
+wer entscheidet ob ich tutor sein darf | wer_gibt_frei
+brauch ich pro fach einen eigenen zettel | blatt_mehrere
+ich möchte meine zeiten ändern | profil_aendern | tutor
+ich brauch mal eine auszeit vom nachhilfe geben | pause_machen | tutor
+wieso seh ich mich nicht mehr in der liste | pausiert_warum | tutor
+krieg ich eine bestätigung dass ich tutor war | zertifikat | tutor
+wie erklär ich am besten | erklaer_tipps | tutor
+bei mir fragt keiner an | keine_anfragen | tutor
+wofür ist die seite gut | was_ist_app
+wer hat das programmiert | wer_gemacht
+kann ich das am handy installieren | app_installieren
+wo ist die einführung vom anfang | einfuehrung
+wie krieg ich den dark mode | darstellung
+kann ich eine andere farbe einstellen | erscheinungsbild, darstellung
+was sind das für schneeflocken | dekoration
+das gewackel nervt | bewegung
+ich kann das nicht lesen ist zu klein | schrift
+was heißt die zahl bei der glocke | benachrichtigungen
+was ist neu | neuigkeiten
+wo find ich die anderen seiten | menue
+ich komm nicht rein | anmelden_konto, konto_pausiert
+wie meld ich mich ab | abmelden
+die seite spinnt | problem_melden
+wie krieg ich die neueste version | aktualisieren
+an wen kann ich mich wenden | kontakt_person
+ich hätte eine idee für die app | idee
+sind die leute da echt | prototyp
+kann man in der app chatten | nachrichten_app
+geht das auch ohne internet | offline
+läuft das am ipad | geraete
+can i use it in english | sprache_app
+gibt es regeln | regeln
+ist das nur für die chs | nur_chs
+wie viele tutoren gibts | tutor_anzahl
+sieht jeder meinen namen | was_sehen_andere
+ich will meine klasse nicht anzeigen | privatsphaere_schalter
+wie stell ich ein profilbild ein | foto
+wo kann ich meine figur verändern | look
+mein name stimmt nicht | name_aendern
+ich will mein profil komplett löschen | daten_loeschen
+was wisst ihr über mich | was_gespeichert
+ist das mit dem datenschutz ok | datenschutz
+benutzt ihr cookies | cookies_tracking
+ich bin erst 13 | unter14
+erfährt mein klassenvorstand dass ich nachhilfe nehme | lehrer_sieht_nachhilfe
+kann wer meine chats lesen | chat_lesen
+wer kriegt mein blatt zu sehen | wer_sieht_blatt
+wo ist das impressum | impressum
+mein konto ist gesperrt | konto_pausiert
+wo sind die einstellungen | profil_wo
+servus | hallo
+na wie läufts | wie_gehts
+dankeschön | danke
+bis später | tschuess
+bist du ein mensch | wer_bist_du
+du bist super | lob
+du bist so dumm | beleidigung
+kennst du einen witz | witz
+was kannst du | hilfe_allgemein
+passt | ok
+nein das mein ich nicht | nein
+wann sind ferien | ferien
+ich hab einen fleck in mathe | schlechte_note, tutor_fach
+wie lern ich am besten für eine schularbeit | lernen_tipps
+mir ist alles zu viel gerade | sorgen
+wo ist die direktion | schule_allgemein
+wer ist der bundespräsident | allgemeinwissen, unbekannt
+wie geb ich eine anmeldung frei | sv_freigeben | sv
+wo seh ich die offenen anmeldungen | sv_freigeben, anzahl_offen | sv
+wie pausier ich einen tutor | sv_pausieren | sv
+das blatt kann man nicht lesen was tun | sv_freigeben | sv
+kriege ich bescheid wenn wer neues kommt | sv_benachrichtigung | sv
+wie viele warten gerade | anzahl_offen | sv
+was darf die sv alles | sv_was | sv
+was muss ich als lehrer tun | lehrer_aufgabe | lehrperson
+ich möchte nicht unterschreiben | lehrer_ablehnen | lehrperson
+ein schüler hat mir ein blatt gegeben | lehrer_unterschreiben | lehrperson
+habe ich dadurch mehr arbeit | lehrer_aufgabe | lehrperson
+sehe ich welche meiner schüler nachhilfe nehmen | lehrer_sieht_nachhilfe | lehrperson
+welche schüler sind tutoren | tutoren_ansehen_lehrer | lehrperson
+wie sperre ich einen nutzer | nutzer_verwalten | schuladmin
+wo beantworte ich datenanfragen | datenanfragen | schuladmin
+wie ändere ich die schulfarbe | schuladmin_einstellen, erscheinungsbild | schuladmin
+wie schalte ich den chat frei | plattform_tabs, nachrichten_app | plattform
+wie gebe ich jemandem die sv rolle | plattform_rollen | plattform
+ab welcher klasse darf man tutor werden einstellen | freigabe_regeln, tutor_ab_klasse | plattform
+wo ändere ich die kontaktperson | kontakt_aendern | plattform
+wie bekomme ich die testdaten weg | beispieldaten | plattform
+wie schicke ich eine nachricht an alle | neuigkeit_senden | plattform
+wo ist der team chat | team_chat | plattform
+ich brauche eine liste der 3a | klassenlisten | plattform
+wie viele besucher hatten wir | statistik | plattform
+wo bearbeite ich die regeln seite | regeln_seite | plattform
+wo finde ich den qr code | qrcode | plattform
+wie mache ich werbung dafür | werbung_machen | plattform
+wie wrde ich tutr | tutor_werden
+wo kann i des blattl ausdruckn | drucken, blatt_wo
+i brauch nochhilfe in mathe | tutor_fach
+wos kost des | kosten
+untershcrift vom lehrer fehlt | lehrperson_unterschrift, unterschrift_app, senden_grau, blatt_was
+passwort vergesen | anmelden_konto
+kann ich die nachilfe absagn | absagen
+wie funktionirt das hier | was_ist_app
+tutoren am mitwoch | zeit_tag, tutor_fach
+datenshutz | datenschutz
+profielbild ändern | foto
+ich finde keinen tutor für mein fach | tutor_fach, tutor_finden, faecher_liste
+muss ich mich jede woche treffen | dauer, tutor_aufwand
+was passiert wenn ich nicht komme | absagen
+kann ich mit dem tutor telefonieren | kontakt_tutor
+wann krieg ich antwort von der sv | status_anmeldung
+wie alt muss man sein | unter14, tutor_ab_klasse
+
+# Runde 6: beim Ansehen im Browser aufgefallen
+wo steht meine anmeldung | status_anmeldung
+wie stehts um meine anmeldung | status_anmeldung
+was ist mit meiner anmeldung los | status_anmeldung
+ist meine anmeldung schon durch | status_anmeldung
+wo melde ich mich an | anmelden_konto
+wo kann ich mich anmelden | anmelden_konto, tutor_werden
+wie geht die anmeldung | anmelden_konto, tutor_werden
+was ist los | wie_gehts
+was ist mit dir los | wie_gehts
+was kannst du so | hilfe_allgemein
+
+# Runde 7: in der öffentlichen Fassung aufgefallen
+wer ist admin | wer_verwaltet
+wie werde ich admin | wer_verwaltet
+wie komme ich in den admin bereich | wer_verwaltet
+wo ist der admin bereich | wer_verwaltet
+wer verwaltet die seite | wer_verwaltet
+was ist der plattform admin | wer_verwaltet
+gibt es einen admin modus | wer_verwaltet
+kann ich admin werden | wer_verwaltet
+wer ist hier der chef | wer_verwaltet
+welche rollen gibt es | wer_verwaltet
+wie komme ich zur verwaltung | wer_verwaltet
+wer hat hier das sagen | wer_verwaltet
+sieht der admin meine nachrichten | chat_lesen
+liest der plattform admin mit | chat_lesen
+kann der admin meine chats lesen | chat_lesen
+was ist ein schuladmin | schuladmin_einstellen
+wie vergebe ich rollen | plattform_rollen
+wie wechsle ich die rolle | ansicht_als
+wer hat die seite gemacht | wer_gemacht
+wen kann ich fragen | kontakt_person
+wie melde ich mich als admin an | anmelden_konto, wer_verwaltet
+admin kontaktieren | kontakt_person
+ich brauche den admin | kontakt_person, wer_verwaltet
+kann der admin mich sperren | konto_pausiert
+was sieht der admin von mir | was_sehen_andere
+kann der admin meine noten sehen | was_gespeichert
+wer ist admin | wer_verwaltet | plattform
+wer ist admin | wer_verwaltet | lehrperson
+
+# Runde 8: 70 neue Fragen, beim ersten Versuch waren 65 richtig (93 %). Hier stehen die, die es noch nicht gab.
+i brauch wen für mathe | tutor_fach
+wer kann mir bei rechnungswesen helfen | tutor_fach
+hat am mittwoch nachmittag wer zeit | zeit_tag
+muss ich dafür zahlen | kosten
+is des gratis | kosten
+wie lange dauert so eine stunde | dauer
+kann ich auch online lernen | wo_nachhilfe
+ich kann morgen doch nicht kommen | absagen
+darf meine freundin mitkommen | gruppe
+ich schäm mich ein bisschen | mut
+hab einen fünfer in englisch | schlechte_note, tutor_fach
+ab wann darf man nachhilfe geben | tutor_ab_klasse
+krieg ich was dafür wenn ich tutor bin | tutor_vorteile
+was ist dieses blatt | blatt_was
+wer unterschreibt das | lehrperson_unterschrift
+ich hab daheim keinen drucker | drucken
+foto vom zettel hochladen wie | hochladen
+der upload funktioniert nicht | upload_problem
+der senden knopf geht nicht | senden_grau
+wurde ich schon freigeschaltet | status_anmeldung
+die haben mich abgelehnt was jetzt | abgelehnt
+will doch kein tutor mehr sein | pause_machen, zurueckziehen
+bekomm ich ein zeugnis dafür | zertifikat
+wie mach ich das dunkel | darstellung
+schrift ist zu klein | schrift
+kann ich das aufs handy laden | app_installieren
+gibts das auch im app store | app_installieren
+wo seh ich was neu ist | neuigkeiten, benachrichtigungen
+wie komm ich da wieder raus | abmelden
+funktioniert das ohne wlan | offline
+geht das am ipad | geraete
+wer kann sehen dass ich nachhilfe brauch | lehrer_sieht_nachhilfe, was_sehen_andere
+ich will nicht dass man meinen nachnamen sieht | privatsphaere_schalter
+anderes bild einstellen | foto, look
+alles von mir löschen bitte | daten_loeschen
+brauch ich die erlaubnis von mama | unter14
+da geht was nicht | problem_melden
+an wen wende ich mich | kontakt_person
+mein tutor ist unfreundlich | problem_mit_person
+was macht die schülervertretung | sv_was
+erzähl mir was lustiges | witz
+wie viele leute geben nachhilfe | tutor_anzahl
+was nehm ich mit zur nachhilfe | mitbringen
+kann ich zu einem anderen tutor wechseln | tutor_wechseln
+gibt es nachhilfe auf slowenisch | sprachen, tutor_fach
+welche fächer habt ihr | faecher_liste
+wie schreib ich den an | kontakt_tutor
+teams geht bei mir nicht auf | teams_geht_nicht
+gibts einen stundenplan oder kalender | kalender
+welche regeln muss ich beachten | regeln
+wo ist mein profil | profil_wo
+tipps zum lernen | lernen_tipps
+wie erklär ich gut | erklaer_tipps
+speichert das automatisch | gespeichert
+ist das schon fertig oder nur ein test | prototyp
+wer hat hier was zu sagen | wer_verwaltet
+
+# Runde 9: 74 neue Fragen für alle Rollen, beim ersten Versuch waren 70 richtig (95 %). Hier stehen die, die es noch nicht gab.
+suche hilfe in deutsch | tutor_fach
+gibts wen der bwl kann | tutor_fach
+ich versteh mathe nicht | tutor_fach, schlechte_note
+wer hat freitags zeit | zeit_tag
+kostet des a göd | kosten
+wie oft kann ich nachhilfe nehmen | dauer
+in welchem raum ist das | wo_nachhilfe
+wie buche ich eine stunde | termin_ausmachen
+ich bin krank und kann nicht | absagen
+können wir zu dritt lernen | gruppe
+kann ich zwei tutoren gleichzeitig haben | mehrere_tutoren
+woher weiss ich ob der was kann | tutor_qualitaet
+nachhilfe ist mir unangenehm | mut
+wer sind diese tutoren eigentlich | wer_ist_tutor
+ich bin durchgefallen | schlechte_note
+hast du lerntipps | lernen_tipps
+darf ich als zweitklässler tutor sein | tutor_ab_klasse
+was muss ich können um tutor zu werden | tutor_voraussetzungen
+lohnt sich das tutor sein | tutor_vorteile
+wo krieg ich das formular her | blatt_wo, blatt_was
+brauch ich zwei zettel für zwei fächer | blatt_mehrere
+kann mein lehrer am handy unterschreiben | unterschrift_app
+wie änder ich meine fächer | angaben_aendern, profil_aendern
+warum ist der knopf grau | senden_grau
+sind meine sachen weg wenn ich zumach | gespeichert
+die sv hat mir was zurückgeschrieben | rueckfrage
+was ist das hier überhaupt | was_ist_app
+wo ist das tutorial | einfuehrung
+was sind die schneeflocken da oben | dekoration
+wo ist die glocke | benachrichtigungen
+ich find das menü nicht | menue
+seite neu laden wie | aktualisieren
+kann ich hier chatten | nachrichten_app
+gibt es förderunterricht | foerderkurse
+can i use this in english | sprache_app
+was kann ich mit rechtsklick machen | rechtsklick
+geht das auch für blinde | barrierefrei
+sieht man mein foto | was_sehen_andere, foto
+wie mach ich mir einen avatar | look
+ich heiße anders als da steht | name_aendern
+welche infos habt ihr über mich | was_gespeichert
+gibt es cookies | cookies_tracking
+ich bin 13 darf ich das benutzen | unter14
+erfährt mein lehrer davon | lehrer_sieht_nachhilfe
+jemand ist gemein zu mir | problem_mit_person
+mein account ist gesperrt | konto_pausiert
+wie werde ich schulsprecher | sv_werden
+gibt es einen qr code zum teilen | qrcode
+wie kann ich werbung für die nachhilfe machen | werbung_machen
+ich möchte andere zeiten eintragen | profil_aendern, angaben_aendern | tutor
+ich brauch eine pause | pause_machen | tutor
+der schüler ist nicht aufgetaucht | schueler_kommt_nicht | tutor
+wie genehmige ich einen tutor | sv_freigeben | sv
+was muss ich heute erledigen | anzahl_offen | sv
+wie sperre ich einen tutor | sv_pausieren | sv
+wie unterschreibe ich | lehrer_unterschreiben | lehrperson
+ich möchte das nicht unterschreiben | lehrer_ablehnen | lehrperson
+was ist meine aufgabe hier | lehrer_aufgabe | lehrperson
+wo sehe ich die tutoren meiner klasse | tutoren_ansehen_lehrer | lehrperson
+wie blende ich den kalender aus | plattform_tabs | plattform
+wie ernenne ich einen neuen tutor von hand | plattform_rollen | plattform
+wo sind die klassenlisten | klassenlisten | plattform
+wo sehe ich wie viele die seite nutzen | statistik | plattform
+wie stelle ich den bot ab | bot_einstellen | plattform
+wer soll als kontakt drinstehen | kontakt_aendern | plattform
+wie lege ich ein neues fach an | schuladmin_einstellen | schuladmin
+jemand will seine daten haben | datenanfragen | schuladmin
+wie entferne ich einen schüler | nutzer_verwalten | schuladmin

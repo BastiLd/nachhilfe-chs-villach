@@ -9,7 +9,9 @@
     "lint": "eslint",
     "pages": "node scripts/pages-nachbereiten.cjs",
     "dev:echt": "node scripts/echt.cjs dev -p 3001",
-    "build:echt": "node scripts/echt.cjs build"
+    "build:echt": "node scripts/echt.cjs build",
+    "bot:pruefen": "node --no-warnings scripts/bot-pruefen.mjs",
+    "bot:woerter": "node scripts/bot-woerter.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

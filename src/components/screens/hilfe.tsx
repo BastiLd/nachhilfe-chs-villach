@@ -681,7 +681,7 @@ export function HilfeScreen() {
     <div className="@container grid grid-cols-1 gap-gross">
     <ProblemeKarte />
     {d.plattform.bot.an ? (
-      <section aria-labelledby="bot-titel" className="grid grid-cols-1 gap-3">
+      <section aria-labelledby="bot-titel" className="nicht-drucken grid grid-cols-1 gap-3">
         <div className="grid grid-cols-1 gap-0.5">
           <h2 id="bot-titel" className="font-heading text-h2">
             Frag den Hilfe-Bot
