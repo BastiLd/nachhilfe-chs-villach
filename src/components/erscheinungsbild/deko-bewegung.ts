@@ -68,22 +68,47 @@ type Flug = { animation: Animation; /** Millisekunden, bis die Welle ihn erreich
  * der Seite einmal durch. Bei rund 70 Animationen mit einem Durchlauf alle 2 bis 4 Sekunden (`alternate`) arbeitete er
  * so fast in jedem Bild (gemessen im Herbst: 54 Stil-Läufe je Sekunde, 7 bis 10 % eines Prozessorkerns, obwohl sonst
  * nichts auf der Seite lief). Dieselbe Bewegung als EIN langer Durchlauf mit vielen Schwüngen weckt ihn kaum noch.
+ *
+ * Jedes Wecken kostet gemessen vier bis fünf Stil-Läufe. Mit 16 Schwüngen und einem Durchlauf je Weg durchs Bild kam
+ * der Frühling (22 Blütenblätter) noch auf 3,7 Wechsel in der Sekunde und 37 ms Rechenzeit je Sekunde. Darum 64
+ * Schwünge, und darum fasst auch ein Weg durchs Bild mehrere zusammen (siehe WEGE): im selben Bau gemessen 0,7 Wechsel
+ * und 10 ms. Die Bewegung selbst ist dieselbe, die Keyframes zählen nur mehr Stellen auf.
  */
-export const SCHWUENGE = 16
+export const SCHWUENGE = 64
+
+/** So oft legt ein Teil des Wetters seinen Weg durchs Bild in EINEM Durchlauf zurück (Grund wie bei SCHWUENGE) */
+export const WEGE = 8
 
 const prozent = (anteil: number) => `${Number((anteil * 100).toFixed(3))}%`
 
 /**
  * Keyframes für ein endloses Hin und Her zwischen zwei Zuständen (statt `alternate`, siehe SCHWUENGE).
- * Die Dauer der Animation ist dann SCHWUENGE mal die Zeit für einen Schwung, die Richtung bleibt `normal`.
+ * Die Dauer der Animation ist dann `schwuenge` mal die Zeit für einen Schwung, die Richtung bleibt `normal`.
+ * Sehr schnelle Bewegungen (der Flügelschlag der Fledermäuse) nehmen mehr Schwünge als üblich.
  */
-export function hinUndHer(name: string, von: string, bis: string) {
+export function hinUndHer(name: string, von: string, bis: string, schwuenge = SCHWUENGE) {
   const stellen = (erste: number) => {
     const liste: string[] = []
-    for (let i = erste; i <= SCHWUENGE; i += 2) liste.push(prozent(i / SCHWUENGE))
+    for (let i = erste; i <= schwuenge; i += 2) liste.push(prozent(i / schwuenge))
     return liste.join(",")
   }
   return `@keyframes ${name}{${stellen(0)}{${von}}${stellen(1)}{${bis}}}`
+}
+
+/**
+ * Keyframes für einen Weg in EINE Richtung, der immer wieder von vorn beginnt (ein Blatt fällt durchs Bild und kommt
+ * oben neu). Ein Durchlauf fasst WEGE solche Wege zusammen, die Dauer der Animation ist WEGE mal die Zeit für einen.
+ * Am Ende jedes Wegs springt das Teil in einem Schritt zurück (`step-end`): Es gibt nie ein Bild auf halber Strecke.
+ * Anfang und Ende müssen deshalb außerhalb des Bildes liegen oder gleich aussehen (die Schichten des Schnees).
+ */
+export function vonVorn(name: string, von: string, bis: string) {
+  const anfang: string[] = []
+  const ende: string[] = []
+  for (let j = 0; j < WEGE; j++) {
+    anfang.push(prozent(j / WEGE))
+    if (j) ende.push(prozent(j / WEGE - 0.00001))
+  }
+  return `@keyframes ${name}{${anfang.join(",")}{${von}}${ende.join(",")}{${bis};animation-timing-function:step-end}100%{${bis}}}`
 }
 
 /**

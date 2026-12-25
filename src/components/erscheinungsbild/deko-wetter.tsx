@@ -19,13 +19,15 @@
 //  - Hin und Her (Schaukeln, Flattern, Glimmen) läuft als ein langer Durchlauf mit vielen Schwüngen statt als
 //    `alternate`: Jeder neue Durchlauf einer CSS-Animation weckt in dieser App den Hauptfaden (siehe SCHWUENGE in
 //    deko-bewegung.ts).
+//  - Aus demselben Grund fasst auch der Weg durchs Bild mehrere zusammen: Ein Blatt fällt in einem Durchlauf achtmal
+//    und springt dazwischen, außerhalb des Bildes, in einem Schritt nach oben zurück (siehe WEGE in deko-bewegung.ts).
 // Um jedes Teil sitzt ein ruhendes Element, das der Maus ausweicht (siehe deko-bewegung.ts).
 // Kein Zufall beim Zeichnen: Lage, Größe und Takt jedes Teils werden aus seiner Nummer gerechnet. So sieht es bei
 // jedem Aufbau gleich aus und springt nie um.
 
 import { useId, type CSSProperties, type Ref } from "react"
 
-import { hinUndHer, SCHWUENGE } from "@/components/erscheinungsbild/deko-bewegung"
+import { hinUndHer, SCHWUENGE, vonVorn, WEGE } from "@/components/erscheinungsbild/deko-bewegung"
 import { ganzesBild, type Bild, type Thema, type WetterArt } from "@/components/erscheinungsbild/deko-bilder"
 import { cn } from "@/lib/utils"
 
@@ -70,6 +72,9 @@ const DRITTE: Record<WetterArt, string | undefined> = {
 
 /** So viele Schichten hat der Schnee (von fern, klein und langsam bis nah, groß und schnell) */
 const SCHICHTEN = 5
+
+/** Ein Flügelschlag der Fledermäuse dauert nur 0,2 bis 0,3 Sekunden: Ein Durchlauf fasst deshalb mehr davon zusammen */
+const FLUEGELSCHLAEGE = SCHWUENGE * 2
 
 /** Immer dieselbe Zahl zwischen 0 und 1 für dasselbe Teil (ganzzahlig gerechnet: in jedem Browser gleich) */
 function wuerfel(k: number, salz: number) {
@@ -201,24 +206,24 @@ export function Wetter({ thema, ref }: { thema: Thema; ref?: Ref<HTMLDivElement>
 export const WETTER_STIL = `
 .deko-wetter{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
 [data-app-huelle] [data-slot="sidebar-inset"]{background-color:transparent}
-@keyframes deko-fallen{from{translate:0 -12vh}to{translate:var(--schub) 112vh}}
-@keyframes deko-steigen{from{translate:0 112vh}to{translate:var(--schub) -14vh}}
-@keyframes deko-fliegen{from{translate:-14vw 0}to{translate:114vw var(--schub)}}
-@keyframes deko-schneien{from{translate:0 -100vh}to{translate:0 0}}
+${vonVorn("deko-fallen", "translate:0 -12vh", "translate:var(--schub) 112vh")}
+${vonVorn("deko-steigen", "translate:0 112vh", "translate:var(--schub) -14vh")}
+${vonVorn("deko-fliegen", "translate:-14vw 0", "translate:114vw var(--schub)")}
+${vonVorn("deko-schneien", "translate:0 -100vh", "translate:0 0")}
 ${hinUndHer("deko-schaukeln", "transform:translateX(calc(var(--weite) * -1)) rotate(calc(var(--neigung) * -1))", "transform:translateX(var(--weite)) rotate(var(--neigung))")}
 ${hinUndHer("deko-huepfen", "transform:translateY(calc(var(--weite) * -1))", "transform:translateY(var(--weite))")}
 ${hinUndHer("deko-taumeln", "rotate:1 .4 0 -62deg", "rotate:1 .4 0 62deg")}
 ${hinUndHer("deko-wabern", "scale:1 1", "scale:1.07 .93")}
-${hinUndHer("deko-flattern", "scale:1 1", "scale:1 .5")}
+${hinUndHer("deko-flattern", "scale:1 1", "scale:1 .5", FLUEGELSCHLAEGE)}
 ${hinUndHer("deko-glimmen", "opacity:.2", "opacity:1")}
 .deko-weicht,.deko-flocke{position:absolute;transition:translate .9s var(--feder-weich)}
 .deko-flocke{will-change:transform}
-.deko-ebene{position:absolute;top:0;left:0;width:100%;height:0;will-change:transform;animation:deko-schneien var(--dauer) linear var(--verzug) infinite,deko-schaukeln calc(var(--takt) * ${SCHWUENGE}) ease-in-out var(--takt-verzug) infinite}
-.deko-teil{display:block;will-change:transform;animation-name:deko-fallen,deko-schaukeln,var(--dritte,none);animation-duration:var(--dauer),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE});animation-timing-function:linear,ease-in-out,ease-in-out;animation-delay:var(--verzug),var(--takt-verzug),var(--takt-verzug);animation-iteration-count:infinite}
+.deko-ebene{position:absolute;top:0;left:0;width:100%;height:0;will-change:transform;animation:deko-schneien calc(var(--dauer) * ${WEGE}) linear var(--verzug) infinite,deko-schaukeln calc(var(--takt) * ${SCHWUENGE}) ease-in-out var(--takt-verzug) infinite}
+.deko-teil{display:block;will-change:transform;animation-name:deko-fallen,deko-schaukeln,var(--dritte,none);animation-duration:calc(var(--dauer) * ${WEGE}),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE});animation-timing-function:linear,ease-in-out,ease-in-out;animation-delay:var(--verzug),var(--takt-verzug),var(--takt-verzug);animation-iteration-count:infinite}
 .deko-kreisel{display:block;overflow:visible}
 [data-art="steigen"] .deko-teil,[data-art="gluehen"] .deko-teil{animation-name:deko-steigen,deko-schaukeln,var(--dritte,none)}
-[data-art="gluehen"] .deko-teil{animation-duration:var(--dauer),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE / 2})}
-[data-art="fliegen"] .deko-teil{transform-origin:50% 20%;animation-name:deko-fliegen,deko-huepfen,var(--dritte,none)}
+[data-art="gluehen"] .deko-teil{animation-duration:calc(var(--dauer) * ${WEGE}),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE / 2})}
+[data-art="fliegen"] .deko-teil{transform-origin:50% 20%;animation-name:deko-fliegen,deko-huepfen,var(--dritte,none);animation-duration:calc(var(--dauer) * ${WEGE}),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${FLUEGELSCHLAEGE})}
 [data-art="fliegen"] .deko-rueckwaerts{animation-direction:reverse,normal,normal}
 @media (max-width:767px){.deko-zweite{display:none}}
 `
