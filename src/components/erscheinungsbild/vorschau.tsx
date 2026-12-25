@@ -131,7 +131,7 @@ function MiniApp({ w, deko, dunkel }: { w: Werte; deko: Exclude<DekoArt, "keine"
         <span className="h-1 w-full rounded-full bg-white/50" />
       </span>
       <span className="relative flex min-w-0 flex-col gap-1 p-1.5 pt-3">
-        {deko ? <MiniGirlande art={deko} dunkel={dunkel} className="origin-top-left scale-75" /> : null}
+        {deko ? <MiniGirlande art={deko} dunkel={dunkel} klein /> : null}
         <span className="h-1.5 w-10 rounded-full" style={{ background: w.tinte }} />
         <span className="h-1 w-14 rounded-full opacity-80" style={{ background: w.gedaempft }} />
         <span className="mt-auto flex gap-1 rounded-[6px] p-1" style={{ background: w.karte, boxShadow: `inset 0 0 0 1px ${w.linie}` }}>

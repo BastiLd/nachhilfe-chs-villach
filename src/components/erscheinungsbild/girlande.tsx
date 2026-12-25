@@ -1,395 +1,517 @@
-// ===== KI START: Saison-Girlande (ganze Datei) =====
-// Dekoration der Schule (CHS-Zweige, Halloween, Winter, Frühling, Sommer, Herbst): eine Girlande wie im Klassenzimmer, oben an der
-// Kopfzeile. Sie hängt nur im schmalen freien Streifen über den Knöpfen der Kopfzeile (am Computer 15 px) und verdeckt
-// deshalb nie Inhalt. Am Computer baumelt zusätzlich ein Anhänger im freien Rand rechts. Am Handy ist über den Knöpfen
-// kaum Platz: Dort hängt eine kurze Girlande in der Ecke, mit zwei größeren Teilen über dem Titel (dort ist es frei).
-// Reines SVG und CSS, nichts zum Anklicken. Jedes Teil schwingt leicht wie ein Pendel (nur transform, läuft auf der
-// Grafikkarte). Bei „Weniger Bewegung“ hängt alles still.
+"use client"
 
-import type { CSSProperties, ReactNode } from "react"
+// ===== KI START: Saison-Dekoration (ganze Datei) =====
+// Dekoration der Schule (CHS-Zweige, Halloween, Winter, Frühling, Sommer, Herbst): eine Girlande wie im Klassenzimmer,
+// oben an der Kopfzeile, und dazu passend leises Wetter im Hintergrund (deko-wetter.tsx).
+//
+// Die Girlande verdeckt nie etwas: Sie misst die Kopfzeile aus. Über Knöpfen und Schrift hängen nur kleine Teile
+// im schmalen freien Streifen (oder, wo auch dafür kein Platz ist, eine Perle auf der Schnur). Wo die Kopfzeile frei
+// ist, hängen große gezeichnete Anhänger an längeren Fäden. Am Computer baumelt zusätzlich ein Schmuckstück im
+// freien Rand rechts (Schneemann, Sonne, Spinne …), am Handy ist es der erste große Anhänger.
+// Ändert sich die Kopfzeile (anderer Name, andere Schrift, schmaleres Fenster, Menü eingeklappt), wird neu gemessen.
+//
+// Alles schwingt: im Ruhezustand leise per CSS, und wenn die Maus vorbeifährt oder ein Windstoß durch die Girlande
+// läuft, als echtes Pendel (deko-bewegung.ts).
+// Nichts davon nimmt Klicks an. Bei „Weniger Bewegung“ hängt alles still, und das Wetter fehlt ganz.
+// Die Zeichnungen stehen in deko-bilder.tsx.
 
-import { dekoNamen, type DekoArt } from "@/lib/design-vorlagen"
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
+
+import { hinUndHer, mehrmals, SCHWUENGE, starteDekoBewegung, type DekoBewegung } from "@/components/erscheinungsbild/deko-bewegung"
+import { ganzesBild, themen, type Bild, type BildLage, type Deko, type Thema } from "@/components/erscheinungsbild/deko-bilder"
+import { Wetter, WETTER_STIL } from "@/components/erscheinungsbild/deko-wetter"
+import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
+import { usePfad } from "@/hooks/use-pfad"
 import { cn } from "@/lib/utils"
 
-type Teil =
-  | "fledermaus"
-  | "kuerbis"
-  | "flocke"
-  | "lampe-gelb"
-  | "lampe-rot"
-  | "lampe-gruen"
-  | "lampe-blau"
-  | "bluete-rosa"
-  | "bluete-weiss"
-  | "blatt"
-  | "wimpel-gelb"
-  | "wimpel-tuerkis"
-  | "wimpel-koralle"
-  | "wimpel-gruen"
-  | "wimpel-mode"
-  | "wimpel-wirtschaft"
-  | "wimpel-medien"
-  | "wimpel-kunst"
-  | "ahorn-orange"
-  | "ahorn-rot"
-  | "ahorn-gelb"
+/** Name und ein Satz je Dekoration (für die Auswahl in den Einstellungen) */
+export const dekoInfo = Object.fromEntries(Object.entries(themen).map(([art, t]) => [art, { name: t.name, text: t.text }])) as Record<Deko, { name: string; text: string }>
 
-type Anhaenger = "spinne" | "flocke" | "bluete" | "sonne" | "eichel" | "rauten"
+// Farben, die im Hellen und Dunkeln verschieden sein müssen (Silhouetten, Faden, Flocken, Ränder weißer Teile)
+const FARBEN_HELL = {
+  "--deko-silhouette": "#2A1B3D",
+  "--deko-faden": "rgb(27 31 59 / 0.4)",
+  "--deko-flocke": "#5E9BD3",
+  "--deko-rand": "#B5C9E0",
+  "--deko-rand-geist": "#B9A6DC",
+  "--deko-gesicht": "#5A2D0C",
+  "--deko-schnee": "#9FC1E6",
+  "--deko-blase": "rgb(120 190 230 / 0.12)",
+  "--deko-blase-rand": "rgb(60 140 190 / 0.5)",
+  "--deko-blase-glanz": "#FFFFFF",
+  "--deko-glanz": "rgb(255 184 77 / 0.75)",
+} as CSSProperties
+const FARBEN_DUNKEL = {
+  "--deko-silhouette": "#C9B6EC",
+  "--deko-faden": "rgb(243 241 255 / 0.45)",
+  "--deko-flocke": "#CFE6FF",
+  "--deko-rand": "transparent",
+  "--deko-rand-geist": "transparent",
+  "--deko-gesicht": "#FFE27A",
+  // Gedämpft: Der Schnee soll hinter weißer Schrift als Hintergrund lesbar bleiben, nicht wie Punkte auf Buchstaben
+  "--deko-schnee": "#A9C3E6",
+  "--deko-blase": "rgb(190 230 255 / 0.08)",
+  "--deko-blase-rand": "rgb(200 235 255 / 0.55)",
+  "--deko-blase-glanz": "#FFFFFF",
+  "--deko-glanz": "rgb(255 226 150 / 0.8)",
+} as CSSProperties
+const alsCss = (farben: CSSProperties) =>
+  Object.entries(farben)
+    .map(([k, w]) => `${k}:${w}`)
+    .join(";")
 
-export const dekoInfo: Record<Exclude<DekoArt, "keine">, { name: string; text: string; teile: Teil[]; anhaenger: Anhaenger; winkel: number }> = {
-  zweige: { name: dekoNamen.zweige, text: "Wimpel in den vier Farben der Schulzweige und die Rauten aus dem Logo der CHS", teile: ["wimpel-wirtschaft", "wimpel-medien", "wimpel-kunst", "wimpel-mode"], anhaenger: "rauten", winkel: 3 },
-  halloween: { name: dekoNamen.halloween, text: "Fledermäuse, Kürbisse und eine Spinne", teile: ["fledermaus", "kuerbis"], anhaenger: "spinne", winkel: 7 },
-  winter: { name: dekoNamen.winter, text: "Schneeflocken und eine Lichterkette", teile: ["flocke", "lampe-gelb", "flocke", "lampe-rot", "flocke", "lampe-gruen", "flocke", "lampe-blau"], anhaenger: "flocke", winkel: 5 },
-  fruehling: { name: dekoNamen.fruehling, text: "Blüten und frische Blätter", teile: ["blatt", "bluete-rosa", "blatt", "bluete-weiss"], anhaenger: "bluete", winkel: 6 },
-  sommer: { name: dekoNamen.sommer, text: "Bunte Wimpelkette und eine Sonne", teile: ["wimpel-gelb", "wimpel-tuerkis", "wimpel-koralle", "wimpel-gruen"], anhaenger: "sonne", winkel: 3 },
-  herbst: { name: dekoNamen.herbst, text: "Ahornblätter und eine Eichel", teile: ["ahorn-orange", "ahorn-rot", "ahorn-gelb"], anhaenger: "eichel", winkel: 6 },
-}
+/** Dauer einer endlosen Animation, deren einzelner Schwung `sekunden` dauert (ein Durchlauf fasst viele zusammen: siehe SCHWUENGE) */
+const lang = (sekunden: number) => `${Number((sekunden * SCHWUENGE).toFixed(3))}s`
 
-// Farben, die im Hellen und Dunkeln verschieden sein müssen, kommen aus Variablen (Silhouetten, Faden, Flocken)
-const silhouette: CSSProperties = { fill: "var(--deko-silhouette)" }
-const faden: CSSProperties = { stroke: "var(--deko-faden)" }
-const flockeFarbe: CSSProperties = { stroke: "var(--deko-flocke)" }
+// Bewegung und Farben als kleines Stylesheet: Es gibt sie nur, solange eine Dekoration aktiv ist
+const STIL = `
+:root:not(.dark) .deko{${alsCss(FARBEN_HELL)}}
+:root.dark .deko{${alsCss(FARBEN_DUNKEL)}}
+${hinUndHer("deko-wiegen", "transform:rotate(var(--deko-winkel))", "transform:rotate(calc(var(--deko-winkel) * -1))")}
+@keyframes deko-herein{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes deko-schnur{from{opacity:0}to{opacity:1}}
+${hinUndHer("deko-funkeln", "opacity:.72", "opacity:1")}
+@keyframes deko-drehen{to{transform:rotate(360deg)}}
+${mehrmals("deko-kerze", [[0, "opacity:1"], [0.38, "opacity:.8"], [0.52, "opacity:.96"], [0.71, "opacity:.76"]], 8)}
+${hinUndHer("deko-fluegel", "transform:scaleX(1)", "transform:scaleX(.4)")}
+${hinUndHer("deko-summen", "transform:rotate(-6deg) scaleY(1)", "transform:rotate(6deg) scaleY(.78)")}
+.deko-schnur{animation:deko-schnur .5s ease-out both}
+.deko-platz{position:absolute;display:flex;width:0;justify-content:center;animation:deko-herein .75s var(--feder) both;animation-delay:calc(var(--deko-k,0) * 28ms)}
+.deko-pendel{flex:none;transform-origin:50% 0;will-change:transform}
+.deko-wiegen{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:deko-wiegen calc(var(--deko-takt) * ${SCHWUENGE}) ease-in-out var(--deko-verzug) infinite}
+.deko-faden{display:block;width:1px;flex:none;background:var(--deko-faden)}
+.deko-perle{position:absolute;width:4.4px;height:4.4px;margin-left:-2.2px;border-radius:50%;box-shadow:inset 0 -1px 0 rgb(0 0 0 / .18),inset 0 1px 0 rgb(255 255 255 / .45);animation:deko-schnur .5s ease-out both}
+.deko-bild{display:block;flex:none;overflow:visible;transition:scale .5s var(--feder),filter .35s ease}
+.deko-pendel[data-nah] .deko-bild{scale:1.12;filter:brightness(1.06) drop-shadow(0 0 5px var(--deko-glanz))}
+.deko-stapel{position:relative}
+.deko-stapel>svg{position:absolute;top:0;left:0;display:block;overflow:visible}
+.deko-funkeln{animation:deko-funkeln ${lang(1.3)} ease-in-out infinite}
+.deko-platz:nth-child(2n) .deko-funkeln{animation-delay:-1.3s}
+.deko-pendel[data-nah] .deko-funkeln{animation-duration:${lang(0.25)}}
+.deko-drehen{animation:deko-drehen 28s linear infinite}
+:root.dark .deko-kerze{animation:deko-kerze ${1.9 * 8}s ease-in-out infinite}
+.deko-fluegel{animation:deko-fluegel ${lang(1.5)} ease-in-out infinite}
+.deko-pendel[data-nah] .deko-fluegel{animation-duration:${lang(0.22)}}
+.deko-summen{transform-box:fill-box;transform-origin:50% 100%}
+.deko-pendel[data-nah] .deko-summen{animation:deko-summen ${lang(0.09)} linear infinite}
+${WETTER_STIL}
+@media (prefers-reduced-motion:reduce){.deko *,.deko{animation:none!important;transition:none!important}}
+`
 
-/** Ein Teil der Girlande: Breite und Höhe in Pixeln (am Computer), Faden oben in der Mitte */
-const teile: Record<Teil, { b: number; h: number; box: string; inhalt: ReactNode }> = {
-  fledermaus: {
-    b: 15,
-    h: 10.5,
-    box: "0 -2 20 14",
-    inhalt: (
-      <>
-        <line x1="10" y1="-2" x2="10" y2="1.4" strokeWidth="0.9" style={faden} />
-        <path
-          d="M8.9 0.7 9.5 2 10.5 2 11.1 0.7 11.5 2.6C12.4 2.4 13 2.2 13.6 1.8 15.6 2.8 17.6 2.4 19.4 1.2 18.6 2.8 18.4 4.2 18.6 5.8 17.6 5 16.6 5 15.8 5.8 15.2 5.2 14 5.4 13.6 6.8 13 6.2 12.2 6.2 11.6 6.6 11.2 8 10.6 9.4 10 10.6 9.4 9.4 8.8 8 8.4 6.6 7.8 6.2 7 6.2 6.4 6.8 6 5.4 4.8 5.2 4.2 5.8 3.4 5 2.4 5 1.4 5.8 1.6 4.2 1.4 2.8 0.6 1.2 2.4 2.4 4.4 2.8 6.4 1.8 7 2.2 7.6 2.4 8.5 2.6Z"
-          style={silhouette}
-        />
-        <circle cx="9.3" cy="3.5" r="0.55" fill="#FFB347" />
-        <circle cx="10.7" cy="3.5" r="0.55" fill="#FFB347" />
-      </>
-    ),
-  },
-  kuerbis: {
-    b: 11,
-    h: 11.5,
-    box: "0 -2 14 14.6",
-    inhalt: (
-      <>
-        <line x1="7" y1="-2" x2="7" y2="0.6" strokeWidth="0.9" style={faden} />
-        <path d="M6.3 1.8C6.4 0.9 6.9 0.3 7.7 0L8.2 0.6C7.7 0.9 7.5 1.4 7.6 2Z" fill="#4E7A33" />
-        <ellipse cx="4.5" cy="7.1" rx="3.5" ry="4.3" fill="#E8701A" />
-        <ellipse cx="9.5" cy="7.1" rx="3.5" ry="4.3" fill="#E8701A" />
-        <ellipse cx="7" cy="7" rx="3.1" ry="4.8" fill="#FF8A2B" />
-        <path d="M4.2 5.6 5.6 5.6 4.9 4.4ZM8.4 5.6 9.8 5.6 9.1 4.4ZM4.2 7.8 5 8.6 5.9 8 7 8.8 8.1 8 9 8.6 9.8 7.8 9.2 9.6 4.8 9.6Z" fill="#5A2D0C" />
-      </>
-    ),
-  },
-  flocke: {
-    b: 11,
-    h: 11.5,
-    box: "0 -2 14 14.6",
-    inhalt: (
-      <>
-        <line x1="7" y1="-2" x2="7" y2="1.2" strokeWidth="0.9" style={faden} />
-        <g strokeWidth="1.15" strokeLinecap="round" style={flockeFarbe}>
-          <path d="M7 1.4V12.2M2.3 4.1 11.7 9.5M2.3 9.5 11.7 4.1" />
-          <path d="M5.6 2.4 7 3.6 8.4 2.4M5.6 11.2 7 10 8.4 11.2M2.7 5.9 4.4 5.6 3.7 4M11.3 7.7 9.6 8 10.3 9.6M2.7 7.7 4.4 8 3.7 9.6M11.3 5.9 9.6 5.6 10.3 4" fill="none" />
-        </g>
-      </>
-    ),
-  },
-  "lampe-gelb": lampe("#FFC94A"),
-  "lampe-rot": lampe("#FF6B6B"),
-  "lampe-gruen": lampe("#5CCB8A"),
-  "lampe-blau": lampe("#6BB6FF"),
-  "bluete-rosa": bluete("#F7A8C4", "#EE8DB0"),
-  "bluete-weiss": bluete("#FFFFFF", "#F0B9CC"),
-  blatt: {
-    b: 8,
-    h: 11.5,
-    box: "0 -2 10 14.6",
-    inhalt: (
-      <>
-        <line x1="5" y1="-2" x2="5" y2="0.8" strokeWidth="0.9" style={faden} />
-        <path d="M5 0.8C8.6 2.8 8.8 8.6 5 12 1.2 8.6 1.4 2.8 5 0.8Z" fill="#6CC28A" />
-        <path d="M5 2.2V10.6" stroke="#3F8F5C" strokeWidth="0.7" strokeLinecap="round" />
-      </>
-    ),
-  },
-  "wimpel-gelb": wimpel("#FFC23D"),
-  "wimpel-tuerkis": wimpel("#2BB3C0"),
-  "wimpel-koralle": wimpel("#FF7A6B"),
-  "wimpel-gruen": wimpel("#7BC67E"),
-  // Die vier Schulzweige der CHS (genau die Farben von chs-villach.at)
-  "wimpel-mode": wimpel("#32435D"),
-  "wimpel-wirtschaft": wimpel("#008C9D"),
-  "wimpel-medien": wimpel("#E74131"),
-  "wimpel-kunst": wimpel("#F59D15"),
-  "ahorn-orange": ahorn("#E8762B"),
-  "ahorn-rot": ahorn("#C8402F"),
-  "ahorn-gelb": ahorn("#E2B12A"),
-}
+const sauber = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, "")
 
-function lampe(farbe: string) {
-  return {
-    b: 7.5,
-    h: 11.5,
-    box: "0 -2 10 15.4",
-    inhalt: (
-      <>
-        <line x1="5" y1="-2" x2="5" y2="0.4" strokeWidth="0.9" style={faden} />
-        {/* Nur das Glas funkelt (Deckkraft), der Sockel bleibt. Der weiche Schein dahinter leuchtet mit. */}
-        <g className="deko-funkeln">
-          <circle cx="5" cy="6.8" r="5" fill={farbe} opacity="0.28" />
-          <path d="M5 2.4C7.7 2.4 8.3 6.3 7.1 9 6.5 10.3 5.7 11 5 11 4.3 11 3.5 10.3 2.9 9 1.7 6.3 2.3 2.4 5 2.4Z" fill={farbe} />
-          <ellipse cx="4.1" cy="5.4" rx="0.8" ry="1.5" fill="#FFFFFF" opacity="0.6" />
-        </g>
-        <rect x="3.6" y="0.2" width="2.8" height="2.4" rx="0.6" fill="#5B6270" />
-      </>
-    ),
+/**
+ * Eine Zeichnung als SVG. Jede bekommt eigene Namen für ihre Farbverläufe (useId), damit sich keine in die Quere kommen.
+ * `lebendig` (nur in der echten Girlande): Lagen, die sich dauernd bewegen (Sonnenstrahlen, Flügel, Lampenglas,
+ * Kerzenschein), werden eigene SVGs hinter und vor dem Rest. So bewegt sie die Grafikkarte, ohne neu zu zeichnen.
+ */
+function Zeichnung({ bild, mass = 1, lebendig = false, className }: { bild: Bild; mass?: number; lebendig?: boolean; className?: string }) {
+  const id = sauber(useId())
+  const flaeche = { viewBox: `0 0 ${bild.b} ${bild.h}`, width: bild.b * mass, height: bild.h * mass }
+  if (lebendig && (bild.hinten || bild.vorn)) {
+    const lage = (l: BildLage | undefined) =>
+      l ? (
+        <svg {...flaeche} className={l.klasse} style={l.ursprung ? { transformOrigin: l.ursprung } : undefined}>
+          {l.inhalt(id)}
+        </svg>
+      ) : null
+    return (
+      <span className={cn("deko-bild deko-stapel", className)} style={{ width: flaeche.width, height: flaeche.height }}>
+        {lage(bild.hinten)}
+        <svg {...flaeche}>{bild.inhalt(id)}</svg>
+        {lage(bild.vorn)}
+      </span>
+    )
   }
-}
-
-function bluete(farbe: string, rand: string) {
-  const blaetter = [0, 1, 2, 3, 4].map((k) => {
-    const w = ((-90 + k * 72) * Math.PI) / 180
-    return <circle key={k} cx={(7 + 2.7 * Math.cos(w)).toFixed(2)} cy={(6.6 + 2.7 * Math.sin(w)).toFixed(2)} r="2.4" fill={farbe} stroke={rand} strokeWidth="0.5" />
-  })
-  return {
-    b: 11,
-    h: 11.5,
-    box: "0 -2 14 14.6",
-    inhalt: (
-      <>
-        <line x1="7" y1="-2" x2="7" y2="1.6" strokeWidth="0.9" style={faden} />
-        {blaetter}
-        <circle cx="7" cy="6.6" r="1.7" fill="#FFD25A" />
-      </>
-    ),
-  }
-}
-
-function wimpel(farbe: string) {
-  return {
-    b: 11,
-    h: 10.5,
-    box: "0 0 12 11.5",
-    inhalt: (
-      <>
-        <path d="M0.6 0.4H11.4L6 11Z" fill={farbe} />
-        <path d="M0.6 0.4H11.4L10.6 2H1.4Z" fill="#FFFFFF" opacity="0.35" />
-      </>
-    ),
-  }
-}
-
-function ahorn(farbe: string) {
-  return {
-    b: 11,
-    h: 11.5,
-    box: "0 -2 14 14.6",
-    inhalt: (
-      <>
-        <line x1="7" y1="-2" x2="7" y2="1" strokeWidth="0.9" style={faden} />
-        <path d="M7 1 8 3.4 10.2 2.6 9.6 5 12.6 5.2 10.6 7.2 11.6 8.6 8.4 8.4 7.6 10.2 7.3 12.6H6.7L6.4 10.2 5.6 8.4 2.4 8.6 3.4 7.2 1.4 5.2 4.4 5 3.8 2.6 6 3.4Z" fill={farbe} />
-      </>
-    ),
-  }
-}
-
-const anhaenger: Record<Anhaenger, { b: number; box: string; drehen?: boolean; inhalt: ReactNode }> = {
-  // Die vier Rauten aus dem Logo der CHS: oben Kunst und Medien, unten Mode und Wirtschaft
-  rauten: {
-    b: 22,
-    box: "0 0 22 22",
-    inhalt: (
-      <>
-        <rect x="3.2" y="2.2" width="6" height="6" fill="#F59D15" transform="rotate(45 6.2 5.2)" />
-        <rect x="12.8" y="2.2" width="6" height="6" fill="#E74131" transform="rotate(45 15.8 5.2)" />
-        <rect x="3.2" y="11.8" width="6" height="6" fill="#32435D" transform="rotate(45 6.2 14.8)" />
-        <rect x="12.8" y="11.8" width="6" height="6" fill="#008C9D" transform="rotate(45 15.8 14.8)" />
-      </>
-    ),
-  },
-  spinne: {
-    b: 20,
-    box: "0 0 20 20",
-    inhalt: (
-      <>
-        <g fill="none" strokeWidth="1.1" strokeLinecap="round" style={{ stroke: "var(--deko-silhouette)" }}>
-          <path d="M8.2 9.2Q4.6 5.8 2.4 8.2M8 10.4Q3.8 9.8 1.8 12.2M8 11.6Q4 12.8 2.8 15.8M8.6 12.8Q5.6 15.6 5.2 18.6" />
-          <path d="M11.8 9.2Q15.4 5.8 17.6 8.2M12 10.4Q16.2 9.8 18.2 12.2M12 11.6Q16 12.8 17.2 15.8M11.4 12.8Q14.4 15.6 14.8 18.6" />
-        </g>
-        <circle cx="10" cy="12.4" r="3.5" style={silhouette} />
-        <circle cx="10" cy="8.2" r="2.3" style={silhouette} />
-        <circle cx="9.2" cy="7.9" r="0.6" fill="#FFB347" />
-        <circle cx="10.8" cy="7.9" r="0.6" fill="#FFB347" />
-      </>
-    ),
-  },
-  flocke: {
-    b: 20,
-    box: "0 0 20 20",
-    drehen: true,
-    inhalt: (
-      <g strokeWidth="1.4" strokeLinecap="round" fill="none" style={flockeFarbe}>
-        <path d="M10 1.5V18.5M2.6 5.75 17.4 14.25M2.6 14.25 17.4 5.75" />
-        <path d="M7.8 3 10 5 12.2 3M7.8 17 10 15 12.2 17M3.3 8.4 6 8 4.8 5.4M16.7 11.6 14 12 15.2 14.6M3.3 11.6 6 12 4.8 14.6M16.7 8.4 14 8 15.2 5.4" />
-      </g>
-    ),
-  },
-  bluete: {
-    b: 20,
-    box: "0 0 14 14",
-    drehen: true,
-    inhalt: bluete("#F7A8C4", "#EE8DB0").inhalt,
-  },
-  sonne: {
-    b: 22,
-    box: "0 0 22 22",
-    drehen: true,
-    inhalt: (
-      <>
-        <g stroke="#F6A623" strokeWidth="1.6" strokeLinecap="round">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
-            const w = (k * Math.PI) / 4
-            return <line key={k} x1={(11 + 6.6 * Math.cos(w)).toFixed(2)} y1={(11 + 6.6 * Math.sin(w)).toFixed(2)} x2={(11 + 9.4 * Math.cos(w)).toFixed(2)} y2={(11 + 9.4 * Math.sin(w)).toFixed(2)} />
-          })}
-        </g>
-        <circle cx="11" cy="11" r="5.4" fill="#FFC23D" />
-        <path d="M8.6 12.2Q11 14.4 13.4 12.2" stroke="#B86A00" strokeWidth="0.9" fill="none" strokeLinecap="round" />
-        <circle cx="9.2" cy="10" r="0.7" fill="#B86A00" />
-        <circle cx="12.8" cy="10" r="0.7" fill="#B86A00" />
-      </>
-    ),
-  },
-  eichel: {
-    b: 15,
-    box: "0 0 14 17",
-    inhalt: (
-      <>
-        <path d="M7 0.4V2.6" stroke="#6B4423" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M3.4 7.2C3.4 11.6 5.6 14.8 7 15.6 8.4 14.8 10.6 11.6 10.6 7.2Z" fill="#C98A4A" />
-        <path d="M5.2 8.6C5.4 11 6.2 12.8 7 13.6" stroke="#E7B27A" strokeWidth="0.8" fill="none" strokeLinecap="round" />
-        <path d="M2.2 7.4C2.2 4 4.4 2.4 7 2.4 9.6 2.4 11.8 4 11.8 7.4Z" fill="#7A4E2A" />
-        <path d="M3.6 5.2 10.4 5.2M3 6.6 11 6.6" stroke="#5E3A1E" strokeWidth="0.6" />
-      </>
-    ),
-  },
-}
-
-const PERIODE = 64 // Abstand der Aufhängungen in Pixeln
-const ANZAHL = 40 // reicht für 2560 px Breite
-
-/** Faden: viele Bögen nebeneinander, tiefster Punkt bei 3 px (einmal gerechnet, immer gleich: kein Zufall beim Zeichnen) */
-const fadenPfad = `M0 0.5${Array.from({ length: ANZAHL }, (_, k) => ` Q${k * PERIODE + PERIODE / 2} 5.5 ${(k + 1) * PERIODE} 0.5`).join("")}`
-
-/** Teile etwas kleiner als gezeichnet: So bleibt auch beim Schwingen ein Spalt zu den Knöpfen der Kopfzeile (ab 15,7 px) */
-const MASS = 0.88
-
-/** Ein Teil an Position k, mit eigenem Takt (Dauer und Verzögerung aus k gerechnet, damit nichts im Gleichschritt schwingt) */
-function TeilBild({ art, k, winkel }: { art: Teil; k: number; winkel: number }) {
-  const t = teile[art]
-  const b = t.b * MASS
-  const h = t.h * MASS
-  const dauer = 3.2 + (k % 3) * 0.35
   return (
-    <span
-      className="deko-teil absolute top-[3px]"
-      style={
-        {
-          left: PERIODE / 2 + k * PERIODE - b / 2,
-          width: b,
-          height: h,
-          "--deko-winkel": `${winkel}deg`,
-          animationDuration: `${dauer}s`,
-          animationDelay: `${-((k * 0.53) % dauer).toFixed(2)}s`,
-        } as CSSProperties
-      }
-    >
-      <svg viewBox={t.box} width={b} height={h} className="block overflow-visible">
-        {t.inhalt}
-      </svg>
-    </span>
+    <svg {...flaeche} className={cn("deko-bild", className)}>
+      {ganzesBild(bild, id)}
+    </svg>
   )
 }
 
-// Bewegung und Farben (hell/dunkel) als kleines Stylesheet: Es gibt sie nur, solange eine Dekoration aktiv ist
-const STIL = `
-:root:not(.dark) .deko{--deko-silhouette:#2A1B3D;--deko-faden:rgb(27 31 59 / 0.38);--deko-flocke:#5E9BD3}
-:root.dark .deko{--deko-silhouette:#C9B6EC;--deko-faden:rgb(243 241 255 / 0.42);--deko-flocke:#CFE6FF}
-@keyframes deko-schwingen{from{transform:rotate(var(--deko-winkel))}to{transform:rotate(calc(var(--deko-winkel) * -1))}}
-@keyframes deko-wippen{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}
-@keyframes deko-drehen{to{transform:rotate(360deg)}}
-@keyframes deko-funkeln{0%,100%{opacity:.72}50%{opacity:1}}
-.deko-teil{transform-origin:50% 0;animation-name:deko-schwingen;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
-.deko-funkeln{animation:deko-funkeln 2.6s ease-in-out infinite}
-.deko-teil:nth-child(2n) .deko-funkeln{animation-delay:-1.3s}
-.deko-anhaenger{transform-origin:50% 0;animation:deko-wippen 4.4s ease-in-out infinite alternate}
-.deko-drehen{animation:deko-drehen 26s linear infinite}
-@media (max-width:1279px){.deko-teil:nth-child(n+23){display:none}}
-/* Handy: nur die Teile 2 und 3 (über dem Titel, links davon liegt der Menü-Knopf), dafür fast doppelt so groß.
-   Sie enden bei knapp 15 px, die Schrift des Titels beginnt erst bei 20 px. */
-@media (max-width:767px){.deko-teil{display:none}.deko-teil:nth-child(3),.deko-teil:nth-child(4){display:block;scale:1.9}}
-@media (prefers-reduced-motion:reduce){.deko-teil,.deko-anhaenger,.deko-funkeln,.deko-drehen{animation:none}}
-`
+// ---------------------------------------------------------------------------
+// Vermessen: Wo ist in der Kopfzeile Platz?
+// ---------------------------------------------------------------------------
+
+type Platz = {
+  /** Eindeutig für Stelle, Bild und Größe: Ändert sich etwas davon, fällt ein neues Teil herein */
+  id: string
+  k: number
+  /** Mitte, in Pixeln vom linken Rand der Girlande */
+  x: number
+  bild: Bild | null
+  /** Nur für Perlen */
+  farbe?: string
+  mass: number
+  faden: number
+  gross: boolean
+  /** So weit darf das Teil nach links und nach rechts ausschwingen (Bogenmaß), ohne etwas zu verdecken */
+  schwung: [number, number]
+}
+
+type Lage = {
+  links: number
+  breite: number
+  teilung: number
+  /** Tiefster Punkt der Schnur: Dort hängen die Teile */
+  oben: number
+  kopfUnten: number
+  plaetze: Platz[]
+}
+
+/** So viel soll ein großer Anhänger samt Faden herunterhängen und wie groß darf er sein: wechselt, damit es lebendig aussieht */
+const WUNSCH: [number, number][] = [
+  [54, 1.22],
+  [37, 0.95],
+  [58, 1.15],
+  [44, 1.05],
+  [56, 1.25],
+  [35, 0.9],
+]
+
+/** Alles in der Kopfzeile, was nicht verdeckt werden darf: Knöpfe, Links, Bilder und jede Zeile Schrift */
+function hindernisse(kopf: HTMLElement) {
+  const liste: { l: number; r: number; o: number }[] = []
+  const merke = (r: DOMRect) => {
+    if (r.width > 1.5 && r.height > 1.5) liste.push({ l: r.left, r: r.right, o: r.top })
+  }
+  for (const el of kopf.querySelectorAll("button, a, input, select, img, [role='button']")) merke(el.getBoundingClientRect())
+  const lauf = document.createTreeWalker(kopf, NodeFilter.SHOW_TEXT)
+  const bereich = document.createRange()
+  while (lauf.nextNode()) {
+    const knoten = lauf.currentNode
+    if (!knoten.textContent?.trim() || knoten.parentElement?.closest("button, a")) continue
+    bereich.selectNodeContents(knoten)
+    for (const r of bereich.getClientRects()) merke(r)
+    // Schrift in einem Schildchen (z. B. die Rolle neben dem Namen): Das ganze Schildchen zählt, nicht nur die Buchstaben
+    const schild = knoten.parentElement
+    if (schild && schild !== kopf) {
+      const r = schild.getBoundingClientRect()
+      if (r.width < bereich.getBoundingClientRect().width + 48) merke(r)
+    }
+  }
+  return liste
+}
+
+const halb = (n: number) => Math.round(n * 2) / 2
+
+function vermesse(el: HTMLElement, thema: Thema): Lage {
+  const w = el.getBoundingClientRect()
+  const handy = window.matchMedia("(max-width: 767.98px)").matches
+  const teilung = handy ? 46 : 64
+  const oben = handy ? 2.5 : 3
+  const kopf = document.querySelector<HTMLElement>("[data-kopf]")
+  const kopfUnten = kopf ? kopf.getBoundingClientRect().bottom - w.top : 0
+  const sperren = kopf ? hindernisse(kopf) : []
+  /** So weit darf an der Stelle `x` etwas herunterhängen, wenn es nach beiden Seiten `seite` Pixel braucht */
+  const frei = (x: number, seite: number) => {
+    // Ohne Kopfzeile (kommt in der App nicht vor): nur der schmale Streifen
+    let tief = kopf ? kopfUnten - 10 : 15
+    for (const s of sperren) if (s.l < w.left + x + seite && s.r > w.left + x - seite) tief = Math.min(tief, s.o - w.top)
+    return tief
+  }
+
+  /**
+   * So weit darf ein Teil ausschwingen, das an der Stelle `x` insgesamt `tief` Pixel herunterhängt: bis zum nächsten
+   * Knopf oder Wort daneben und bis zum Rand des Fensters. So verdeckt auch ein kräftig angestoßener Anhänger nichts
+   * und wird nirgends abgeschnitten.
+   */
+  const schwung = (x: number, breite: number, tief: number): [number, number] => {
+    // Halbe Breite, wenn die Maus nah ist: Dann ist das Teil 12 % größer (siehe STIL)
+    const halbe = (breite / 2) * 1.12
+    let links = x - halbe
+    let rechts = w.width - x - halbe
+    for (const s of sperren) {
+      // Was erst unter dem Teil beginnt, steht ihm nicht im Weg
+      if (s.o - w.top >= oben + tief - 1) continue
+      if (s.l - w.left >= x + halbe - 0.5) rechts = Math.min(rechts, s.l - w.left - x - halbe)
+      else if (s.r - w.left <= x - halbe + 0.5) links = Math.min(links, x - halbe - (s.r - w.left))
+    }
+    // Die Unterkante wandert beim Winkel a um tief · sin(a) zur Seite; mehr als rund 35 Grad schwingt nichts
+    const winkel = (platz: number) => Math.round(Math.asin(Math.min(0.58, Math.max(0.05, (platz - 1.5) / Math.max(tief, 1)))) * 100) / 100
+    return [winkel(links), winkel(rechts)]
+  }
+
+  const plaetze: Platz[] = []
+  let ende = w.width
+
+  // Schmuckstück im freien Rand rechts (am Computer ist der Rand 40 px breit: Es hängt in seiner Mitte)
+  if (!handy) {
+    const s = thema.schmuck
+    const x = w.width - 20
+    const platz = frei(x, s.b / 2 + 3) - 5
+    if (platz >= 40) {
+      const gesamt = Math.min(platz, 58)
+      const mass = Math.min(1, (gesamt - 8) / s.h)
+      plaetze.push({ id: "schmuck", k: 0, x, bild: s, mass: halb(mass * 50) / 50, faden: halb(gesamt - s.h * mass), gross: true, schwung: schwung(x, s.b * mass, gesamt) })
+      ende = x - s.b / 2 - 6
+    }
+  }
+
+  let grosse = 0
+  for (let k = 0; teilung / 2 + k * teilung < ende - 4; k++) {
+    const x = teilung / 2 + k * teilung
+    const klein = thema.klein[k % thema.klein.length]
+    // Am Handy ist das Schmuckstück der erste große Anhänger (dort gibt es keinen freien Rand)
+    const gross = handy && grosse === 0 ? thema.schmuck : thema.gross[(handy ? grosse - 1 : grosse) % thema.gross.length]
+    const platzGross = Math.min(frei(x, gross.b / 2 + 12), x + gross.b / 2 + 12 > ende ? 0 : 99) - 4
+    if (platzGross >= 22) {
+      const [wunsch, groesse] = WUNSCH[grosse % WUNSCH.length]
+      const gesamt = Math.min(platzGross, wunsch)
+      const mass = halb(Math.max(0.6, Math.min(groesse, (gesamt - 4) / gross.h)) * 50) / 50
+      const faden = halb(Math.max(3, gesamt - gross.h * mass))
+      plaetze.push({ id: `${k}g${grosse}`, k, x, bild: gross, mass, faden, gross: true, schwung: schwung(x, gross.b * mass, faden + gross.h * mass) })
+      grosse++
+      continue
+    }
+    // Kleines Teil: Faden 1,5 px, darunter das Bild, 1,5 px Luft zum Knopf
+    const faden = klein.h < 12 ? 0 : 1.5
+    const mass = halb(Math.min(1, (frei(x, klein.b / 2 + 2) - 1.5 - oben - faden) / klein.h) * 50) / 50
+    if (mass >= 0.58) plaetze.push({ id: `${k}k${Math.round(mass * 20)}`, k, x, bild: klein, mass, faden, gross: false, schwung: schwung(x, klein.b * mass, faden + klein.h * mass) })
+    else plaetze.push({ id: `${k}p`, k, x, bild: null, farbe: thema.perlen[k % thema.perlen.length], mass: 1, faden: 0, gross: false, schwung: [0, 0] })
+  }
+  return { links: halb(w.left), breite: Math.ceil(w.width), teilung, oben, kopfUnten: halb(kopfUnten), plaetze }
+}
+
+const gleich = (a: Lage, b: Lage) =>
+  a.links === b.links &&
+  a.breite === b.breite &&
+  a.teilung === b.teilung &&
+  a.kopfUnten === b.kopfUnten &&
+  a.plaetze.length === b.plaetze.length &&
+  a.plaetze.every((p, i) => {
+    const q = b.plaetze[i]
+    return p.id === q.id && p.x === q.x && p.mass === q.mass && p.faden === q.faden && p.schwung[0] === q.schwung[0] && p.schwung[1] === q.schwung[1]
+  })
+
+/** Schnur: Bögen von Aufhängung zu Aufhängung, tiefster Punkt bei `oben` */
+function schnurPfad(lage: Lage) {
+  const bogen = lage.oben * 2 - 0.5
+  let d = "M0 0.5"
+  for (let k = 0; k * lage.teilung < lage.breite; k++) d += ` Q${k * lage.teilung + lage.teilung / 2} ${bogen} ${(k + 1) * lage.teilung} 0.5`
+  return d
+}
 
 /**
- * Die Girlande der ganzen App: fest oben über der Kopfzeile, neben der Seitenleiste (folgt ihr beim Ein- und Ausklappen).
+ * Die Dekoration der ganzen App: Girlande fest oben über der Kopfzeile, neben der Seitenleiste (folgt ihr beim Ein-
+ * und Ausklappen), und das Wetter hinter allem.
  * Muss im DOM nach der Seitenleiste stehen (Geschwister), damit „peer-data-[state=collapsed]“ greift.
  */
-export function Girlande({ art }: { art: Exclude<DekoArt, "keine"> }) {
-  const info = dekoInfo[art]
-  const a = anhaenger[info.anhaenger]
+export function Girlande({ art }: { art: Deko }) {
+  const thema = themen[art]
+  const ruhig = useWenigerBewegung()
+  const pfad = usePfad()
+  const wurzel = useRef<HTMLDivElement>(null)
+  const wetter = useRef<HTMLDivElement>(null)
+  const anhaenger = useRef(new Map<string, HTMLElement>())
+  const bewegung = useRef<DekoBewegung | null>(null)
+  const [lage, setLage] = useState<Lage | null>(null)
+  // Beim ersten Erscheinen fallen die Teile der Reihe nach herein, später (nach neuem Vermessen) sofort
+  const [eingezogen, setEingezogen] = useState(false)
+
+  // Vermessen: beim Start und immer, wenn sich die Kopfzeile ändert
+  useEffect(() => {
+    const el = wurzel.current
+    if (!el) return
+    let geplant = 0
+    let warten = 0
+    let versuche = 0
+    let kopf: Element | null = null
+    let teile = new Set<Element>()
+    const messen = () => {
+      geplant = 0
+      const jetzt = document.querySelector("[data-kopf]")
+      if (jetzt !== kopf) {
+        // Die Kopfzeile kommt manchmal erst nach der Hülle: dann erst hier beobachten
+        if (kopf) groesse.unobserve(kopf)
+        inhalt.disconnect()
+        kopf = jetzt
+        if (kopf) {
+          groesse.observe(kopf)
+          inhalt.observe(kopf, { childList: true, subtree: true, characterData: true })
+        }
+      }
+      // Auch alles, was IN der Kopfzeile steht, einzeln beobachten: Wechselt die Schule nur die Schrift der Überschrift
+      // (Experten-Einstellungen) oder wird ein Knopf weich breiter, bleibt die Kopfzeile selbst gleich groß, und im
+      // Dokument ändert sich nichts. Der Name reicht dann aber weiter nach rechts, und die Girlande hinge noch nach dem
+      // alten Maß. Jede solche Änderung macht eines der Kästchen darin größer oder kleiner: Das meldet der Beobachter.
+      const drin = new Set<Element>()
+      if (kopf) for (const teil of kopf.querySelectorAll("*")) if (teil instanceof HTMLElement) drin.add(teil)
+      for (const teil of teile) if (!drin.has(teil)) groesse.unobserve(teil)
+      for (const teil of drin) if (!teile.has(teil)) groesse.observe(teil)
+      teile = drin
+      if (!kopf && versuche++ < 40) warten = window.setTimeout(planen, 150)
+      const neu = vermesse(el, thema)
+      setLage((alt) => (alt && gleich(alt, neu) ? alt : neu))
+    }
+    const planen = () => {
+      if (!geplant) geplant = requestAnimationFrame(messen)
+    }
+    const groesse = new ResizeObserver(planen)
+    const inhalt = new MutationObserver(planen)
+    groesse.observe(el)
+    // Die Schrift der Überschrift lädt nach: Danach ist der Name breiter oder schmaler
+    document.fonts?.ready.then(planen).catch(() => {})
+    planen()
+    return () => {
+      groesse.disconnect()
+      inhalt.disconnect()
+      cancelAnimationFrame(geplant)
+      window.clearTimeout(warten)
+    }
+  }, [thema, pfad])
+
+  // Physik (Pendel, Maus, Rollen): nur ohne „Weniger Bewegung“
+  useEffect(() => {
+    if (ruhig) return
+    const b = starteDekoBewegung()
+    bewegung.current = b
+    return () => {
+      b.ende()
+      bewegung.current = null
+    }
+  }, [ruhig])
+
+  // Nach jedem Vermessen: der Physik sagen, was wo hängt
+  useEffect(() => {
+    const b = bewegung.current
+    const el = wurzel.current
+    if (!b || !el || !lage) return
+    const r = el.getBoundingClientRect()
+    const liste = []
+    for (const p of lage.plaetze) {
+      const teil = anhaenger.current.get(p.id)
+      if (!teil || !p.bild) continue
+      liste.push({
+        id: p.id,
+        el: teil,
+        x: r.left + p.x,
+        y: r.top + lage.oben,
+        laenge: p.faden + (p.bild.h * p.mass) / 2,
+        breite: (p.bild.b * p.mass) / 2,
+        links: p.schwung[0],
+        rechts: p.schwung[1],
+        // Ein Windstoß bewegt die leichten kleinen Teile stärker als die großen Anhänger
+        wind: ((p.gross ? Math.max(2.4, thema.winkel * 0.7) : thema.winkel * 1.1) * Math.PI) / 180,
+      })
+    }
+    b.setze(liste, r.top + lage.kopfUnten)
+    b.setzeWetter(wetter.current)
+  }, [lage, ruhig, thema])
+
+  // Einmal, wenn alles hereingefallen ist: kurz nachschwingen lassen
+  const bereit = lage !== null
+  useEffect(() => {
+    if (!bereit) return
+    const t1 = window.setTimeout(() => bewegung.current?.anstossen(0.9), 420)
+    const t2 = window.setTimeout(() => setEingezogen(true), 1600)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
+  }, [bereit])
+
   return (
     <>
       <style>{STIL}</style>
+      {ruhig ? null : <Wetter ref={wetter} thema={thema} />}
       <div
+        ref={wurzel}
         aria-hidden="true"
-        className="deko nicht-drucken pointer-events-none fixed top-0 right-0 left-0 z-[31] h-4 overflow-hidden transition-[left] duration-200 ease-linear max-md:right-auto max-md:w-32 md:left-(--sidebar-width) md:peer-data-[state=collapsed]:left-(--sidebar-width-icon)"
+        className="deko nicht-drucken pointer-events-none fixed top-0 right-0 left-0 z-[31] h-16 overflow-hidden transition-[left] duration-200 ease-linear md:left-(--sidebar-width) md:h-kopf md:peer-data-[state=collapsed]:left-(--sidebar-width-icon)"
       >
-        {/* Am Handy kleiner und nur drei Bögen lang (endet an einer Aufhängung): eine kurze Girlande in der Ecke */}
-        <div className="relative h-4 w-[2560px] origin-top-left max-md:scale-[0.66]">
-          <svg width={PERIODE * ANZAHL} height="8" className="absolute top-0 left-0 block" aria-hidden="true">
-            <path d={fadenPfad} fill="none" strokeWidth="1.2" strokeLinecap="round" style={faden} />
-            {Array.from({ length: ANZAHL + 1 }, (_, k) => (
-              <circle key={k} cx={k * PERIODE} cy="0.9" r="1.4" style={{ fill: "var(--deko-faden)" }} />
-            ))}
-          </svg>
-          {Array.from({ length: ANZAHL }, (_, k) => (
-            <TeilBild key={k} art={info.teile[k % info.teile.length]} k={k} winkel={info.winkel} />
-          ))}
-        </div>
-      </div>
-      {/* Anhänger im freien Rand rechts neben dem Konto-Knopf (nur am Computer, dort ist der Rand 40 px breit) */}
-      <div aria-hidden="true" className="deko nicht-drucken pointer-events-none fixed top-0 right-[10px] z-[31] hidden md:block" style={{ width: a.b }}>
-        <div className="deko-anhaenger flex flex-col items-center">
-          <span className="block h-7 w-px" style={{ background: "var(--deko-faden)" }} />
-          <svg viewBox={a.box} width={a.b} height={a.b} className={cn("-mt-0.5 block overflow-visible", a.drehen && "deko-drehen")}>
-            {a.inhalt}
-          </svg>
-        </div>
+        {lage ? (
+          <>
+            <svg width={lage.breite} height="10" className="deko-schnur absolute top-0 left-0 block">
+              <path d={schnurPfad(lage)} fill="none" strokeWidth="1.2" strokeLinecap="round" style={{ stroke: "var(--deko-faden)" }} />
+              {Array.from({ length: Math.ceil(lage.breite / lage.teilung) + 1 }, (_, k) => (
+                <circle key={k} cx={k * lage.teilung} cy="0.9" r="1.4" style={{ fill: "var(--deko-faden)" }} />
+              ))}
+            </svg>
+            {lage.plaetze.map((p) =>
+              p.bild ? (
+                <span key={p.id} className="deko-platz" style={{ left: p.x, top: lage.oben, "--deko-k": eingezogen ? 0 : p.id === "schmuck" ? lage.plaetze.length : p.k } as CSSProperties}>
+                  <span
+                    ref={(teil) => {
+                      if (teil) anhaenger.current.set(p.id, teil)
+                      else anhaenger.current.delete(p.id)
+                    }}
+                    className="deko-pendel"
+                  >
+                    <span
+                      className="deko-wiegen"
+                      style={
+                        {
+                          // Große Anhänger schaukeln von selbst nur wenig (sie sind lang), jeder in eigenem Takt
+                          "--deko-winkel": `${p.gross ? Math.max(1.6, thema.winkel * 0.45) : thema.winkel}deg`,
+                          "--deko-takt": `${(p.gross ? 3.7 : 3.2) + (p.k % 3) * (p.gross ? 0.5 : 0.35)}s`,
+                          "--deko-verzug": `${-((p.k * 0.53) % 3.2).toFixed(2)}s`,
+                        } as CSSProperties
+                      }
+                    >
+                      {p.faden ? <span className="deko-faden" style={{ height: p.faden }} /> : null}
+                      <Zeichnung bild={p.bild} mass={p.mass} lebendig />
+                    </span>
+                  </span>
+                </span>
+              ) : (
+                <span key={p.id} className="deko-perle" style={{ left: p.x, top: lage.oben - 2.2, background: p.farbe }} />
+              )
+            )}
+          </>
+        ) : null}
       </div>
     </>
   )
 }
 
-/** Kleine, ruhige Girlande für Vorschauen (ohne Anhänger, ohne Bewegung). `dunkel` wählt die Farben der dunklen Fassung. */
-export function MiniGirlande({ art, dunkel, className }: { art: Exclude<DekoArt, "keine">; dunkel: boolean; className?: string }) {
-  const info = dekoInfo[art]
-  const farben = (dunkel ? { "--deko-silhouette": "#C9B6EC", "--deko-faden": "rgb(243 241 255 / 0.42)", "--deko-flocke": "#CFE6FF" } : { "--deko-silhouette": "#2A1B3D", "--deko-faden": "rgb(27 31 59 / 0.38)", "--deko-flocke": "#5E9BD3" }) as CSSProperties
+// ---------------------------------------------------------------------------
+// Für die Einstellungen: kleine Vorschau und Symbol
+// ---------------------------------------------------------------------------
+
+const MINI_TEILUNG = 64
+/** So viele Bögen zeichnet die kleine Girlande; zu sehen ist davon, was in die Vorschau passt */
+const MINI_BOEGEN = 26
+
+/**
+ * Kleine, ruhige Girlande für Vorschauen (ohne Bewegung). `dunkel` wählt die Farben der dunklen Fassung, `klein` die
+ * Größe für die Vorlagen-Bildchen. Sie reicht immer über die ganze Breite, und kein Teil ist am Rand abgeschnitten.
+ */
+export function MiniGirlande({ art, dunkel, klein = false, className }: { art: Deko; dunkel: boolean; klein?: boolean; className?: string }) {
+  const thema = themen[art]
+  // Maßstab gegenüber der echten Girlande: Die Vorschau ist eine verkleinerte App, die Vorlagen-Bildchen sind noch kleiner
+  const massstab = klein ? 0.465 : 0.62
+  const lage: Lage = { links: 0, breite: MINI_TEILUNG * MINI_BOEGEN, teilung: MINI_TEILUNG, oben: 3, kopfUnten: 0, plaetze: [] }
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-4 overflow-hidden", className)} style={farben}>
-      <div className="relative h-4 w-[640px] origin-top-left scale-[0.62]">
-        <svg width={PERIODE * 10} height="8" className="absolute top-0 left-0 block">
-          <path d={fadenPfad} fill="none" strokeWidth="1.3" strokeLinecap="round" style={faden} />
+    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-12 overflow-hidden [container-type:inline-size]", className)} style={dunkel ? FARBEN_DUNKEL : FARBEN_HELL}>
+      <div className="relative h-20 origin-top-left" style={{ width: lage.breite, scale: massstab }}>
+        <svg width={lage.breite} height="10" className="absolute top-0 left-0 block">
+          <path d={schnurPfad(lage)} fill="none" strokeWidth="1.3" strokeLinecap="round" style={{ stroke: "var(--deko-faden)" }} />
+          {Array.from({ length: MINI_BOEGEN + 1 }, (_, k) => (
+            <circle key={k} cx={k * MINI_TEILUNG} cy="0.9" r="1.5" style={{ fill: "var(--deko-faden)" }} />
+          ))}
         </svg>
-        {Array.from({ length: 10 }, (_, k) => {
-          const t = teile[info.teile[k % info.teile.length]]
+        {Array.from({ length: MINI_BOEGEN }, (_, k) => {
+          // Ab dem dritten Bogen ist in den Vorschauen oben frei: Dort hängen große Anhänger
+          const gross = k >= 2
+          const bild = gross ? thema.gross[(k - 2) % thema.gross.length] : thema.klein[k % thema.klein.length]
+          const [wunsch, groesse] = WUNSCH[k % WUNSCH.length]
+          const mass = gross ? groesse * 0.92 : 1
+          const faden = gross ? Math.max(3, wunsch * 0.8 - bild.h * mass) : bild.h < 12 ? 0 : 1.5
+          const x = MINI_TEILUNG / 2 + k * MINI_TEILUNG
+          const halbe = Math.ceil((bild.b * mass) / 2) + 1
+          // Ein Teil, das nicht mehr ganz hineinpasst, fehlt lieber ganz, als halb abgeschnitten zu sein: Seine Höhe
+          // ist 0, sobald die Vorschau (100cqw) schmaler ist als seine rechte Kante.
+          const rechts = Math.ceil((x + halbe) * massstab) + 2
           return (
-            <span key={k} className="absolute top-[3px]" style={{ left: PERIODE / 2 + k * PERIODE - t.b / 2, width: t.b, height: t.h }}>
-              <svg viewBox={t.box} width={t.b} height={t.h} className="block overflow-visible">
-                {t.inhalt}
-              </svg>
+            <span
+              key={k}
+              className="absolute top-[3px] flex flex-col items-center overflow-hidden"
+              style={{ left: x - halbe, width: halbe * 2, height: `clamp(0px, calc((100cqw - ${rechts}px) * 999), 80px)` }}
+            >
+              {faden ? <span className="block w-px flex-none" style={{ height: faden, background: "var(--deko-faden)" }} /> : null}
+              <Zeichnung bild={bild} mass={mass} className="flex-none" />
             </span>
           )
         })}
@@ -398,18 +520,23 @@ export function MiniGirlande({ art, dunkel, className }: { art: Exclude<DekoArt,
   )
 }
 
-/** Symbol einer Dekoration für die Auswahl (ein typisches Teil, groß; Farben folgen dem Modus der App) */
-export function DekoSymbol({ art, className }: { art: Exclude<DekoArt, "keine">; className?: string }) {
-  const symbol: Record<Exclude<DekoArt, "keine">, Teil> = { zweige: "wimpel-medien", halloween: "fledermaus", winter: "flocke", fruehling: "bluete-rosa", sommer: "wimpel-tuerkis", herbst: "ahorn-orange" }
-  const t = teile[symbol[art]]
+/** Symbol einer Dekoration für die Auswahl (ihr typisches Teil; Farben folgen dem Modus der App). Wackelt, wenn die Maus auf dem Knopf liegt. */
+export function DekoSymbol({ art, className }: { art: Deko; className?: string }) {
+  const id = sauber(useId())
+  const bild = themen[art].symbol
   return (
     <svg
-      viewBox={t.box}
+      viewBox={`0 0 ${bild.b} ${bild.h}`}
       aria-hidden="true"
-      className={cn("overflow-visible [--deko-faden:transparent] [--deko-flocke:#5E9BD3] [--deko-silhouette:#2A1B3D] dark:[--deko-flocke:#CFE6FF] dark:[--deko-silhouette:#C9B6EC]", className)}
+      className={cn(
+        "origin-top overflow-visible transition-[rotate,scale] duration-500 ease-feder-wackel motion-reduce:transition-none [button:hover_&]:scale-115 [button:hover_&]:-rotate-10",
+        "[--deko-faden:rgb(27_31_59/0.4)] [--deko-flocke:#5E9BD3] [--deko-gesicht:#5A2D0C] [--deko-rand-geist:#B9A6DC] [--deko-rand:#B5C9E0] [--deko-silhouette:#2A1B3D]",
+        "dark:[--deko-faden:rgb(243_241_255/0.45)] dark:[--deko-flocke:#CFE6FF] dark:[--deko-gesicht:#FFE27A] dark:[--deko-rand-geist:transparent] dark:[--deko-rand:transparent] dark:[--deko-silhouette:#C9B6EC]",
+        className
+      )}
     >
-      {t.inhalt}
+      {ganzesBild(bild, id)}
     </svg>
   )
 }
-// ===== KI ENDE: Saison-Girlande (ganze Datei) =====
+// ===== KI ENDE: Saison-Dekoration (ganze Datei) =====

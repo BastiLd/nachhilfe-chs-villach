@@ -1014,23 +1014,32 @@ html[data-aussehen] [data-app-huelle] {
   }
 }
 /* Glocke mit ungelesenen Meldungen: läutet kurz und ruht dann wieder (die meiste Zeit der Runde passiert nichts) */
+/* KI: Mit „transform“ statt „rotate“, damit die Grafikkarte sie allein bewegt. „rotate“ auf einem SVG ließ den Browser,
+   solange etwas ungelesen war, in jedem Bild alle Animationen der Seite neu rechnen (gemessen: 35 statt 14 ms je Sekunde). */
 @keyframes glocke {
   0%,
   16%,
   100% {
-    rotate: 0deg;
+    transform: rotate(0deg);
   }
   3% {
-    rotate: 15deg;
+    transform: rotate(15deg);
   }
   6% {
-    rotate: -13deg;
+    transform: rotate(-13deg);
   }
   9% {
-    rotate: 9deg;
+    transform: rotate(9deg);
   }
   12% {
-    rotate: -5deg;
+    transform: rotate(-5deg);
+  }
+}
+/* KI: Am Handy ruht das Läuten, solange man die Glocke drückt. Sonst überstimmt die Animation das Nachgeben des Symbols
+   („Drücken“ weiter oben), weil sie jetzt dieselbe Eigenschaft bewegt wie dieses. Am Computer bleibt alles, wie es war. */
+@media (hover: none) {
+  :where(a, button, [role="button"]):active svg.lucide-bell {
+    animation: none;
   }
 }
 @keyframes glocke-kurz {
