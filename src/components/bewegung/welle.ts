@@ -86,7 +86,7 @@ const auftritte = new WeakMap<Element, number>()
 type Anmeldung = { el: HTMLElement; los: (ms: number) => void }
 const angemeldet = new Set<Anmeldung>()
 /** Kleine Bewegungen, die sich in globals.css nach --welle richten */
-const KLEINES = ".waechst, .faellt-ein, .blendet-ein, .springt-auf, .schnellt-heraus, .zeichnet-sich, .ring-stueck"
+const KLEINES = ".waechst, .faellt-ein, .blendet-ein, .springt-auf, .schnellt-heraus, .zeichnet-sich, .ring-stueck, [data-schild], [data-guckt]"
 
 function auftreten({ el, karte }: Stueck, ms: number, aus: Richtung, klein = false) {
   auftritte.set(el, performance.now() + ms)

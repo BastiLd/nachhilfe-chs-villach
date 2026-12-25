@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { PageHeader } from "@/components/dashboard/page-header"
+import { pastell } from "@/components/ds"
 
 export const metadata: Metadata = { title: "Verwendete Programme" }
 
@@ -46,10 +47,10 @@ const ISC = `Permission to use, copy, modify, and/or distribute this software fo
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
 
 const farbe: Record<Eintrag["lizenz"], string> = {
-  MIT: "bg-minze text-gut-text",
-  ISC: "bg-himmel text-[#1f5d99]",
-  "Apache 2.0": "bg-butter text-[#7a5a00]",
-  "OFL 1.1": "bg-lila text-marke-tief",
+  MIT: pastell.minze,
+  ISC: pastell.himmel,
+  "Apache 2.0": pastell.butter,
+  "OFL 1.1": pastell.lila,
 }
 
 function Liste({ titel, eintraege }: { titel: string; eintraege: Eintrag[] }) {
@@ -63,7 +64,7 @@ function Liste({ titel, eintraege }: { titel: string; eintraege: Eintrag[] }) {
               <a href={e.link} target="_blank" rel="noreferrer" className="font-bold text-marke-tief underline underline-offset-2">
                 {e.name}
               </a>
-              <span className={`inline-flex h-6 items-center rounded-[7px] px-2 text-xs font-bold dark:bg-vertieft dark:text-foreground ${farbe[e.lizenz]}`}>{e.lizenz}</span>
+              <span className={`inline-flex h-6 items-center rounded-[7px] px-2 text-xs font-bold ${farbe[e.lizenz]}`}>{e.lizenz}</span>
             </p>
             <p className="text-small text-muted-foreground">{e.wozu}</p>
             <p className="text-small">Copyright © {e.von}</p>

@@ -15,6 +15,7 @@ import { toast } from "sonner"
 import { FotoZuschnitt, fotoLaden, type FotoQuelle } from "@/components/avatar/foto-zuschnitt"
 import { Rueckfrage } from "@/components/bausteine"
 import { PersonAvatar } from "@/components/person-avatar"
+import { KartenBild } from "@/components/tutors/karten-bild"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { elternOkOffen, kontoGesperrt } from "@/lib/abfragen"
@@ -108,6 +109,8 @@ export function useFotoVerwaltung(personId: string) {
       <Rueckfrage
         open={entfernen.offen}
         onOpenChange={(offen) => setEntfernen((r) => ({ ...r, offen }))}
+        icon={Trash2}
+        ton="rosa"
         titel="Foto entfernen?"
         text={
           entfernen.sichtbar
@@ -210,14 +213,20 @@ export function FotoKnoepfe({ f, kompakt = false, knapp = false }: { f: FotoVerw
 }
 
 /**
- * Das eigene Bild im Profil-Kopf. Mit Foto ist es zugleich ein Knopf zum Ändern, wie man es von Profilseiten kennt
- * (Maus und Finger; es hebt und neigt sich beim Darüberfahren wie in „Dein Look“). Mit Tastatur und Screenreader
- * geht es über den beschrifteten Knopf daneben, darum hier kein Tab-Halt. Ohne Foto ist die Figur nur ein Bild.
+ * Das eigene Bild groß im Farbband des Profils: das Foto als Porträt, sonst die winkende Figur. Mit Foto ist es zugleich
+ * ein Knopf zum Ändern, wie man es von Profilseiten kennt (Maus und Finger; es hebt und neigt sich beim Darüberfahren wie
+ * in „Dein Look“). Mit Tastatur und Screenreader geht es über den beschrifteten Knopf darunter, darum hier kein Tab-Halt.
  */
-export function FotoAvatar({ f }: { f: FotoVerwaltung }) {
+export function FotoBuehne({ f, className }: { f: FotoVerwaltung; className?: string }) {
   const reduce = useWenigerBewegung()
-  const bild = <PersonAvatar id={f.personId} size="xl" lebendig />
-  if (f.zustand !== "da") return bild
+  const bild = <KartenBild tutorId={f.personId} />
+  if (f.zustand !== "da") {
+    return (
+      <span aria-hidden="true" className={cn("relative block", className)}>
+        {bild}
+      </span>
+    )
+  }
   return (
     <motion.button
       type="button"
@@ -228,7 +237,7 @@ export function FotoAvatar({ f }: { f: FotoVerwaltung }) {
       whileHover={reduce ? undefined : { y: -3, rotate: -3 }}
       whileTap={reduce ? undefined : { scale: 0.95 }}
       transition={FEDER}
-      className="flex rounded-[20px] outline-none"
+      className={cn("relative block outline-none", className)}
     >
       {bild}
     </motion.button>

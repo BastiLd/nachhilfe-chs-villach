@@ -28,19 +28,20 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
-import { FachTag, StatusBadge } from "@/components/ds"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, SchalterZeile, Segmente } from "@/components/bausteine"
+import { FachTag, type KachelTon, StatusBadge, SymbolKachel } from "@/components/ds"
+import { fachBild } from "@/components/fach-zeichen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Belegung, Einklappen, useFrage, wartelisteVon } from "@/components/screens/kurse"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { elternOkOffen, klasseFuer, kursBelegung, kursSichtbarTag, naechsterKursTermin, personVon, vollerName } from "@/lib/abfragen"
 import { kursAbsagen, kursAendern, kursNachruecken, kursTerminAbsagen, nachrichtSenden, unterhaltungMit } from "@/lib/aktionen"
-import { fachFarbKlasse, fachFarbe } from "@/lib/data-design"
+import { fachFarbe } from "@/lib/data-design"
 import { datumKurz, relativerTag, zeitspanne, type ISODatum } from "@/lib/dates"
 import type { Daten, Kurs, KursTermin } from "@/lib/modell"
 import { cn } from "@/lib/utils"
@@ -62,13 +63,11 @@ const personen = (n: number) => (n === 1 ? "1 Person" : `${n} Personen`)
 // Kleine Kennzahl (wie die großen Kacheln leicht dreidimensional, aber niedriger)
 // ---------------------------------------------------------------------------
 
-function Kennzahl({ label, wert, hinweis, icon: Icon, farbe, className }: { label: string; wert: React.ReactNode; hinweis?: React.ReactNode; icon: LucideIcon; farbe: string; className?: string }) {
+function Kennzahl({ label, wert, hinweis, icon: Icon, farbe, className }: { label: string; wert: React.ReactNode; hinweis?: React.ReactNode; icon: LucideIcon; farbe: KachelTon; className?: string }) {
   return (
-    <li className={cn("flex items-center gap-3 rounded-tile bg-card p-4 shadow-[0_4px_0_var(--ds-linie),0_12px_24px_rgb(34_48_63/0.05)] ring-1 ring-linie", className)}>
+    <li className={cn("flex items-center gap-3 rounded-tile bg-card p-4 shadow-weich ring-1 ring-linie", className)}>
       {/* Symbol nur, wenn die Kachel breit genug ist: Bei drei Kacheln neben der Seitenleiste (lg) bliebe sonst kaum Platz für den Text */}
-      <span className={cn("hidden size-11 shrink-0 items-center justify-center rounded-[12px] sm:flex lg:hidden xl:flex dark:text-foreground", farbe)}>
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
+      <SymbolKachel icon={Icon} ton={farbe} className="hidden sm:flex lg:hidden xl:flex" />
       <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <p className="text-label text-muted-foreground uppercase">{label}</p>
         <p className="font-heading text-[1.625rem] leading-8 font-extrabold tracking-tight tabular-nums">{wert}</p>
@@ -228,9 +227,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
           onClick={onToggle}
           className="flex w-full items-center gap-4 rounded-card p-4 text-left outline-none transition-colors hover:bg-vertieft/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:p-5"
         >
-          <span className={cn("hidden size-12 shrink-0 items-center justify-center rounded-tile text-tinte sm:flex", fachFarbKlasse[fachFarbe(kurs.fach)])} aria-hidden="true">
-            <BookOpen className="size-5" />
-          </span>
+          <SymbolKachel icon={fachBild[kurs.fach] ?? BookOpen} ton={fachFarbe(kurs.fach)} className="max-sm:hidden" />
           <span className="grid min-w-0 flex-1 grid-cols-1 gap-1.5">
             <span className="flex flex-wrap items-center gap-2 font-sans">
               <FachTag fach={kurs.fach} />
@@ -460,12 +457,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       {/* Nachricht an alle: geht einzeln in jede Unterhaltung, niemand sieht die anderen Empfänger */}
       <Dialog open={nachricht.offen} onOpenChange={(o) => (o ? setNachricht({ ...nachricht, offen: true }) : nachrichtSchliessen())}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Nachricht an alle</DialogTitle>
-            <DialogDescription>
-              Geht einzeln an {personen(empfaenger.length)} von „{kurs.titel}“. Niemand sieht, wer sie sonst noch bekommt.
-            </DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={MessagesSquare} ton="lila" titel="Nachricht an alle" text={`Geht einzeln an ${personen(empfaenger.length)} von „${kurs.titel}“. Niemand sieht, wer sie sonst noch bekommt.`} />
           <Feld label="Nachricht" hinweis="Der Kursname steht automatisch davor. Bitte keine Gesundheits- oder Familienangaben.">
             {(id) => <Textarea id={id} rows={4} maxLength={500} value={nachricht.text} placeholder="z. B. Bitte bringt nächstes Mal das Formelheft mit." onChange={(ev) => setNachricht({ ...nachricht, text: ev.target.value })} />}
           </Feld>
@@ -492,6 +484,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       <Rueckfrage
         open={terminFrage.offen}
         onOpenChange={terminFrage.setOffen}
+        icon={CalendarX}
         titel={termin ? `Termin am ${datumKurz(termin.datum)} absagen?` : "Termin absagen?"}
         text={
           <>
@@ -511,6 +504,7 @@ function KursEintrag({ kurs, lage, variante, offen, onToggle }: { kurs: Kurs; la
       <Rueckfrage
         open={absagenOffen}
         onOpenChange={setAbsagenOffen}
+        icon={CalendarX}
         titel={`„${kurs.titel}“ absagen?`}
         text={
           <>
@@ -623,15 +617,15 @@ export function LehrerKurseScreen({ variante = "lehrperson" }: { variante?: Vari
       ) : null}
 
       <ul aria-label="Überblick" className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-klein">
-        <Kennzahl label="Kurse" wert={laufend.length} hinweis={laufend.length === 1 ? "läuft gerade" : "laufen gerade"} icon={BookOpen} farbe="bg-lila text-marke-tief" />
-        <Kennzahl label="Angemeldet" wert={angemeldet} hinweis={wartend ? `${wartend} auf der Warteliste` : "in allen Kursen"} icon={UsersRound} farbe="bg-minze text-[#11704a]" />
+        <Kennzahl label="Kurse" wert={laufend.length} hinweis={laufend.length === 1 ? "läuft gerade" : "laufen gerade"} icon={BookOpen} farbe="lila" />
+        <Kennzahl label="Angemeldet" wert={angemeldet} hinweis={wartend ? `${wartend} auf der Warteliste` : "in allen Kursen"} icon={UsersRound} farbe="minze" />
         <Kennzahl
           className="col-span-2 lg:col-span-1"
           label="Nächster Termin"
           wert={naechster?.naechster ? relativerTag(naechster.naechster.datum, d.heute) : "Keiner"}
           hinweis={naechster?.naechster ? `${naechster.naechster.von} Uhr · ${naechster.kurs.titel}` : "Kein offener Termin"}
           icon={CalendarClock}
-          farbe="bg-pfirsich text-cta-tief"
+          farbe="pfirsich"
         />
       </ul>
 

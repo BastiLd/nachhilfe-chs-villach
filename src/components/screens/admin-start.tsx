@@ -4,30 +4,30 @@
 
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Activity, ArrowRight, CalendarRange, CircleAlert, CircleCheck, FileCheck, Flag, ListTodo, PartyPopper, ShieldCheck, UserPlus, UserX, Users, type LucideIcon } from "lucide-react"
+import { Activity, ArrowRight, CalendarRange, FileCheck, Flag, ListTodo, PartyPopper, ShieldCheck, UserPlus, UserX, Users, type LucideIcon } from "lucide-react"
 
 import { Sparkline } from "@/components/admin/sparkline"
 import { StatusRing } from "@/components/admin/status-ring"
 import { nameVon, prozent, useAbgang, useAdmin, type Abgang } from "@/components/admin/teile"
 import { Hinweis, Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
-import { StatTile } from "@/components/dashboard/stat-tile"
-import { MitPunkten, Panel } from "@/components/ds"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
+import { type KachelTon, MitPunkten, Panel, SymbolKachel } from "@/components/ds"
+import { LageKarte } from "@/components/lage-karte"
 import { Button } from "@/components/ui/button"
 import { adminOffen, eigeneSchule, nutzerZahlen, personVon, statusVerteilung, stornoQuote, terminProWoche } from "@/lib/abfragen"
 import { datumKurz, datumLang, montagVon, relativeZeit, schulBasis, schuljahrVon } from "@/lib/dates"
 import type { Daten, DatenAnfrageArt } from "@/lib/modell"
-import { cn } from "@/lib/utils"
 
 type AufgabenArt = "bewerbung" | "klaerung" | "daten" | "meldung"
 
 type Aufgabe = { id: string; art: AufgabenArt; titel: string; detail: string; href: string; aktion: string }
 
-const aufgabenStil: Record<AufgabenArt, { icon: LucideIcon; label: string; klasse: string }> = {
-  bewerbung: { icon: FileCheck, label: "Bewerbung", klasse: "bg-lila text-marke-tief" },
-  klaerung: { icon: UserX, label: "Nicht erschienen", klasse: "bg-rosa text-[#a3304f]" },
-  daten: { icon: ShieldCheck, label: "Datenanfrage", klasse: "bg-minze text-[#11704a]" },
-  meldung: { icon: Flag, label: "Gemeldete Nachricht", klasse: "bg-butter text-[#7a5a00]" },
+const aufgabenStil: Record<AufgabenArt, { icon: LucideIcon; label: string; ton: KachelTon }> = {
+  bewerbung: { icon: FileCheck, label: "Bewerbung", ton: "lila" },
+  klaerung: { icon: UserX, label: "Nicht erschienen", ton: "rosa" },
+  daten: { icon: ShieldCheck, label: "Datenanfrage", ton: "minze" },
+  meldung: { icon: Flag, label: "Gemeldete Nachricht", ton: "butter" },
 }
 
 const anfrageArt: Record<DatenAnfrageArt, string> = {
@@ -91,6 +91,17 @@ function aufgabenAus(d: Daten): Aufgabe[] {
   return aus
 }
 
+/** „2 Bewerbungen, 1 Klärungsfall und 2 Datenanfragen“ */
+function offenText({ bewerbungen, faelle, datenAnfragen, meldungen }: ReturnType<typeof adminOffen>) {
+  const teile = [
+    bewerbungen && `${bewerbungen} ${bewerbungen === 1 ? "Bewerbung" : "Bewerbungen"}`,
+    faelle && `${faelle} ${faelle === 1 ? "Klärungsfall" : "Klärungsfälle"}`,
+    datenAnfragen && `${datenAnfragen} ${datenAnfragen === 1 ? "Datenanfrage" : "Datenanfragen"}`,
+    meldungen && `${meldungen} gemeldete ${meldungen === 1 ? "Nachricht" : "Nachrichten"}`,
+  ].filter(Boolean)
+  return `${teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile.at(-1)}` : teile[0]}. Alles steht gleich hier unten.`
+}
+
 export function AdminStartScreen() {
   const { d, ich } = useAdmin()
   const vorname = personVon(d, ich)?.vorname ?? ""
@@ -120,17 +131,8 @@ export function AdminStartScreen() {
         description={
           <MitPunkten>
             <span>{datumLang(d.heute)}</span>
-            <span>{aufgabenZahl === 0 ? "nichts offen" : aufgabenZahl === 1 ? "1 Aufgabe offen" : `${aufgabenZahl} Aufgaben offen`}</span>
             {termineHeute ? <span>{termineHeute === 1 ? "1 Termin heute" : `${termineHeute} Termine heute`}</span> : null}
           </MitPunkten>
-        }
-        actions={
-          <Button asChild variant="outline" size="lg">
-            <Link href="/admin/nutzer?einladen=1">
-              <UserPlus />
-              Nutzer einladen
-            </Link>
-          </Button>
         }
       />
 
@@ -145,27 +147,26 @@ export function AdminStartScreen() {
         </Hinweis>
       )}
 
-      <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile
-          label="Offene Aufgaben"
-          value={aufgabenZahl}
-          icon={ListTodo}
-          emphasis={aufgabenZahl > 0}
-          farbe="lila"
-          hint={
-            aufgabenZahl > 0 ? (
-              <span className="inline-flex items-center gap-1.5 font-bold text-achtung-text">
-                <CircleAlert className="size-4" aria-hidden="true" />
-                Wartet auf deine Entscheidung
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 font-bold text-gut-text">
-                <CircleCheck className="size-4" aria-hidden="true" />
-                Alles erledigt
-              </span>
-            )
-          }
-        />
+      <LageKarte
+        personId={ich}
+        icon={aufgabenZahl ? ListTodo : PartyPopper}
+        farbe={aufgabenZahl ? "pfirsich" : "butter"}
+        gesicht={aufgabenZahl ? "neugierig" : "lachend"}
+        flaeche={aufgabenZahl ? "bg-butter" : "bg-marke-hell"}
+        titel={aufgabenZahl === 0 ? "Alles erledigt" : aufgabenZahl === 1 ? "Eine Aufgabe wartet auf dich" : `${aufgabenZahl} Aufgaben warten auf dich`}
+        knopf={
+          <Button asChild variant="outline">
+            <Link href="/admin/nutzer?einladen=1">
+              <UserPlus />
+              Nutzer einladen
+            </Link>
+          </Button>
+        }
+      >
+        {aufgabenZahl === 0 ? "Keine Bewerbung, kein Klärungsfall und keine Datenanfrage ist offen." : offenText(offen)}
+      </LageKarte>
+
+      <StatReihe>
         <StatTile
           label={laufendeWoche ? "Termine diese Woche" : "Termine nächste Schulwoche"}
           value={dieseWoche}
@@ -183,7 +184,7 @@ export function AdminStartScreen() {
           hint={`${nutzer.schueler} Schüler · ${nutzer.tutoren} Tutoren · ${nutzer.lehrpersonen} ${nutzer.lehrpersonen === 1 ? "Lehrperson" : "Lehrpersonen"} · ${nutzer.admins} ${nutzer.admins === 1 ? "Admin" : "Admins"}`}
         />
         <StatTile label="Aktive Tutoren" value={nutzer.aktiveTutoren} icon={Activity} farbe="pfirsich" hint={`von ${nutzer.tutoren} Tutoren mit einem Termin in der letzten oder nächsten Woche`} />
-      </section>
+      </StatReihe>
 
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-5">
         <Panel className="xl:col-span-3" title="Aufgaben" description="Was auf eine Entscheidung von dir wartet">
@@ -197,7 +198,7 @@ export function AdminStartScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={PartyPopper} titel="Alles erledigt!" text="Keine Bewerbung, kein Klärungsfall, keine Datenanfrage wartet. Neue Aufgaben erscheinen hier von selbst." className="border-gut/40 bg-gut/5" />
+            <Leer icon={PartyPopper} titel="Alles erledigt!" text="Keine Bewerbung, kein Klärungsfall, keine Datenanfrage wartet. Neue Aufgaben erscheinen hier von selbst." gut />
           )}
         </Panel>
 
@@ -227,7 +228,7 @@ export function AdminStartScreen() {
 }
 
 function AufgabenZeile({ aufgabe, abgang, ref }: { aufgabe: Aufgabe; abgang: Abgang; ref?: React.Ref<HTMLLIElement> }) {
-  const { icon: Icon, label, klasse } = aufgabenStil[aufgabe.art]
+  const { icon, label, ton } = aufgabenStil[aufgabe.art]
   return (
     <motion.li
       ref={ref}
@@ -238,9 +239,7 @@ function AufgabenZeile({ aufgabe, abgang, ref }: { aufgabe: Aufgabe; abgang: Abg
       transition={{ type: "spring", stiffness: 420, damping: 34 }}
       className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-tile p-2.5 hover:bg-vertieft/60 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4"
     >
-      <span className={cn("flex size-11 shrink-0 items-center justify-center self-start rounded-[12px] sm:self-center dark:bg-vertieft dark:text-foreground", klasse)}>
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
+      <SymbolKachel icon={icon} ton={ton} className="self-start sm:self-center" />
       <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <p className="text-label text-muted-foreground uppercase">{label}</p>
         <p className="font-bold">{aufgabe.titel}</p>

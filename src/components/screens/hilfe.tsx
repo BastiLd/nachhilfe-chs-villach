@@ -730,7 +730,7 @@ export function HilfeScreen() {
         ) : (
           treffer.map((g, i) => (
             <section key={g.titel} aria-labelledby={`${suchId}-gruppe-${i}`} className="grid grid-cols-1 gap-2.5">
-              <h2 id={`${suchId}-gruppe-${i}`} className="px-1 font-heading text-h3">
+              <h2 id={`${suchId}-gruppe-${i}`} className="font-heading text-h3">
                 {g.titel}
               </h2>
               <ul className="grid grid-cols-1 gap-2.5">

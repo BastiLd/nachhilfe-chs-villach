@@ -22,10 +22,12 @@ type Props = {
   text?: string
   /** Beschriftung, Standard „In Teams schreiben“ */
   label?: string
+  /** Eigene Klasse für die Beschriftung, z. B. um am Handy nur das Symbol zu zeigen */
+  labelKlasse?: string
   className?: string
 } & Pick<VariantProps<typeof buttonVariants>, "variant" | "size">
 
-export function TeamsKnopf({ email, name, text, label = "In Teams schreiben", variant = "default", size = "default", className }: Props) {
+export function TeamsKnopf({ email, name, text, label = "In Teams schreiben", labelKlasse, variant = "default", size = "default", className }: Props) {
   const beispiel = istBeispielAdresse(email)
   return (
     <Button asChild variant={variant} size={size} className={className}>
@@ -43,7 +45,7 @@ export function TeamsKnopf({ email, name, text, label = "In Teams schreiben", va
         }}
       >
         <MessagesSquare />
-        {label}
+        <span className={labelKlasse}>{label}</span>
         <span className="sr-only">: {name} (öffnet Microsoft Teams)</span>
       </a>
     </Button>

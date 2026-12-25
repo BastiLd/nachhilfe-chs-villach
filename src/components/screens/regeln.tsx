@@ -8,10 +8,19 @@ import { EyeOff, FilePenLine, ScrollText } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { Gucker } from "@/components/schild-figur"
 import { SeitenAnsicht } from "@/components/seite/ansicht"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
+import { avatarFor } from "@/lib/avatar"
 import { useBereit } from "@/lib/prototype-store"
+
+/** Wer über das Blatt schaut, nur Schmuck */
+const zuschauer = [
+  { id: "sophie-gruber", tief: "translate-y-[0.15em]" },
+  { id: "jakob-wieser", tief: "" },
+  { id: "marie-ogris", tief: "translate-y-[0.3em]" },
+].map((z) => ({ ...z, config: avatarFor(z.id) }))
 
 export function RegelnScreen() {
   const { daten: d, ansicht } = useAnsicht()
@@ -53,7 +62,19 @@ export function RegelnScreen() {
           </p>
         </Hinweis>
       ) : null}
-      <SeitenAnsicht seite={seite} />
+      {seite.modus === "standard" ? (
+        // Drei Figuren schauen über das Blatt, wie auf der Startseite. Sie haben dort einen eigenen Streifen, nie den Text darunter.
+        <div className="relative pt-11 md:pt-14">
+          <div aria-hidden="true" className="absolute top-11 right-5 z-10 flex -translate-y-full gap-[0.5em] text-[0.78rem] md:top-14 md:right-8 md:gap-[0.7em] md:text-[0.9rem]">
+            {zuschauer.map((z, i) => (
+              <Gucker key={z.id} config={z.config} nr={i} tief={z.tief} />
+            ))}
+          </div>
+          <SeitenAnsicht seite={seite} />
+        </div>
+      ) : (
+        <SeitenAnsicht seite={seite} />
+      )}
     </div>
   )
 }

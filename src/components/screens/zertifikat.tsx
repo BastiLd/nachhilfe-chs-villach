@@ -10,7 +10,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Award, CalendarClock, Printer } from "lucide-react"
+import { Award, CalendarClock, GraduationCap, Printer } from "lucide-react"
 
 import { AppLogo } from "@/components/app-logo"
 import { Hinweis, Leer, Segmente } from "@/components/bausteine"
@@ -107,17 +107,18 @@ const leise = "text-[#5f637a]"
 function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; name: string; klasse?: string; schule: string; ort: string; heute: ISODatum }) {
   return (
     <motion.article
+      data-buehne=""
       aria-label={`Bestätigung für das Schuljahr ${z.schuljahr}`}
       initial={{ opacity: 0, y: 14, rotateX: 9 }}
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ type: "spring", stiffness: 220, damping: 24 }}
       style={{ transformPerspective: 1200 }}
-      className={`relative w-full overflow-hidden rounded-card bg-[#fffdf8] p-2 ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
+      className={`relative w-full overflow-hidden rounded-card bg-[#fffdf8] p-2 [--glanz:rgb(245_158_11/0.17)] ${tinte} shadow-schwebend ring-1 ring-[#e6dcc6] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] sm:p-3 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0`}
     >
-      <div className="relative grid grid-cols-1 gap-5 overflow-hidden rounded-[14px] border-2 border-[#e6dcc6] px-4 py-8 text-center sm:gap-6 sm:px-12 sm:py-10 print:gap-7 print:px-12 print:py-12">
-        {/* Schmuck: zwei Pastell-Kreise in den Ecken */}
-        <div aria-hidden="true" className="absolute -top-16 -right-16 size-44 rounded-full bg-[#dcdcf8]/70" />
-        <div aria-hidden="true" className="absolute -bottom-20 -left-14 size-52 rounded-full bg-[#fce3bd]/70" />
+      <div className="relative grid grid-cols-1 gap-5 overflow-hidden rounded-[14px] border-2 border-[#e6dcc6] px-4 py-8 text-center sm:gap-6 sm:px-12 sm:pt-10 sm:pb-14 print:gap-7 print:px-12 print:pt-12 print:pb-14">
+        {/* Schmuck: Rauten in den Farben der CHS (wie im Logo der Schule) in zwei Ecken */}
+        <Rauten className="-top-7 -right-7 sm:-top-10 sm:-right-10" />
+        <Rauten className="-bottom-7 -left-7 rotate-180 sm:-bottom-10 sm:-left-10" />
 
         <div className="relative flex items-center justify-center gap-3">
           <AppLogo className="size-10 text-[#007987]" />
@@ -132,9 +133,15 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
             {z.laeuft ? "Zwischenstand" : "Bestätigung"} · Schuljahr {z.schuljahr}
           </p>
           <h2 className="font-heading text-[2rem] leading-[1.1] font-extrabold tracking-[-0.02em] sm:text-display print:text-display">Nachhilfe gegeben</h2>
+          {/* Farbband der Schule unter dem Titel */}
+          <span aria-hidden="true" className="mx-auto mt-1 flex h-1.5 w-28 overflow-hidden rounded-full">
+            {["bg-[#008c9d]", "bg-[#e74131]", "bg-[#f59d15]", "bg-[#32435d]"].map((farbe) => (
+              <span key={farbe} className={`flex-1 ${farbe}`} />
+            ))}
+          </span>
         </div>
 
-        <p className="relative mx-auto max-w-lg text-body">
+        <p className="relative mx-auto max-w-lg text-body text-balance">
           Hiermit wird bestätigt, dass <b className="font-heading text-h3 break-words">{name}</b>
           {klasse ? ` (Klasse ${klasse})` : ""} im Schuljahr {z.schuljahr} an der {schule} Mitschülerinnen und Mitschülern Nachhilfe gegeben hat.
         </p>
@@ -152,30 +159,32 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
           </div>
         ) : null}
 
-        <dl className="relative mx-auto grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2 print:grid-cols-2">
-          <div className="rounded-tile bg-[#e3ddff] px-3 py-4">
-            <dt className="text-label text-[#005b66] uppercase">Stunden</dt>
+        <dl className="relative mx-auto grid w-full max-w-lg grid-cols-2 gap-3">
+          <div className="rounded-tile bg-[#dcdcf8] px-3 py-4 shadow-[inset_0_-4px_0_rgb(34_48_63/0.08)]">
+            <dt className="text-label text-[#4a3f9f] uppercase">Stunden</dt>
             <dd className="font-heading text-[1.75rem] leading-tight font-extrabold tabular-nums sm:text-h1">{dauerText(z.minuten)}</dd>
           </div>
-          <div className="rounded-tile bg-[#cdefdf] px-3 py-4">
-            <dt className="text-label text-[#11704a] uppercase">Termine</dt>
+          <div className="rounded-tile bg-[#c7eedd] px-3 py-4 shadow-[inset_0_-4px_0_rgb(34_48_63/0.08)]">
+            <dt className="text-label text-[#0f6b46] uppercase">Termine</dt>
             <dd className="font-heading text-[1.75rem] leading-tight font-extrabold tabular-nums sm:text-h1">{z.termine}</dd>
           </div>
         </dl>
 
-        <p className={`relative mx-auto max-w-lg text-small ${leise}`}>
+        <p className={`relative mx-auto max-w-lg text-small text-balance ${leise}`}>
           Gezählt werden nur gebuchte Termine, die beide Seiten als „hat stattgefunden“ gemeldet haben (1 Stunde = 60 Minuten).
           {z.laeuft ? " Das Schuljahr läuft noch, die Zahlen wachsen weiter." : ""}
         </p>
 
-        <div className="relative mt-2 grid grid-cols-1 items-end gap-6 text-left text-small sm:grid-cols-2 sm:gap-8 print:mt-10 print:grid-cols-2 print:gap-8">
-          <div>
+        {/* Datum, Siegel, Unterschrift. Am Handy steht das Siegel oben, sonst zwischen den beiden */}
+        <div className="relative mt-1 grid grid-cols-1 items-end gap-5 text-left text-small sm:grid-cols-[1fr_auto_1fr] sm:gap-6 print:mt-8 print:grid-cols-[1fr_auto_1fr] print:gap-6">
+          <Siegel className="mx-auto h-32 w-[6.6rem] sm:order-2 sm:h-36 sm:w-[7.4rem] print:order-2 print:h-36 print:w-[7.4rem]" />
+          <div className="sm:order-1 print:order-1">
             <p className="font-bold">
               {ort}, {datumOhneTag(heute)}
             </p>
             <p className={leise}>Ausstellungsdatum</p>
           </div>
-          <div>
+          <div className="sm:order-3 print:order-3">
             <div className="mb-1 h-10 border-b-2 border-[#22303f]/50" />
             <p className={leise}>Schulverwaltung</p>
           </div>
@@ -191,5 +200,52 @@ function Blatt({ z, name, klasse, schule, ort, heute }: { z: ZertifikatDaten; na
         </div>
       </div>
     </motion.article>
+  )
+}
+
+/** Vier Rauten wie im Logo der CHS, blass und halb aus der Ecke gerückt */
+function Rauten({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 120" className={`absolute size-24 opacity-35 sm:size-40 ${className}`}>
+      {[
+        ["#e74131", 60, 28],
+        ["#008c9d", 92, 60],
+        ["#f59d15", 28, 60],
+        ["#32435d", 60, 92],
+      ].map(([farbe, x, y]) => (
+        <rect key={farbe} x={Number(x) - 19} y={Number(y) - 19} width="38" height="38" rx="4" fill={String(farbe)} transform={`rotate(45 ${x} ${y})`} />
+      ))}
+    </svg>
+  )
+}
+
+// Rand des Siegels: 18 weiche Bögen um einen Kreis
+const ZACKEN = Array.from({ length: 18 }, (_, i) => {
+  const w = (i / 18) * Math.PI * 2
+  return [Math.round((60 + Math.cos(w) * 47) * 10) / 10, Math.round((58 + Math.sin(w) * 47) * 10) / 10] as const
+})
+
+/** Siegel mit Bändern: „Schüler helfen Schülern“ rund um den Doktorhut. Springt beim Öffnen wie gestempelt auf. */
+function Siegel({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 146" className={`springt-auf overflow-visible ${className}`}>
+      <path d="M36 88 22 142l18-9 11 13 12-52z" fill="#008c9d" />
+      <path d="M84 88l14 54-18-9-11 13-12-52z" fill="#e74131" />
+      <g fill="#f59d15">
+        <circle cx="60" cy="58" r="49" />
+        {ZACKEN.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="8.4" />
+        ))}
+      </g>
+      <circle cx="60" cy="58" r="44" fill="none" stroke="#fff" strokeOpacity="0.65" strokeWidth="1.6" />
+      <circle cx="60" cy="58" r="27" fill="#fffdf8" />
+      <path id="siegel-kreis" d="M60 91.500a33.5 33.5 0 1 1 .01 0" fill="none" />
+      <text className="font-heading" fill="#3a2400" fontSize="9.2" fontWeight="800" letterSpacing="0.5">
+        <textPath href="#siegel-kreis" startOffset="50%" textAnchor="middle">
+          SCHÜLER HELFEN SCHÜLERN
+        </textPath>
+      </text>
+      <GraduationCap x="42" y="40" width="36" height="36" color="#32435d" strokeWidth="1.8" />
+    </svg>
   )
 }

@@ -250,7 +250,8 @@ export function NeuigkeitenSenden() {
                     {n.geaendertAm ? " · bearbeitet" : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                {/* Am Handy teilen sich die drei Knöpfe eine Zeile, dafür ohne Symbole */}
+                <div className="flex gap-2 max-sm:w-full max-sm:[&_svg]:hidden max-sm:[&>*]:flex-1 max-sm:[&>*]:px-2">
                   <Button asChild variant="outline" size="sm">
                     <Link href={`/neuigkeiten#${n.id}`}>
                       <Eye />
@@ -275,6 +276,7 @@ export function NeuigkeitenSenden() {
       <Rueckfrage
         open={frage === "senden"}
         onOpenChange={(o) => (o ? null : setFrage(null))}
+        icon={Send}
         titel={`An ${empfaenger} ${empfaenger === 1 ? "Person" : "Personen"} senden?`}
         text={`„${titel.trim()}“ geht an: ${neuigkeitAnText({ an })}. Alle bekommen einen Hinweis bei der Glocke. Bearbeiten und löschen kannst du die Neuigkeit auch danach.`}
         bestaetigen="Jetzt senden"
@@ -283,6 +285,7 @@ export function NeuigkeitenSenden() {
       <Rueckfrage
         open={loeschen !== null}
         onOpenChange={(o) => (o ? null : setLoeschen(null))}
+        icon={Trash2}
         titel="Neuigkeit löschen?"
         text={loeschen ? `„${loeschen.titel}“ verschwindet für alle, auch der Hinweis bei der Glocke. Das lässt sich nicht rückgängig machen.` : ""}
         bestaetigen="Löschen"

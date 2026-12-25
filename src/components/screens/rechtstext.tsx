@@ -147,7 +147,7 @@ export function Offen({ art = "start", titel, wer, children }: { art?: keyof typ
   return (
     <div className="grid grid-cols-1 gap-2.5 rounded-tile border-2 border-dashed border-achtung/70 bg-butter/45 p-4 dark:bg-butter/35">
       <p className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-achtung/25 px-2.5 text-label text-[#7a5a00] uppercase dark:text-[#f5c45c]">
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-achtung/25 px-2.5 text-label text-auf-butter uppercase">
           <a.icon className="size-4" aria-hidden="true" />
           {a.label}
         </span>
@@ -548,6 +548,7 @@ export function AllesLoeschenKnopf({ className }: { className?: string }) {
       <Rueckfrage
         open={offen}
         onOpenChange={setOffen}
+        icon={Trash2}
         titel="Alles auf diesem Gerät löschen?"
         text="Das entfernt beide Einträge aus dem Browser-Speicher: deine Änderungen im Prototyp (Termine, Nachrichten, Datenanfragen, Avatare, Profilfotos, Einstellungen, Kenntnisnahme) und das gewählte Farbschema. Die Beispieldaten sind danach wieder wie am Anfang, und die Datenschutz-Info erscheint noch einmal. Das lässt sich nicht rückgängig machen."
         bestaetigen="Alles löschen"

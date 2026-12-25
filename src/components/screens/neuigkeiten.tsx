@@ -63,7 +63,7 @@ function Liste() {
       ) : alle.length === 0 ? (
         <Leer icon={Newspaper} titel="Noch keine Neuigkeiten" text="Sobald es etwas Neues gibt, steht es hier, und du bekommst einen Hinweis bei der Glocke." />
       ) : (
-        <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-klein">
+        <div className="grid grid-cols-1 gap-klein">
           {alle.map((n) => (
             <NeuigkeitKarte key={n.id} n={n} neu={neuBeimOeffnen?.includes(n.id)} mitEmpfaenger={schreiben} />
           ))}

@@ -16,7 +16,7 @@ import { toast } from "sonner"
 import { Aufklapp, nameVon, useAbgang, useZiel, type Abgang } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { jubeln } from "@/components/bewegung/jubel"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { FachTags, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
@@ -82,12 +82,12 @@ export function FreigabenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <div className={cn("grid grid-cols-2 gap-klein", siehtBlaetter ? "lg:grid-cols-4" : "max-lg:[&>:last-child]:col-span-2 lg:grid-cols-3")}>
+      <StatReihe>
         <StatTile label="Warten auf Freigabe" value={offen.length} icon={ClipboardCheck} farbe="lila" emphasis={offen.length > 0} hint={offen.length ? "Blätter sind hochgeladen" : "alles erledigt"} />
         {siehtBlaetter ? <StatTile label="Blatt erstellt" value={blatt.length} icon={FileSignature} farbe="butter" hint="Unterschrift fehlt noch" /> : null}
         <StatTile label="Tutorinnen und Tutoren" value={tutoren.length - pausiert} icon={Users} farbe="minze" hint="in der Übersicht sichtbar oder selbst pausiert" />
         <StatTile label="Von euch pausiert" value={pausiert} icon={Pause} farbe="rosa" hint={pausiert ? "mit Begründung" : "niemand"} />
-      </div>
+      </StatReihe>
 
       {!darf ? (
         <Hinweis art="info" titel="Du kannst hier nur mitlesen">
@@ -254,6 +254,7 @@ export function FreigabenScreen() {
       <Rueckfrage
         open={ablehnen.offen}
         onOpenChange={ablehnen.setOffen}
+        icon={X}
         titel={`Anmeldung von ${vornameZu(ablehnen.ziel)} ablehnen?`}
         text={`${vornameZu(ablehnen.ziel)} bekommt Bescheid und liest deine Begründung. Eine neue Anmeldung ist jederzeit möglich.`}
         bestaetigen="Anmeldung ablehnen"
@@ -294,6 +295,8 @@ export function FreigabenScreen() {
       <Rueckfrage
         open={pause.offen}
         onOpenChange={pause.setOffen}
+        icon={Pause}
+        ton="butter"
         titel={`${pauseName} pausieren?`}
         text={`${pauseName} steht dann nicht mehr in der Tutoren-Übersicht und kann die Pause nicht selbst beenden. ${pauseName} liest deine Begründung.`}
         bestaetigen="Pausieren"
@@ -423,13 +426,13 @@ function AnmeldungsKarte({
 
           <p className="max-w-2xl">„{b.beschreibung}“</p>
 
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-small @sm:grid-cols-[auto_1fr]">
-            <dt className="inline-flex items-center gap-1.5 font-bold">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2 text-small @sm:gap-x-6 [&>*]:flex [&>*]:min-h-6 [&>*]:items-center">
+            <dt className="gap-1.5 font-bold">
               <Languages className="size-4 text-muted-foreground" aria-hidden="true" />
               Sprachen
             </dt>
             <dd>{b.sprachen.join(", ") || "keine Angabe"}</dd>
-            <dt className="inline-flex items-center gap-1.5 font-bold">
+            <dt className="gap-1.5 font-bold">
               <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
               Freie Zeiten
             </dt>
@@ -538,7 +541,7 @@ function SatzAuswahl({ legende, saetze, wert, onChange }: { legende: string; sae
             wert === s ? "border-marke bg-marke-hell text-marke-tief" : "border-linie bg-card hover:bg-vertieft/60"
           )}
         >
-          <input type="radio" name={name} checked={wert === s} onChange={() => onChange(s)} className="mt-0.5 size-4 shrink-0 accent-(--ds-primaer)" />
+          <input type="radio" name={name} checked={wert === s} onChange={() => onChange(s)} className="mt-0.5 size-4 shrink-0" />
           <span className="text-small">{s}</span>
         </label>
       ))}

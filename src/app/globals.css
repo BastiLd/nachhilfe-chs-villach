@@ -99,6 +99,14 @@
   --color-himmel: var(--ds-himmel);
   --color-butter: var(--ds-butter);
   --color-rosa: var(--ds-rosa);
+  /* Symbole und kurze Schrift AUF den Pastelltönen, im selben Farbton (mindestens 5 : 1): text-auf-minze … text-auf-rosa.
+     Im dunklen Design sind sie hell, darum braucht es dort kein eigenes dark: mehr. */
+  --color-auf-minze: var(--ds-auf-minze);
+  --color-auf-pfirsich: var(--ds-auf-pfirsich);
+  --color-auf-lila: var(--ds-auf-lila);
+  --color-auf-himmel: var(--ds-auf-himmel);
+  --color-auf-butter: var(--ds-auf-butter);
+  --color-auf-rosa: var(--ds-auf-rosa);
 
   /* --- Status --- */
   --color-gut: var(--ds-gut);
@@ -166,8 +174,10 @@
   --radius-3xl: var(--ds-r-band);
   --radius-4xl: 8px;
 
-  /* --- Schatten: weich, 3D-Knopf, schwebend --- */
+  /* --- Schatten: Karte (Kante unten und weicher Schatten), Karte unter der Maus, kleine Dinge, 3D-Knopf, schwebend --- */
   --shadow-weich: var(--ds-schatten-weich);
+  --shadow-gehoben: var(--ds-schatten-gehoben);
+  --shadow-klein: var(--ds-schatten-klein);
   --shadow-knopf: var(--ds-schatten-knopf);
   --shadow-knopf-gedrueckt: var(--ds-schatten-knopf-gedrueckt);
   --shadow-schwebend: var(--ds-schatten-schwebend);
@@ -241,6 +251,12 @@
   --ds-himmel: #d5ecf7;
   --ds-butter: #fff0b8;
   --ds-rosa: #fad6d2;
+  --ds-auf-minze: #0f6b46;
+  --ds-auf-pfirsich: #8f5200;
+  --ds-auf-lila: #4a3f9f;
+  --ds-auf-himmel: #1f5d99;
+  --ds-auf-butter: #7a5a00;
+  --ds-auf-rosa: #a3304f;
   /* Status */
   --ds-gut: #22a86a;
   --ds-achtung: #e8a21a;
@@ -251,9 +267,20 @@
   --ds-gut-text: #11704a;
   --ds-achtung-text: #8a5a00;
   --ds-schlecht-text: #b42339;
-  /* Schatten */
-  --ds-schatten-weich: 0 8px 24px rgb(34 48 63 / 0.08);
+  /* Schatten. Karten sind dicke Kacheln wie die Knöpfe: unten schaut eine Kante heraus, darunter liegt ein weicher
+     Schatten. Unter der Maus heben sie sich („gehoben“): Die Kante wird länger und nimmt die Farbe der Schule an.
+     Dieselben Werte stehen in lib/design-vorlagen.ts (schattenFuer). */
+  --ds-schatten-weich: 0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(34 48 63 / 0.07);
+  --ds-schatten-gehoben: 0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 42%, var(--ds-linie)), 0 24px 40px rgb(34 48 63 / 0.15);
+  --ds-schatten-klein: 0 2px 0 rgb(34 48 63 / 0.1), 0 4px 10px rgb(34 48 63 / 0.08);
   --ds-schatten-knopf: 0 4px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.35);
+  /* Knete: Licht und Kanten kleiner Flächen (Symbol-Kacheln, Figuren-Kacheln), Linien im Karopapier */
+  --ds-glanz: rgb(255 255 255 / 0.55);
+  --ds-knete: inset 0 -2.5px 0 rgb(34 48 63 / 0.09), inset 0 1.5px 0 rgb(255 255 255 / 0.6);
+  --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 75%, transparent);
+  /* Aufkleber: dunkle Kontur und harter Schatten der gezeichneten Dinge (Schild, Sprechblasen, Karten in den Bildern) */
+  --ds-kontur: color-mix(in oklab, var(--ds-tinte) 88%, transparent);
+  --ds-kontur-schatten: var(--ds-tinte);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(34 48 63 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.25);
   --ds-schatten-schwebend: 0 20px 40px rgb(34 48 63 / 0.16);
 
@@ -310,17 +337,31 @@
   --ds-akzent: #f59d15;
   --ds-akzent-hell: #4f3508;
   --ds-akzent-tief: #ffd79a;
-  --ds-minze: #1f4a3b;
-  --ds-pfirsich: #4a3820;
-  --ds-lila: #2e2f5e;
-  --ds-himmel: #1f3a4d;
-  --ds-butter: #4a4222;
-  --ds-rosa: #4d2a27;
+  /* Kräftig genug, dass man die Farben auf dunklen Karten erkennt, und dunkel genug für gedämpfte Schrift darauf (4,5 : 1) */
+  --ds-minze: #0c4a37;
+  --ds-pfirsich: #5c3a12;
+  --ds-lila: #3d3681;
+  --ds-himmel: #0d4567;
+  --ds-butter: #4c4110;
+  --ds-rosa: #6b2c38;
+  --ds-auf-minze: #a6f0cf;
+  --ds-auf-pfirsich: #ffd9a0;
+  --ds-auf-lila: #d3d1ff;
+  --ds-auf-himmel: #b4e2ff;
+  --ds-auf-butter: #ffe78a;
+  --ds-auf-rosa: #ffc3ca;
   --ds-gut-text: #5fd6a0;
   --ds-achtung-text: #f5c45c;
   --ds-schlecht-text: #ff8a99;
-  --ds-schatten-weich: 0 8px 24px rgb(0 0 0 / 0.3);
+  --ds-schatten-weich: 0 4px 0 1px var(--ds-linie), 0 14px 28px rgb(0 0 0 / 0.28);
+  --ds-schatten-gehoben: 0 7px 0 1px color-mix(in oklab, var(--ds-primaer) 45%, var(--ds-linie)), 0 24px 40px rgb(0 0 0 / 0.42);
+  --ds-schatten-klein: 0 2px 0 rgb(0 0 0 / 0.35), 0 4px 10px rgb(0 0 0 / 0.25);
   --ds-schatten-knopf: 0 4px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.2);
+  --ds-glanz: rgb(255 255 255 / 0.16);
+  --ds-knete: inset 0 -2.5px 0 rgb(0 0 0 / 0.24), inset 0 1.5px 0 rgb(255 255 255 / 0.14);
+  --ds-kaestchen: color-mix(in oklab, var(--ds-linie) 60%, transparent);
+  --ds-kontur: #58708f;
+  --ds-kontur-schatten: rgb(0 0 0 / 0.5);
   --ds-schatten-knopf-gedrueckt: 0 1px 0 rgb(0 0 0 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.15);
   --ds-schatten-schwebend: 0 20px 40px rgb(0 0 0 / 0.45);
   --primary-foreground: #0f1820;
@@ -378,6 +419,64 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Häkchen und Auswahlpunkte im Stil der App statt in dem des Browsers: kräftiger Rand, runde Ecken, und der Haken
+     springt mit einer Feder hinein. Die Größe kommt aus der Klasse am Einsatzort (size-4, size-5). */
+  input:where([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid color-mix(in oklab, var(--ds-gedaempft) 78%, var(--ds-karte));
+    border-radius: 0.4rem;
+    background-color: var(--ds-karte);
+    color: var(--primary-foreground);
+    cursor: pointer;
+  }
+  input:where([type="radio"]) {
+    border-radius: 999px;
+  }
+  input:where([type="checkbox"], [type="radio"])::before {
+    content: "";
+    background-color: currentColor;
+    scale: 0;
+    transition:
+      scale 0.35s var(--feder),
+      rotate 0.35s var(--feder);
+  }
+  input:where([type="checkbox"])::before {
+    width: 0.75rem;
+    height: 0.75rem;
+    clip-path: polygon(12% 46%, 1% 58%, 38% 94%, 99% 20%, 86% 9%, 37% 69%);
+    rotate: -30deg;
+  }
+  input:where([type="radio"])::before {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+  }
+  input:where([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--ds-primaer);
+    background-color: var(--ds-primaer);
+  }
+  input:where([type="checkbox"], [type="radio"]):checked::before {
+    scale: 1;
+    rotate: 0deg;
+  }
+  input:where([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input:where([type="checkbox"], [type="radio"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Kontrast-Modus von Windows: dort gelten die Farben des Systems, also auch seine Häkchen */
+  @media (forced-colors: active) {
+    input:where([type="checkbox"], [type="radio"]) {
+      appearance: auto;
+    }
+  }
   /* Tastatur-Fokus für alles, was keinen eigenen Fokus-Stil hat (Text-Links, Aufklapper …): ein klarer Ring in der
      Hauptfarbe statt des blassen Browser-Rings. Wer eigene Ringe zeichnet, setzt outline-none (Utility, gewinnt). */
   :where(a, summary, button, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
@@ -394,6 +493,26 @@
 
 @utility text-label-caps {
   @apply text-label uppercase;
+}
+
+/* Kleine Fläche wie aus Knete, passend zu den Figuren: Licht von links oben, oben ein heller Rand, unten eine Kante */
+@utility knete {
+  background-image: radial-gradient(circle at 30% 18%, var(--ds-glanz), transparent 66%);
+  box-shadow: var(--ds-knete);
+}
+
+/* Karopapier wie im Matheheft, nach außen hin ausgeblendet (leere Seiten, Bühnen). Liegt als eigene Ebene hinter dem Inhalt. */
+@utility kariert {
+  background-image: linear-gradient(to right, var(--ds-kaestchen) 1px, transparent 1px), linear-gradient(to bottom, var(--ds-kaestchen) 1px, transparent 1px);
+  background-size: 1.375rem 1.375rem;
+  background-position: center;
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+
+/* Gezeichnetes Ding wie ein Aufkleber: dunkle Kontur, harter Schatten nach rechts unten. Der Schatten wächst mit der Schrift. */
+@utility aufkleber {
+  border: 2px solid var(--ds-kontur);
+  box-shadow: 0.2em 0.2em 0 var(--ds-kontur-schatten);
 }
 
 /* Knopf mit eigener Kante: Er sinkt beim Drücken sofort ein und schnellt beim Loslassen mit einer Feder wieder hoch.
@@ -501,22 +620,41 @@ html[data-aussehen] [data-app-huelle] {
     box-decoration-break: clone;
   }
 
-  /* Kachel, die sich zur Maus neigt (bewegung/neigung.ts): Ein sanftes Licht wandert mit */
+  /* Kachel, die sich zur Maus neigt (bewegung/neigung.ts): Ein sanftes Licht wandert mit. Es liegt unter dem Inhalt,
+     sonst zöge es wie ein Schleier über Gesichter und Bilder. Auf farbigen Kacheln und auf einem farbigen Kopf in der
+     Kachel (data-buehne, oben über die ganze Breite) ist es weiß: Die Farbe der Schule würde den Ton dort nur trüben. */
   [data-neigung] {
+    --glanz: color-mix(in oklab, var(--ds-primaer) 13%, transparent);
     position: relative;
+    isolation: isolate;
+  }
+  [data-neigung][class*="bg-"]:not([class*="bg-card"], [class*="bg-vertieft"], [class*="bg-background"], [class*="bg-papier"], [class*="bg-muted"], [class*="bg-transparent"]),
+  [data-neigung] [data-buehne] {
+    --glanz: rgb(255 255 255 / 0.55);
+  }
+  [data-neigung] [data-buehne] {
+    position: relative;
+    isolation: isolate;
+  }
+  :where(.dark) [data-neigung][class*="bg-"]:not([class*="bg-card"], [class*="bg-vertieft"], [class*="bg-background"], [class*="bg-papier"], [class*="bg-muted"], [class*="bg-transparent"]),
+  :where(.dark) [data-neigung] [data-buehne] {
+    --glanz: rgb(255 255 255 / 0.12);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    [data-neigung]::after {
+    [data-neigung]::after,
+    [data-neigung] [data-buehne]::before {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: -1;
       border-radius: inherit;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.35s;
-      background: radial-gradient(13rem circle at var(--licht-x, 50%) var(--licht-y, 50%), color-mix(in oklab, var(--ds-primaer) 13%, transparent), transparent 72%);
+      background: radial-gradient(13rem circle at var(--licht-x, 50%) var(--licht-y, 50%), var(--glanz), transparent 72%);
     }
-    [data-neigung]:hover::after {
+    [data-neigung]:hover::after,
+    [data-neigung]:hover [data-buehne]::before {
       opacity: 1;
     }
   }
@@ -654,7 +792,7 @@ html[data-aussehen] [data-app-huelle] {
       animation: plopp 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Meldungen unten (Sonner): Das Symbol springt beim Erscheinen kurz auf, das Häkchen bei „Gespeichert“ am deutlichsten */
+    /* Meldungen (ui/sonner.tsx): Das Symbol springt beim Erscheinen kurz auf, das Häkchen bei „Gespeichert“ am deutlichsten */
     [data-sonner-toast] [data-icon] svg {
       animation: plopp 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s backwards;
     }
@@ -923,13 +1061,22 @@ html[data-aussehen] [data-app-huelle] {
     transform: perspective(900px) rotateY(9deg) rotateX(-2deg);
   }
 }
-/* Symbol eines leeren Zustands: schwebt ganz leicht */
+/* Kleines Beiwerk (Rauten, Glühbirne) schwebt ganz leicht. Fünf Schwünge stehen in einem Durchlauf: Das Verschieben macht die
+   Grafikkarte allein, aber jeder neue Durchlauf weckt die Seite kurz. */
 @keyframes schweben {
   0%,
+  20%,
+  40%,
+  60%,
+  80%,
   100% {
     translate: 0 0;
   }
-  50% {
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
     translate: 0 -5px;
   }
 }
@@ -1198,7 +1345,7 @@ html[data-kreis]::view-transition-new(root) {
     /* Der Schatten hebt sich, der feine Rand bekommt die Farbe der Schule. Gewicht (0,2,0): schlägt shadow-weich und
        ring-linie, verliert gegen nichts, was am Element selbst einen eigenen Schatten für hover nennt (ausgenommen). */
     :where(main, footer) .shadow-weich:where(:not([class*="hover:shadow"], [data-ohne-licht], [data-ohne-licht] *)):hover {
-      --tw-shadow: var(--ds-schatten-schwebend);
+      --tw-shadow: var(--ds-schatten-gehoben);
     }
     :where(main, footer, [role="dialog"]) :where(.rounded-card, .rounded-tile, .rounded-band)[class*="ring-linie"]:where(:not([data-ohne-licht], [data-ohne-licht] *)):hover {
       --tw-ring-color: color-mix(in oklab, var(--ds-primaer) 38%, var(--ds-linie));
@@ -1293,6 +1440,247 @@ html[data-kreis]::view-transition-new(root) {
   }
 }
 /* ===== KI ENDE: Alles reagiert auf die Maus ===== */
+
+/* ===== KI START: Figur mit Schild (components/schild-figur.tsx) =====
+   Leere Seiten und ruhige Momente: Das Schild springt auf, die Figur taucht dahinter auf, die Rauten schweben. Fährt man
+   darüber, reckt sie sich und kippt das Schild. Figuren hinter einer Kante (data-gucker) tauchen nacheinander auf, recken
+   sich unter der Maus und ducken sich, wenn man auf sie drückt. */
+@layer components {
+  [data-schild] {
+    rotate: -2deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-schild] {
+      animation: aufspringen 0.7s var(--feder) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 90ms);
+      transition: rotate 0.6s var(--feder-wackel);
+    }
+    [data-guckt] {
+      animation: guckt-hervor 0.75s var(--feder) backwards;
+      animation-delay: calc(var(--welle, 0ms) + 340ms + var(--nr, 0) * 110ms);
+      transition: transform 0.55s var(--feder);
+    }
+    [data-raute] {
+      animation: schweben 22s ease-in-out infinite;
+      animation-delay: calc(var(--nr, 0) * -1.4s);
+    }
+    @media (hover: hover) {
+      :is([data-leer], [data-schild-buehne], [data-schild-figur]):hover {
+        & [data-guckt] {
+          transform: translateY(-0.5em);
+        }
+        & [data-schild] {
+          rotate: 2.5deg;
+        }
+      }
+      [data-gucker]:hover [data-guckt] {
+        transform: translateY(-0.7em) rotate(-3deg);
+      }
+    }
+    [data-gucker]:active [data-guckt] {
+      transform: translateY(3.2em);
+      transition-duration: 0.18s;
+      transition-timing-function: ease-out;
+    }
+  }
+}
+@keyframes guckt-hervor {
+  from {
+    transform: translateY(4.6em);
+  }
+}
+/* ===== KI ENDE: Figur mit Schild ===== */
+
+/* ===== KI START: Handy-Leiste (components/shell/mobile-tab-bar.tsx) =====
+   Der runde Hauptknopf schwingt wie eine Welle: auf und ab, dazu eine Viertelwelle versetzt ganz leicht gekippt. Die Fassung
+   um ihn geht halb so weit mit. Die Leiste steht auf jeder Seite, darum sind das reine Verschiebungen (die Grafikkarte macht
+   sie allein) mit fünf Schwüngen in einem Durchlauf (jeder neue Durchlauf weckt die Seite kurz). Ein Schwung dauert 3,2 s. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-leiste="knopf"] {
+      animation: leiste-knopf 16s cubic-bezier(0.37, 0, 0.63, 1) -0.8s infinite;
+    }
+    [data-leiste="fassung"] {
+      animation: leiste-fassung 16s cubic-bezier(0.37, 0, 0.63, 1) -0.8s infinite;
+    }
+    [data-leiste="neigung"] {
+      animation: leiste-neigung 16s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+  }
+}
+@keyframes leiste-knopf {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(-2.6px) scale(0.986, 1.014);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(2.6px) scale(1.014, 0.986);
+  }
+}
+@keyframes leiste-fassung {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(-1.17px);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(1.17px);
+  }
+}
+@keyframes leiste-neigung {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(2.4deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(-2.4deg);
+  }
+}
+/* ===== KI ENDE: Handy-Leiste ===== */
+
+/* ===== KI START: Meldungen (components/ui/sonner.tsx) =====
+   Meldungen ohne Art („Neuigkeit gelöscht“) haben kein Symbol. Statt der Kachel steht dort ein Strich in der Schulfarbe. */
+@layer components {
+  [data-sonner-toast][data-styled="true"]:not(:has(> [data-icon])) > [data-content] {
+    position: relative;
+    padding: 0.125rem 0 0.125rem 0.875rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0.25rem;
+      border-radius: 0.25rem;
+      background: var(--ds-primaer);
+    }
+  }
+}
+/* ===== KI ENDE: Meldungen ===== */
+
+/* ===== KI START: Szenen der Startseite (components/home/szenen.tsx) =====
+   Fährt man über eine Karte, spielt ihr Bild einmal ab: Die Lupe sucht über die Karten und die gefundene springt vor, die
+   Sprechblasen ploppen nacheinander auf, im Buch wird eine Seite umgeblättert und das Licht geht auf. Bei Lehrpersonen
+   (szenen-lehrer.tsx) schreibt der Stift die Unterschrift. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-idee] {
+      animation: schweben 22s ease-in-out infinite;
+    }
+    [data-karte],
+    [data-nickt] {
+      transition: transform 0.5s var(--feder);
+    }
+    [data-blatt] {
+      transform-origin: 32px 20px;
+    }
+    @media (hover: hover) {
+      [data-szene]:hover {
+        & [data-lupe] {
+          animation: lupe-sucht 1.9s ease-in-out;
+        }
+        & [data-karte] {
+          transform: translateY(0.25em);
+        }
+        & [data-karte="gefunden"] {
+          transform: translateY(-0.45em) scale(1.05);
+          transition-delay: 1.1s;
+        }
+        & [data-blase] {
+          animation: plopp 0.55s var(--feder) backwards;
+          animation-delay: calc(var(--nr, 0) * 380ms);
+        }
+        & [data-nickt] {
+          transform: translateY(-0.3em);
+          transition-delay: calc(var(--nr, 0) * 380ms);
+        }
+        & [data-blatt] {
+          animation: umblaettern 1.1s ease-in-out;
+        }
+        & [data-idee] {
+          animation: idee 1.1s var(--feder);
+        }
+        & [data-unterschrift] {
+          animation: unterschreiben 1.5s ease-in-out;
+        }
+        & [data-stift] {
+          animation: stift-schreibt 1.5s ease-in-out;
+        }
+      }
+    }
+  }
+}
+@keyframes lupe-sucht {
+  25% {
+    transform: translate(-5.2em, -1.2em) rotate(-10deg);
+  }
+  60% {
+    transform: translate(-0.4em, -2.6em) rotate(8deg);
+  }
+}
+@keyframes umblaettern {
+  to {
+    transform: scaleX(-1);
+  }
+}
+@keyframes unterschreiben {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes stift-schreibt {
+  0% {
+    transform: translate(-4.6em, 0);
+  }
+  18% {
+    transform: translate(-4em, -0.6em) rotate(5deg);
+  }
+  36% {
+    transform: translate(-2.9em, 0.05em);
+  }
+  54% {
+    transform: translate(-2em, -0.4em) rotate(4deg);
+  }
+  72% {
+    transform: translate(-1.1em, 0.05em);
+  }
+}
+@keyframes idee {
+  0% {
+    transform: scale(0.8);
+  }
+  35% {
+    background-color: var(--ds-butter);
+    transform: scale(1.25) rotate(8deg);
+  }
+}
+/* ===== KI ENDE: Szenen der Startseite ===== */
 
 /* Marke „Gespeichert“ auf der Bühne von „Dein Look“ (avatar/look-editor.tsx): springt auf, bleibt kurz, verblasst.
    Sie kommt und geht von selbst, ohne Zeitgeber im Code. Mit „Weniger Bewegung“ blendet sie nur ein und aus. */

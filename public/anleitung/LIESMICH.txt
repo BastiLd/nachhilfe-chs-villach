@@ -1,16 +1,15 @@
 Bilder für die Anleitung „Als App installieren“
 
 Hier liegen die Handy-Screenshots der Anleitung als WebP (hochkant, verkleinert).
-Solange ein Bild fehlt, zeichnet die App ein Platzhalter-Bild.
 
-Schon da (iPhone):
+iPhone:
   ios-1-teilen.webp        Browser mit der Nachhilfe-Seite, der Teilen-Knopf neben der Adresse
   ios-2-mehr.webp          Teilen-Menü offen, „Mehr anzeigen“
   ios-3-liste.webp         ganze Liste, „Zum Home-Bildschirm“ ist zu sehen
   ios-4-hinzufuegen.webp   Fenster „Zum Home-Bildschirm“ mit „Hinzufügen“ oben rechts
   ios-5-fertig.webp        Home-Bildschirm mit dem Symbol der App (alle anderen Apps sind unscharf gemacht)
 
-Schon da (Android, aus dem Emulator von Android Studio: Pixel 9, Chrome):
+Android (aus dem Emulator von Android Studio: Pixel 9, Chrome):
   android-1-menue.webp            Chrome mit der Nachhilfe-Seite, oben rechts die drei Punkte
   android-2-liste.webp            Menü offen, „Installieren und Verknüpfung erstellen“
   android-3-installieren.webp     Auswahl „Installieren“ oder „Verknüpfung erstellen“
@@ -18,10 +17,10 @@ Schon da (Android, aus dem Emulator von Android Studio: Pixel 9, Chrome):
   android-5-startbildschirm.webp  Fenster „Zum Startbildschirm hinzufügen“
   android-6-fertig.webp           Startbildschirm mit dem Symbol der App
 
-Fehlen noch:
-  computer-1-leiste        Chrome oder Edge am Computer, Adresszeile mit dem Installieren-Symbol
-  computer-2-dialog        Fenster „App installieren“
+Computer:
+  computer-seite.webp      die Startseite, ohne Browser. Das Fenster rundherum zeichnet die App selbst
+                           (src/components/installieren/computer-bild.tsx). Neu aufnehmen: node scripts/willkommen-film.mjs
 
-Neues Bild einbauen: als <name>.webp hier ablegen, den Namen in src/components/installieren/anleitung.tsx bei
-ECHTE_BILDER eintragen und dort bei `zeiger` angeben, wohin der Ring zeigen soll (Prozent von links und von oben).
+Bild austauschen: als <name>.webp hier ablegen und in src/components/installieren/anleitung.tsx bei `zeiger` angeben,
+wohin der Ring zeigen soll (Prozent von links und von oben).
 Auf Bildern vom Startbildschirm bitte fremde Apps unkenntlich machen.

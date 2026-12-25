@@ -9,17 +9,17 @@
 import { useId, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Ban, Check, ChevronDown, Clock, Eye, FileClock, History, Hourglass, ShieldCheck, Trash2, TriangleAlert } from "lucide-react"
+import { Ban, Check, ChevronDown, Clock, Eye, FileClock, FolderOpen, History, Hourglass, ShieldCheck, Trash2, TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { DatenPaketVon, fristEnde } from "@/components/screens/profil"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { anstehende, gegebeneMinuten, meineDaten, personVon, profilVon, vollerName } from "@/lib/abfragen"
 import { datenAnfrageErledigen, elternAnfrageHinfaellig } from "@/lib/aktionen"
@@ -109,7 +109,7 @@ function Verwaltung() {
   // @container: Spalten nach der Breite dieser Seite, nicht des Fensters (Tablet mit offener Seitenleiste ist schmal)
   return (
     <div className="@container grid grid-cols-1 gap-gross">
-      <div className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
+      <StatReihe>
         <StatTile label="Offen" value={offene.length} icon={FileClock} farbe="lila" emphasis={eilig > 0} hint={offene.length === 0 ? "Alles beantwortet" : eilig > 0 ? `${eilig} davon ${eilig === 1 ? "ist" : "sind"} bald fällig oder überfällig` : "Keine davon ist eilig"} />
         <StatTile
           label="Nächste Frist"
@@ -117,10 +117,10 @@ function Verwaltung() {
           icon={Hourglass}
           farbe="butter"
           hint={naechste ? `Antwort bis ${datumOhneTag(naechste.ende)}` : "Keine Anfrage mit Frist offen"}
-          className="[&_p.font-heading]:text-[2rem]"
+          className="[&_p.font-heading]:text-[1.625rem] @2xl:[&_p.font-heading]:text-[2rem]"
         />
         <StatTile label="Beantwortet" value={fertige.length} icon={Check} farbe="minze" hint="Erledigt oder mit Begründung abgelehnt" />
-      </div>
+      </StatReihe>
 
       <Hinweis art="datenschutz" titel="Ein Monat Zeit für jede Antwort">
         <p>
@@ -150,7 +150,7 @@ function Verwaltung() {
 
         {liste.length === 0 ? (
           filter === "offen" ? (
-            <Leer icon={ShieldCheck} titel="Keine offene Anfrage" text="Im Moment wartet niemand auf eine Antwort. Neue Anfragen erscheinen hier und über die Glocke." />
+            <Leer icon={ShieldCheck} titel="Keine offene Anfrage" text="Im Moment wartet niemand auf eine Antwort. Neue Anfragen erscheinen hier und über die Glocke." gut />
           ) : (
             <Leer icon={History} titel="Noch nichts beantwortet" text="Erledigte und abgelehnte Anfragen stehen hier, damit nachvollziehbar bleibt, was entschieden wurde." />
           )
@@ -177,7 +177,7 @@ function Verwaltung() {
 
       <Panel title="Protokoll" description="Wer in der Verwaltung was getan hat. Das Protokoll lässt sich nicht ändern.">
         {protokoll.length === 0 ? (
-          <Leer icon={History} titel="Noch keine Einträge" text="Sobald die Verwaltung etwas entscheidet, steht es hier." className="py-8" />
+          <Leer icon={History} titel="Noch keine Einträge" text="Sobald die Verwaltung etwas entscheidet, steht es hier." klein />
         ) : (
           <div className="grid grid-cols-1 gap-3">
             <ul className="grid grid-cols-1">
@@ -422,7 +422,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
                 : `${name} ist laut Schulkonto unter 14. Buchen, Schreiben und Anmelden bleiben gesperrt, bis die Erziehungsberechtigten zugestimmt haben.`}
             </p>
             <label className="flex cursor-pointer items-start gap-3 rounded-tile bg-vertieft/70 p-3.5 ring-1 ring-linie/70 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <input type="checkbox" checked={geprueft === "formular"} onChange={(e) => setGeprueft(e.target.checked ? "formular" : null)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+              <input type="checkbox" checked={geprueft === "formular"} onChange={(e) => setGeprueft(e.target.checked ? "formular" : null)} className="mt-0.5 size-5 shrink-0" />
               <span className="text-small">
                 <span className="font-bold">Das unterschriebene Formular liegt im Sekretariat vor.</span> <span className="text-muted-foreground">Unterschrift und Name des Kindes sind geprüft.</span>
               </span>
@@ -555,10 +555,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
 
       <Dialog open={paketOffen} onOpenChange={setPaketOffen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Datenpaket von {name}</DialogTitle>
-            <DialogDescription>Übersicht für die Verwaltung: ohne Wortlaut von Nachrichten, ohne Themen und Absagegründe, ohne Privatsphäre-Einstellungen.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={FolderOpen} titel={`Datenpaket von ${name}`} text="Übersicht für die Verwaltung: ohne Wortlaut von Nachrichten, ohne Themen und Absagegründe, ohne Privatsphäre-Einstellungen." />
           <DatenPaketVon d={d} personId={a.personId} fuerVerwaltung />
         </DialogContent>
       </Dialog>
@@ -566,6 +563,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
       <Rueckfrage
         open={frage === "loeschen"}
         onOpenChange={(o) => setFrage(o ? "loeschen" : null)}
+        icon={Trash2}
         titel={`Konto von ${name} löschen?`}
         text={`Das Konto wird sofort gesperrt und nach 30 Tagen endgültig gelöscht. ${
           kommende.length === 0 ? "" : kommende.length === 1 ? "Der kommende Termin wird abgesagt, die andere Person bekommt Bescheid. " : `Die ${kommende.length} kommenden Termine werden abgesagt, die anderen bekommen Bescheid. `
@@ -577,6 +575,7 @@ function Bearbeiten({ d, a, admin }: { d: Daten; a: DatenAnfrage; admin: string 
       <Rueckfrage
         open={frage === "ablehnen"}
         onOpenChange={(o) => setFrage(o ? "ablehnen" : null)}
+        icon={X}
         titel={eltern ? "Zustimmung als abgelehnt eintragen?" : `${datenAnfrageArten[a.art]} ablehnen?`}
         text={
           eltern
@@ -646,7 +645,7 @@ function LoeschVorschau({ d, a, kommende, anmeldungen }: { d: Daten; a: DatenAnf
       <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
         <div className="grid grid-cols-1 content-start gap-2 rounded-tile bg-rosa/50 p-4">
           <p className="flex items-center gap-2 font-bold">
-            <Trash2 className="size-4 text-[#b42339] dark:text-foreground" aria-hidden="true" />
+            <Trash2 className="size-4 text-auf-rosa" aria-hidden="true" />
             Das wird gelöscht
           </p>
           <ul className="grid list-disc grid-cols-1 gap-1 pl-5 text-small">

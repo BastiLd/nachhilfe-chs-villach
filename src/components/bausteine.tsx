@@ -5,13 +5,18 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { animate, motion, useMotionValue, useTransform, useVelocity } from "motion/react"
-import { Check, Copy, Info, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react"
+import { Check, CircleQuestionMark, Copy, Info, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
+import { SymbolKachel, type KachelTon, type Pastell } from "@/components/ds"
+import { pastellZu, SchildFigur } from "@/components/schild-figur"
+import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useHuepfen } from "@/hooks/use-huepfen"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
+import type { AvatarConfig } from "@/lib/avatar"
+import { useAvatar } from "@/lib/prototype-store"
 import { cn } from "@/lib/utils"
 
 // ---------------------------------------------------------------------------
@@ -40,7 +45,7 @@ export function Segmente<T extends string>({
     // Passt nicht alles in eine Zeile (Handy), brechen die Knöpfe um und füllen jede Zeile ganz aus: So steht jede
     // Auswahl vollständig da, nichts ist abgeschnitten und nichts muss seitlich gewischt werden.
     <div role="group" aria-label={label} className={cn("relative flex w-fit max-w-full flex-wrap gap-1 rounded-tile bg-vertieft p-1", className)}>
-      <GleitMarke className="rounded-[12px] bg-card shadow-weich" />
+      <GleitMarke className="rounded-[12px] bg-card shadow-klein" />
       {werte.map((w) => (
         <button
           key={w.key}
@@ -52,7 +57,7 @@ export function Segmente<T extends string>({
             aktiv === w.key ? "text-foreground" : "text-muted-foreground hover:bg-card/50 hover:text-foreground"
           )}
         >
-          {aktiv === w.key ? <GleitZiel className="rounded-[12px] bg-card shadow-weich" /> : null}
+          {aktiv === w.key ? <GleitZiel className="rounded-[12px] bg-card shadow-klein" /> : null}
           <span className="relative">{w.label}</span>
           {w.zahl !== undefined ? <SegmentZahl zahl={w.zahl} /> : null}
         </button>
@@ -169,25 +174,62 @@ export function SchalterZeile({
 // ---------------------------------------------------------------------------
 
 /**
- * Leer-Zustand. `ebene="h1"`, wenn er allein die ganze Seite füllt (z. B. eine ausgeschaltete Seite): Dann ist der
- * Titel die Hauptüberschrift, und Vorlese-Programme finden die Seite über ihre Überschrift.
+ * Leer-Zustand: Die eigene Figur schaut über ein Schild mit dem Symbol der Seite, dahinter Karopapier.
+ * `gut`: Es ist nichts zu tun, und das ist erfreulich (grün, die Figur lacht). `klein`: in schmalen Karten und Spalten.
+ * `ebene="h1"`, wenn er allein die ganze Seite füllt (z. B. eine ausgeschaltete Seite): Dann ist der Titel die
+ * Hauptüberschrift, und Vorlese-Programme finden die Seite über ihre Überschrift.
  */
-export function Leer({ icon: Icon, titel, text, children, className, ebene = "p" }: { icon?: LucideIcon; titel: string; text?: string; children?: React.ReactNode; className?: string; ebene?: "h1" | "h2" | "p" }) {
+export function Leer({
+  icon,
+  titel,
+  text,
+  children,
+  className,
+  ebene = "p",
+  klein = false,
+  gut = false,
+  farbe,
+  gesicht,
+}: {
+  icon: LucideIcon
+  titel: string
+  text?: string
+  children?: React.ReactNode
+  className?: string
+  ebene?: "h1" | "h2" | "p"
+  klein?: boolean
+  gut?: boolean
+  /** Pastellton hinter der Figur; ohne Angabe je nach Titel verschieden */
+  farbe?: Pastell
+  /** Ausdruck der Figur; ohne Angabe neugierig, bei `gut` lachend */
+  gesicht?: AvatarConfig["gesicht"]
+}) {
   const Titel = ebene
+  const { ich } = useAnsicht()
+  const config = useAvatar(ich)
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-card border-2 border-dashed border-linie px-6 py-12 text-center", className)}>
-      {Icon ? <Icon className="size-8 text-muted-foreground motion-safe:animate-[schweben_3.6s_ease-in-out_infinite]" aria-hidden="true" /> : null}
+    <div
+      data-leer=""
+      className={cn(
+        "relative isolate flex flex-col items-center gap-1.5 overflow-hidden rounded-card px-5 text-center ring-1 ring-inset",
+        klein ? "pt-5 pb-6" : "pt-8 pb-9",
+        gut ? "bg-gut/6 ring-gut/30" : "bg-vertieft/35 ring-linie/80",
+        className
+      )}
+    >
+      <span aria-hidden="true" className="kariert absolute inset-0 -z-10" />
+      <SchildFigur config={config} icon={icon} farbe={farbe ?? (gut ? "minze" : pastellZu(titel))} gesicht={gesicht ?? (gut ? "lachend" : "neugierig")} className={cn("mb-2", klein ? "text-[0.78rem]" : "text-[0.95rem]")} />
       <Titel className="font-heading text-h3 text-balance">{titel}</Titel>
       {text ? <p className="max-w-md text-small text-balance text-muted-foreground">{text}</p> : null}
-      {children ? <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div> : null}
+      {children ? <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div> : null}
     </div>
   )
 }
 
 const hinweisArt = {
-  info: { icon: Info, klasse: "bg-himmel/60 text-foreground", symbol: "text-[#1f5d99] dark:text-foreground" },
-  datenschutz: { icon: ShieldCheck, klasse: "bg-minze/60 text-foreground", symbol: "text-gut-text dark:text-foreground" },
-  achtung: { icon: TriangleAlert, klasse: "bg-butter/70 text-foreground", symbol: "text-[#7a5a00] dark:text-foreground" },
+  info: { icon: Info, klasse: "bg-himmel/60 text-foreground", symbol: "text-auf-himmel" },
+  datenschutz: { icon: ShieldCheck, klasse: "bg-minze/60 text-foreground", symbol: "text-auf-minze" },
+  achtung: { icon: TriangleAlert, klasse: "bg-butter/70 text-foreground", symbol: "text-auf-butter" },
 } as const
 
 /** Kasten mit Symbol: Erklärung, Datenschutz-Hinweis oder Warnung */
@@ -208,6 +250,20 @@ export function Hinweis({ art = "info", titel, children, className }: { art?: ke
 // Rückfrage vor heiklen Aktionen (Absagen, Löschen, Ablehnen)
 // ---------------------------------------------------------------------------
 
+/**
+ * Kopf eines Fensters: links ein farbiges Zeichen, daneben der Titel. Die Erklärung steht am Handy in voller Breite darunter,
+ * sonst unter dem Titel. Geht es um eine Person, winkt dort sie selbst (fenster-kopf.tsx).
+ */
+export function FensterTitel({ icon, ton = "himmel", titel, text }: { icon: LucideIcon; ton?: KachelTon; titel: React.ReactNode; text?: React.ReactNode }) {
+  return (
+    <DialogHeader className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 sm:gap-y-1.5">
+      <SymbolKachel icon={icon} ton={ton} />
+      <DialogTitle className="flex min-h-11 items-center text-balance">{titel}</DialogTitle>
+      {text ? <DialogDescription className="col-span-2 sm:col-span-1 sm:col-start-2">{text}</DialogDescription> : null}
+    </DialogHeader>
+  )
+}
+
 export function Rueckfrage({
   open,
   onOpenChange,
@@ -217,6 +273,8 @@ export function Rueckfrage({
   onBestaetigen,
   gefaehrlich = false,
   gesperrt = false,
+  icon,
+  ton,
   children,
 }: {
   open: boolean
@@ -229,16 +287,16 @@ export function Rueckfrage({
   gefaehrlich?: boolean
   /** Knopf noch gesperrt (z. B. solange kein Grund gewählt ist) */
   gesperrt?: boolean
+  /** Symbol neben dem Titel; ohne Angabe ein Warndreieck (gefährlich) oder ein Fragezeichen */
+  icon?: LucideIcon
+  ton?: KachelTon
   /** Zusätzliche Eingaben (Grund, Begründung) */
   children?: React.ReactNode
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{titel}</DialogTitle>
-          {text ? <DialogDescription>{text}</DialogDescription> : null}
-        </DialogHeader>
+        <FensterTitel icon={icon ?? (gefaehrlich ? TriangleAlert : CircleQuestionMark)} ton={ton ?? (gefaehrlich ? "rosa" : "himmel")} titel={titel} text={text} />
         {children}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -282,11 +340,14 @@ export function useRueckfrage<T>() {
 // Beschriftetes Feld
 // ---------------------------------------------------------------------------
 
-/** Beschriftung über einem Eingabefeld; `children` bekommt die passende id */
+/**
+ * Beschriftung über einem Eingabefeld; `children` bekommt die passende id. `content-start`: Stehen zwei Felder
+ * nebeneinander und nur eines hat einen Hinweis darunter, fangen beide trotzdem auf derselben Höhe an.
+ */
 export function Feld({ label, hinweis, fehler, children, className }: { label: string; hinweis?: string; fehler?: string; children: (id: string) => React.ReactNode; className?: string }) {
   const id = useId()
   return (
-    <div className={cn("grid grid-cols-1 gap-1.5", className)}>
+    <div className={cn("grid grid-cols-1 content-start gap-1.5", className)}>
       <label htmlFor={id} className="text-label text-muted-foreground uppercase">
         {label}
       </label>
@@ -302,8 +363,20 @@ export function Feld({ label, hinweis, fehler, children, className }: { label: s
   )
 }
 
-/** Auswahl-Chips (mehrere möglich), z. B. Fächer oder Klassen */
-export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: readonly string[]; gewaehlt: string[]; onChange: (neu: string[]) => void; label: string }) {
+/** Auswahl-Chips (mehrere möglich), z. B. Fächer oder Klassen. `zeichen` steht vor dem Namen (bei Fächern <FachZeichen />). */
+export function ChipAuswahl({
+  werte,
+  gewaehlt,
+  onChange,
+  label,
+  zeichen,
+}: {
+  werte: readonly string[]
+  gewaehlt: string[]
+  onChange: (neu: string[]) => void
+  label: string
+  zeichen?: (wert: string) => React.ReactNode
+}) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {werte.map((w) => {
@@ -315,10 +388,12 @@ export function ChipAuswahl({ werte, gewaehlt, onChange, label }: { werte: reado
             aria-pressed={an}
             onClick={() => onChange(an ? gewaehlt.filter((x) => x !== w) : [...gewaehlt, w])}
             className={cn(
-              "h-10 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[color,background-color,box-shadow,scale] duration-150 outline-none focus-visible:ring-ring motion-safe:active:scale-[0.97]",
+              "flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-small font-bold ring-2 transition-[color,background-color,box-shadow,scale] duration-150 outline-none focus-visible:ring-ring motion-safe:active:scale-[0.97]",
+              zeichen && "pl-1.5",
               an ? "bg-marke-hell text-marke-tief ring-marke/60 hover:ring-marke" : "bg-vertieft text-muted-foreground ring-transparent hover:text-foreground hover:ring-linie"
             )}
           >
+            {zeichen?.(w)}
             {w}
           </button>
         )

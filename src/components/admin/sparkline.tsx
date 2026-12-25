@@ -52,7 +52,7 @@ export function Sparkline({ punkte, unit }: Props) {
       </svg>
       {active !== null ? (
         <div
-          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded-[8px] transition-[left] duration-500 ease-feder-weich motion-reduce:transition-none motion-safe:animate-in motion-safe:fade-in-0 bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-weich ring-1 ring-linie"
+          className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded-[8px] transition-[left] duration-500 ease-feder-weich motion-reduce:transition-none motion-safe:animate-in motion-safe:fade-in-0 bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-klein ring-1 ring-linie"
           style={{ left: Math.min(Math.max(x(shown), 40), W - 40) }}
         >
           <span className="text-muted-foreground">{punkte[shown].label}</span>{" "}

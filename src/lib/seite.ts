@@ -44,7 +44,8 @@ type Basis = { id: string; stil: BlockStil }
 export type SeitenBlock =
   | (Basis & { art: "ueberschrift"; text: string; stufe: 2 | 3 })
   | (Basis & { art: "text"; text: string })
-  | (Basis & { art: "liste"; punkte: string[]; form: "punkte" | "nummern" | "haken" })
+  /** „karten“: Jeder Punkt ist eine eigene Karte. Steht am Anfang etwas Fettes, wird es zur Überschrift der Karte. */
+  | (Basis & { art: "liste"; punkte: string[]; form: "punkte" | "nummern" | "haken" | "karten" })
   | (Basis & { art: "hinweis"; titel: string; text: string; ton: "info" | "achtung" | "gut" | "datenschutz" })
   | (Basis & { art: "knopf"; text: string; href: string; form: KnopfForm; gross: boolean })
   | (Basis & { art: "zahlen"; kacheln: ZahlKachel[]; form: "kachel" | "gross"; hochzaehlen: boolean })
@@ -73,7 +74,7 @@ export type EigeneSeite = {
 export const blockNamen: Record<BlockArt, { name: string; text: string }> = {
   ueberschrift: { name: "Überschrift", text: "Gliedert die Seite" },
   text: { name: "Text", text: "Absatz mit fett, kursiv und Links" },
-  liste: { name: "Liste", text: "Punkte, Nummern oder Häkchen" },
+  liste: { name: "Liste", text: "Punkte, Nummern, Häkchen oder Karten" },
   hinweis: { name: "Hinweis-Kasten", text: "Fällt auf: Info, Achtung, Gut, Datenschutz" },
   knopf: { name: "Knopf", text: "Führt zu einer Seite der App oder ins Internet" },
   zahlen: { name: "Zahlen-Kacheln", text: "Große Zahlen mit kurzer Erklärung" },
@@ -294,9 +295,16 @@ export function leseZeile(zeile: string): TextTeil[] {
   return teile
 }
 
+/** „**Kostenlos:** Niemand zahlt Geld.“ in Überschrift und Text zerlegen (für Listen als Karten) */
+export function kartenTeile(punkt: string): { titel?: string; text: string } {
+  const m = /^\*\*([^*]+?):?\*\*:?\s*([\s\S]*)$/.exec(punkt.trim())
+  return m ? { titel: m[1].trim(), text: m[2] } : { text: punkt }
+}
+
 /**
  * Den Text des Standard-Modus in Bausteine übersetzen:
- * „# “ Überschrift, „## “ kleine Überschrift, „- “ Liste, „1. “ nummerierte Liste, „> “ Hinweis, „---“ Trenner,
+ * „# “ Überschrift, „## “ kleine Überschrift, „- “ Liste (beginnt jeder Punkt fett: Karten), „1. “ nummerierte Liste,
+ * „> “ Hinweis, „---“ Trenner,
  * alles andere ein Absatz. Leerzeilen trennen.
  */
 export function leseText(text: string): SeitenBlock[] {
@@ -307,7 +315,9 @@ export function leseText(text: string): SeitenBlock[] {
   let liste: { form: "punkte" | "nummern"; punkte: string[] } | null = null
   let absatz: string[] = []
   const schliesse = () => {
-    if (liste) bloecke.push({ id: id(), art: "liste", form: liste.form, punkte: liste.punkte, stil })
+    // Beginnt jeder Punkt mit etwas Fettem („**Kostenlos:** …“), sind es Karten: Das Fette ist ihre Überschrift
+    const karten = liste?.form === "punkte" && liste.punkte.length > 1 && liste.punkte.every((p) => kartenTeile(p).titel)
+    if (liste) bloecke.push({ id: id(), art: "liste", form: karten ? "karten" : liste.form, punkte: liste.punkte, stil: karten ? { ...stil, breite: "voll" } : stil })
     if (absatz.length) bloecke.push({ id: id(), art: "text", text: absatz.join(" "), stil })
     liste = null
     absatz = []

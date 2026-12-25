@@ -20,21 +20,23 @@ import {
   Mail,
   Megaphone,
   Plus,
+  School,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  UserMinus,
   UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
-import { StatTile } from "@/components/dashboard/stat-tile"
-import { MailAdresse, StatusBadge } from "@/components/ds"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
+import { type KachelTon, MailAdresse, pastell, StatusBadge, SymbolKachel } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -61,11 +63,6 @@ const stufenSymbol: Record<LizenzStufe, LucideIcon> = {
 }
 
 const KEINE_WERBUNG_U14 = "An Schulen mit Kindern unter 14 gibt es keine Werbung."
-
-// Schrift auf Pastell: im dunklen Design sind die Pastelltöne dunkel, darum dort eine helle Schrift
-const gruenAufMinze = "bg-minze text-gut-text"
-// Hell: dunkleres Orange als der Akzent-Ton, sonst reicht der Kontrast für kleine Schrift nicht (3,4 : 1)
-const orangeAufPfirsich = "bg-pfirsich text-[#9a3a12] dark:text-cta-tief"
 
 /** 1871 → „1.871“ (ohne Intl, damit Server und Browser sicher dasselbe schreiben) */
 const zahl = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")
@@ -118,7 +115,7 @@ function SchulKachel({ schule, className }: { schule: Schule; className?: string
 function StufeBadge({ stufe }: { stufe: LizenzStufe }) {
   const Icon = stufenSymbol[stufe]
   return (
-    <span className={cn("inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", lizenzStufen[stufe].mitWerbung ? orangeAufPfirsich : gruenAufMinze)}>
+    <span className={cn("inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-bold whitespace-nowrap", lizenzStufen[stufe].mitWerbung ? pastell.pfirsich : pastell.minze)}>
       <Icon className="size-3.5" aria-hidden="true" />
       {lizenzStufen[stufe].name}
     </span>
@@ -127,7 +124,7 @@ function StufeBadge({ stufe }: { stufe: LizenzStufe }) {
 
 function Unter14Badge() {
   return (
-    <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] bg-himmel px-2.5 text-xs font-bold whitespace-nowrap text-[#1f5d99] dark:text-foreground">
+    <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-[8px] bg-himmel px-2.5 text-xs font-bold whitespace-nowrap text-auf-himmel">
       <ShieldCheck className="size-3.5" aria-hidden="true" />
       Kinder unter 14
     </span>
@@ -201,12 +198,12 @@ export function SchulenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
+      <StatReihe>
         <StatTile label="Schulen" value={d.schulen.length} icon={Building2} farbe="lila" hint={neue ? `${neue} neu in den letzten 30 Tagen` : "keine neue in den letzten 30 Tagen"} />
         <StatTile label="Nutzer gesamt" value={zahl(nutzer)} icon={Users} farbe="himmel" hint="über alle Schulen, nur als Zahl" />
         <StatTile label="Sessions im Monat" value={zahl(sessions)} icon={CalendarClock} farbe="minze" hint="in den letzten vier Schulwochen" />
         <StatTile label="Werbefrei" value={`${werbefrei} / ${d.schulen.length}`} icon={ShieldCheck} farbe="pfirsich" hint="bezahlt oder freigestellt" />
-      </section>
+      </StatReihe>
 
       <Hinweis art="datenschutz" titel="Nur Zahlen, keine einzelnen Personen">
         <p>
@@ -297,10 +294,7 @@ export function SchulenScreen() {
 
       <Dialog open={neuOffen} onOpenChange={setNeuOffen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Schule hinzufügen</DialogTitle>
-            <DialogDescription>Die Schule erscheint sofort in der Liste. Schuladmins lädst du danach ein.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={School} ton="butter" titel="Schule hinzufügen" text="Die Schule erscheint sofort in der Liste. Schuladmins lädst du danach ein." />
           <SchuleNeuFormular vorhandene={d.schulen} onFertig={() => setNeuOffen(false)} />
         </DialogContent>
       </Dialog>
@@ -486,14 +480,14 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
       </fieldset>
 
       <label className="flex cursor-pointer items-start gap-3 rounded-tile bg-vertieft/70 p-3">
-        <input type="checkbox" checked={unter14} onChange={(e) => setUnter14(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+        <input type="checkbox" checked={unter14} onChange={(e) => setUnter14(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
         <span className="grid grid-cols-1 gap-0.5 text-small">
           <span className="font-bold">Schule für Kinder unter 14</span>
           <span className="text-muted-foreground">Dann gibt es dort nie Werbung, und unter 14 braucht es das Okay der Eltern.</span>
         </span>
       </label>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <DialogFooter className="mt-1">
         <Button type="button" variant="outline" onClick={onFertig}>
           Abbrechen
         </Button>
@@ -501,7 +495,7 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
           <Plus />
           Schule anlegen
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }
@@ -510,12 +504,12 @@ function SchuleNeuFormular({ vorhandene, onFertig }: { vorhandene: Schule[]; onF
 // Werbung & Lizenzen
 // ---------------------------------------------------------------------------
 
-const stufenText: Record<LizenzStufe, { text: string; farbe: string }> = {
-  "werbung-wenig": { text: "Kostenlos für die Schule. Ein Werbeplatz auf der Startseite.", farbe: orangeAufPfirsich },
-  "werbung-normal": { text: "Kostenlos für die Schule. Zwei Werbeplätze auf der Startseite.", farbe: orangeAufPfirsich },
-  einmalig: { text: "Einmal zahlen, dauerhaft ohne Werbung.", farbe: "bg-lila text-marke-tief" },
-  jaehrlich: { text: "Pro Schuljahr, läuft bis Ende September.", farbe: "bg-himmel text-[#1f5d99] dark:text-foreground" },
-  freigestellt: { text: "Von dir freigeschaltet, z. B. für Schulen mit Kindern unter 14.", farbe: gruenAufMinze },
+const stufenText: Record<LizenzStufe, { text: string; ton: KachelTon }> = {
+  "werbung-wenig": { text: "Kostenlos für die Schule. Ein Werbeplatz auf der Startseite.", ton: "pfirsich" },
+  "werbung-normal": { text: "Kostenlos für die Schule. Zwei Werbeplätze auf der Startseite.", ton: "pfirsich" },
+  einmalig: { text: "Einmal zahlen, dauerhaft ohne Werbung.", ton: "lila" },
+  jaehrlich: { text: "Pro Schuljahr, läuft bis Ende September.", ton: "himmel" },
+  freigestellt: { text: "Von dir freigeschaltet, z. B. für Schulen mit Kindern unter 14.", ton: "minze" },
 }
 
 /** „300 € einmalig“ → großer Betrag, kleiner Zusatz: So bricht der Preis in schmalen Karten nicht mitten im Wort um */
@@ -537,27 +531,27 @@ export function WerbungScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-gross">
-      <section aria-labelledby="stufen-titel" className="grid grid-cols-1 gap-klein">
+      <section aria-labelledby="stufen-titel" className="@container grid grid-cols-1 gap-klein">
         <h2 id="stufen-titel" className="font-heading text-h2">
           Die fünf Stufen
         </h2>
-        <ul className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+        {/* Oben die zwei Stufen mit Werbung, darunter die drei ohne: So ist jede Reihe voll */}
+        <ul className="grid grid-cols-1 gap-3 md:gap-klein @2xl:grid-cols-6 @2xl:[&>li]:col-span-2 @2xl:[&>li:nth-child(-n+2)]:col-span-3">
           {stufenReihenfolge.map((k) => {
             const s = lizenzStufen[k]
-            const Icon = stufenSymbol[k]
             const anzahl = d.schulen.filter((x) => x.lizenz === k).length
             return (
-              <li key={k} data-neigung="" className="grid grid-cols-1 content-start gap-2 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
-                <span className={cn("flex size-11 items-center justify-center rounded-tile", stufenText[k].farbe)}>
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-heading text-h3">{s.name}</h3>
-                <PreisText preis={s.preis} />
-                <p className="text-small font-bold">
-                  <WerbungText stufe={k} />
-                </p>
-                <p className="text-small text-muted-foreground">{stufenText[k].text}</p>
-                <p className="mt-1 w-fit rounded-[8px] bg-vertieft px-2.5 py-1 text-xs font-bold text-muted-foreground">{anzahl === 1 ? "1 Schule" : `${anzahl} Schulen`}</p>
+              <li key={k} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70">
+                <SymbolKachel icon={stufenSymbol[k]} ton={stufenText[k].ton} mass="gross" />
+                <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-1.5">
+                  <h3 className="font-heading text-h3">{s.name}</h3>
+                  <PreisText preis={s.preis} />
+                  <p className="text-small font-bold">
+                    <WerbungText stufe={k} />
+                  </p>
+                  <p className="text-small text-muted-foreground">{stufenText[k].text}</p>
+                  <p className="mt-1 w-fit rounded-[8px] bg-vertieft px-2.5 py-1 text-xs font-bold text-muted-foreground">{anzahl === 1 ? "1 Schule" : `${anzahl} Schulen`}</p>
+                </div>
               </li>
             )
           })}
@@ -633,7 +627,7 @@ export function WerbungScreen() {
         </div>
 
         {/* Handy, Tablet und Laptop: Karten */}
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:hidden">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2 2xl:hidden">
           {d.schulen.map((s) => (
             <li key={s.id} className="grid grid-cols-1 content-start gap-3 rounded-tile bg-vertieft/60 p-4">
               <div className="flex items-center gap-3">
@@ -685,9 +679,7 @@ export function WerbungScreen() {
 function AdminBild({ id, status }: { id: string; status: "aktiv" | "eingeladen" }) {
   if (status === "aktiv") return <PersonAvatar id={id} size="default" />
   return (
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-himmel text-[#1f5d99] dark:text-foreground">
-      <Mail className="size-5" />
-    </span>
+    <SymbolKachel icon={Mail} ton="himmel" className="size-10" />
   )
 }
 
@@ -737,86 +729,83 @@ export function SchuladminsScreen() {
         </Leer>
       ) : null}
 
-      {d.schulen.map((s) => (
-        <section key={s.id} aria-labelledby={`admins-${s.id}`} className="grid grid-cols-1 gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <SchulKachel schule={s} className="size-10 text-small" />
-            <div className="grid min-w-0 flex-1 grid-cols-1">
-              <h2 id={`admins-${s.id}`} className="font-heading text-h3 [overflow-wrap:anywhere] md:text-h2">
-                {s.name}
-              </h2>
-              <p className="text-xs text-muted-foreground">{s.ort}</p>
-            </div>
-            <Button variant="outline" size="sm" className="h-10" onClick={() => einladenFuer(s.id)}>
-              <Plus />
-              Einladen
-              <span className="sr-only">: Schuladmin für {s.name}</span>
-            </Button>
-          </div>
+      {/* Jede Schule ist eine Karte, zwei nebeneinander. Bei ungerader Zahl steht die erste (die eigene) über die ganze Breite. */}
+      <div className="@container">
+        <ul className="grid grid-cols-1 gap-klein @3xl:grid-cols-2 @3xl:[&>:first-child:nth-last-child(odd)]:col-span-2">
+          {d.schulen.map((s) => (
+            <li key={s.id} aria-labelledby={`admins-${s.id}`} className="@container grid grid-cols-1 content-start gap-4 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 md:p-5">
+              <div className="flex items-center gap-3">
+                <SchulKachel schule={s} className="size-11 text-small" />
+                <div className="grid min-w-0 flex-1 grid-cols-1">
+                  <h2 id={`admins-${s.id}`} className="font-heading text-h3 [overflow-wrap:anywhere] max-[359px]:hyphens-auto">
+                    {s.name}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">{s.ort}</p>
+                </div>
+                <Button variant="outline" size="sm" className="h-10" onClick={() => einladenFuer(s.id)}>
+                  <Plus />
+                  Einladen
+                  <span className="sr-only">: Schuladmin für {s.name}</span>
+                </Button>
+              </div>
 
-          {s.admins.length === 0 ? (
-            <Leer icon={UserPlus} titel="Noch kein Schuladmin" text="Ohne Schuladmin kann diese Schule nicht starten." className="py-8">
-              <Button variant="secondary" onClick={() => einladenFuer(s.id)}>
-                <UserPlus />
-                Schuladmin einladen
-              </Button>
-            </Leer>
-          ) : (
-            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <AnimatePresence initial={false}>
-                {s.admins.map((a) => {
-                  const testperson = a.id === TESTPERSONEN.schuladmin
-                  return (
-                    <motion.li
-                      key={a.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.94 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.94 }}
-                      transition={{ type: "spring", stiffness: 340, damping: 28 }}
-                      className="flex items-start gap-3 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70"
-                    >
-                      <AdminBild id={a.id} status={a.status} />
-                      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
-                        <p className="font-heading text-h3 [overflow-wrap:anywhere]">{a.name}</p>
-                        <MailAdresse adresse={a.email} className="text-small text-muted-foreground" />
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                          <StatusBadge status={a.status} />
-                          <span className="text-xs text-muted-foreground">
-                            {a.status === "eingeladen" ? "eingeladen am" : "seit"} {datumZahlen(a.seit)}
-                          </span>
-                        </div>
-                        {testperson ? <p className="text-xs text-muted-foreground">Testperson für die Ansicht „Schuladmin“, bleibt deshalb in der Liste.</p> : null}
-                      </div>
-                      {testperson ? null : (
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          aria-label={`${a.name} entfernen`}
-                          onClick={() => {
-                            const rest = s.admins.filter((x) => x.id !== a.id)
-                            const bleiben = rest.some((x) => x.status === "aktiv") ? "aktive" : rest.length ? "nurEingeladen" : "keiner"
-                            setEntfernen({ offen: true, ziel: { schuleId: s.id, schulName: s.name, adminId: a.id, name: a.name, bleiben } })
-                          }}
+              {s.admins.length === 0 ? (
+                <Leer icon={UserPlus} titel="Noch kein Schuladmin" text="Ohne Schuladmin kann diese Schule nicht starten." klein />
+              ) : (
+                <ul className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-2">
+                  <AnimatePresence initial={false}>
+                    {s.admins.map((a) => {
+                      const testperson = a.id === TESTPERSONEN.schuladmin
+                      return (
+                        <motion.li
+                          key={a.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.94 }}
+                          transition={{ type: "spring", stiffness: 340, damping: 28 }}
+                          className="flex items-start gap-3 rounded-tile bg-vertieft/60 p-3"
                         >
-                          <Trash2 />
-                        </Button>
-                      )}
-                    </motion.li>
-                  )
-                })}
-              </AnimatePresence>
-            </ul>
-          )}
-        </section>
-      ))}
+                          <AdminBild id={a.id} status={a.status} />
+                          <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+                            <p className="font-bold [overflow-wrap:anywhere]">{a.name}</p>
+                            <MailAdresse adresse={a.email} className="text-small text-muted-foreground" />
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                              <StatusBadge status={a.status} />
+                              <span className="text-xs text-muted-foreground">
+                                {a.status === "eingeladen" ? "eingeladen am" : "seit"} {datumZahlen(a.seit)}
+                              </span>
+                            </div>
+                            {testperson ? <p className="text-xs text-muted-foreground">Testperson für die Ansicht „Schuladmin“, bleibt deshalb in der Liste.</p> : null}
+                          </div>
+                          {testperson ? null : (
+                            <Button
+                              variant="destructive"
+                              size="icon"
+                              aria-label={`${a.name} entfernen`}
+                              onClick={() => {
+                                const rest = s.admins.filter((x) => x.id !== a.id)
+                                const bleiben = rest.some((x) => x.status === "aktiv") ? "aktive" : rest.length ? "nurEingeladen" : "keiner"
+                                setEntfernen({ offen: true, ziel: { schuleId: s.id, schulName: s.name, adminId: a.id, name: a.name, bleiben } })
+                              }}
+                            >
+                              <Trash2 />
+                            </Button>
+                          )}
+                        </motion.li>
+                      )
+                    })}
+                  </AnimatePresence>
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <Dialog open={einladen.offen} onOpenChange={(offen) => setEinladen((e) => ({ ...e, offen }))}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Schuladmin einladen</DialogTitle>
-            <DialogDescription>Nur erwachsene Mitarbeitende der Schule. Pro Schule sind mehrere Schuladmins möglich.</DialogDescription>
-          </DialogHeader>
+          <FensterTitel icon={UserPlus} ton="lila" titel="Schuladmin einladen" text="Nur erwachsene Mitarbeitende der Schule. Pro Schule sind mehrere Schuladmins möglich." />
           <EinladenFormular key={einladen.n} schulen={d.schulen} start={einladen.schuleId} onFertig={() => setEinladen((e) => ({ ...e, offen: false }))} />
         </DialogContent>
       </Dialog>
@@ -824,6 +813,7 @@ export function SchuladminsScreen() {
       <Rueckfrage
         open={entfernen.offen}
         onOpenChange={(offen) => setEntfernen((e) => ({ ...e, offen }))}
+        icon={UserMinus}
         titel={entfernen.ziel ? `${entfernen.ziel.name} entfernen?` : "Schuladmin entfernen?"}
         text={entfernen.ziel ? `${entfernen.ziel.name} verliert den Zugang zur Verwaltung der Schule ${entfernen.ziel.schulName}.` : undefined}
         bestaetigen={entfernen.ziel && entfernen.ziel.bleiben !== "aktive" ? "Trotzdem entfernen" : "Entfernen"}
@@ -919,7 +909,7 @@ function EinladenFormular({ schulen, start, onFertig }: { schulen: Schule[]; sta
           />
         )}
       </Feld>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <DialogFooter className="mt-1">
         <Button type="button" variant="outline" onClick={onFertig}>
           Abbrechen
         </Button>
@@ -927,7 +917,7 @@ function EinladenFormular({ schulen, start, onFertig }: { schulen: Schule[]; sta
           <Mail />
           Einladen
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }

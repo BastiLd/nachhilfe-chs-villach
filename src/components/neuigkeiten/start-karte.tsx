@@ -10,8 +10,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Megaphone, Newspaper, X } from "lucide-react"
+import { Megaphone, Newspaper, X } from "lucide-react"
 
+import { SymbolKachel, WeiterLink } from "@/components/ds"
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
@@ -34,14 +35,11 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="start-neuigkeiten" className={cn("grid grid-cols-1 gap-3", className)}>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 id="start-neuigkeiten" className="font-heading text-h2">
           Neuigkeiten
         </h2>
-        <Link href="/neuigkeiten" className="-mr-2 inline-flex min-h-10 items-center gap-1 rounded-[8px] px-2 text-small font-bold text-marke underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-marke-tief">
-          Alle ansehen
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+        <WeiterLink href="/neuigkeiten">Alle ansehen</WeiterLink>
       </div>
       <ul className={cn("grid grid-cols-1 gap-klein", liste.length > 1 && "lg:grid-cols-2")}>
         {liste.map((n) => {
@@ -52,14 +50,23 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
                 href={`/neuigkeiten#${n.id}`}
                 data-neigung=""
                 className={cn(
-                  "group relative flex h-full gap-3.5 overflow-hidden rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 outline-none transition-[translate,box-shadow] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5",
-                  n.wichtig && "ring-2 ring-cta/70"
+                  "group relative flex h-full gap-4 overflow-hidden rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 outline-none transition-[translate,box-shadow] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 md:p-5",
+                  n.wichtig && "pl-5 ring-2 ring-cta/70 md:pl-6"
                 )}
               >
                 {n.wichtig ? <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-cta" /> : null}
-                <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[12px]", n.wichtig ? "bg-cta text-(--ds-auf-akzent)" : "bg-himmel text-[#1f5d99] dark:bg-vertieft dark:text-foreground")}>
-                  {n.wichtig ? <Megaphone className="size-5" aria-hidden="true" /> : <Newspaper className="size-5" aria-hidden="true" />}
-                </span>
+                {/* Das Bild der Neuigkeit steht an der Stelle des Symbols. Es ist immer ganz zu sehen: Was der Rahmen
+                    übrig lässt, füllt dasselbe Bild unscharf aus. */}
+                {n.bilder[0] ? (
+                  <span aria-hidden="true" className="relative isolate block h-20 w-24 shrink-0 self-center overflow-hidden rounded-[12px] ring-1 ring-linie/70 sm:h-24 sm:w-36">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={n.bilder[0].daten} alt="" data-ohne-licht="" className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-90 blur-md" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={n.bilder[0].daten} alt="" className="size-full object-contain" />
+                  </span>
+                ) : (
+                  <SymbolKachel icon={n.wichtig ? Megaphone : Newspaper} ton={n.wichtig ? "cta" : "himmel"} mass="gross" />
+                )}
                 <span className="grid min-w-0 flex-1 grid-cols-1 gap-1">
                   <span className="flex flex-wrap items-center gap-2">
                     {neu ? <span className="inline-flex h-5 items-center rounded-[6px] bg-marke px-1.5 text-[0.7rem] font-bold text-primary-foreground">Neu</span> : null}
@@ -69,10 +76,6 @@ export function NeuigkeitenStart({ className }: { className?: string }) {
                   <span className="font-heading text-h3 text-pretty [overflow-wrap:anywhere]">{n.titel}</span>
                   <span className="line-clamp-2 text-small text-muted-foreground">{n.text}</span>
                 </span>
-                {n.bilder[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.bilder[0].daten} alt="" loading="lazy" className="hidden h-20 w-auto max-w-36 shrink-0 self-center rounded-[10px] bg-vertieft object-contain sm:block" />
-                ) : null}
               </Link>
             </li>
           )
@@ -105,9 +108,7 @@ export function NeuigkeitenMelder() {
   return (
     <aside aria-label="Ungelesene Neuigkeit" className={cn("nicht-drucken border-b border-linie/80 bg-card px-4 md:px-rand", erste.wichtig && "shadow-[inset_4px_0_0_var(--ds-akzent)]")}>
       <div className="mx-auto flex max-w-[1400px] items-center gap-2.5 py-2 sm:gap-3">
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", erste.wichtig ? "bg-cta text-(--ds-auf-akzent)" : "bg-himmel text-[#1f5d99] dark:bg-vertieft dark:text-foreground")}>
-          {erste.wichtig ? <Megaphone className="size-4" aria-hidden="true" /> : <Newspaper className="size-4" aria-hidden="true" />}
-        </span>
+        <SymbolKachel icon={erste.wichtig ? Megaphone : Newspaper} ton={erste.wichtig ? "cta" : "himmel"} mass="klein" />
         <p className="min-w-0 flex-1 text-small text-pretty">
           <b className="text-foreground">
             {erste.wichtig ? "Wichtig" : "Neuigkeit"}: {erste.titel}

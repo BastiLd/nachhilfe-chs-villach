@@ -540,9 +540,34 @@ function bewerbungen(heute: ISODatum): Bewerbung[] {
   ]
 }
 
-/** Kleines gezeichnetes Bild für die Beispiel-Neuigkeit (kein Foto, liegt im Programm) */
+/**
+ * Gezeichnetes Bild für die Beispiel-Neuigkeit (kein Foto, liegt im Programm): die zwei Sprechblasen des Logos auf
+ * Karopapier, darum Rauten in den Farben der CHS. Bewusst ohne Schrift: In einem Bild gäbe es die der App nicht.
+ */
 function beispielBanner() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#32435d"/><g transform="translate(150 210) rotate(52)"><rect x="-74" y="-74" width="68" height="68" rx="4" fill="#e74131"/><rect x="6" y="-74" width="68" height="68" rx="4" fill="#008c9d"/><rect x="6" y="6" width="68" height="68" rx="4" fill="#f4f6f8"/><rect x="-74" y="6" width="68" height="68" rx="4" fill="#f59d15"/></g><text x="300" y="190" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Schüler helfen</text><text x="300" y="268" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" fill="#f59d15">Schülern</text></svg>`
+  const raute = (x: number, y: number, s: number, farbe: string) => `<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s / 8}" fill="${farbe}" transform="rotate(45 ${x} ${y})"/>`
+  const rauten: [number, number, number, string][] = [
+    [120, 96, 62, "#e74131"],
+    [214, 330, 40, "#008c9d"],
+    [84, 262, 30, "#f59d15"],
+    [858, 118, 48, "#008c9d"],
+    [812, 330, 70, "#f59d15"],
+    [902, 262, 28, "#f4f6f8"],
+    [560, 62, 26, "#e74131"],
+    [366, 372, 24, "#f4f6f8"],
+  ]
+  const blase = (x: number, y: number, b: number, h: number, spitze: string, farbe: string) =>
+    [`translate(${x + 11} ${y + 12})" fill="#16202e" stroke="#16202e`, `translate(${x} ${y})" fill="${farbe}" stroke="#16202e`]
+      .map((art) => `<g transform="${art}" stroke-width="9" stroke-linejoin="round"><path d="${spitze}"/><rect width="${b}" height="${h}" rx="46"/></g>`)
+      .join("") + `<path transform="translate(${x} ${y})" d="${spitze}" fill="${farbe}"/>`
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><defs><pattern id="k" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/></pattern></defs>` +
+    `<rect width="960" height="420" fill="#32435d"/><rect width="960" height="420" fill="url(#k)"/>` +
+    rauten.map((r) => raute(...r)).join("") +
+    blase(270, 74, 246, 178, "M52 150 36 226 122 160z", "#ffffff") +
+    `<path d="M357 146c0-22 16-36 38-36s38 14 38 34c0 28-36 28-36 54" fill="none" stroke="#007987" stroke-width="19" stroke-linecap="round"/><circle cx="396" cy="222" r="12" fill="#007987"/>` +
+    blase(478, 138, 220, 164, "M168 140 186 212 104 148z", "#f59d15") +
+    `<path d="M588 176v54" stroke="#22303f" stroke-width="21" stroke-linecap="round"/><circle cx="588" cy="262" r="13" fill="#22303f"/></svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
@@ -554,7 +579,7 @@ function neuigkeiten(heute: ISODatum): Neuigkeit[] {
       id: "nk-1",
       titel: "Die Nachhilfe-App ist da",
       text: "Ab jetzt findest du hier alle, die an der CHS Nachhilfe geben: mit Fach, Klasse und den Zeiten, zu denen sie können.\n\nSo geht's: Tutor aussuchen, auf „In Teams schreiben“ tippen, Termin ausmachen. Die Nachhilfe kostet nichts.\n\nFragen oder etwas funktioniert nicht? Schreib mir einfach in Teams.\n\nBastian, für eure Schülervertretung",
-      bilder: [{ daten: beispielBanner(), alt: "Schriftzug „Schüler helfen Schülern“ mit den vier Farbfeldern der CHS" }],
+      bilder: [{ daten: beispielBanner(), alt: "Zwei Sprechblasen mit Fragezeichen und Rufzeichen, darum Rauten in den Farben der CHS" }],
       von: "bastian-klaus",
       am: zeit(-8, "12:10"),
       an: [],

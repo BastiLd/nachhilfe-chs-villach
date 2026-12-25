@@ -41,8 +41,8 @@ export function PersonAvatar({ id, size = "default", crop, lebendig, online, cla
     <span data-figur="" className={cn("relative inline-flex shrink-0", className)}>
       <span
         // content-visibility: Eine Figur hat rund 200 Teile. Außerhalb des Bildschirms rechnet der Browser sie nicht mit.
-        className={cn("relative inline-flex overflow-hidden shadow-[inset_0_-2px_0_rgb(34_48_63/0.06)] [content-visibility:auto]", sizes[size])}
-        style={{ background: `radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.55), transparent 62%), ${hintergrundFarbe[config.hintergrund]}` }}
+        className={cn("knete relative inline-flex overflow-hidden [content-visibility:auto]", sizes[size])}
+        style={{ backgroundColor: hintergrundFarbe[config.hintergrund] }}
       >
         {foto ? (
           <>

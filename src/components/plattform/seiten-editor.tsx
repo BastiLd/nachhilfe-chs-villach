@@ -16,10 +16,12 @@ import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react"
 import {
   ArrowDown,
   ArrowUp,
+  Blocks,
   Bold,
   ChevronDown,
   Copy,
   ExternalLink,
+  FileText,
   GripVertical,
   Hash,
   Heading,
@@ -162,7 +164,7 @@ export function SeitenEditor() {
 
       <div className="grid grid-cols-1 gap-gross xl:grid-cols-2 xl:items-start">
         <div className="grid min-w-0 grid-cols-1 gap-klein">
-          <Panel title="Seite" description="Erst wenn sie eingeschaltet ist, steht sie bei allen im Menü.">
+          <Panel icon={FileText} ton="himmel" title="Seite" description="Erst wenn sie eingeschaltet ist, steht sie bei allen im Menü.">
             <div className="grid grid-cols-1 gap-4">
               <SchalterZeile
                 titel="Seite zeigen"
@@ -251,7 +253,7 @@ export function SeitenEditor() {
                     onClick={() => setGeraet(key)}
                     className={cn(
                       "flex size-8 items-center justify-center rounded-[8px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                      geraet === key ? "bg-card text-foreground shadow-weich" : "text-muted-foreground hover:text-foreground"
+                      geraet === key ? "bg-card text-foreground shadow-klein" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -281,6 +283,7 @@ export function SeitenEditor() {
       <Rueckfrage
         open={frage === "standard"}
         onOpenChange={(offen) => !offen && setFrage(null)}
+        icon={RotateCcw}
         titel="Standard-Text wiederherstellen?"
         text="Titel, Einleitung, Text und alle Bausteine werden durch die mitgelieferten Regeln ersetzt. Ob die Seite im Menü steht, bleibt wie es ist. Das lässt sich nicht rückgängig machen."
         bestaetigen="Wiederherstellen"
@@ -293,6 +296,8 @@ export function SeitenEditor() {
       <Rueckfrage
         open={frage === "umwandeln"}
         onOpenChange={(offen) => !offen && setFrage(null)}
+        icon={Blocks}
+        ton="pfirsich"
         titel="Text in Bausteine umwandeln?"
         text="Aus deinem Text entstehen Bausteine, die du danach einzeln gestalten kannst. Die bisherigen Bausteine im erweiterten Modus werden dabei ersetzt. Dein Text bleibt erhalten."
         bestaetigen="Umwandeln"
@@ -414,7 +419,7 @@ function TextEditor({ text, onChange, onUmwandeln }: { text: string; onChange: (
   }
 
   return (
-    <Panel title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
+    <Panel icon={Type} ton="lila" title="Text" description="Schreib einfach los. Die Knöpfe formatieren, was du markiert hast.">
       <div className="grid grid-cols-1 gap-3">
         {/* Klebt unter der Kopfzeile: Das Textfeld wächst mit dem Text, sonst wären die Knöpfe beim Schreiben unten weg */}
         {/* Tastatur: Die Leiste ist ein einziger Tab-Schritt, darin wandert man mit den Pfeiltasten (Pos1 und Ende springen an die Ränder) */}
@@ -520,10 +525,11 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
   }
 
   return (
-    <Panel title="Bausteine" description="Ziehen am Griff oder die Pfeile verschieben einen Baustein. Antippen klappt ihn auf.">
+    <Panel icon={Blocks} ton="pfirsich" title="Bausteine" description="Zieh einen Baustein am Griff an seinen Platz oder nimm die Pfeile. Antippen klappt ihn auf.">
       <div ref={bereich} className="grid grid-cols-1 gap-3">
         {bloecke.length === 0 ? <p className="rounded-tile bg-vertieft/70 p-4 text-small text-muted-foreground">Noch kein Baustein. Füg unten den ersten hinzu.</p> : null}
-        <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="grid grid-cols-1 gap-2">
+        {/* @container: Ist die Liste schmal (Handy), stehen Pfeile, Verdoppeln und Löschen erst im aufgeklappten Baustein. So hat sein Text Platz. */}
+        <Reorder.Group axis="y" values={bloecke} onReorder={onChange} className="@container grid grid-cols-1 gap-2">
           {bloecke.map((b, i) => (
             <BausteinKarte
               key={b.id}
@@ -561,7 +567,7 @@ function BausteinListe({ bloecke, onChange }: { bloecke: SeitenBlock[]; onChange
                       onClick={() => dazu(art)}
                       className="flex w-full items-center gap-3 rounded-tile bg-vertieft/70 p-3 text-left ring-1 ring-linie/70 transition-[translate,background-color] outline-none hover:bg-marke-hell motion-safe:hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-card text-marke-tief shadow-weich">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-card text-marke-tief shadow-klein">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                       <span className="grid grid-cols-1 leading-tight">
@@ -607,6 +613,7 @@ function BausteinKarte({
   const Icon = blockSymbol[b.art]
   const [reiter, setReiter] = useState<"inhalt" | "aussehen" | "bewegung">("inhalt")
   const knopf = "flex size-9 shrink-0 items-center justify-center rounded-[9px] text-muted-foreground transition-colors outline-none hover:bg-vertieft hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-35"
+  const breit = "@max-md:hidden"
   const stil = (teil: Partial<BlockStil>) => onChange({ ...b, stil: { ...b.stil, ...teil } })
   // Für Vorlese-Programme: Jeder Knopf sagt, welchen Baustein er meint (sonst gäbe es fünfzehnmal „Löschen“)
   const text = kurz(b)
@@ -652,16 +659,16 @@ function BausteinKarte({
           </span>
           <ChevronDown className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-500 ease-feder", offen && "rotate-180")} aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach oben`} data-tipp="Nach oben" disabled={erster} onClick={onHoch} className={knopf}>
+        <button type="button" aria-label={`${name} nach oben`} data-tipp="Nach oben" disabled={erster} onClick={onHoch} className={cn(knopf, breit)}>
           <ArrowUp className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} nach unten`} data-tipp="Nach unten" disabled={letzter} onClick={onRunter} className={knopf}>
+        <button type="button" aria-label={`${name} nach unten`} data-tipp="Nach unten" disabled={letzter} onClick={onRunter} className={cn(knopf, breit)}>
           <ArrowDown className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} verdoppeln`} data-tipp="Verdoppeln" onClick={onKopie} className={cn(knopf, "max-sm:hidden")}>
+        <button type="button" aria-label={`${name} verdoppeln`} data-tipp="Verdoppeln" onClick={onKopie} className={cn(knopf, breit)}>
           <Copy className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" aria-label={`${name} löschen`} data-tipp="Löschen" onClick={onWeg} className={cn(knopf, "hover:bg-destructive/10 hover:text-schlecht-text")}>
+        <button type="button" aria-label={`${name} löschen`} data-tipp="Löschen" onClick={onWeg} className={cn(knopf, breit, "hover:bg-destructive/10 hover:text-schlecht-text")}>
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -670,6 +677,24 @@ function BausteinKarte({
         {offen ? (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
             <div className="grid grid-cols-1 gap-4 border-t border-linie p-4">
+              <div className="grid grid-cols-2 gap-2 @md:hidden">
+                <Button variant="outline" disabled={erster} onClick={onHoch}>
+                  <ArrowUp />
+                  Nach oben
+                </Button>
+                <Button variant="outline" disabled={letzter} onClick={onRunter}>
+                  <ArrowDown />
+                  Nach unten
+                </Button>
+                <Button variant="outline" onClick={onKopie}>
+                  <Copy />
+                  Verdoppeln
+                </Button>
+                <Button variant="destructive" onClick={onWeg}>
+                  <Trash2 />
+                  Löschen
+                </Button>
+              </div>
               <Segmente
                 label="Was willst du einstellen?"
                 aktiv={reiter}
@@ -747,11 +772,11 @@ function InhaltFelder({ b, onChange }: { b: SeitenBlock; onChange: (neu: SeitenB
     case "liste":
       return (
         <div className="grid grid-cols-1 gap-3">
-          <Feld label="Punkte" hinweis={`Ein Punkt je Zeile. ${formatHinweis}`}>
+          <Feld label="Punkte" hinweis={`Ein Punkt je Zeile. ${b.form === "karten" ? "Was am Anfang fett steht, wird die Überschrift der Karte. " : ""}${formatHinweis}`}>
             {(id) => <Textarea id={id} value={b.punkte.join("\n")} maxLength={4000} onChange={(e) => onChange({ ...b, punkte: e.target.value.split("\n") })} />}
           </Feld>
           <Gruppe titel="Form">
-            <Segmente label="Form der Liste" aktiv={b.form} onChange={(form) => onChange({ ...b, form })} werte={[{ key: "punkte", label: "Punkte" }, { key: "nummern", label: "Nummern" }, { key: "haken", label: "Häkchen" }]} />
+            <Segmente label="Form der Liste" aktiv={b.form} onChange={(form) => onChange({ ...b, form })} werte={[{ key: "punkte", label: "Punkte" }, { key: "nummern", label: "Nummern" }, { key: "haken", label: "Häkchen" }, { key: "karten", label: "Karten" }]} />
           </Gruppe>
         </div>
       )
