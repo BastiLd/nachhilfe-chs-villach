@@ -40,8 +40,10 @@ const modulTexte: { key: keyof Module; titel: string; text: string }[] = [
   { key: "chat", titel: "Nachrichten", text: "Chat für Absprachen rund um Termine und Kurse." },
 ]
 
-export function EinstellungenScreen() {
-  const { d, ich } = useAdmin()
+/** `als`: wer speichert. Ohne Angabe der Schuladmin; der Plattform-Admin zeigt dieselbe Seite unter seinem Namen. */
+export function EinstellungenScreen({ als }: { als?: string } = {}) {
+  const { d, ich: schuladmin } = useAdmin()
+  const ich = als ?? schuladmin
   const e = d.einstellungen
   // Förderkurse blendet der Plattform-Admin je Schule ein (Standard: aus). Solange sie aus sind, gibt es hier nichts dazu.
   const mitKursen = kurseFreigeschaltet(d)

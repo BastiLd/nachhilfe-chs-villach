@@ -221,6 +221,8 @@ export const alleTabs: Record<TabBereich, TabDef[]> = {
     { title: "Menüs & Tabs", href: "/plattform/tabs", icon: PanelLeft, gruppe: "Einstellen", standard: true, fest: true, info: "Diese Seite. Bleibt immer sichtbar." },
     { title: "Regeln & Benachrichtigungen", href: "/plattform/regeln", icon: BellRing, gruppe: "Einstellen", standard: true, info: "Wer freigibt, wer wann Bescheid bekommt, Beispieldaten, Kontakt." },
     { title: "Regeln-Seite", href: "/plattform/regeln-seite", icon: FilePenLine, gruppe: "Einstellen", standard: true, info: "Die Seite „So läuft’s bei uns“ schreiben und gestalten, ein- und ausblenden." },
+    /* KI: Auch der Plattform-Admin stellt die Schule ein (Fächer, Regeln, Erscheinungsbild samt Dekoration), ohne erst die Rolle zu wechseln */
+    { title: "Schule & Erscheinungsbild", href: "/plattform/einstellungen", icon: Palette, gruppe: "Einstellen", standard: true, info: "Fächer, Klassen, Regeln, Datenschutz und das Erscheinungsbild der Schule mit Designs und Dekoration." },
     { title: "QR-Code & Teilen", href: "/plattform/qr", icon: QrCode, gruppe: "Einstellen", standard: true, info: "QR-Code gestalten und Texte zum Weiterschicken." },
     // Versteckt, bis der Plattform-Admin sie hier selbst einblendet (Entscheidung vom 2.12.2026: klein starten)
     { title: "Schuladmins", href: "/plattform/schuladmins", icon: ShieldUser, gruppe: "Versteckt: weitere Schulen und Geld", standard: false, info: "Schuladmins je Schule einladen. Standard: aus." },
