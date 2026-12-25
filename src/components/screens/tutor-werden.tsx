@@ -283,7 +283,8 @@ function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-gross @2xl:grid-cols-[17.5rem_minmax(0,1fr)] @4xl:grid-cols-[19rem_minmax(0,1fr)]">
           {eintrag ? (
-            <section aria-labelledby="tutor-karte-titel" className="mx-auto grid w-full max-w-[20rem] grid-cols-1 gap-3">
+            // Am Handy so breit wie alle anderen Karten, damit Überschrift und Karte an derselben Kante beginnen
+            <section aria-labelledby="tutor-karte-titel" className="grid w-full max-w-[24rem] grid-cols-1 gap-3">
               <h2 id="tutor-karte-titel" className="font-heading text-h3">
                 So sehen dich andere
               </h2>
