@@ -222,7 +222,7 @@ export function ExpertenBereich({ a, basis, aendern, geaendert, mitSchrift, onMi
       </Abschnitt>
 
       {/* --- Dekoration --- */}
-      <Abschnitt titel="Dekoration" text="Eine Girlande ganz oben an der Kopfzeile, nie über Inhalten. Bei „Weniger Bewegung“ am Gerät hängt sie still.">
+      <Abschnitt titel="Dekoration" text="Eine Girlande oben an der Kopfzeile, die mitschwingt, wenn die Maus vorbeifährt. Dahinter leises Wetter: Schnee, Laub oder Blüten, nie über Inhalten. Bei „Weniger Bewegung“ am Gerät hängt sie still und das Wetter bleibt aus.">
         <div role="group" aria-label="Dekoration" className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @3xl:grid-cols-6">
           {dekoArten.map((d) => {
             const an = (x?.deko ?? "keine") === d
