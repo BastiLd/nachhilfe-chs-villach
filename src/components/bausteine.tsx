@@ -340,11 +340,14 @@ export function useRueckfrage<T>() {
 // Beschriftetes Feld
 // ---------------------------------------------------------------------------
 
-/** Beschriftung über einem Eingabefeld; `children` bekommt die passende id */
+/**
+ * Beschriftung über einem Eingabefeld; `children` bekommt die passende id. `content-start`: Stehen zwei Felder
+ * nebeneinander und nur eines hat einen Hinweis darunter, fangen beide trotzdem auf derselben Höhe an.
+ */
 export function Feld({ label, hinweis, fehler, children, className }: { label: string; hinweis?: string; fehler?: string; children: (id: string) => React.ReactNode; className?: string }) {
   const id = useId()
   return (
-    <div className={cn("grid grid-cols-1 gap-1.5", className)}>
+    <div className={cn("grid grid-cols-1 content-start gap-1.5", className)}>
       <label htmlFor={id} className="text-label text-muted-foreground uppercase">
         {label}
       </label>

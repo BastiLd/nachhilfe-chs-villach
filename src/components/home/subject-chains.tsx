@@ -184,8 +184,9 @@ function Anhaenger({
         stiffness,
         damping,
         mass: 1,
-        restDelta: 0.01,
-        restSpeed: 0.02,
+        // Unter einem Zwölftel Grad sieht man kein Pendeln mehr: Dann hängt der Anhänger still, und die Seite rechnet nicht weiter
+        restDelta: 0.08,
+        restSpeed: 0.5,
       })
     const schwing = (s: Stoss) => {
       if (reduce) return

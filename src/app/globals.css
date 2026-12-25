@@ -792,7 +792,7 @@ html[data-aussehen] [data-app-huelle] {
       animation: plopp 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Meldungen unten (Sonner): Das Symbol springt beim Erscheinen kurz auf, das Häkchen bei „Gespeichert“ am deutlichsten */
+    /* Meldungen (ui/sonner.tsx): Das Symbol springt beim Erscheinen kurz auf, das Häkchen bei „Gespeichert“ am deutlichsten */
     [data-sonner-toast] [data-icon] svg {
       animation: plopp 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s backwards;
     }
@@ -1059,13 +1059,22 @@ html[data-aussehen] [data-app-huelle] {
     transform: perspective(900px) rotateY(9deg) rotateX(-2deg);
   }
 }
-/* Symbol eines leeren Zustands: schwebt ganz leicht */
+/* Kleines Beiwerk (Rauten, Glühbirne) schwebt ganz leicht. Fünf Schwünge stehen in einem Durchlauf: Das Verschieben macht die
+   Grafikkarte allein, aber jeder neue Durchlauf weckt die Seite kurz. */
 @keyframes schweben {
   0%,
+  20%,
+  40%,
+  60%,
+  80%,
   100% {
     translate: 0 0;
   }
-  50% {
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
     translate: 0 -5px;
   }
 }
@@ -1450,7 +1459,7 @@ html[data-kreis]::view-transition-new(root) {
       transition: transform 0.55s var(--feder);
     }
     [data-raute] {
-      animation: schweben 4.4s ease-in-out infinite;
+      animation: schweben 22s ease-in-out infinite;
       animation-delay: calc(var(--nr, 0) * -1.4s);
     }
     @media (hover: hover) {
@@ -1480,6 +1489,94 @@ html[data-kreis]::view-transition-new(root) {
 }
 /* ===== KI ENDE: Figur mit Schild ===== */
 
+/* ===== KI START: Handy-Leiste (components/shell/mobile-tab-bar.tsx) =====
+   Der runde Hauptknopf schwingt wie eine Welle: auf und ab, dazu eine Viertelwelle versetzt ganz leicht gekippt. Die Fassung
+   um ihn geht halb so weit mit. Die Leiste steht auf jeder Seite, darum sind das reine Verschiebungen (die Grafikkarte macht
+   sie allein) mit fünf Schwüngen in einem Durchlauf (jeder neue Durchlauf weckt die Seite kurz). Ein Schwung dauert 3,2 s. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-leiste="knopf"] {
+      animation: leiste-knopf 16s cubic-bezier(0.37, 0, 0.63, 1) -0.8s infinite;
+    }
+    [data-leiste="fassung"] {
+      animation: leiste-fassung 16s cubic-bezier(0.37, 0, 0.63, 1) -0.8s infinite;
+    }
+    [data-leiste="neigung"] {
+      animation: leiste-neigung 16s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+  }
+}
+@keyframes leiste-knopf {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(-2.6px) scale(0.986, 1.014);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(2.6px) scale(1.014, 0.986);
+  }
+}
+@keyframes leiste-fassung {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(-1.17px);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(1.17px);
+  }
+}
+@keyframes leiste-neigung {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(2.4deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(-2.4deg);
+  }
+}
+/* ===== KI ENDE: Handy-Leiste ===== */
+
+/* ===== KI START: Meldungen (components/ui/sonner.tsx) =====
+   Meldungen ohne Art („Neuigkeit gelöscht“) haben kein Symbol. Statt der Kachel steht dort ein Strich in der Schulfarbe. */
+@layer components {
+  [data-sonner-toast][data-styled="true"]:not(:has(> [data-icon])) > [data-content] {
+    position: relative;
+    padding: 0.125rem 0 0.125rem 0.875rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0.25rem;
+      border-radius: 0.25rem;
+      background: var(--ds-primaer);
+    }
+  }
+}
+/* ===== KI ENDE: Meldungen ===== */
+
 /* ===== KI START: Szenen der Startseite (components/home/szenen.tsx) =====
    Fährt man über eine Karte, spielt ihr Bild einmal ab: Die Lupe sucht über die Karten und die gefundene springt vor, die
    Sprechblasen ploppen nacheinander auf, im Buch wird eine Seite umgeblättert und das Licht geht auf. Bei Lehrpersonen
@@ -1487,7 +1584,7 @@ html[data-kreis]::view-transition-new(root) {
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     [data-idee] {
-      animation: schweben 4.4s ease-in-out infinite;
+      animation: schweben 22s ease-in-out infinite;
     }
     [data-karte],
     [data-nickt] {

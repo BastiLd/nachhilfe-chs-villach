@@ -28,6 +28,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react"
 import { animate, AnimatePresence, motion, useAnimationFrame, type MotionValue, type Transition } from "motion/react"
 
+import { atme } from "@/components/bewegung/atem"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import {
   augenfarben,
@@ -345,9 +346,9 @@ export function AvatarFigure({
 
       <GangKontext value={register}>
         {/* Ohne Beine atmet die ganze Figur; mit Beinen nur der Oberkörper (die Füße bleiben am Boden) */}
-        <Atmen bewegt={bewegt} an={atmen && !mitBeinen}>
+        <Atmen an={atmen && !mitBeinen}>
           {/* Haar hinter Kopf und Körper: folgt beim Gehen Oberkörper und Kopf und schwingt nach */}
-          <Atmen bewegt={bewegt} an={atmen && mitBeinen}>
+          <Atmen an={atmen && mitBeinen}>
             <g data-g="t:haar" transform={ganz["t:haar"]}>
               <g clipPath={haarClip}>
                 <Plopp name={`h-${config.frisur}`} an={weich} x={60} y={K.cy}>
@@ -383,7 +384,7 @@ export function AvatarFigure({
           ) : null}
 
           <g data-g="t:rumpf" transform={ganz["t:rumpf"]}>
-            <Atmen bewegt={bewegt} an={atmen && mitBeinen}>
+            <Atmen an={atmen && mitBeinen}>
               {mitBeinen && config.hose === "rock" ? <Rock Bk={Bk} F={F} url={url} weich={weichGlieder} pose={pose} /> : null}
 
               {/* Kapuze des Hoodies liegt hinter dem Hals */}
@@ -554,17 +555,11 @@ function Ort({ x = 0, y = 0, weich, children }: { x?: number; y?: number; weich:
   )
 }
 
-/** Atmet im Ruhezustand leicht (hebt und senkt sich); gleiche Struktur mit und ohne Atmen, damit nichts neu entsteht */
-function Atmen({ bewegt, an, children }: { bewegt: boolean; an: boolean; children: React.ReactNode }) {
-  if (!bewegt) return <g>{children}</g>
-  return (
-    <motion.g
-      animate={an ? { y: [0, -1.1, 0] } : { y: 0 }}
-      transition={an ? { duration: 3.6, ease: "easeInOut", repeat: Infinity } : { duration: 0.3, ease: "easeOut" }}
-    >
-      {children}
-    </motion.g>
-  )
+/** Atmet im Ruhezustand leicht (hebt und senkt sich, siehe bewegung/atem.ts); gleiche Struktur mit und ohne Atmen, damit nichts neu entsteht */
+function Atmen({ an, children }: { an: boolean; children: React.ReactNode }) {
+  const ref = useRef<SVGGElement>(null)
+  useEffect(() => (an && ref.current ? atme(ref.current) : undefined), [an])
+  return <g ref={ref}>{children}</g>
 }
 
 // ===== KI START: Gang-Motor =====
