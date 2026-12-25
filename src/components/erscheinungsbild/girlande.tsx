@@ -17,7 +17,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
 
-import { starteDekoBewegung, type DekoBewegung } from "@/components/erscheinungsbild/deko-bewegung"
+import { hinUndHer, mehrmals, SCHWUENGE, starteDekoBewegung, type DekoBewegung } from "@/components/erscheinungsbild/deko-bewegung"
 import { ganzesBild, themen, type Bild, type BildLage, type Deko, type Thema } from "@/components/erscheinungsbild/deko-bilder"
 import { Wetter, WETTER_STIL } from "@/components/erscheinungsbild/deko-wetter"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
@@ -60,37 +60,40 @@ const alsCss = (farben: CSSProperties) =>
     .map(([k, w]) => `${k}:${w}`)
     .join(";")
 
+/** Dauer einer endlosen Animation, deren einzelner Schwung `sekunden` dauert (ein Durchlauf fasst viele zusammen: siehe SCHWUENGE) */
+const lang = (sekunden: number) => `${Number((sekunden * SCHWUENGE).toFixed(3))}s`
+
 // Bewegung und Farben als kleines Stylesheet: Es gibt sie nur, solange eine Dekoration aktiv ist
 const STIL = `
 :root:not(.dark) .deko{${alsCss(FARBEN_HELL)}}
 :root.dark .deko{${alsCss(FARBEN_DUNKEL)}}
-@keyframes deko-wiegen{from{transform:rotate(var(--deko-winkel))}to{transform:rotate(calc(var(--deko-winkel) * -1))}}
+${hinUndHer("deko-wiegen", "transform:rotate(var(--deko-winkel))", "transform:rotate(calc(var(--deko-winkel) * -1))")}
 @keyframes deko-herein{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
 @keyframes deko-schnur{from{opacity:0}to{opacity:1}}
-@keyframes deko-funkeln{0%,100%{opacity:.72}50%{opacity:1}}
+${hinUndHer("deko-funkeln", "opacity:.72", "opacity:1")}
 @keyframes deko-drehen{to{transform:rotate(360deg)}}
-@keyframes deko-kerze{0%,100%{opacity:1}38%{opacity:.8}52%{opacity:.96}71%{opacity:.76}}
-@keyframes deko-fluegel{from{transform:scaleX(1)}to{transform:scaleX(.4)}}
-@keyframes deko-summen{from{transform:rotate(-6deg) scaleY(1)}to{transform:rotate(6deg) scaleY(.78)}}
+${mehrmals("deko-kerze", [[0, "opacity:1"], [0.38, "opacity:.8"], [0.52, "opacity:.96"], [0.71, "opacity:.76"]], 8)}
+${hinUndHer("deko-fluegel", "transform:scaleX(1)", "transform:scaleX(.4)")}
+${hinUndHer("deko-summen", "transform:rotate(-6deg) scaleY(1)", "transform:rotate(6deg) scaleY(.78)")}
 .deko-schnur{animation:deko-schnur .5s ease-out both}
 .deko-platz{position:absolute;display:flex;width:0;justify-content:center;animation:deko-herein .75s var(--feder) both;animation-delay:calc(var(--deko-k,0) * 28ms)}
 .deko-pendel{flex:none;transform-origin:50% 0;will-change:transform}
-.deko-wiegen{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:deko-wiegen var(--deko-takt) ease-in-out var(--deko-verzug) infinite alternate}
+.deko-wiegen{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:deko-wiegen calc(var(--deko-takt) * ${SCHWUENGE}) ease-in-out var(--deko-verzug) infinite}
 .deko-faden{display:block;width:1px;flex:none;background:var(--deko-faden)}
 .deko-perle{position:absolute;width:4.4px;height:4.4px;margin-left:-2.2px;border-radius:50%;box-shadow:inset 0 -1px 0 rgb(0 0 0 / .18),inset 0 1px 0 rgb(255 255 255 / .45);animation:deko-schnur .5s ease-out both}
 .deko-bild{display:block;flex:none;overflow:visible;transition:scale .5s var(--feder),filter .35s ease}
 .deko-pendel[data-nah] .deko-bild{scale:1.12;filter:brightness(1.06) drop-shadow(0 0 5px var(--deko-glanz))}
 .deko-stapel{position:relative}
 .deko-stapel>svg{position:absolute;top:0;left:0;display:block;overflow:visible}
-.deko-funkeln{animation:deko-funkeln 2.6s ease-in-out infinite}
+.deko-funkeln{animation:deko-funkeln ${lang(1.3)} ease-in-out infinite}
 .deko-platz:nth-child(2n) .deko-funkeln{animation-delay:-1.3s}
-.deko-pendel[data-nah] .deko-funkeln{animation-duration:.5s}
+.deko-pendel[data-nah] .deko-funkeln{animation-duration:${lang(0.25)}}
 .deko-drehen{animation:deko-drehen 28s linear infinite}
-:root.dark .deko-kerze{animation:deko-kerze 1.9s ease-in-out infinite}
-.deko-fluegel{animation:deko-fluegel 1.5s ease-in-out infinite alternate}
-.deko-pendel[data-nah] .deko-fluegel{animation-duration:.22s}
+:root.dark .deko-kerze{animation:deko-kerze ${1.9 * 8}s ease-in-out infinite}
+.deko-fluegel{animation:deko-fluegel ${lang(1.5)} ease-in-out infinite}
+.deko-pendel[data-nah] .deko-fluegel{animation-duration:${lang(0.22)}}
 .deko-summen{transform-box:fill-box;transform-origin:50% 100%}
-.deko-pendel[data-nah] .deko-summen{animation:deko-summen .09s linear infinite alternate}
+.deko-pendel[data-nah] .deko-summen{animation:deko-summen ${lang(0.09)} linear infinite}
 ${WETTER_STIL}
 @media (prefers-reduced-motion:reduce){.deko *,.deko{animation:none!important;transition:none!important}}
 `

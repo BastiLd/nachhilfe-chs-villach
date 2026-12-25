@@ -58,7 +58,43 @@ type Pendel = PendelAngabe & {
  * Ein Anhänger, der gerade vom Wind schwingt. Sein Winkel t Sekunden nach dem Stoß: a · e^(−abkling · t) · sin(takt · t),
  * genau wie die Physik unten ein angestoßenes Pendel rechnen würde.
  */
-type Flug = { animation: Animation; /** Millisekunden, bis die Welle ihn erreicht */ verzug: number; a: number; abkling: number; takt: number }
+type Flug = { animation: Animation; /** Millisekunden, bis die Welle ihn erreicht */ verzug: number; /** Sekunden, die er danach schwingt */ dauer: number; a: number; abkling: number; takt: number }
+
+/**
+ * So viele Schwünge (hin ODER her) fasst ein Durchlauf einer endlosen CSS-Animation der Dekoration zusammen.
+ *
+ * Der Grund: React hört am Dokument auf `animationiteration`. Darum weckt jeder neue Durchlauf einer CSS-Animation den
+ * Hauptfaden, auch wenn sie sonst allein auf der Grafikkarte läuft, und der rechnet dann alle laufenden Animationen
+ * der Seite einmal durch. Bei rund 70 Animationen mit einem Durchlauf alle 2 bis 4 Sekunden (`alternate`) arbeitete er
+ * so fast in jedem Bild (gemessen im Herbst: 54 Stil-Läufe je Sekunde, 7 bis 10 % eines Prozessorkerns, obwohl sonst
+ * nichts auf der Seite lief). Dieselbe Bewegung als EIN langer Durchlauf mit vielen Schwüngen weckt ihn kaum noch.
+ */
+export const SCHWUENGE = 16
+
+const prozent = (anteil: number) => `${Number((anteil * 100).toFixed(3))}%`
+
+/**
+ * Keyframes für ein endloses Hin und Her zwischen zwei Zuständen (statt `alternate`, siehe SCHWUENGE).
+ * Die Dauer der Animation ist dann SCHWUENGE mal die Zeit für einen Schwung, die Richtung bleibt `normal`.
+ */
+export function hinUndHer(name: string, von: string, bis: string) {
+  const stellen = (erste: number) => {
+    const liste: string[] = []
+    for (let i = erste; i <= SCHWUENGE; i += 2) liste.push(prozent(i / SCHWUENGE))
+    return liste.join(",")
+  }
+  return `@keyframes ${name}{${stellen(0)}{${von}}${stellen(1)}{${bis}}}`
+}
+
+/**
+ * Keyframes für ein Muster, das sich in EINEM langen Durchlauf mehrmals wiederholt (Grund wie oben).
+ * `punkte`: Anteil am Muster (0 bis 1) und der Zustand dort. Der erste Punkt liegt bei 0 und schließt auch den Kreis.
+ */
+export function mehrmals(name: string, punkte: [number, string][], mal: number) {
+  let css = ""
+  for (let j = 0; j < mal; j++) for (const [anteil, zustand] of punkte) css += `${prozent((j + anteil) / mal)}{${zustand}}`
+  return `@keyframes ${name}{${css}100%{${punkte[0][1]}}}`
+}
 
 const DAEMPFUNG = 0.085
 const KOPPLUNG = 7
@@ -145,7 +181,7 @@ export function starteDekoBewegung(): DekoBewegung {
     fluege.delete(p.el)
     const zeit = f.animation.currentTime
     const t = typeof zeit === "number" ? (zeit - f.verzug) / 1000 : 0
-    if (t > 0) {
+    if (t > 0 && t < f.dauer) {
       const e = f.a * Math.exp(-f.abkling * t)
       p.w += e * Math.sin(f.takt * t)
       p.v += e * (f.takt * Math.cos(f.takt * t) - f.abkling * Math.sin(f.takt * t))
@@ -254,6 +290,8 @@ export function starteDekoBewegung(): DekoBewegung {
     // So schnell wandert die Welle (Pixel je Sekunde)
     const tempo = 520 + Math.random() * 380
     const staerke = 0.7 + Math.random() * 0.5
+    // Erst für jeden ausrechnen, wann die Welle ihn erreicht und wie er dann ausschwingt
+    const plan: { p: Pendel; a: number; abkling: number; takt: number; verzug: number; dauer: number }[] = []
     for (const p of pendel) {
       // Wen die Maus gerade bewegt oder wer noch vom letzten Stoß schwingt, bleibt, wie er ist
       if (p.w || p.v || fluege.has(p.el)) continue
@@ -263,16 +301,23 @@ export function starteDekoBewegung(): DekoBewegung {
       const takt = p.omega * Math.sqrt(1 - DAEMPFUNG * DAEMPFUNG)
       // So lange, bis vom Ausschwingen nichts mehr zu sehen ist
       const dauer = begrenze(Math.log(Math.max(a / p.ruhe, 2)) / abkling, 0.8, 6)
+      plan.push({ p, a: richtung * a, abkling, takt, verzug: Math.abs(p.x - von) / tempo, dauer })
+    }
+    // Alle Animationen eines Windstoßes beginnen und enden im selben Bild, das Warten auf die Welle und die Ruhe danach
+    // stehen als Keyframes darin. So hat der Hauptfaden nur zweimal zu tun. Mit `delay` und einzelnen Enden sah er
+    // dagegen in jedem Bild nach (gemessen: 156 statt 8 Stil-Läufe für einen Windstoß).
+    const gesamt = Math.max(0, ...plan.map((e) => e.verzug + e.dauer))
+    for (const { p, a, abkling, takt, verzug, dauer } of plan) {
       const schritte = Math.ceil(dauer / 0.04)
-      const bilder: Keyframe[] = []
+      const bilder: Keyframe[] = [{ transform: "rotate(0deg)", offset: 0 }]
       for (let i = 0; i <= schritte; i++) {
         const t = (i / schritte) * dauer
-        const w = i === schritte ? 0 : richtung * a * Math.exp(-abkling * t) * Math.sin(takt * t)
-        bilder.push({ transform: `rotate(${(-w * 57.2958).toFixed(2)}deg)` })
+        const w = i === 0 || i === schritte ? 0 : a * Math.exp(-abkling * t) * Math.sin(takt * t)
+        bilder.push({ transform: `rotate(${(-w * 57.2958).toFixed(2)}deg)`, offset: Math.min(1, (verzug + t) / gesamt) })
       }
+      bilder.push({ transform: "rotate(0deg)", offset: 1 })
       const el = p.el
-      const verzug = (Math.abs(p.x - von) / tempo) * 1000
-      const flug: Flug = { animation: el.animate(bilder, { duration: dauer * 1000, delay: verzug, easing: "linear" }), verzug, a: richtung * a, abkling, takt }
+      const flug: Flug = { animation: el.animate(bilder, { duration: gesamt * 1000, easing: "linear" }), verzug: verzug * 1000, dauer, a, abkling, takt }
       fluege.set(el, flug)
       const fertig = () => {
         if (fluege.get(el) === flug) fluege.delete(el)

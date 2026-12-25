@@ -16,12 +16,16 @@
 //    Schicht ist zwei Bildschirme hoch, unten dasselbe Muster wie oben: So fällt sie endlos, ohne Sprung.
 //  - Alles andere: je Teil EIN Element mit drei Animationen auf verschiedenen Eigenschaften. Es fällt (`translate`),
 //    schaukelt (`transform`) und flattert, wabert oder glimmt (`rotate`, `scale` oder `opacity`).
+//  - Hin und Her (Schaukeln, Flattern, Glimmen) läuft als ein langer Durchlauf mit vielen Schwüngen statt als
+//    `alternate`: Jeder neue Durchlauf einer CSS-Animation weckt in dieser App den Hauptfaden (siehe SCHWUENGE in
+//    deko-bewegung.ts).
 // Um jedes Teil sitzt ein ruhendes Element, das der Maus ausweicht (siehe deko-bewegung.ts).
 // Kein Zufall beim Zeichnen: Lage, Größe und Takt jedes Teils werden aus seiner Nummer gerechnet. So sieht es bei
 // jedem Aufbau gleich aus und springt nie um.
 
 import { useId, type CSSProperties, type Ref } from "react"
 
+import { hinUndHer, SCHWUENGE } from "@/components/erscheinungsbild/deko-bewegung"
 import { ganzesBild, type Bild, type Thema, type WetterArt } from "@/components/erscheinungsbild/deko-bilder"
 import { cn } from "@/lib/utils"
 
@@ -33,7 +37,7 @@ type Werte = {
   weite: [number, number]
   /** Sekunden für einmal Schaukeln */
   takt: [number, number]
-  /** Sekunden für die dritte Bewegung (einmal Flattern, Wabern, Glimmen oder ein Flügelschlag) */
+  /** Sekunden für die dritte Bewegung (ein Schwung beim Flattern, Wabern oder Flügelschlag, einmal Aufglimmen und Verlöschen) */
   kreis: [number, number]
   groesse: [number, number]
   deckkraft: [number, number]
@@ -201,21 +205,21 @@ export const WETTER_STIL = `
 @keyframes deko-steigen{from{translate:0 112vh}to{translate:var(--schub) -14vh}}
 @keyframes deko-fliegen{from{translate:-14vw 0}to{translate:114vw var(--schub)}}
 @keyframes deko-schneien{from{translate:0 -100vh}to{translate:0 0}}
-@keyframes deko-schaukeln{from{transform:translateX(calc(var(--weite) * -1)) rotate(calc(var(--neigung) * -1))}to{transform:translateX(var(--weite)) rotate(var(--neigung))}}
-@keyframes deko-huepfen{from{transform:translateY(calc(var(--weite) * -1))}to{transform:translateY(var(--weite))}}
-@keyframes deko-taumeln{from{rotate:1 .4 0 -62deg}to{rotate:1 .4 0 62deg}}
-@keyframes deko-wabern{from{scale:1 1}to{scale:1.07 .93}}
-@keyframes deko-flattern{from{scale:1 1}to{scale:1 .5}}
-@keyframes deko-glimmen{0%,100%{opacity:.2}50%{opacity:1}}
+${hinUndHer("deko-schaukeln", "transform:translateX(calc(var(--weite) * -1)) rotate(calc(var(--neigung) * -1))", "transform:translateX(var(--weite)) rotate(var(--neigung))")}
+${hinUndHer("deko-huepfen", "transform:translateY(calc(var(--weite) * -1))", "transform:translateY(var(--weite))")}
+${hinUndHer("deko-taumeln", "rotate:1 .4 0 -62deg", "rotate:1 .4 0 62deg")}
+${hinUndHer("deko-wabern", "scale:1 1", "scale:1.07 .93")}
+${hinUndHer("deko-flattern", "scale:1 1", "scale:1 .5")}
+${hinUndHer("deko-glimmen", "opacity:.2", "opacity:1")}
 .deko-weicht,.deko-flocke{position:absolute;transition:translate .9s var(--feder-weich)}
 .deko-flocke{will-change:transform}
-.deko-ebene{position:absolute;top:0;left:0;width:100%;height:0;will-change:transform;animation:deko-schneien var(--dauer) linear var(--verzug) infinite,deko-schaukeln var(--takt) ease-in-out var(--takt-verzug) infinite alternate}
-.deko-teil{display:block;will-change:transform;animation-name:deko-fallen,deko-schaukeln,var(--dritte,none);animation-duration:var(--dauer),var(--takt),var(--kreis);animation-timing-function:linear,ease-in-out,ease-in-out;animation-delay:var(--verzug),var(--takt-verzug),var(--takt-verzug);animation-iteration-count:infinite;animation-direction:normal,alternate,alternate}
+.deko-ebene{position:absolute;top:0;left:0;width:100%;height:0;will-change:transform;animation:deko-schneien var(--dauer) linear var(--verzug) infinite,deko-schaukeln calc(var(--takt) * ${SCHWUENGE}) ease-in-out var(--takt-verzug) infinite}
+.deko-teil{display:block;will-change:transform;animation-name:deko-fallen,deko-schaukeln,var(--dritte,none);animation-duration:var(--dauer),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE});animation-timing-function:linear,ease-in-out,ease-in-out;animation-delay:var(--verzug),var(--takt-verzug),var(--takt-verzug);animation-iteration-count:infinite}
 .deko-kreisel{display:block;overflow:visible}
 [data-art="steigen"] .deko-teil,[data-art="gluehen"] .deko-teil{animation-name:deko-steigen,deko-schaukeln,var(--dritte,none)}
-[data-art="gluehen"] .deko-teil{animation-direction:normal,alternate,normal}
+[data-art="gluehen"] .deko-teil{animation-duration:var(--dauer),calc(var(--takt) * ${SCHWUENGE}),calc(var(--kreis) * ${SCHWUENGE / 2})}
 [data-art="fliegen"] .deko-teil{transform-origin:50% 20%;animation-name:deko-fliegen,deko-huepfen,var(--dritte,none)}
-[data-art="fliegen"] .deko-rueckwaerts{animation-direction:reverse,alternate,alternate}
+[data-art="fliegen"] .deko-rueckwaerts{animation-direction:reverse,normal,normal}
 @media (max-width:767px){.deko-zweite{display:none}}
 `
 // ===== KI ENDE: Wetter der Dekoration (ganze Datei) =====
