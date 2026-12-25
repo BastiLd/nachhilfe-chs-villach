@@ -13,12 +13,14 @@ import { LogIn, ShieldCheck } from "lucide-react"
 
 import { AppLogo } from "@/components/app-logo"
 import { ChsBand } from "@/components/dashboard/page-header"
+import { Gucker, zuschauer } from "@/components/schild-figur"
 import { Spruch } from "@/components/spruch"
 import { Button } from "@/components/ui/button"
 import { usePfad } from "@/hooks/use-pfad"
 import { appConfig } from "@/lib/config"
 import { OFFENE_SEITEN } from "@/lib/fassung"
 import { footerLinks } from "@/lib/nav"
+import { cn } from "@/lib/utils"
 
 const rechtliches = [...footerLinks, { title: "Verwendete Programme", href: "/lizenzen" }]
 
@@ -77,14 +79,21 @@ function OffeneHuelle({ children }: { children: ReactNode }) {
   )
 }
 
-/** Anmeldeseite der echten App. Den Knopf verbindet Schritt B mit dem Schulkonto (Microsoft). */
+/** Anmeldeseite der echten App: Über die Karte schauen dieselben fünf Figuren wie auf der Startseite. Den Knopf verbindet Schritt B mit dem Schulkonto (Microsoft). */
 export function Anmeldung() {
   // Gilt auch bei „weniger Bewegung“: Dann blendet Motion nur ein, ohne Verschieben (MotionProvider). Den Zielwert darf
   // man nie weglassen, denn vom Server kommt die Seite schon durchsichtig, und sie bliebe es dann für immer.
   const herein = (verzoegerung: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: verzoegerung, ease: [0.22, 1, 0.36, 1] as const } })
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-5 py-10">
-      <motion.div {...herein(0)} className="grid w-full max-w-md grid-cols-1 gap-6 rounded-band bg-card p-7 text-center shadow-weich ring-1 ring-linie/70 md:p-9">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-6 overflow-hidden px-5 pt-20 pb-8">
+      <span aria-hidden="true" className="kariert absolute inset-0 -z-10" />
+      <motion.div {...herein(0)} className="relative grid w-full max-w-md grid-cols-1 gap-6 rounded-band bg-card p-7 text-center shadow-weich ring-1 ring-linie/70 md:p-9">
+        {/* Vor der Karte: Die Finger liegen über ihrer Kante */}
+        <div aria-hidden="true" className="absolute inset-x-3 bottom-full z-10 flex justify-between text-[0.72rem] sm:inset-x-7 sm:text-[0.86rem]">
+          {zuschauer.map((z, i) => (
+            <Gucker key={z.id} config={z.config} nr={i} tief={z.tief} className={cn(i > 3 && "max-[359px]:hidden")} />
+          ))}
+        </div>
         <div className="grid grid-cols-1 justify-items-center gap-3">
           <motion.div initial={{ scale: 0.7, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}>
             <AppLogo className="size-20 drop-shadow-[0_6px_10px_rgb(34_48_63/0.18)]" />
@@ -97,11 +106,11 @@ export function Anmeldung() {
         </div>
         <motion.div {...herein(0.15)} className="grid grid-cols-1 gap-3">
           <p className="text-muted-foreground">Finde jemanden aus deiner Schule, der dir in einem Fach hilft. Oder hilf selbst.</p>
-          <Button size="lg" disabled aria-describedby="anmeldung-hinweis" className="w-full">
+          <Button size="lg" disabled aria-describedby="anmeldung-hinweis" className="w-full max-[359px]:px-2 max-[359px]:text-small max-[359px]:[&_svg]:hidden">
             <LogIn />
             Mit dem Schulkonto anmelden
           </Button>
-          <p id="anmeldung-hinweis" className="rounded-tile bg-butter/50 p-3 text-small dark:bg-butter/35">
+          <p id="anmeldung-hinweis" className="rounded-tile bg-butter/70 p-3 text-small">
             <b>Die Anmeldung wird gerade eingerichtet.</b> Sobald sie fertig ist, meldest du dich hier mit deinem Schulkonto an (dasselbe wie für Teams).
           </p>
           <p className="text-xs text-balance text-muted-foreground">

@@ -186,7 +186,7 @@ export function BuchungenScreen() {
         ) : aktiv === "vergangen" ? (
           <Leer icon={History} titel="Noch keine vergangenen Termine" text="Sobald ein Termin vorbei ist, findest du ihn hier und kannst gleich den nächsten buchen." />
         ) : (
-          <Leer icon={CalendarX} titel="Nichts abgesagt" text="Abgesagte Termine und abgelehnte Anfragen landen hier." />
+          <Leer gut icon={CalendarX} titel="Nichts abgesagt" text="Abgesagte Termine und abgelehnte Anfragen landen hier." />
         )}
       </section>
 
@@ -194,6 +194,7 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={absage.offen}
         onOpenChange={(open) => !open && absage.schliessen()}
+        icon={CalendarX}
         titel={absageTermin?.status === "bestaetigt" ? "Termin absagen?" : "Anfrage zurückziehen?"}
         text={absageTermin ? `${absageTermin.fach} bei ${nameFuer(d, absageTermin.tutorId, ich)} am ${datumKurz(absageTermin.datum)}, ${zeitspanne(absageTermin.von, absageTermin.bis)}.` : undefined}
         bestaetigen={absageTermin?.status === "bestaetigt" ? "Termin absagen" : "Anfrage zurückziehen"}
@@ -211,7 +212,7 @@ export function BuchungenScreen() {
                 grund === g ? "border-marke bg-marke-hell text-marke-tief" : "border-linie hover:border-marke/40"
               )}
             >
-              <input type="radio" name={`${gruppenId}-grund`} checked={grund === g} onChange={() => setGrund(g)} className="size-4 shrink-0 accent-(--ds-primaer)" />
+              <input type="radio" name={`${gruppenId}-grund`} checked={grund === g} onChange={() => setGrund(g)} className="size-4 shrink-0" />
               {absageGruende[g]}
             </label>
           ))}
@@ -230,6 +231,8 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={nein.offen}
         onOpenChange={(open) => !open && nein.schliessen()}
+        icon={CalendarX}
+        ton="butter"
         titel="Hat der Termin nicht stattgefunden?"
         text={
           neinTermin
@@ -243,6 +246,7 @@ export function BuchungenScreen() {
       <Rueckfrage
         open={ablehnen.offen}
         onOpenChange={(open) => !open && ablehnen.schliessen()}
+        icon={X}
         titel="Vorschlag ablehnen?"
         text={ablehnTermin ? `Die Anfrage bei ${nameFuer(d, ablehnTermin.tutorId, ich)} ist damit beendet. Du kannst jederzeit eine neue Zeit anfragen.` : undefined}
         bestaetigen="Vorschlag ablehnen"

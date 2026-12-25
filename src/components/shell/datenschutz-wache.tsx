@@ -10,13 +10,14 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { Check, EyeOff, IdCard, UsersRound } from "lucide-react"
+import { Check, EyeOff, IdCard, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react"
 
-import { SchalterZeile } from "@/components/bausteine"
+import { FensterTitel, SchalterZeile } from "@/components/bausteine"
+import { SymbolKachel, type KachelTon } from "@/components/ds"
 import { wirdBegruesst } from "@/components/shell/erst-besuch"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { kenntnisAktuell, kontoGesperrt } from "@/lib/abfragen"
 import { einwilligungSetzen, kenntnisnahmeSetzen } from "@/lib/aktionen"
 import { DATENSCHUTZ_VERSION } from "@/lib/modell"
@@ -71,10 +72,7 @@ export function DatenschutzWache() {
         // z-[56]: über jeder anderen Dialog-Schicht (z-50). Dieser Dialog lässt sich nicht wegklicken, er darf darum nie verdeckt sein.
         className="z-[56] max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
       >
-        <DialogHeader>
-          <DialogTitle className="font-heading text-h2">Kurz zu deinen Daten</DialogTitle>
-          <DialogDescription>Bevor es losgeht, drei Dinge, die du wissen sollst.</DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={ShieldCheck} ton="minze" titel="Kurz zu deinen Daten" text="Bevor es losgeht, drei Dinge, die du wissen sollst." />
         {/* Neu anfangen, wenn die Person wechselt (z. B. nach dem Anmelden auf der Startseite geht es gleich weiter in den Plattform-Bereich) */}
         <KenntnisFormular key={ich} personId={ich} />
       </DialogContent>
@@ -82,10 +80,10 @@ export function DatenschutzWache() {
   )
 }
 
-const punkte = [
-  { icon: IdCard, titel: "Nur das Nötige", text: "Dein Name und deine Klasse kommen vom Schulkonto. Mehr braucht die App nicht von dir." },
-  { icon: UsersRound, titel: "Du bestimmst, was andere sehen", text: "Andere sehen nur, was sie für einen Termin brauchen. Den Rest stellst du unter „Profil & Privatsphäre“ ein." },
-  { icon: EyeOff, titel: "Niemand schaut mit", text: "Kein Tracking von Personen, keine Weitergabe an Werbung. Was ihr in Teams schreibt, sieht die App nie." },
+const punkte: { icon: LucideIcon; ton: KachelTon; titel: string; text: string }[] = [
+  { icon: IdCard, ton: "himmel", titel: "Nur das Nötige", text: "Dein Name und deine Klasse kommen vom Schulkonto. Mehr braucht die App nicht von dir." },
+  { icon: UsersRound, ton: "lila", titel: "Du bestimmst, was andere sehen", text: "Andere sehen nur, was sie für einen Termin brauchen. Den Rest stellst du unter „Profil & Privatsphäre“ ein." },
+  { icon: EyeOff, ton: "pfirsich", titel: "Niemand schaut mit", text: "Kein Tracking von Personen, keine Weitergabe an Werbung. Was ihr in Teams schreibt, sieht die App nie." },
 ]
 
 // Das Häkchen, solange das Formular noch nicht abgeschickt ist: Wer in der Begrüßung kurz zurückblättert, findet es so
@@ -109,6 +107,7 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
   }
   const kasten = cn("rounded-tile p-3 ring-1", hell ? "bg-white/60 ring-tinte/10" : "bg-vertieft/60 ring-linie/70")
   const leise = hell ? "text-tinte/65" : "text-muted-foreground"
+  const Fuss = hell ? "div" : DialogFooter
 
   return (
     <div className={cn("grid grid-cols-1 gap-4", hell && "text-tinte")}>
@@ -120,9 +119,9 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
               initial={{ scale: 0.5, rotate: -12 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 460, damping: 14, delay: 0.16 + i * 0.1 }}
-              className={cn("flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-minze text-gut-text", !hell && "dark:bg-vertieft dark:text-foreground")}
+              className="shrink-0"
             >
-              <p.icon className="size-5" aria-hidden="true" />
+              <SymbolKachel icon={p.icon} ton={p.ton} />
             </motion.span>
             <span className="grid grid-cols-1 gap-0.5">
               <span className="font-bold">{p.titel}</span>
@@ -142,21 +141,21 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
       <fieldset className="grid grid-cols-1 gap-2">
         <legend className="mb-2 font-bold">Dürfen wir das?</legend>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Meinen Namen und meine Klasse zeigen</span> <span className="rounded-[5px] bg-marke-hell px-1.5 py-0.5 text-xs font-bold text-marke-tief">nötig</span>
             <span className={cn("block", leise)}>Angemeldete deiner Schule sehen, wer du bist, zum Beispiel in der Tutoren-Übersicht. Ohne das funktioniert die App nicht. Ich habe die Datenschutz-Info gelesen.</span>
           </span>
         </label>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={foto} onChange={(e) => setFoto(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Mein Profilbild zeigen</span> <span className={cn("text-xs", leise)}>empfohlen</span>
             <span className={cn("block", leise)}>Ein echtes Foto von dir, das du selbst hochlädst. Für Tutorinnen und Tutoren ist es Pflicht, für alle anderen empfohlen. Ohne Foto sieht man deine gezeichnete Figur.</span>
           </span>
         </label>
         <label className={cn(kasten, "flex cursor-pointer items-start gap-3")}>
-          <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)" />
+          <input type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
           <span className="text-small">
             <span className="font-bold">Anonyme Statistik</span> <span className={cn("text-xs", leise)}>hilft uns, abwählbar</span>
             <span className={cn("block", leise)}>Hilft uns, die Seite zu verbessern: Gezählt wird nur, welche Seiten und Knöpfe genutzt werden. Anonym, ohne Namen, ohne Verlauf, keine Cookies. Du kannst sie jederzeit ausschalten.</span>
@@ -164,25 +163,28 @@ export function KenntnisFormular({ personId, onFertig, hell = false }: { personI
         </label>
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button size="lg" variant="outline" disabled={!gelesen} onClick={() => fertig({ foto, statistik })}>
-          {foto || statistik ? "Auswahl speichern" : "Nur das Nötige"}
-        </Button>
-        <Button
-          size="lg"
-          onClick={() => {
-            setGelesen(true)
-            fertig({ foto: true, statistik: true })
-          }}
-        >
-          <Check />
-          Alle akzeptieren
-        </Button>
-      </div>
-      <p className={cn("text-xs", leise)}>
-        {!gelesen ? "Für „Auswahl speichern“ braucht es das Häkchen bei „nötig“. " : ""}
-        Ändern oder zurücknehmen kannst du alles jederzeit unter „Profil &amp; Privatsphäre“.
-      </p>
+      {/* Im Fenster steht das im grauen Fuß, in der Begrüßung einfach darunter */}
+      <Fuss className={cn("grid grid-cols-1", hell ? "gap-4" : "gap-3")}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button size="lg" variant="outline" disabled={!gelesen} onClick={() => fertig({ foto, statistik })}>
+            {foto || statistik ? "Auswahl speichern" : "Nur das Nötige"}
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => {
+              setGelesen(true)
+              fertig({ foto: true, statistik: true })
+            }}
+          >
+            <Check />
+            Alle akzeptieren
+          </Button>
+        </div>
+        <p className={cn("text-xs", leise)}>
+          {!gelesen ? "Für „Auswahl speichern“ braucht es das Häkchen bei „nötig“. " : ""}
+          Ändern oder zurücknehmen kannst du alles jederzeit unter „Profil &amp; Privatsphäre“.
+        </p>
+      </Fuss>
     </div>
   )
 }

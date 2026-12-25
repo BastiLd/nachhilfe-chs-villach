@@ -1,8 +1,9 @@
 // Nimmt die zwei Bilder für den Handy-Film der Begrüßung auf (Schritt „So geht's“): die Tutoren-Übersicht und
 // dieselbe Seite nach der Suche „Jakob“. Beide am Handy, hell, mit Beispieldaten. Die Bilder liegen danach in
-// public/willkommen/. Neu aufnehmen, wenn sich das Aussehen der Tutoren-Übersicht deutlich ändert.
-// Das Skript sagt am Ende, wo der Knopf „In Teams schreiben“ im zweiten Bild sitzt: Dorthin tippt der Finger im
-// Film (TIPP in src/components/willkommen/handy-film.tsx).
+// public/willkommen/. Dazu ein Bild der Startseite am Computer für die Anleitung „Als App installieren“
+// (public/anleitung/computer-seite.webp). Neu aufnehmen, wenn sich das Aussehen dieser Seiten deutlich ändert.
+// Das Skript sagt am Ende, wo Jakobs Karte im zweiten Bild sitzt: Dorthin tippt der Finger im Film
+// (TIPP in src/components/willkommen/handy-film.tsx).
 //
 // Aufruf (die App muss laufen, z. B. mit `npm run dev`):
 //   node scripts/willkommen-film.mjs                      (nimmt http://localhost:3000)
@@ -24,8 +25,8 @@ fs.mkdirSync(ziel, { recursive: true })
 // Stand im Browser: Begrüßung und Führung erledigt, Datenschutz bestätigt, Beispieldaten an
 const k = { version: "2026-12", am: "2026-12-08T09:00", einwilligung: { foto: true, statistik: true } }
 const stand = { version: 3, nurSchueler: false, begruesst: true, tourGesehen: true, plattform: { beispieldaten: true }, entwuerfe: {}, avatare: {}, eigeneKleidung: {}, einstellungen: {}, privatsphaere: {}, kenntnisnahme: { "lena-moser": k }, aenderungen: {}, neu: {}, geloescht: {}, fotosStandardNeu: true }
-// Was im Film stört: das Band des Prototyps, Meldungen, der Hilfe-Bot, das Zeichen von Next beim Entwickeln
-const ohne = `aside[aria-label="Hinweis zum Prototyp"], [data-sonner-toaster], [data-tour="bot"], nextjs-portal { display: none !important }`
+// Was im Film stört: das Band des Prototyps, wichtige Neuigkeiten, Meldungen, der Hilfe-Bot, das Zeichen von Next beim Entwickeln
+const ohne = `aside[aria-label="Hinweis zum Prototyp"], aside[aria-label="Ungelesene Neuigkeit"], [data-sonner-toaster], [data-tour="bot"], nextjs-portal { display: none !important }`
 
 const chrome = await starteChrome()
 try {
@@ -50,9 +51,25 @@ try {
   await seite.rechne(`(() => { const feld = document.querySelector('input[placeholder*="Namen"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(feld, "Jakob"); feld.dispatchEvent(new Event("input", { bubbles: true })) })()`)
   await seite.rechne("new Promise((r) => setTimeout(r, 1500))")
   await foto("film-jakob")
-  const knopf = await seite.rechne(`(() => { const k = [...document.querySelectorAll("main a, main button")].find((e) => e.textContent.includes("In Teams schreiben")); if (!k) return null; const r = k.getBoundingClientRect(); return { x: Math.round(((r.left + r.width / 2) / 390) * 100), y: Math.round(((r.top + r.height / 2) / 844) * 100) } })()`)
-  console.log("Knopf „In Teams schreiben“ (Prozent von links und oben):", JSON.stringify(knopf))
+  const karte = await seite.rechne(`(() => { const k = [...document.querySelectorAll("main h2, main h3, main p, main span")].find((e) => e.textContent.trim().startsWith("Jakob ")); if (!k) return null; const r = k.closest("li, article")?.getBoundingClientRect() ?? k.getBoundingClientRect(); return { x: Math.round(((r.left + r.width / 2) / 390) * 100), y: Math.round(((r.top + 66) / 844) * 100) } })()`)
+  console.log("Jakobs Karte (Prozent von links und oben, für TIPP):", JSON.stringify(karte))
   await seite.schliessen()
+
+  // Die Startseite am Computer, für das gezeichnete Browserfenster in src/components/installieren/computer-bild.tsx
+  const computer = await chrome.neueSeite({ breite: 1240, hoehe: 740 })
+  await computer.vorJedemLaden(`localStorage.setItem("nachhilfe-prototyp-v3", ${JSON.stringify(JSON.stringify(stand))}); localStorage.setItem("theme", "light")`)
+  await computer.laden(adresse + "/")
+  await computer.rechne(`document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${ohne}</style>`)})`)
+  await computer.rechne("new Promise((r) => setTimeout(r, 2600))")
+  // Die Figuren über der Karte tauchen erst nacheinander auf: Bewegungen gleich ans Ende stellen (endlose lassen das nicht zu)
+  await computer.rechne("document.getAnimations().forEach((a) => { try { a.finish() } catch {} })")
+  const roh = path.join(ziel, "computer-seite.png")
+  await computer.bild(roh, { x: 0, y: 0, width: 1240, height: 740 })
+  const datei = path.join(repo, "public/anleitung/computer-seite.webp")
+  await sharp(roh).resize({ width: 820 }).webp({ quality: 78 }).toFile(datei)
+  fs.rmSync(roh)
+  console.log("computer-seite", Math.round(fs.statSync(datei).size / 1024), "KB")
+  await computer.schliessen()
 } finally {
   await chrome.schliessen()
 }

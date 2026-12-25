@@ -21,22 +21,17 @@
 import { useCallback, useEffect, useId, useRef } from "react"
 import Link from "next/link"
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
-import { Globe, Landmark, Mountain, PenLine, Sigma, Sun, type LucideIcon } from "lucide-react"
+import { BookOpen } from "lucide-react"
 
+import { fachBild } from "@/components/fach-zeichen"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
 import { fachFarbe, type FachFarbe } from "@/lib/data-design"
 import { cn } from "@/lib/utils"
 
 export type ChainSubject = { fach: string; tutoren: number }
 
-const symbole: Record<string, LucideIcon> = {
-  Mathematik: Sigma,
-  Deutsch: PenLine,
-  Englisch: Globe,
-  Italienisch: Landmark,
-  Spanisch: Sun,
-  Slowenisch: Mountain,
-}
+/** „5 Tutoren“, und am Anfang, solange es für ein Fach keinen gibt, lieber „noch niemand“ als „0 Tutoren“ */
+const tutorenText = (n: number) => (n === 0 ? "noch niemand" : n === 1 ? "1 Tutor" : `${n} Tutoren`)
 
 /** Vorderseite (hell → kräftig) und Kante (dunkler) je Pastellfarbe */
 const tagFarben: Record<FachFarbe, { vorne: string; kante: string; text: string }> = {
@@ -170,7 +165,7 @@ function Anhaenger({
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
   const ref = useRef<HTMLDivElement>(null)
-  const Icon = symbole[subject.fach] ?? Sigma
+  const Icon = fachBild[subject.fach] ?? BookOpen
   const farbe = tagFarben[fachFarbe(subject.fach)]
 
   // Glanzlicht wandert mit der Drehung
@@ -189,8 +184,9 @@ function Anhaenger({
         stiffness,
         damping,
         mass: 1,
-        restDelta: 0.01,
-        restSpeed: 0.02,
+        // Unter einem Zwölftel Grad sieht man kein Pendeln mehr: Dann hängt der Anhänger still, und die Seite rechnet nicht weiter
+        restDelta: 0.08,
+        restSpeed: 0.5,
       })
     const schwing = (s: Stoss) => {
       if (reduce) return
@@ -205,6 +201,9 @@ function Anhaenger({
       rx.set(12)
       ry.set(index % 2 ? 20 : -16)
       schwing({ z: 0, x: 0, y: 0 })
+    } else {
+      // „Weniger Bewegung“ steht erst nach dem ersten Zeichnen fest: Da hat das Einschwingen schon begonnen und bliebe sonst schief stehen
+      for (const mv of [rz, rx, ry]) mv.set(0)
     }
     return () => {
       rz.stop()
@@ -230,7 +229,7 @@ function Anhaenger({
         className="absolute -inset-x-1 inset-y-0 z-10 rounded-[18px] outline-none"
       >
         <span className="sr-only">
-          {subject.fach}: {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"} ansehen
+          {subject.fach}: {subject.tutoren ? `${tutorenText(subject.tutoren)} ansehen` : tutorenText(0)}
         </span>
       </Link>
     <motion.div
@@ -262,7 +261,7 @@ function Anhaenger({
             "shadow-[inset_0_2px_0_rgb(255_255_255/0.7),inset_0_-3px_0_rgb(34_48_63/0.08)]",
             // Beim Zeigen reicht das Schwingen. Ein Rahmen steht nur bei der Tastatur da, eng um den Anhänger.
             "transition-[box-shadow,filter] group-hover:brightness-[1.04] group-has-[a:focus-visible]:shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_2px_var(--ds-karte),0_0_0_5px_var(--ring)]",
-            "w-[min(104px,29cqw)] px-1.5 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-1.5 @[51rem]:pt-7 @[51rem]:pb-4"
+            "w-[min(104px,29cqw)] px-1 pt-6 pb-3 @[51rem]:w-[128px] @[51rem]:px-1.5 @[51rem]:pt-7 @[51rem]:pb-4"
           )}
           style={{ background: farbe.vorne, color: farbe.text }}
         >
@@ -283,10 +282,8 @@ function Anhaenger({
           >
             <Icon className="size-5 @[51rem]:size-6" />
           </span>
-          <span className="relative max-w-full font-heading text-[0.76rem] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
-          <span className="relative text-xs font-bold opacity-70">
-            {subject.tutoren} {subject.tutoren === 1 ? "Tutor" : "Tutoren"}
-          </span>
+          <span className="relative max-w-full font-heading text-[min(0.76rem,4.3cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap @[51rem]:text-[1.05rem] @[51rem]:tracking-normal">{subject.fach}</span>
+          <span className="relative text-xs font-bold whitespace-nowrap opacity-80">{tutorenText(subject.tutoren)}</span>
         </div>
       </div>
     </motion.div>

@@ -11,6 +11,7 @@ import { CalendarDays, CalendarOff, ChevronLeft, ChevronRight, Clock, Hourglass,
 
 import { Leer, Segmente } from "@/components/bausteine"
 import { FachTag, Panel, StatusBadge } from "@/components/ds"
+import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
@@ -166,15 +167,31 @@ function spalten(liste: KalenderEintrag[]) {
   return aus
 }
 
+/** Tage der Woche für die Liste am Handy: Freie Tage ohne Einträge, die mit demselben Grund aufeinander folgen, sind eine Gruppe */
+function tagesGruppen(woche: ISODatum[], liste: KalenderEintrag[]) {
+  const gruppen: { tage: ISODatum[]; frei: string | undefined; eintraege: KalenderEintrag[] }[] = []
+  for (const t of woche) {
+    const frei = schulfrei(t)
+    const eintraege = liste.filter((e) => e.datum === t)
+    const davor = gruppen.at(-1)
+    if (davor && frei && davor.frei === frei && !eintraege.length && !davor.eintraege.length) davor.tage.push(t)
+    else gruppen.push({ tage: [t], frei, eintraege })
+  }
+  return gruppen
+}
+
 /** Was zu einem Eintrag noch aus dem Bestand kommt: die andere Person, der Status, der Weg in den Session-Raum */
 function eintragInfo(d: Daten, ich: string, e: KalenderEintrag) {
   const termin = e.art === "kurs" ? undefined : d.termine.find((t) => t.id === e.id)
   const kurs = e.art === "kurs" ? d.kurse.find((k) => `${k.id}-${e.datum}` === e.id) : undefined
   const mit = termin ? nameFuer(d, gegenueber(termin, ich), ich) : kurs && kurs.lehrpersonId !== ich ? vollerName(personVon(d, kurs.lehrpersonId)) : undefined
+  const mitId = termin ? gegenueber(termin, ich) : kurs && kurs.lehrpersonId !== ich ? kurs.lehrpersonId : undefined
   const online = termin?.ort === "online" && termin.status === "bestaetigt" && d.einstellungen.module.online
   return {
     termin,
     mit,
+    /** Kennung dazu, für das Gesicht neben dem Eintrag */
+    mitId,
     status: termin ? (terminGruppe(termin, d.heute) === "rueckmeldung" ? ("rueckmeldung" as const) : termin.status) : undefined,
     // Der Raum öffnet am Tag des Termins
     raumHref: online && termin.datum === d.heute ? `/session-raum?termin=${encodeURIComponent(termin.id)}` : undefined,
@@ -252,27 +269,30 @@ export function KalenderScreen() {
 
   return (
     <div className="@container grid grid-cols-1 gap-klein">
+      {/* Am Handy steht der Zeitraum in einer eigenen Zeile, darunter passen Blättern und Umschalter nebeneinander */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Button variant="outline" size="icon" aria-label={ansicht === "woche" ? "Vorige Woche" : "Voriger Monat"} onClick={() => blaettern(-1)}>
-            <ChevronLeft />
-          </Button>
-          <Button variant="outline" size="icon" aria-label={ansicht === "woche" ? "Nächste Woche" : "Nächster Monat"} onClick={() => blaettern(1)}>
-            <ChevronRight />
-          </Button>
-          <Button
-            variant="outline"
-            disabled={istAktuell}
-            onClick={() => {
-              setRichtung(montag > dieseWoche || monat > dieserMonat ? -1 : 1)
-              setMontag(dieseWoche)
-              setMonat(dieserMonat)
-              setTag(heute)
-            }}
-          >
-            Heute
-          </Button>
-          <h2 className="ml-1 font-heading text-h3" aria-live="polite">
+        <div className="contents @xl:flex @xl:min-w-0 @xl:items-center @xl:gap-2">
+          <span className="flex items-center gap-2">
+            <Button variant="outline" size="icon" aria-label={ansicht === "woche" ? "Vorige Woche" : "Voriger Monat"} onClick={() => blaettern(-1)}>
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon" aria-label={ansicht === "woche" ? "Nächste Woche" : "Nächster Monat"} onClick={() => blaettern(1)}>
+              <ChevronRight />
+            </Button>
+            <Button
+              variant="outline"
+              disabled={istAktuell}
+              onClick={() => {
+                setRichtung(montag > dieseWoche || monat > dieserMonat ? -1 : 1)
+                setMontag(dieseWoche)
+                setMonat(dieserMonat)
+                setTag(heute)
+              }}
+            >
+              Heute
+            </Button>
+          </span>
+          <h2 className="font-heading text-h3 @max-xl:order-first @max-xl:w-full @xl:ml-1" aria-live="polite">
             <span className="sr-only">{einheit}: </span>
             {titel}
           </h2>
@@ -298,6 +318,7 @@ export function KalenderScreen() {
                   className="hidden @xl:block"
                   woche={woche}
                   eintraege={inWoche}
+                  gesicht={(e) => eintragInfo(d, ich, e).mitId}
                   heute={heute}
                   auswahlId={auswahl?.id ?? null}
                   onWahl={(id) => {
@@ -316,17 +337,18 @@ export function KalenderScreen() {
                       {wocheFrei ? null : leerKnoepfe}
                     </Leer>
                   ) : null}
-                  {/* Tage mit Einträgen, dazu schulfreie Tage als leise Zeile (eine ganz freie Woche erklärt schon der Hinweis oben) */}
-                  {woche
-                    .filter((t) => inWoche.some((e) => e.datum === t) || (schulfrei(t) && !(wocheFrei && inWoche.length === 0)))
-                    .map((t) => {
-                      const frei = schulfrei(t)
-                      const amTag = inWoche.filter((e) => e.datum === t)
+                  {/* Tage mit Einträgen, dazu schulfreie Tage als leise Zeile (eine ganz freie Woche erklärt schon der Hinweis oben).
+                      Freie Tage hintereinander mit demselben Grund stehen zusammen: „Montag bis Mittwoch“ */}
+                  {tagesGruppen(woche, inWoche)
+                    .filter((g) => g.eintraege.length || (g.frei && !(wocheFrei && inWoche.length === 0)))
+                    .map(({ tage, frei, eintraege: amTag }) => {
+                      const t = tage[0]
+                      const ende = tage[tage.length - 1]
                       return (
-                        <section key={t} className="grid grid-cols-1 gap-2" aria-label={datumLang(t)}>
+                        <section key={t} className="grid grid-cols-1 gap-2" aria-label={t === ende ? datumLang(t) : `${datumLang(t)} bis ${datumLang(ende)}`}>
                           <h3 className="flex flex-wrap items-center gap-2 font-heading text-h3">
-                            {wochentagLang(t)}, {tagMonat(t)}
-                            {t === heute ? <span className="rounded-[8px] bg-marke px-2 py-0.5 text-xs font-bold text-primary-foreground">Heute</span> : null}
+                            {t === ende ? `${wochentagLang(t)}, ${tagMonat(t)}` : `${wochentagLang(t)} bis ${wochentagLang(ende)}`}
+                            {tage.includes(heute) ? <span className="rounded-[8px] bg-marke px-2 py-0.5 text-xs font-bold text-primary-foreground">Heute</span> : null}
                           </h3>
                           {frei ? <FreiZeile grund={frei} /> : null}
                           {amTag.length ? (
@@ -428,6 +450,7 @@ export function KalenderScreen() {
 function WochenRaster({
   woche,
   eintraege,
+  gesicht,
   heute,
   auswahlId,
   onWahl,
@@ -435,6 +458,8 @@ function WochenRaster({
 }: {
   woche: ISODatum[]
   eintraege: KalenderEintrag[]
+  /** Wer beim Termin dabei ist: Das Gesicht steht im Kästchen, wenn dafür Platz ist */
+  gesicht: (e: KalenderEintrag) => string | undefined
   heute: ISODatum
   auswahlId: string | null
   onWahl: (id: string) => void
@@ -497,6 +522,7 @@ function WochenRaster({
                 const oben = (stunden(e.von) - start) * PRO_STUNDE
                 const hoch = Math.max(36, (stunden(e.bis) - stunden(e.von)) * PRO_STUNDE)
                 const teile = rasterTeile(e)
+                const wer = gesicht(e)
                 return (
                   <li key={e.id} className="@container absolute p-[3px]" style={{ top: oben, height: hoch, left: `${(l.spalte / l.von) * 100}%`, width: `${100 / l.von}%` }}>
                     <motion.button
@@ -508,7 +534,7 @@ function WochenRaster({
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       className={cn(
-                        "grid size-full grid-cols-1 content-start gap-0.5 overflow-hidden rounded-ctl p-1.5 text-left shadow-[0_3px_0_rgb(34_48_63/0.12)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60",
+                        "relative grid size-full grid-cols-1 content-start gap-0.5 overflow-hidden rounded-[11px] p-1.5 text-left shadow-klein outline-none focus-visible:ring-3 focus-visible:ring-ring/60 @[5.5rem]:px-1.5 @[5.5rem]:py-2",
                         eintragStil(e),
                         auswahlId === e.id && "ring-3 ring-marke/60"
                       )}
@@ -519,7 +545,13 @@ function WochenRaster({
                           Stunde) lassen die mittlere Zeile weg, damit die Zeit Platz hat. Umbrochen wird zwischen
                           Wörtern und an den weichen Trennstellen, nie mitten im Wort. */}
                       <span className="hidden min-w-0 grid-cols-1 gap-0.5 @[5.5rem]:grid" lang="de">
-                        <span className={cn("leading-tight font-bold break-words hyphens-manual", hoch < 68 ? "truncate text-xs" : hoch < 90 ? "line-clamp-1 text-small" : "line-clamp-2 text-small")}>
+                        <span
+                          className={cn(
+                            "leading-tight font-bold break-words hyphens-manual",
+                            hoch < 68 ? "truncate text-xs" : hoch < 90 ? "line-clamp-1 text-small" : "line-clamp-2 text-small",
+                            wer && hoch >= 68 && "@[7.5rem]:pr-7"
+                          )}
+                        >
                           {trennbar(teile.kopf)}
                         </span>
                         {hoch >= 68 ? (
@@ -530,6 +562,8 @@ function WochenRaster({
                         ) : null}
                         <span className="truncate text-xs leading-tight font-medium tabular-nums">{zeitspanne(e.von, e.bis)}</span>
                       </span>
+                      {/* Oben rechts neben dem Namen: Darunter bleibt die ganze Breite für das Fach („Rechnungswesen“) */}
+                      {wer && hoch >= 68 ? <PersonAvatar id={wer} size="xs" className="absolute top-1.5 right-1.5 hidden rounded-[8px] ring-2 ring-card/80 @[7.5rem]:inline-flex" /> : null}
                       <span className="grid grid-cols-1 text-small leading-tight font-bold tabular-nums @[5.5rem]:hidden" aria-hidden="true">
                         <span>{e.von}</span>
                         <span className="text-xs font-semibold">bis {e.bis}</span>
@@ -564,7 +598,7 @@ const wochentage = [
 function MonatsRaster({ monat, eintraege, heute, gewaehlt, onWahl }: { monat: ISODatum; eintraege: KalenderEintrag[]; heute: ISODatum; gewaehlt: ISODatum | null; onWahl: (t: ISODatum) => void }) {
   const raster = monatsRaster(monat)
   return (
-    <div className="rounded-card bg-card p-2.5 shadow-weich ring-1 ring-linie/70 sm:p-4">
+    <div className="@container rounded-card bg-card p-2.5 shadow-weich ring-1 ring-linie/70 sm:p-4">
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {wochentage.map(([kurz, lang]) => (
           <span key={kurz} className="pb-1 text-center text-label text-muted-foreground uppercase">
@@ -590,15 +624,25 @@ function MonatsRaster({ monat, eintraege, heute, gewaehlt, onWahl }: { monat: IS
               data-tipp={frei}
               style={frei && !an ? { backgroundImage: freiMuster } : undefined}
               className={cn(
-                "flex aspect-square min-h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-ctl text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/60 @xl:aspect-auto @xl:h-[4.5rem] @xl:text-body",
+                "flex aspect-square min-h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-ctl text-small font-bold transition-[background-color,box-shadow,translate] outline-none focus-visible:ring-3 focus-visible:ring-ring/60 motion-safe:hover:-translate-y-0.5 @xl:aspect-auto @xl:h-[6.25rem] @xl:items-stretch @xl:justify-start @xl:p-2 @xl:text-body",
                 frei && !an && "text-muted-foreground",
                 an ? "bg-marke-hell text-marke-tief ring-2 ring-marke/45" : "bg-vertieft/60 hover:bg-vertieft",
                 wochentagNr(t) > 5 && !an && "text-muted-foreground",
                 istHeute && "ring-2 ring-marke"
               )}
             >
-              <span className="tabular-nums">{Number(t.slice(8))}</span>
-              <span className="flex h-2 items-center gap-0.5" aria-hidden="true">
+              <span className="tabular-nums @xl:text-left @xl:leading-none">{Number(t.slice(8))}</span>
+              {/* Breit genug: bis zu zwei Schilder mit Uhrzeit und Fach in der Farbe des Eintrags */}
+              <span className="hidden min-w-0 grid-cols-1 gap-1 @xl:grid" aria-hidden="true">
+                {amTag.slice(0, 2).map((e) => (
+                  <span key={e.id} className={cn("flex h-5 min-w-0 items-center gap-1 rounded-[6px] px-1.5 text-[0.7rem] leading-none font-bold", eintragStil(e), e.art === "anfrage" && "border px-1")}>
+                    <ArtZeichen art={e.art} />
+                    <span className="truncate">{fachInfo[e.fach]?.kurz ?? e.fach}</span>
+                  </span>
+                ))}
+                {amTag.length > 2 ? <span className="text-left text-[0.7rem] leading-none font-bold text-muted-foreground">+{amTag.length - 2} mehr</span> : null}
+              </span>
+              <span className="flex h-2 items-center gap-0.5 @xl:hidden" aria-hidden="true">
                 {amTag.slice(0, 3).map((e) => (
                   <span key={e.id} className={cn("size-2 rounded-full", e.art === "anfrage" ? "border border-achtung bg-card" : e.art === "unterricht" ? "bg-marke" : cn(fachFarbKlasse[fachFarbe(e.fach)], "ring-1 ring-foreground/25 dark:ring-foreground/55"))} />
                 ))}
@@ -644,6 +688,7 @@ function EintragKarte({ d, ich, e }: { d: Daten; ich: string; e: KalenderEintrag
     <li className="grid grid-cols-1 gap-3 rounded-tile bg-card p-3 shadow-weich ring-1 ring-linie/70">
       <div className="flex gap-3">
         <span className={cn("w-2 shrink-0 self-stretch rounded-[5px]", eintragStil(e))} aria-hidden="true" />
+        {info.mitId ? <PersonAvatar id={info.mitId} className="self-start" /> : null}
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
           <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span className="text-label text-muted-foreground uppercase">{artLabel[e.art]}</span>
@@ -674,7 +719,10 @@ function EintragDetails({ d, ich, e }: { d: Daten; ich: string; e: KalenderEintr
         <span className="text-label text-muted-foreground uppercase">{artLabel[e.art]}</span>
         <FachTag fach={e.fach} />
       </div>
-      <h3 className="font-heading text-h3">{e.titel}</h3>
+      <div className="flex items-center gap-3">
+        {info.mitId ? <PersonAvatar id={info.mitId} size="lg" lebendig /> : null}
+        <h3 className="min-w-0 font-heading text-h3 text-pretty">{e.titel}</h3>
+      </div>
       <ul className="grid grid-cols-1 gap-2 text-small">
         <li className="flex items-start gap-2">
           <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

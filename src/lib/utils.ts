@@ -14,7 +14,7 @@ export const cn = createCn({
     theme: {
       text: ["display", "h1", "h2", "h3", "body", "small", "label", "knopf"],
       radius: ["ctl", "tile", "card", "band"],
-      shadow: ["weich", "knopf", "knopf-gedrueckt", "schwebend"],
+      shadow: ["weich", "gehoben", "klein", "knopf", "knopf-gedrueckt", "schwebend"],
       spacing: ["kopf", "rand", "gross", "klein"],
     },
     // @utility text-label-caps (Schriftgröße „label“ in Großbuchstaben)

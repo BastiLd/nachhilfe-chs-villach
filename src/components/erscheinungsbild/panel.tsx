@@ -7,7 +7,7 @@
 
 import { useId, useMemo, useState, type CSSProperties } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, ChevronDown, CircleAlert, SlidersHorizontal } from "lucide-react"
+import { Check, ChevronDown, CircleAlert, Palette, SlidersHorizontal } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { Feld, Hinweis, Segmente } from "@/components/bausteine"
@@ -117,7 +117,7 @@ export function ErscheinungsbildPanel({ gespeichert: roh, marke, onSpeichern }: 
   }
 
   return (
-    <Panel className="xl:col-span-2" title="Erscheinungsbild" description="Farben und Rundung für die ganze App. Gespeichert wird erst mit „Übernehmen“." action={marke}>
+    <Panel className="xl:col-span-2" icon={Palette} ton="himmel" title="Erscheinungsbild" description="Farben und Rundung für die ganze App. Gespeichert wird erst mit „Übernehmen“." action={marke}>
       {/* Maßgeblich ist die Breite der Karte: Erst ab genug Platz steht die Vorschau rechts daneben (und bleibt beim Scrollen stehen) */}
       <div className="@container">
         {/* Drei Teile: Grundeinstellungen, Vorschau, Experten. Am Handy in dieser Reihenfolge untereinander (die Vorschau

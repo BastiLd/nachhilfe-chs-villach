@@ -67,8 +67,9 @@ export function neigung(): () => void {
     const staerke = Math.min(7, 1500 / Math.max(r.width, r.height))
     aktiv.zielY = nx * staerke
     aktiv.zielX = -ny * staerke
-    el.style.setProperty("--licht-x", `${(nx + 1) * 50}%`)
-    el.style.setProperty("--licht-y", `${(ny + 1) * 50}%`)
+    // In Pixeln, nicht in Prozent: Ein farbiger Kopf in der Kachel (data-buehne) rechnet mit denselben Werten
+    el.style.setProperty("--licht-x", `${Math.round(e.clientX - r.left)}px`)
+    el.style.setProperty("--licht-y", `${Math.round(e.clientY - r.top)}px`)
     starte()
   }
 

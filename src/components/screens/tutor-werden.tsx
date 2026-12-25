@@ -21,13 +21,18 @@ import {
   Check,
   CircleCheck,
   Clock,
+  Coffee,
   Download,
+  Eraser,
   ExternalLink,
   FileSignature,
   FileText,
   GraduationCap,
   Hourglass,
+  Languages,
   Lightbulb,
+  MapPin,
+  PenLine,
   PencilLine,
   Plus,
   Printer,
@@ -39,22 +44,27 @@ import {
   Undo2,
   Upload,
   UserRoundCog,
+  type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { ChipAuswahl, Feld, Hinweis, Rueckfrage } from "@/components/bausteine"
+import { ChipAuswahl, Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { abheben, jubeln } from "@/components/bewegung/jubel"
 import { gleiteZu, zeige as zeigeStelle } from "@/components/bewegung/sprung"
-import { FachTag, FachTags, Panel, StatusBadge } from "@/components/ds"
-import { PersonAvatar } from "@/components/person-avatar"
+import { PageHeader } from "@/components/dashboard/page-header"
+import { FachTag, FachTags, type KachelTon, Panel, StatusBadge, SymbolKachel } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
+import { SchildFigur } from "@/components/schild-figur"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { BlattMiniatur } from "@/components/tutors/blatt-vorschau"
+import { orteVon, ortText } from "@/components/tutors/tutor-daten"
+import { TutorFlipCard } from "@/components/tutors/tutor-flip-card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { elternOkOffen, personVon, profilVon, vollerName } from "@/lib/abfragen"
+import { elternOkOffen, gegebeneMinuten, personVon, profilVon, tutorenListe, vollerName } from "@/lib/abfragen"
 import { anmeldungAendern, anmeldungSenden, anmeldungSpeichern, bewerbungNachricht, bewerbungZurueckziehen, blattHochladen, blattUploadEntfernen, entwurfLoeschen, entwurfSpeichern } from "@/lib/aktionen"
 import { beispielBlattBild } from "@/lib/beispiel"
 import { blattDateiname, blaetterPdf } from "@/lib/blatt-pdf"
@@ -63,7 +73,7 @@ import { appConfig } from "@/lib/config"
 import { wochentagLang } from "@/lib/data"
 import { datumZahlen, relativeZeit, tageZwischen, zeitspanne, type Uhrzeit } from "@/lib/dates"
 import type { Bestaetigungsblatt, Bewerbung, Daten, FreieZeit, TutorEntwurf, Wochentag } from "@/lib/modell"
-import { speicherOk, useBereit } from "@/lib/prototype-store"
+import { speicherOk, useAvatar, useBereit } from "@/lib/prototype-store"
 import { deutsch } from "@/lib/suche"
 import { alleHochgeladen, blaetterAus, blattStand, darfTutorWerden, klassenvorstandVon, lehrerSchluessel, lehrpersonZuName, letzteAnmeldung } from "@/lib/tutor-anmeldung"
 import { cn } from "@/lib/utils"
@@ -82,13 +92,23 @@ const uhrzeiten: Uhrzeit[] = Array.from({ length: 22 }, (_, i) => {
   return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`
 })
 
-const punkte = [
-  { icon: Lightbulb, farbe: "bg-rosa text-[#a3304f]", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
-  { icon: Clock, farbe: "bg-himmel text-[#1f5d99]", titel: "Du bestimmst die Zeiten", text: "Du trägst ein, wann du Zeit hast. Wer Hilfe braucht, schreibt dir in Teams, und ihr macht euch den Termin selbst aus." },
-  { icon: Award, farbe: "bg-butter text-[#7a5a00]", titel: "Deine Lehrperson steht hinter dir", text: "Sie bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Danach gibt dich die Schülervertretung frei." },
+const punkte: { icon: LucideIcon; ton: KachelTon; titel: string; text: string }[] = [
+  { icon: Lightbulb, ton: "rosa", titel: "Du hilfst anderen weiter", text: "Du erklärst Jüngeren den Stoff, den du selbst schon kannst. Dabei lernst du ihn noch einmal richtig gut." },
+  { icon: Clock, ton: "himmel", titel: "Du bestimmst die Zeiten", text: "Du trägst ein, wann du Zeit hast. Wer Hilfe braucht, schreibt dir in Teams, und ihr macht euch den Termin selbst aus." },
+  { icon: Award, ton: "butter", titel: "Deine Lehrperson steht hinter dir", text: "Sie bestätigt mit ihrer Unterschrift, dass du das Fach gut kannst. Danach gibt dich die Schülervertretung frei." },
 ]
 
 type Stufe = 0 | 1 | 2 | 3
+
+/** Seitenkopf: Wer schon Nachhilfe gibt, ist hier in seinem Tutor-Bereich (so heißt auch der Menüpunkt) */
+export function TutorWerdenKopf() {
+  const { istTutor } = useAnsicht()
+  return istTutor ? (
+    <PageHeader title="Mein Tutor-Bereich" description="So finden dich andere. Hier siehst du, was in der Übersicht über dich steht." />
+  ) : (
+    <PageHeader title="Tutor werden" description="Hilf anderen in deinen starken Fächern. Ab der 3. Klasse, mit dem Okay deiner Lehrperson." />
+  )
+}
 
 export function TutorWerdenScreen() {
   const { ich, istTutor, daten: d } = useAnsicht()
@@ -119,15 +139,12 @@ export function TutorWerdenScreen() {
           <h2 id="tutor-werden-punkte" className="font-heading text-h2">
             Was du als Tutorin oder Tutor machst
           </h2>
-          {/* Drei Spalten erst, wenn neben der Seitenleiste wirklich Platz dafür ist */}
-          <ul className="grid grid-cols-1 gap-klein @2xl:grid-cols-3">
+          {/* Drei Karten erst, wenn neben der Seitenleiste wirklich Platz dafür ist. Schmal ist es eine Karte mit drei Zeilen: So ist man schneller beim Formular. */}
+          <ul className="grid grid-cols-1 @max-2xl:divide-y @max-2xl:divide-linie/70 @max-2xl:rounded-card @max-2xl:bg-card @max-2xl:px-4 @max-2xl:shadow-weich @max-2xl:ring-1 @max-2xl:ring-linie/70 @2xl:grid-cols-3 @2xl:gap-klein">
             {punkte.map((p) => (
-              <li key={p.titel} data-neigung="" className="flex gap-4 rounded-card bg-card p-5 shadow-weich ring-1 ring-linie/70 @2xl:flex-col @2xl:gap-3">
-                {/* Die Pastelltöne haben eine dunkle Fassung: Im dunklen Design bleibt die Farbe, nur das Symbol wird hell */}
-                <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-tile dark:text-foreground", p.farbe)}>
-                  <p.icon className="size-6" aria-hidden="true" />
-                </span>
-                <div className="grid grid-cols-1 gap-1">
+              <li key={p.titel} data-neigung="" className="flex gap-3.5 @max-2xl:py-4 @2xl:flex-col @2xl:gap-3 @2xl:rounded-card @2xl:bg-card @2xl:p-5 @2xl:shadow-weich @2xl:ring-1 @2xl:ring-linie/70">
+                <SymbolKachel icon={p.icon} ton={p.ton} mass="gross" className="@max-2xl:size-11 @max-2xl:rounded-[13px] @max-2xl:[&>svg]:size-[21px]" />
+                <div className="grid grid-cols-1 gap-0.5 @2xl:gap-1">
                   <h3 className="font-heading text-h3">{p.titel}</h3>
                   <p className="text-small text-muted-foreground">{p.text}</p>
                 </div>
@@ -217,24 +234,20 @@ function Ablauf({ stufe }: { stufe: Stufe }) {
 
 function NochNicht({ klasse, ab }: { klasse?: string; ab: number }) {
   return (
-    <section className="flex flex-col items-center gap-4 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:p-10">
-      <span className="flex size-14 items-center justify-center rounded-tile bg-butter text-[#7a5a00] dark:text-foreground">
-        <Hourglass className="size-7" aria-hidden="true" />
-      </span>
-      <div className="grid max-w-xl grid-cols-1 gap-2">
-        <h2 className="font-heading text-h2">Tutor werden kannst du ab der {ab}. Klasse</h2>
-        <p className="text-muted-foreground">
-          {klasse ? `Du bist gerade in der ${klasse}. ` : ""}
-          Sobald du in der {ab}. Klasse bist, kannst du dich hier anmelden. Bis dahin findest du in der Übersicht Tutorinnen und Tutoren, die dir selbst weiterhelfen.
-        </p>
-      </div>
+    <Leer
+      ebene="h2"
+      icon={Hourglass}
+      farbe="butter"
+      titel={`Tutor werden kannst du ab der ${ab}. Klasse`}
+      text={`${klasse ? `Du bist gerade in der ${klasse}. ` : ""}Sobald du in der ${ab}. Klasse bist, kannst du dich hier anmelden. Bis dahin findest du in der Übersicht Tutorinnen und Tutoren, die dir selbst weiterhelfen.`}
+    >
       <Button asChild size="lg">
         <Link href="/tutoren">
           <Search />
           Tutoren ansehen
         </Link>
       </Button>
-    </section>
+    </Leer>
   )
 }
 
@@ -244,6 +257,11 @@ function NochNicht({ klasse, ab }: { klasse?: string; ab: number }) {
 
 function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean }) {
   const profil = profilVon(d, ich)
+  const person = personVon(d, ich)
+  const figur = useAvatar(ich)
+  // In einer Pause steht man nicht in der Liste der Übersicht: Dann entsteht der Eintrag für die Karte hier
+  const eintrag = tutorenListe(d).find((t) => t.person.id === ich) ?? (profil && person ? { person, profil, minuten: gegebeneMinuten(d, ich) } : undefined)
+  const orte = profil ? orteVon(d, profil) : []
   const sperre = profil?.sperre
   const kontakt = d.plattform.kontakt
   return (
@@ -261,36 +279,108 @@ function SchonTutor({ d, ich, frisch }: { d: Daten; ich: string; frisch: boolean
           </div>
         </Hinweis>
       ) : null}
-      {/* Bild und Text nebeneinander erst ab lg: Am Tablet neben der Seitenleiste ragte „Tutor-Profil bearbeiten“ sonst hinaus */}
-      <section className="flex flex-col items-center gap-5 rounded-card bg-card p-6 text-center shadow-weich ring-1 ring-linie/70 sm:gap-6 sm:p-8 lg:flex-row lg:text-left">
-        <PersonAvatar id={ich} size="2xl" lebendig />
-        <div className="grid grid-cols-1 gap-3">
-          <div className="grid grid-cols-1 gap-1.5">
-            {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-center lg:justify-self-start" /> : null}
-            <h2 className="font-heading text-h2">{frisch ? "Du bist dabei!" : "Du gibst Nachhilfe"}</h2>
-            <p className="max-w-xl text-muted-foreground">
-              {frisch
-                ? "Du stehst jetzt in der Tutoren-Übersicht. Wer Hilfe braucht, schreibt dir in Teams. Fächer, Text und freie Zeiten kannst du im Profil jederzeit ändern."
-                : "Wer Hilfe braucht, findet dich in der Tutoren-Übersicht und schreibt dir in Teams. Fächer, Text und freie Zeiten änderst du in deinem Profil. Dort kannst du auch eine Pause machen."}
-            </p>
-            {profil?.faecher.length ? <FachTags faecher={profil.faecher} className="justify-center lg:justify-start" /> : null}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
-            <Button asChild>
-              <Link href="/profil#tutor-profil">
-                <UserRoundCog />
-                Tutor-Profil bearbeiten
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/tutoren">
-                <Search />
+      {/* Links die Karte, wie sie in der Übersicht steht, rechts dieselben Angaben zum Nachlesen und Ändern */}
+      <div className="@container">
+        <div className="grid grid-cols-1 items-start gap-gross @2xl:grid-cols-[17.5rem_minmax(0,1fr)] @4xl:grid-cols-[19rem_minmax(0,1fr)]">
+          {eintrag ? (
+            // Am Handy so breit wie alle anderen Karten, damit Überschrift und Karte an derselben Kante beginnen
+            <section aria-labelledby="tutor-karte-titel" className="grid w-full max-w-[24rem] grid-cols-1 gap-3">
+              <h2 id="tutor-karte-titel" className="font-heading text-h3">
                 So sehen dich andere
-              </Link>
-            </Button>
+              </h2>
+              <TutorFlipCard tutor={eintrag} />
+              <p className="text-center text-small text-balance text-muted-foreground">
+                <span className="hidden md:inline">Fahr über die Karte: Sie dreht sich um.</span>
+                <span className="md:hidden">Tipp auf die Karte: Sie dreht sich um.</span>
+              </p>
+            </section>
+          ) : null}
+          <div className="grid grid-cols-1 gap-gross">
+            <section aria-labelledby="tutor-lage" className={cn("@container rounded-card shadow-weich ring-1 ring-linie/70", profil?.pausiert ? "bg-butter" : "bg-marke-hell")}>
+              <div className="flex items-center gap-4 p-5 @lg:gap-6 md:px-6">
+                <SchildFigur
+                  config={figur}
+                  icon={frisch ? CircleCheck : profil?.pausiert ? Coffee : GraduationCap}
+                  farbe={frisch ? "minze" : "butter"}
+                  gesicht={frisch ? "lachend" : undefined}
+                  className="-ml-1.5 self-start text-[0.56rem] @lg:-my-2 @lg:ml-0 @lg:self-center @lg:text-[0.8rem]"
+                />
+                <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+                  {frisch ? <StatusBadge status="bestaetigt" label="Freigegeben" className="justify-self-start" /> : null}
+                  <h2 id="tutor-lage" className="font-heading text-h3 text-balance md:text-h2">
+                    {frisch ? "Du bist dabei!" : profil?.pausiert ? "Du machst gerade Pause" : "Du gibst Nachhilfe"}
+                  </h2>
+                  <p className="max-w-xl text-small text-muted-foreground dark:text-foreground/80">
+                    {frisch
+                      ? "Du stehst jetzt in der Tutoren-Übersicht. Wer Hilfe braucht, schreibt dir in Teams."
+                      : profil?.pausiert
+                        ? "Du stehst nicht in der Übersicht. In deinem Profil beendest du die Pause, wann du willst."
+                        : "Wer Hilfe braucht, findet dich in der Tutoren-Übersicht und schreibt dir in Teams."}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {profil ? (
+              <Panel title="Dein Tutor-Profil" description="Das steht auf deiner Karte. Du kannst es jederzeit ändern.">
+                <dl className="grid grid-cols-1 gap-4">
+                  <Angabe icon={GraduationCap} ton="lila" titel="Fächer">
+                    <FachTags faecher={profil.faecher} />
+                  </Angabe>
+                  <Angabe icon={PencilLine} ton="himmel" titel="Über dich">
+                    <span className="block max-w-prose">{profil.beschreibung}</span>
+                  </Angabe>
+                  <Angabe icon={Clock} ton="butter" titel="Freie Zeiten">
+                    <ul className="flex flex-wrap gap-1.5">
+                      {profil.freieZeiten.map((z) => (
+                        <li key={`${z.tag}-${z.von}`} className="inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-vertieft px-2.5 text-xs font-bold">
+                          {wochentagLang[z.tag]}
+                          <span className="font-semibold text-muted-foreground tabular-nums">{zeitspanne(z.von, z.bis)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Angabe>
+                  {orte.length ? (
+                    <Angabe icon={MapPin} ton="minze" titel="Ort">
+                      {orte.map((o) => ortText[o]).join(" oder ")}
+                    </Angabe>
+                  ) : null}
+                  <Angabe icon={Languages} ton="pfirsich" titel="Sprachen">
+                    {profil.sprachen.join(", ")}
+                  </Angabe>
+                </dl>
+                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-linie/70 pt-4 sm:flex sm:flex-wrap">
+                  <Button asChild>
+                    <Link href="/profil#tutor-profil">
+                      <UserRoundCog />
+                      Tutor-Profil bearbeiten
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/tutoren">
+                      <Search />
+                      Zur Übersicht
+                    </Link>
+                  </Button>
+                </div>
+              </Panel>
+            ) : null}
           </div>
         </div>
-      </section>
+      </div>
+    </div>
+  )
+}
+
+/** Eine Angabe aus dem Tutor-Profil: Symbol, was es ist, und der Inhalt */
+function Angabe({ icon, ton, titel, children }: { icon: LucideIcon; ton: KachelTon; titel: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3.5">
+      <SymbolKachel icon={icon} ton={ton} />
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+        <dt className="text-small font-bold">{titel}</dt>
+        <dd className="text-small text-muted-foreground">{children}</dd>
+      </div>
     </div>
   )
 }
@@ -368,6 +458,8 @@ function AnmeldeFormular({
   )
 
   const gewaehlt = alleFaecher.filter((f) => faecher.includes(f))
+  // Frage 2 (Lehrperson) kommt erst dazu, wenn ein Fach gewählt ist: Die Nummern danach zählen mit, damit keine fehlt
+  const ab2 = gewaehlt.length ? 2 : 1
   // Wer unterschreibt, stellt der Plattform-Admin ein: die Lehrperson im Fach (Standard) oder der Klassenvorstand.
   // Ist für die Klasse kein Klassenvorstand eingetragen, trägt man die Lehrperson wie sonst selbst ein.
   const nachKlasse = d.plattform.unterschrift.durch === "klassenvorstand"
@@ -468,13 +560,14 @@ function AnmeldeFormular({
         {/* Fächer */}
         <div className="grid grid-cols-1 gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <h3 className="font-heading text-h3">1. In welchen Fächern hilfst du?</h3>
+            <FrageTitel nr={1}>In welchen Fächern hilfst du?</FrageTitel>
             <p className="text-small text-muted-foreground tabular-nums" aria-live="polite">
               {faecher.length} von {MAX_FAECHER} gewählt
             </p>
           </div>
           <ChipAuswahl
             label="Fächer (1 bis 4)"
+            zeichen={(f) => <FachZeichen fach={f} />}
             werte={alleFaecher}
             gewaehlt={faecher}
             onChange={(neu) => {
@@ -496,7 +589,7 @@ function AnmeldeFormular({
         {gewaehlt.length ? (
           <div className="grid grid-cols-1 gap-3">
             <div className="grid grid-cols-1 gap-1">
-              <h3 className="font-heading text-h3">{kv ? "2. Wer unterschreibt?" : `2. Wer unterrichtet dich in ${gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?`}</h3>
+              <FrageTitel nr={2}>{kv ? "Wer unterschreibt?" : `Wer unterrichtet dich in ${gewaehlt.length === 1 ? "diesem Fach" : "diesen Fächern"}?`}</FrageTitel>
               <p className="text-small text-muted-foreground">
                 {kv
                   ? "An der CHS bestätigt dein Klassenvorstand mit einer Unterschrift, dass du die Fächer gut kannst."
@@ -586,14 +679,14 @@ function AnmeldeFormular({
 
         {/* Sprachen */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">3. In welchen Sprachen kannst du erklären?</h3>
+          <FrageTitel nr={ab2 + 1}>In welchen Sprachen kannst du erklären?</FrageTitel>
           <ChipAuswahl label="Sprachen" werte={sprachenListe} gewaehlt={sprachen} onChange={setSprachen} />
           <FeldFehler text={zeige("sprachen")} />
         </div>
 
         {/* Beschreibung */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">4. Stell dich kurz vor</h3>
+          <FrageTitel nr={ab2 + 2}>Stell dich kurz vor</FrageTitel>
           <Feld label="Über dich und wie du erklärst" fehler={zeige("beschreibung")}>
             {(feldId) => (
               <Textarea
@@ -621,7 +714,7 @@ function AnmeldeFormular({
 
         {/* Freie Zeiten */}
         <div className="grid grid-cols-1 gap-2">
-          <h3 className="font-heading text-h3">5. Wann hast du Zeit?</h3>
+          <FrageTitel nr={ab2 + 3}>Wann hast du Zeit?</FrageTitel>
           <p className="text-small text-muted-foreground">Trag ein, wann du in einer normalen Schulwoche Nachhilfe geben kannst. Das steht dann in der Übersicht und lässt sich jederzeit ändern.</p>
           <ul className="relative grid grid-cols-1 gap-2">
             <AnimatePresence initial={false} mode="popLayout">
@@ -718,7 +811,7 @@ function AnmeldeFormular({
               checked={einverstanden}
               onChange={(e) => setEinverstanden(e.target.checked)}
               aria-describedby={zeige("einverstanden") ? `${id}-zustimmung` : undefined}
-              className="mt-0.5 size-5 shrink-0 accent-(--ds-primaer)"
+              className="mt-0.5 size-5 shrink-0"
             />
             {/* Tutorinnen und Tutoren stehen mit vollem Namen in der Übersicht (siehe nameFuer): Die Zustimmung nennt deshalb den Namen, nicht nur den Vornamen */}
             <span className="font-bold">Mein Name, meine Klasse und meine Fächer sind dann für alle an der Schule sichtbar.</span>
@@ -752,6 +845,7 @@ function AnmeldeFormular({
       <Rueckfrage
         open={verwerfen}
         onOpenChange={setVerwerfen}
+        icon={Eraser}
         titel="Alle Angaben leeren?"
         text="Was du bisher eingetragen hast, wird gelöscht. Du kannst danach neu anfangen."
         bestaetigen="Alles leeren"
@@ -790,6 +884,16 @@ function AppHinweis({ d, name, inApp }: { d: Daten; name: string; inApp: boolean
     </p>
   ) : (
     <p className="text-xs text-muted-foreground">Nicht in der App gefunden. Dann unterschreibt die Lehrperson auf dem ausgedruckten Blatt.</p>
+  )
+}
+
+/** Überschrift einer Frage im Formular: links ihre Nummer auf einer Kachel */
+function FrageTitel({ nr, children }: { nr: number; children: React.ReactNode }) {
+  return (
+    <h3 className="flex items-start gap-3 font-heading text-h3">
+      <span className="knete springt-auf flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-marke-hell text-base font-extrabold text-marke-tief tabular-nums">{nr}</span>
+      <span className="self-center">{children}</span>
+    </h3>
   )
 }
 
@@ -976,6 +1080,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
       <Rueckfrage
         open={aendern}
         onOpenChange={setAendern}
+        icon={PenLine}
         titel="Angaben ändern?"
         text={
           hochgeladen
@@ -988,6 +1093,7 @@ function BlaetterSchritt({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ich:
       <Rueckfrage
         open={zurueckziehen}
         onOpenChange={setZurueckziehen}
+        icon={Undo2}
         titel="Anmeldung zurückziehen?"
         text="Deine Anmeldung wird gelöscht, samt Blättern, Beschreibung und freien Zeiten. Du kannst dich später neu anmelden."
         bestaetigen="Zurückziehen"
@@ -1202,6 +1308,7 @@ function WartetAufFreigabe({ b, d, ich, gesperrt }: { b: Bewerbung; d: Daten; ic
       <Rueckfrage
         open={zurueckziehen}
         onOpenChange={setZurueckziehen}
+        icon={Undo2}
         titel="Anmeldung zurückziehen?"
         text="Deine Anmeldung wird gelöscht, samt Blättern, Beschreibung und freien Zeiten. Du kannst dich später neu anmelden."
         bestaetigen="Zurückziehen"

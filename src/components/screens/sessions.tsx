@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "motion/react"
 import {
   CalendarCheck,
   CalendarClock,
+  CalendarX,
   Check,
   CircleHelp,
   Clock,
@@ -30,10 +31,11 @@ import { toast } from "sonner"
 import { Feld, Hinweis, Leer, Rueckfrage } from "@/components/bausteine"
 import { jubeln } from "@/components/bewegung/jubel"
 import { DatumBlock, FachTag, Panel, StatusBadge, type StatusArt } from "@/components/ds"
+import { FensterKopf } from "@/components/fenster-kopf"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { anfragenAn, dauer, elternOkOffen, istBelegt, istVorbei, klasseFuer, nameFuer, profilVon, rueckmeldungOffen, termineAls, termineVon, vornameVon } from "@/lib/abfragen"
 import { gegenvorschlagMachen, istKurzfristig, rueckmeldungGeben, terminAblehnen, terminAbsagen, terminBestaetigen, terminRaumSetzen } from "@/lib/aktionen"
@@ -313,7 +315,7 @@ export function SessionsScreen() {
             </AnimatePresence>
           </ul>
         ) : (
-          <Leer icon={Inbox} titel="Keine offenen Anfragen" text="Neue Anfragen erscheinen hier und bei der Glocke oben." className="py-10" />
+          <Leer icon={Inbox} titel="Keine offenen Anfragen" text="Neue Anfragen erscheinen hier und bei der Glocke oben." klein />
         )}
       </section>
 
@@ -360,7 +362,7 @@ export function SessionsScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={CircleHelp} titel="Nichts offen" text="Nach jedem Termin fragen wir dich hier kurz, ob er stattgefunden hat." className="py-8" />
+            <Leer icon={CircleHelp} titel="Nichts offen" text="Nach jedem Termin fragen wir dich hier kurz, ob er stattgefunden hat." klein gut />
           )}
         </Panel>
 
@@ -414,7 +416,7 @@ export function SessionsScreen() {
               </AnimatePresence>
             </ul>
           ) : (
-            <Leer icon={Hourglass} titel="Keine offenen Vorschläge" text="Passt dir eine angefragte Zeit nicht, schlag einfach eine andere vor. Sie steht dann hier." className="py-8" />
+            <Leer icon={Hourglass} titel="Keine offenen Vorschläge" text="Passt dir eine angefragte Zeit nicht, schlag einfach eine andere vor. Sie steht dann hier." klein />
           )}
         </Panel>
       </div>
@@ -492,7 +494,7 @@ export function SessionsScreen() {
             </AnimatePresence>
           </ul>
         ) : (
-          <Leer icon={CalendarCheck} titel="Noch nichts bestätigt" text="Sobald du eine Anfrage bestätigst, steht der Termin hier und in deinem Kalender." className="py-8">
+          <Leer icon={CalendarCheck} titel="Noch nichts bestätigt" text="Sobald du eine Anfrage bestätigst, steht der Termin hier und in deinem Kalender." klein>
             <Button asChild variant="outline">
               <Link href="/kalender">Zum Kalender</Link>
             </Button>
@@ -536,7 +538,7 @@ export function SessionsScreen() {
             ) : null}
           </div>
         ) : (
-          <Leer icon={History} titel="Noch nichts erledigt" text="Hier sammeln sich deine Stunden, sobald die ersten Termine vorbei sind." className="py-8" />
+          <Leer icon={History} titel="Noch nichts erledigt" text="Hier sammeln sich deine Stunden, sobald die ersten Termine vorbei sind." klein />
         )}
       </Panel>
 
@@ -579,6 +581,7 @@ export function SessionsScreen() {
       <Rueckfrage
         open={ablehnen.offen}
         onOpenChange={ablehnen.setOffen}
+        icon={ablehnen.ziel?.art === "zurueckziehen" ? Undo2 : X}
         titel={ablehnen.ziel?.art === "zurueckziehen" ? "Vorschlag zurückziehen?" : "Anfrage ablehnen?"}
         text={
           ablehnen.ziel ? (
@@ -605,6 +608,7 @@ export function SessionsScreen() {
       <Rueckfrage
         open={absagen.offen}
         onOpenChange={absagen.setOffen}
+        icon={CalendarX}
         titel="Termin absagen?"
         text={
           absagen.ziel ? (
@@ -639,6 +643,8 @@ export function SessionsScreen() {
       <Rueckfrage
         open={nein.offen}
         onOpenChange={nein.setOffen}
+        icon={CalendarX}
+        ton="butter"
         titel="Hat nicht stattgefunden?"
         text={
           nein.ziel ? (
@@ -699,7 +705,7 @@ function GrundAuswahl({ wert, onChange }: { wert: AbsageGrund | null; onChange: 
             wert === key ? "border-marke bg-marke-hell text-marke-tief" : "border-linie bg-card"
           )}
         >
-          <input type="radio" name={`${id}-grund`} className="size-4 shrink-0 accent-(--ds-primaer)" checked={wert === key} onChange={() => onChange(key)} />
+          <input type="radio" name={`${id}-grund`} className="size-4 shrink-0" checked={wert === key} onChange={() => onChange(key)} />
           {text}
         </label>
       ))}
@@ -743,12 +749,11 @@ function RaumDialog({
               onOpenChange(false)
             }}
           >
-            <DialogHeader>
-              <DialogTitle>{nurRaum ? "Wo trefft ihr euch?" : "Termin bestätigen"}</DialogTitle>
-              <DialogDescription>
-                {ziel.termin.fach} mit {name}, {tagText(ziel.termin.datum, heute)}, {zeitspanne(ziel.termin.von, ziel.termin.bis)}, vor Ort in der Schule.
-              </DialogDescription>
-            </DialogHeader>
+            <FensterKopf
+              personId={ziel.termin.schuelerId}
+              titel={nurRaum ? "Wo trefft ihr euch?" : "Termin bestätigen"}
+              text={`${ziel.termin.fach} mit ${name}, ${tagText(ziel.termin.datum, heute)}, ${zeitspanne(ziel.termin.von, ziel.termin.bis)}, vor Ort in der Schule.`}
+            />
             <Feld label={nurRaum ? "Raum" : "Raum (freiwillig)"} hinweis={nurRaum ? undefined : "Weißt du den Raum noch nicht, trag ihn später nach."}>
               {(id) => <Input id={id} value={raum} onChange={(e) => setRaum(e.target.value)} maxLength={40} placeholder="z. B. Bibliothek oder Raum 2.14" autoComplete="off" />}
             </Feld>
@@ -821,24 +826,26 @@ function VorschlagDialog({
               onOpenChange(false)
             }}
           >
-            <DialogHeader>
-              <DialogTitle>Andere Zeit vorschlagen</DialogTitle>
-              <DialogDescription>
-                {name} hat {termin.fach} am {datumKurz(termin.datum)}, {zeitspanne(termin.von, termin.bis)} angefragt. Such eine Zeit aus, die dir besser passt ({dauerText(dauer(termin))}).
-              </DialogDescription>
-            </DialogHeader>
+            <FensterKopf
+              personId={termin.schuelerId}
+              titel="Andere Zeit vorschlagen"
+              text={`${name} hat ${termin.fach} am ${datumKurz(termin.datum)}, ${zeitspanne(termin.von, termin.bis)} angefragt. Such eine Zeit aus, die dir besser passt (${dauerText(dauer(termin))}).`}
+            />
 
             {tage.length ? (
-              <fieldset className="grid grid-cols-1 gap-4">
+              <fieldset className="grid grid-cols-1 gap-2.5">
                 <legend className="mb-3 text-label text-muted-foreground uppercase">Deine freien Zeiten an den nächsten zehn Schultagen</legend>
                 {tage.map((tag) => (
-                  <div key={tag.datum} className="grid grid-cols-1 gap-2">
-                    <p className="text-small font-bold">
+                  <div key={tag.datum} className="flex items-center gap-3 rounded-tile bg-vertieft/45 p-2 ring-1 ring-linie/70">
+                    <p className="sr-only">
                       {tageZwischen(heute, tag.datum) === 1 ? "Morgen, " : ""}
                       {/* Tag und Monat aus datumKurz („Mo, 30. Nov.“): So stimmt der Punkt auch bei „Mai“ oder „März“ */}
                       {wochentagLang(tag.datum)}, {datumKurz(tag.datum).split(", ")[1]}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <span aria-hidden="true">
+                      <DatumBlock datum={tag.datum} />
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                       {tag.slots.map((s) => {
                         const an = wahl === schluessel(s)
                         return (
@@ -863,7 +870,7 @@ function VorschlagDialog({
                 icon={CalendarClock}
                 titel="Keine freie Zeit gefunden"
                 text={`An den nächsten zehn Schultagen ist in deinen freien Zeiten kein Platz für ${dauerText(dauer(termin))}. Trag im Profil weitere Zeiten ein.`}
-                className="py-8"
+                klein
               >
                 <Button asChild variant="outline">
                   {/* Dialog vor dem Seitenwechsel schließen: Die Seite bleibt im Hintergrund erhalten */}

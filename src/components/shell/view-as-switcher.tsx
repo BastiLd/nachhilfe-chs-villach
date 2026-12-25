@@ -1,8 +1,9 @@
 "use client"
 
 import { AnimatePresence, motion } from "motion/react"
-import { ChevronDown, Eye } from "lucide-react"
+import { Backpack, ChevronDown, Eye, GraduationCap, Megaphone, Presentation, Settings, ShieldUser, type LucideIcon } from "lucide-react"
 
+import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsichtWahl } from "@/components/shell/use-ansicht-wahl"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,10 +15,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { TESTPERSONEN } from "@/lib/modell"
 import { ansichten, type Ansicht } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 const kurz: Record<Ansicht, string> = { schueler: "Schüler", tutor: "Tutor", sv: "SV", lehrperson: "Lehrer", schuladmin: "Admin", plattform: "Plattform" }
+
+const rolle: Record<Ansicht, { icon: LucideIcon; personId: string }> = {
+  schueler: { icon: Backpack, personId: TESTPERSONEN.schueler },
+  tutor: { icon: GraduationCap, personId: TESTPERSONEN.schueler },
+  sv: { icon: Megaphone, personId: TESTPERSONEN.sv },
+  lehrperson: { icon: Presentation, personId: TESTPERSONEN.lehrperson },
+  schuladmin: { icon: ShieldUser, personId: TESTPERSONEN.schuladmin },
+  plattform: { icon: Settings, personId: TESTPERSONEN.plattform },
+}
+
+/** Das Gesicht der Testperson, unten rechts das Zeichen der Rolle (die Test-Schülerin gibt es mit und ohne Tutor-Bereich) */
+function RollenBild({ ansicht }: { ansicht: Ansicht }) {
+  const { icon: Icon, personId } = rolle[ansicht]
+  return (
+    <span aria-hidden="true" className="relative shrink-0">
+      <PersonAvatar id={personId} />
+      <span className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-[7px] bg-marke text-white ring-2 ring-popover">
+        <Icon className="size-3.5" />
+      </span>
+    </span>
+  )
+}
 
 /**
  * „Ansicht als …“: Wechselt zwischen den Rollen. Im Prototyp steht hinter jeder Rolle eine erfundene
@@ -67,16 +91,17 @@ export function ViewAsSwitcher() {
           <ChevronDown className="size-4 text-muted-foreground max-sm:hidden" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 rounded-tile p-2">
+      <DropdownMenuContent align="end" className="w-80 p-2">
         <DropdownMenuLabel className="grid grid-cols-1 gap-0.5">
           <span className="font-heading text-h3 font-bold text-foreground">Ansicht als …</span>
           <span className="text-xs font-normal text-muted-foreground">Du siehst die App so, wie diese Rolle sie sieht, immer mit einer erfundenen Testperson.</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup value={ansicht} onValueChange={(wert) => wechseln(wert as Ansicht)}>
+        <DropdownMenuRadioGroup className="grid grid-cols-1 gap-1" value={ansicht} onValueChange={(wert) => wechseln(wert as Ansicht)}>
           {zurWahl.map((key) => (
-            <DropdownMenuRadioItem key={key} value={key} className="items-start rounded-lg py-2">
-              <span className="grid grid-cols-1 leading-tight">
+            <DropdownMenuRadioItem key={key} value={key} className="gap-3 rounded-[12px] py-2 data-[state=checked]:bg-marke-hell/60">
+              <RollenBild ansicht={key} />
+              <span className="grid min-w-0 grid-cols-1 gap-0.5 leading-tight">
                 <span className="font-semibold">{ansichten[key].label}</span>
                 <span className="text-xs text-muted-foreground">{beschreibung(key)}</span>
               </span>

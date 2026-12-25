@@ -7,13 +7,13 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { ArrowRight, CalendarRange, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, Server, TrendingUp, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowRight, CalendarRange, ChartColumn, CircleAlert, CircleCheck, Download, Hourglass, Inbox, Megaphone, PartyPopper, PiggyBank, ReceiptText, School, Server, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { useZiel } from "@/components/admin/teile"
 import { Feld, Hinweis, Leer, Rueckfrage, Segmente } from "@/components/bausteine"
 import { Hochzaehlen } from "@/components/dashboard/hochzaehlen"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { Panel } from "@/components/ds"
 import { BalkenListe, Plaetze } from "@/components/finanzen/balken"
 import { MonatsDiagramm, MonatsTabelle } from "@/components/finanzen/monats-diagramm"
@@ -72,7 +72,7 @@ export function FinanzenPlattformScreen() {
 
       <Anfragen d={d} onAnsehen={(r) => dialog.oeffnen(r.id)} onAnnehmen={annehmen} onAblehnen={ablehnen.oeffnen} />
 
-      <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein sm:grid-cols-2 xl:grid-cols-4">
+      <StatReihe>
         <StatTile label={`Einnahmen ${jahr}`} value={<Hochzaehlen ziel={k.einnahmen} format={euro} schritt={100} />} icon={Wallet} farbe="minze" hint={`Lizenzen ${euro(k.lizenzen)}${NBSP}· Werbung ${euro(k.werbung)}`} />
         <StatTile
           label={`Im ${monatLang(d.heute).split(" ")[0]} bisher`}
@@ -113,7 +113,7 @@ export function FinanzenPlattformScreen() {
           farbe="lila"
           hint={`Ausgaben ${euro(k.kosten)}${NBSP}· bis Ende August ${euro(k.prognose.ergebnis, { vorzeichen: true })} erwartet`}
         />
-      </section>
+      </StatReihe>
 
       <Verlauf d={d} k={k} />
 
@@ -230,6 +230,7 @@ function AblehnenFrage({ d, ziel, offen, setOffen }: { d: Daten; ziel: Rechnung 
     <Rueckfrage
       open={offen}
       onOpenChange={setOffen}
+      icon={X}
       titel="Anfrage ablehnen?"
       text={ziel ? `${schulName(d, ziel.schuleId)} bleibt bei der jetzigen Lizenz und bekommt Bescheid.` : undefined}
       bestaetigen="Ablehnen"
@@ -255,6 +256,8 @@ function Verlauf({ d, k }: { d: Daten; k: ReturnType<typeof kennzahlen> }) {
   const [ansicht, setAnsicht] = useState<"diagramm" | "tabelle">("diagramm")
   return (
     <Panel
+      icon={ChartColumn}
+      ton="minze"
       title="Einnahmen und Ausgaben"
       description={`Schuljahr ${schuljahrVon(d.heute)} nach Monaten. Einnahmen zählen, wenn das Geld da ist.`}
       action={
@@ -269,17 +272,17 @@ function Verlauf({ d, k }: { d: Daten; k: ReturnType<typeof kennzahlen> }) {
         />
       }
     >
-      <div className="grid grid-cols-1 gap-5">
+      <div className="@container grid grid-cols-1 gap-5">
         {ansicht === "diagramm" ? <MonatsDiagramm werte={k.verlauf} /> : <MonatsTabelle werte={k.verlauf} />}
 
-        <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="grid grid-cols-1 gap-3 rounded-tile bg-vertieft/70 p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
           <div className="grid grid-cols-1 gap-1">
             <p className="text-label text-muted-foreground uppercase">Erwartet bis Ende August</p>
             <p className="text-small text-muted-foreground">
               Wenn die Werbung wie jetzt weiterläuft (im Juli und August ruht sie), die offenen Rechnungen bezahlt werden und keine Lizenz dazukommt.
             </p>
           </div>
-          <dl className="grid grid-cols-3 gap-4 text-right sm:gap-6">
+          <dl className="grid grid-cols-3 gap-4 @2xl:gap-6 @2xl:text-right">
             <div>
               <dt className="text-xs text-muted-foreground">Einnahmen</dt>
               <dd className="font-heading text-h3 whitespace-nowrap tabular-nums">{euro(k.prognose.einnahmen)}</dd>
@@ -349,8 +352,10 @@ function RechnungenPanel({ d, onAnsehen, onAnnehmen, onAblehnen }: { d: Daten; o
 
   return (
     <Panel
+      icon={ReceiptText}
+      ton="himmel"
       title="Rechnungen"
-      description="Werbefreie Lizenzen der Schulen und Werbeplätze der Partner"
+      description="Lizenzen der Schulen, Werbeplätze der Partner"
       action={
         <Button
           variant="outline"
@@ -405,7 +410,7 @@ function RechnungenPanel({ d, onAnsehen, onAnnehmen, onAblehnen }: { d: Daten; o
               ) : null}
             </>
           ) : (
-            <Leer icon={leer.icon} titel={leer.titel} text={leer.text} className={leer.gut ? "border-gut/40 bg-gut/5" : undefined} />
+            <Leer icon={leer.icon} titel={leer.titel} text={leer.text} gut={leer.gut} />
           )}
         </motion.div>
       </div>
@@ -424,6 +429,8 @@ function SchulenPanel({ d }: { d: Daten }) {
   const kopf = "text-label text-muted-foreground uppercase"
   return (
     <Panel
+      icon={School}
+      ton="butter"
       title="Schulen"
       description="Was jede Schule im Schuljahr bringt: ihre Lizenz und die Werbung, die dort lief"
       action={
@@ -507,12 +514,9 @@ function WerbungPanel({ d }: { d: Daten }) {
   const partner = partnerUebersicht(d)
   return (
     <Panel
-      title={
-        <span className="flex items-center gap-2">
-          <Megaphone className="size-5 shrink-0 text-cta-tief" aria-hidden="true" />
-          Werbeplätze
-        </span>
-      }
+      icon={Megaphone}
+      ton="rosa"
+      title="Werbeplätze"
       description={`Je Anzeigenfläche wechseln sich bis zu ${PARTNER_JE_FLAECHE} Partner täglich ab. Jeder zahlt ${euro(WERBEPLATZ_CENT)} je Schule und Monat, egal wie oft die Anzeige erscheint: Es wird nichts gezählt.`}
     >
       <div className="grid grid-cols-1 gap-6">
@@ -559,7 +563,7 @@ function WerbungPanel({ d }: { d: Daten }) {
             })}
           </ul>
         ) : (
-          <Leer icon={Megaphone} titel="Keine Schule mit Werbung" text="Alle Schulen sind werbefrei oder haben Kinder unter 14." className="py-8" />
+          <Leer icon={Megaphone} titel="Keine Schule mit Werbung" text="Alle Schulen sind werbefrei oder haben Kinder unter 14." klein />
         )}
         {frei > 0 ? (
           <p className="text-small text-muted-foreground">
@@ -605,12 +609,9 @@ function AusgabenPanel({ d }: { d: Daten }) {
   const kosten = kostenUebersicht(d)
   return (
     <Panel
-      title={
-        <span className="flex items-center gap-2">
-          <Server className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          Ausgaben
-        </span>
-      }
+      icon={Server}
+      ton="lila"
+      title="Ausgaben"
       description="Was der Betrieb kostet. Server, Backups und E-Mail liegen in der EU."
     >
       <div className="grid grid-cols-1 gap-6">

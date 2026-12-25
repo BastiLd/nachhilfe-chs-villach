@@ -11,11 +11,12 @@ import { memo, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
-import { CalendarClock, CalendarPlus, Clock, Languages, LayoutGrid, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
+import { CalendarClock, CalendarPlus, ClipboardCheck, Clock, GraduationCap, Languages, LayoutGrid, LibraryBig, List, MapPin, MessageCircle, RotateCcw, Search, SearchX, UserRoundCog } from "lucide-react"
 
 import { Hinweis, Leer } from "@/components/bausteine"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
 import { FachTags } from "@/components/ds"
+import { FachZeichen } from "@/components/fach-zeichen"
 import { PersonAvatar } from "@/components/person-avatar"
 import { TeamsKnopf } from "@/components/teams-knopf"
 import { elternOkOffen } from "@/components/shell/datenschutz-wache"
@@ -72,7 +73,7 @@ export function TutorFinder() {
   const params = useSearchParams()
   const mobil = useIsMobile()
   const bereit = useBereit()
-  const { ich, daten: d, istTutor, tab } = useAnsicht()
+  const { ich, daten: d, istTutor, tab, ansicht: rolle } = useAnsicht()
   const buchenAn = tab("/buchungen")
 
   const [query, setQuery] = useState("")
@@ -149,13 +150,27 @@ export function TutorFinder() {
     if (buchenParam) setzeParam("buchen", null)
   }
 
+  const elternHinweis = gesperrt ? (
+    <Hinweis art="achtung" titel="Du kannst dich schon umsehen">
+      <p>{buchenAn ? "Buchen und Schreiben geht" : "Tutor werden geht"}, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
+    </Hinweis>
+  ) : null
+
+  // So beginnt jede Schule: Es ist noch niemand freigegeben. Suche, Filter und „0 gefunden“ hätten hier nichts zu tun.
+  if (alle.length === 0)
+    return (
+      <div className="grid grid-cols-1 gap-klein">
+        {elternHinweis}
+        <NochNiemand />
+      </div>
+    )
+
+  // Nur ein Fach gewählt, sonst nichts eingegrenzt: Dann liegt es am Fach und nicht an der Suche
+  const nurFach = fach !== ALLE && query === "" && gewaehlteKlasse === ALLE
+
   return (
     <div className="grid grid-cols-1 gap-klein">
-      {gesperrt ? (
-        <Hinweis art="achtung" titel="Du kannst dich schon umsehen">
-          <p>{buchenAn ? "Buchen und Schreiben geht" : "Tutor werden geht"}, sobald deine Eltern im Sekretariat zugestimmt haben.</p>
-        </Hinweis>
-      ) : null}
+      {elternHinweis}
 
       <search className="grid grid-cols-1 gap-4 rounded-card bg-card p-4 shadow-weich ring-1 ring-linie/70 md:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -211,11 +226,18 @@ export function TutorFinder() {
                 aria-pressed={active}
                 onClick={() => setzeParam("fach", f === ALLE ? null : f)}
                 className={cn(
-                  "relative h-10 shrink-0 rounded-[10px] px-3.5 text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:last:mr-6",
+                  "relative flex h-10 shrink-0 items-center gap-2 rounded-[10px] pr-3.5 pl-1.5 text-small font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:last:mr-6",
                   active ? "text-tinte dark:text-foreground" : "bg-vertieft/70 text-muted-foreground hover:bg-vertieft hover:text-foreground"
                 )}
               >
                 {active ? <GleitZiel className={cn("rounded-[10px] ring-2 ring-tinte/80 dark:ring-foreground/60", fachLook(f))} /> : null}
+                {f === ALLE ? (
+                  <span aria-hidden="true" className={cn("relative flex size-7 items-center justify-center rounded-[8px] transition-colors", active ? "bg-card text-marke dark:text-marke-tief" : "bg-marke-hell text-marke-tief")}>
+                    <LibraryBig className="size-4" strokeWidth={2.25} />
+                  </span>
+                ) : (
+                  <FachZeichen fach={f} className={cn("relative transition-colors", active && "bg-card")} />
+                )}
                 <span className="relative">{f === ALLE ? "Alle Fächer" : f}</span>
               </button>
             )
@@ -241,7 +263,7 @@ export function TutorFinder() {
             </Button>
           ) : null}
           <div className="relative flex rounded-[12px] bg-vertieft p-1" role="group" aria-label="Darstellung">
-            <GleitMarke className="rounded-[9px] bg-card shadow-weich" />
+            <GleitMarke className="rounded-[9px] bg-card shadow-klein" />
             {(
               [
                 ["raster", LayoutGrid, "Als Karten zeigen"],
@@ -260,7 +282,7 @@ export function TutorFinder() {
                   ansicht === key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {ansicht === key ? <GleitZiel className="rounded-[9px] bg-card shadow-weich" /> : null}
+                {ansicht === key ? <GleitZiel className="rounded-[9px] bg-card shadow-klein" /> : null}
                 <Icon className="relative size-[18px]" aria-hidden="true" />
               </button>
             ))}
@@ -305,16 +327,56 @@ export function TutorFinder() {
           </ul>
         )
       ) : (
-        <Leer icon={SearchX} titel="Niemand gefunden" text="Probier ein anderes Fach oder eine andere Klasse, oder setz die Filter zurück.">
+        <Leer
+          icon={SearchX}
+          titel={nurFach ? `Für ${fach} ist noch niemand da` : "Niemand gefunden"}
+          text={
+            nurFach
+              ? "In anderen Fächern gibt es schon Tutorinnen und Tutoren."
+              : rolle === "lehrperson"
+                ? "Versuchen Sie ein anderes Fach oder eine andere Klasse, oder setzen Sie die Filter zurück."
+                : "Probier ein anderes Fach oder eine andere Klasse, oder setz die Filter zurück."
+          }
+        >
           <Button variant="outline" onClick={reset}>
-            <RotateCcw />
-            Filter zurücksetzen
+            {nurFach ? <LibraryBig /> : <RotateCcw />}
+            {nurFach ? "Alle Fächer zeigen" : "Filter zurücksetzen"}
           </Button>
         </Leer>
       )}
 
       {buchen && buchenAn ? <BookingDialog tutorId={buchen} fach={fach === ALLE ? undefined : fach} open onOpenChange={(open) => !open && dialogZu()} /> : null}
     </div>
+  )
+}
+
+/** Solange an der Schule noch niemand Nachhilfe gibt: wie es losgeht, je nachdem, wer gerade schaut */
+function NochNiemand() {
+  const { bereich, tab } = useAnsicht()
+  if (bereich === "sv")
+    return (
+      <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die erste Anmeldung freigegeben ist, steht die Person hier.">
+        <Button asChild variant="outline">
+          <Link href="/sv">
+            <ClipboardCheck />
+            Zu den Freigaben
+          </Link>
+        </Button>
+      </Leer>
+    )
+  if (bereich === "lehrperson")
+    return <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die ersten Schülerinnen und Schüler freigegeben sind, stehen sie hier mit ihren Fächern und Zeiten." />
+  return (
+    <Leer icon={GraduationCap} titel="Noch gibt niemand Nachhilfe" text="Sobald die ersten Tutorinnen und Tutoren freigegeben sind, stehen sie hier. Bist du gut in einem Fach? Dann mach den Anfang!">
+      {tab("/tutor-werden") ? (
+        <Button asChild>
+          <Link href="/tutor-werden">
+            <GraduationCap />
+            Tutor werden
+          </Link>
+        </Button>
+      ) : null}
+    </Leer>
   )
 }
 
@@ -377,7 +439,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
         </div>
       </div>
       {/* Knöpfe erst ab lg rechts daneben: Neben dem Menü wäre die Beschreibung vorher nur noch eine schmale Spalte */}
-      <div className="flex gap-2 lg:flex-col lg:items-stretch">
+      <div className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
         {z.binIch ? (
           <Button asChild variant="outline" className="flex-1 lg:flex-none">
             <Link href="/profil">
@@ -395,7 +457,7 @@ const ListenZeile = memo(function ListenZeile({ z, gesperrt, onBuchen, buchen }:
               <span className="sr-only"> bei {z.name}</span>
             </Button>
             {schreiben ? (
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" className="max-[359px]:flex-1">
                 <Link href={`/nachrichten?mit=${z.id}`}>
                   <MessageCircle />
                   Nachricht

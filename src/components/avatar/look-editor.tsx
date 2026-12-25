@@ -300,7 +300,7 @@ export function LookEditor() {
                   onAnimationEnd={(e) => {
                     if (e.target === e.currentTarget) setMarkeFertig(gespeichert)
                   }}
-                  className="gespeichert-marke pointer-events-none absolute top-2.5 left-2.5 flex h-7 items-center gap-1.5 rounded-full bg-card/95 pr-3 pl-1.5 text-[0.75rem] leading-4 font-bold text-gut-text shadow-weich ring-1 ring-linie/70 lg:hidden"
+                  className="gespeichert-marke pointer-events-none absolute top-2.5 left-2.5 flex h-7 items-center gap-1.5 rounded-full bg-card/95 pr-3 pl-1.5 text-[0.75rem] leading-4 font-bold text-gut-text shadow-klein ring-1 ring-linie/70 lg:hidden"
                 >
                   <span className="flex size-[1.125rem] items-center justify-center rounded-full bg-gut/15">
                     <Check className="size-3" strokeWidth={3} />
@@ -333,6 +333,8 @@ export function LookEditor() {
       <Rueckfrage
         open={anfangOffen}
         onOpenChange={setAnfangOffen}
+        icon={RotateCcw}
+        ton="butter"
         titel="Auf Anfang setzen?"
         text="Deine Figur sieht dann wieder so aus wie ganz am Anfang. Mit „Rückgängig“ holst du deinen jetzigen Look zurück, solange du auf dieser Seite bleibst."
         bestaetigen="Auf Anfang"

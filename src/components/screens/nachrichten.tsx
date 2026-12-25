@@ -19,6 +19,7 @@ import {
   MapPin,
   MessageCircle,
   MessageCircleOff,
+  MessageCirclePlus,
   Paperclip,
   Search,
   Send,
@@ -28,7 +29,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Feld, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
+import { Feld, FensterTitel, Hinweis, Leer, Rueckfrage, Segmente, useRueckfrage } from "@/components/bausteine"
 import { Abflug } from "@/components/bewegung/abflug"
 import { wenigerBewegung } from "@/components/bewegung/feder"
 import { GleitMarke, GleitZiel } from "@/components/bewegung/gleit-marke"
@@ -37,7 +38,7 @@ import { FachTag, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -228,7 +229,7 @@ export function NachrichtenScreen() {
 
           {chats.length === 0 ? (
             <div className="px-3 pb-4">
-              <Leer icon={MessageCircle} titel="Noch keine Chats" text="Sobald du jemandem schreibst oder jemand dir schreibt, steht der Chat hier." className="py-8" />
+              <Leer icon={MessageCircle} titel="Noch keine Chats" text="Sobald du jemandem schreibst oder jemand dir schreibt, steht der Chat hier." klein />
             </div>
           ) : sichtbar.length === 0 ? (
             <p className="px-4 pb-6 text-small text-muted-foreground" role="status">
@@ -287,13 +288,13 @@ export function NachrichtenScreen() {
         {mit ? (
           <ChatBereich key={mit} d={d} ich={ich} partnerId={mit} mitLeiste={bereich === "student"} gesperrt={gesperrt} />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-3 p-8 text-center max-lg:hidden">
-            <span className="flex size-16 items-center justify-center rounded-card bg-lila text-marke-tief">
-              <MessageCircle className="size-8" aria-hidden="true" />
-            </span>
-            <p className="font-heading text-h3">Wähle links einen Chat</p>
-            <p className="max-w-sm text-small text-muted-foreground">Oder beginne mit „Neue Nachricht“ einen neuen. Ungelesene Nachrichten erkennst du an der Zahl neben dem Namen.</p>
-          </div>
+          <Leer
+            icon={MessageCircle}
+            titel="Wähle links einen Chat"
+            text="Oder beginne mit „Neue Nachricht“ einen neuen. Ungelesene Nachrichten erkennst du an der Zahl neben dem Namen."
+            farbe="lila"
+            className="justify-center rounded-none bg-transparent ring-0 max-lg:hidden"
+          />
         )}
       </div>
 
@@ -338,14 +339,16 @@ function PersonenAuswahl({ d, ich, open, onOpenChange, onWahl }: { d: Daten; ich
       }}
     >
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_auto_minmax(0,1fr)] sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Neue Nachricht</DialogTitle>
-          <DialogDescription>
-            {personal
+        <FensterTitel
+          icon={MessageCirclePlus}
+          ton="lila"
+          titel="Neue Nachricht"
+          text={
+            personal
               ? "Du kannst allen aktiven Personen der Schule schreiben."
-              : "Du kannst deinen Tutorinnen und Tutoren, deinen Schülerinnen und Schülern, den Lehrpersonen deiner Förderkurse und der Verwaltung schreiben."}
-          </DialogDescription>
-        </DialogHeader>
+              : "Du kannst deinen Tutorinnen und Tutoren, deinen Schülerinnen und Schülern, den Lehrpersonen deiner Förderkurse und der Verwaltung schreiben."
+          }
+        />
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name oder Klasse" aria-label="Person suchen" className="pl-9" />
@@ -717,7 +720,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
                       {n.vorschlag ? (
                         <VorschlagKarte d={d} ich={ich} n={n} gesperrt={gesperrt || blockiert} />
                       ) : (
-                        <div className={cn("rounded-[18px] px-3.5 py-2", eigene ? "rounded-br-[6px] bg-marke text-primary-foreground" : "rounded-bl-[6px] bg-card shadow-weich ring-1 ring-linie/70")}>
+                        <div className={cn("rounded-[18px] px-3.5 py-2", eigene ? "rounded-br-[6px] bg-marke text-primary-foreground" : "rounded-bl-[6px] bg-card shadow-klein ring-1 ring-linie/70")}>
                           {n.datei ? (
                             <p className={cn("inline-flex max-w-full items-center gap-1.5 rounded-[8px] px-2 py-1 text-small font-bold", eigene ? "bg-black/15" : "bg-vertieft")}>
                               <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
@@ -857,7 +860,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
               <Abflug icon={Send} nr={gesendet} />
             </Button>
           </div>
-          <p id={hinweisId} className="px-1 text-[0.7rem] text-muted-foreground">
+          <p id={hinweisId} className="px-2.5 text-[0.7rem] text-muted-foreground">
             Bitte keine Gesundheits- oder Familienangaben.
           </p>
         </form>
@@ -880,6 +883,8 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
         onOpenChange={(o) => {
           if (!o) melden.schliessen()
         }}
+        icon={Flag}
+        ton="rosa"
         titel="Nachricht melden"
         text="Die Verwaltung sieht nur diese eine Nachricht, deinen Grund und dass du sie gemeldet hast. Den restlichen Chat sieht sie nicht."
         bestaetigen="Melden"
@@ -917,6 +922,7 @@ function ChatBereich({ d, ich, partnerId, mitLeiste, gesperrt }: { d: Daten; ich
       <Rueckfrage
         open={blockFrage}
         onOpenChange={setBlockFrage}
+        icon={Ban}
         titel={`${vorname} blockieren?`}
         text="Ihr könnt euch dann beide nicht mehr schreiben. Der bisherige Chat bleibt sichtbar, und du kannst die Blockierung jederzeit aufheben. Gemeinsame Termine bleiben bestehen."
         bestaetigen="Blockieren"
@@ -948,7 +954,7 @@ function VorschlagKarte({ d, ich, n, gesperrt }: { d: Daten; ich: string; n: Nac
   const belegt = !eigene && v.status === "offen" && istBelegt(d, ich, v.datum, v.von, v.bis)
 
   return (
-    <div className="grid w-full min-w-[13.5rem] grid-cols-1 gap-2 rounded-tile bg-card p-3 text-foreground shadow-weich ring-1 ring-linie/70">
+    <div className="grid w-full min-w-[13.5rem] grid-cols-1 gap-2 rounded-tile bg-card p-3 text-foreground shadow-klein ring-1 ring-linie/70">
       {/* In der schmalen Chat-Spalte rutscht das Fach unter die Zeile, statt aus der Karte zu ragen */}
       <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-label text-muted-foreground uppercase">Terminvorschlag</span>
@@ -1059,12 +1065,7 @@ function VorschlagDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : schliessen())}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Termin vorschlagen</DialogTitle>
-          <DialogDescription>
-            {vorname} sieht den Vorschlag im Chat und kann annehmen oder ablehnen. Erst dann steht der Termin fest.
-          </DialogDescription>
-        </DialogHeader>
+        <FensterTitel icon={CalendarPlus} ton="minze" titel="Termin vorschlagen" text={`${vorname} sieht den Vorschlag im Chat und kann annehmen oder ablehnen. Erst dann steht der Termin fest.`} />
         <form
           className="grid grid-cols-1 gap-4"
           onSubmit={(e) => {

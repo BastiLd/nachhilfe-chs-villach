@@ -9,7 +9,7 @@ import { toast } from "sonner"
 
 import { ListenKopf, nameVon, prozent, useAdmin, Zelle } from "@/components/admin/teile"
 import { Hinweis, Leer, Segmente } from "@/components/bausteine"
-import { StatTile } from "@/components/dashboard/stat-tile"
+import { StatReihe, StatTile } from "@/components/dashboard/stat-tile"
 import { FachTag, Panel, StatusBadge } from "@/components/ds"
 import { PersonAvatar } from "@/components/person-avatar"
 import { Button } from "@/components/ui/button"
@@ -64,7 +64,7 @@ export function StornierungenScreen() {
 
   return (
     <div className="grid grid-cols-1 gap-klein">
-      <section aria-label="Kennzahlen" className="grid grid-cols-1 gap-klein lg:grid-cols-3">
+      <StatReihe>
         <StatTile label="Absagequote" value={prozent(quote.quote)} icon={Percent} farbe="rosa" hint={`${quote.abgesagt} von ${quote.faellig} fälligen Terminen`} />
         <StatTile
           label="Diesen Monat"
@@ -74,7 +74,7 @@ export function StornierungenScreen() {
           hint={`${monatName(d.heute)} · ${imMonat.filter((t) => t.absage?.von === "schueler").length} von Schülern, ${imMonat.filter((t) => t.absage?.von === "tutor").length} von Tutoren`}
         />
         <StatTile label="Kurzfristig" value={kurzfristig} icon={TimerOff} farbe="butter" hint={`weniger als ${frist} Stunden vor dem Termin`} />
-      </section>
+      </StatReihe>
 
       <Hinweis art="datenschutz" titel="Ohne Grund, mit Absicht">
         <p>Den Grund einer Absage sehen nur die beiden Beteiligten. Gründe können auf Gesundheit oder Familie hinweisen. Für die Verwaltung reicht, ob rechtzeitig oder kurzfristig abgesagt wurde.</p>

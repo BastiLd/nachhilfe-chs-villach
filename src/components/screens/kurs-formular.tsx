@@ -7,7 +7,7 @@
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, Plus, Trash2 } from "lucide-react"
+import { BookOpen, CalendarDays, Check, MapPin, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { ChipAuswahl, Feld, Hinweis, Segmente } from "@/components/bausteine"
@@ -15,6 +15,7 @@ import { fokusZeigen } from "@/components/bewegung/sprung"
 import { Panel } from "@/components/ds"
 import { KursKarte, klassenText } from "@/components/screens/kurse"
 import { useAnsicht } from "@/components/shell/use-ansicht"
+import { StufenReihen } from "@/components/stufen-reihen"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -367,7 +368,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </Hinweis>
           ) : null}
 
-          <Panel title="Worum geht es?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={BookOpen} ton="himmel" title="Worum geht es?" contentClassName="grid grid-cols-1 gap-4">
             <Feld label="Titel" fehler={spaeter(p.titel)}>
               {(id) => (
                 <Input
@@ -421,7 +422,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </Feld>
           </Panel>
 
-          <Panel title="Wo und für wen?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={MapPin} ton="minze" title="Wo und für wen?" contentClassName="grid grid-cols-1 gap-4">
             {d.einstellungen.module.online ? (
               <div className="grid grid-cols-1 gap-1.5">
                 <p className="text-label text-muted-foreground uppercase">Ort</p>
@@ -472,9 +473,15 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </div>
             <div className="grid grid-cols-1 gap-1.5">
               <p className="text-label text-muted-foreground uppercase">Klassen</p>
-              {/* Die Chips etwas höher als üblich (40 px), damit man sie am Handy sicher trifft */}
-              <div className="[&_button]:h-10">
-                <ChipAuswahl label="Klassen" werte={d.einstellungen.klassen} gewaehlt={e.klassen} onChange={(neu) => setze({ klassen: neu })} />
+              <div role="group" aria-label="Klassen" className="py-1">
+                {/* Die Kachel mit der Stufe wählt die ganze Stufe auf einmal („für die 1. und 2. Klassen“) */}
+                <StufenReihen
+                  klassen={d.einstellungen.klassen}
+                  onStufe={(reihe) => setze({ klassen: reihe.every((k) => e.klassen.includes(k)) ? e.klassen.filter((k) => !reihe.includes(k)) : [...new Set([...e.klassen, ...reihe])] })}
+                  stufeName={(reihe, stufe) => `${stufe === null ? "Alle übrigen Klassen" : `Alle ${stufe}. Klassen`} ${reihe.every((k) => e.klassen.includes(k)) ? "abwählen" : "wählen"}`}
+                >
+                  {(reihe, stufe) => <ChipAuswahl label={stufe === null ? "Übrige Klassen" : `${stufe}. Klassen`} werte={reihe} gewaehlt={e.klassen} onChange={(neu) => setze({ klassen: neu })} />}
+                </StufenReihen>
               </div>
               <p className="text-xs text-muted-foreground" aria-live="polite">
                 {klassen.length
@@ -484,7 +491,7 @@ export function KursFormular({ variante }: { variante: Variante }) {
             </div>
           </Panel>
 
-          <Panel title="Wann?" contentClassName="grid grid-cols-1 gap-4">
+          <Panel icon={CalendarDays} ton="butter" title="Wann?" contentClassName="grid grid-cols-1 gap-4">
             <Segmente
               label="Rhythmus"
               // Am schmalen Handy etwas engere Knöpfe, damit alle drei ohne Wischen Platz haben
