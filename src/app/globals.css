@@ -895,6 +895,13 @@ html[data-aussehen] [data-app-huelle] {
     transform: rotate(-5deg);
   }
 }
+/* KI: Am Handy ruht das Läuten, solange man die Glocke drückt. Sonst überstimmt die Animation das Nachgeben des Symbols
+   („Drücken“ weiter oben), weil sie jetzt dieselbe Eigenschaft bewegt wie dieses. Am Computer bleibt alles, wie es war. */
+@media (hover: none) {
+  :where(a, button, [role="button"]):active svg.lucide-bell {
+    animation: none;
+  }
+}
 @keyframes glocke-kurz {
   0%,
   100% {
