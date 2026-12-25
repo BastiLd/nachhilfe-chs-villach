@@ -709,11 +709,14 @@ html[data-aussehen] [data-app-huelle] {
       animation-delay: calc(var(--welle, 0ms) + 140ms + var(--nr, 0) * 110ms);
     }
 
-    /* Gesicht des Hilfe-Bots: Er blinzelt ab und zu, und solange er überlegt, wandern seine Augen */
+    /* Gesicht des Hilfe-Bots: Er blinzelt ab und zu, und solange er überlegt, wandern seine Augen. Das Merkmal für den
+       Lidschlag setzt bot-gesicht.tsx alle paar Sekunden kurz: So läuft dazwischen nichts, und die Seite kann ruhen */
     [data-bot-augen] {
       transform-box: fill-box;
       transform-origin: center;
-      animation: blinzeln 5.4s ease-in-out infinite;
+    }
+    [data-blinzelt] {
+      animation: blinzeln 0.486s ease-in-out;
     }
     [data-bot-augen="denkt"] {
       animation: umschauen 0.85s ease-in-out infinite;
@@ -836,12 +839,11 @@ html[data-aussehen] [data-app-huelle] {
 }
 @keyframes blinzeln {
   0%,
-  91%,
   100% {
     scale: 1;
   }
-  94%,
-  96% {
+  33.33%,
+  55.56% {
     scale: 1 0.1;
   }
 }

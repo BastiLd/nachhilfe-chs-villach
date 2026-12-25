@@ -1,11 +1,15 @@
+"use client"
+
 // Hilfe-Bot: sein Gesicht.
 //
-// Ein kleiner Roboterkopf, der blinzelt (globals.css, [data-bot-augen]). Zu jeder Antwort gehört eine Laune: Er freut
+// Ein kleiner Roboterkopf, der blinzelt (globals.css, [data-blinzelt]). Zu jeder Antwort gehört eine Laune: Er freut
 // sich, zwinkert bei einem Scherz, schaut ratlos, wenn er etwas nicht verstanden hat, und solange er überlegt, wandern
 // seine Augen. Wechselt die Laune, springt das neue Gesicht kurz auf.
 //
 // Steht in einer eigenen Datei, weil auch der Griff am Seitenrand das Gesicht zeigt: Er soll dafür nicht das ganze
 // Wissen des Bots laden müssen.
+
+import { useEffect, useRef } from "react"
 
 import type { Stimmung } from "@/lib/bot/typen"
 
@@ -26,10 +30,35 @@ const GESICHT: Record<Laune, { augen: string; mund?: string }> = {
   ratlos: { augen: "M9 12.4v2M15 13.4v2", mund: "M10.3 17.6l3.4-.7" },
 }
 
+/** Blinzeln: alle 5,4 Sekunden ein Lidschlag, er füllt die letzte halbe Sekunde dieser Zeit (globals.css, blinzeln) */
+const TAKT_MS = 5400
+const LIDSCHLAG_MS = 486
+/** So lange tragen die Augen das Merkmal für den Lidschlag: etwas länger, als er dauert, damit er sicher zu Ende läuft */
+const MERKMAL_MS = 800
+
 export function BotGesicht({ laune = "ruhig", className }: { laune?: Laune; className?: string }) {
   const g = GESICHT[laune]
+  const bild = useRef<SVGSVGElement>(null)
+
+  // Der Lidschlag kommt von hier und nicht aus einer endlosen Animation: Die liefe auch in den fünf Sekunden, in denen
+  // sich nichts bewegt, und der Browser müsste die Seite dafür bei jedem Bild anfassen, solange ein Gesicht zu sehen ist.
+  // So läuft zwischen zwei Lidschlägen gar nichts. Mit „weniger Bewegung“ bleibt das Merkmal ohne Wirkung.
+  useEffect(() => {
+    // Jede Laune setzt ihre Augen frisch ein (Schlüssel unten), deshalb hier jedes Mal neu suchen
+    const augen = bild.current?.querySelector("[data-bot-augen]")
+    if (!augen) return
+    let zeit = window.setTimeout(function schliessen() {
+      augen.setAttribute("data-blinzelt", "")
+      zeit = window.setTimeout(() => {
+        augen.removeAttribute("data-blinzelt")
+        zeit = window.setTimeout(schliessen, TAKT_MS - MERKMAL_MS)
+      }, MERKMAL_MS)
+    }, TAKT_MS - LIDSCHLAG_MS)
+    return () => window.clearTimeout(zeit)
+  }, [laune])
+
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg ref={bild} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d="M12 8V4H8" />
       <rect width="16" height="12" x="4" y="8" rx="2" />
       <path d="M2 14h2M20 14h2" />
