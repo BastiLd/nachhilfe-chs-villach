@@ -8,7 +8,7 @@
 // im schmalen freien Streifen (oder, wo auch dafür kein Platz ist, eine Perle auf der Schnur). Wo die Kopfzeile frei
 // ist, hängen große gezeichnete Anhänger an längeren Fäden. Am Computer baumelt zusätzlich ein Schmuckstück im
 // freien Rand rechts (Schneemann, Sonne, Spinne …), am Handy ist es der erste große Anhänger.
-// Ändert sich die Kopfzeile (anderer Name, schmaleres Fenster, Menü eingeklappt), wird neu gemessen.
+// Ändert sich die Kopfzeile (anderer Name, andere Schrift, schmaleres Fenster, Menü eingeklappt), wird neu gemessen.
 //
 // Alles schwingt: im Ruhezustand leise per CSS, und wenn die Maus vorbeifährt oder ein Windstoß durch die Girlande
 // läuft, als echtes Pendel (deko-bewegung.ts).
@@ -318,6 +318,7 @@ export function Girlande({ art }: { art: Deko }) {
     let warten = 0
     let versuche = 0
     let kopf: Element | null = null
+    let teile = new Set<Element>()
     const messen = () => {
       geplant = 0
       const jetzt = document.querySelector("[data-kopf]")
@@ -331,6 +332,15 @@ export function Girlande({ art }: { art: Deko }) {
           inhalt.observe(kopf, { childList: true, subtree: true, characterData: true })
         }
       }
+      // Auch alles, was IN der Kopfzeile steht, einzeln beobachten: Wechselt die Schule nur die Schrift der Überschrift
+      // (Experten-Einstellungen) oder wird ein Knopf weich breiter, bleibt die Kopfzeile selbst gleich groß, und im
+      // Dokument ändert sich nichts. Der Name reicht dann aber weiter nach rechts, und die Girlande hinge noch nach dem
+      // alten Maß. Jede solche Änderung macht eines der Kästchen darin größer oder kleiner: Das meldet der Beobachter.
+      const drin = new Set<Element>()
+      if (kopf) for (const teil of kopf.querySelectorAll("*")) if (teil instanceof HTMLElement) drin.add(teil)
+      for (const teil of teile) if (!drin.has(teil)) groesse.unobserve(teil)
+      for (const teil of drin) if (!teile.has(teil)) groesse.observe(teil)
+      teile = drin
       if (!kopf && versuche++ < 40) warten = window.setTimeout(planen, 150)
       const neu = vermesse(el, thema)
       setLage((alt) => (alt && gleich(alt, neu) ? alt : neu))
