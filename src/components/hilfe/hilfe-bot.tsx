@@ -1,303 +1,140 @@
 "use client"
 
-// Hilfe-Bot, Teil 5: das Chat-Fenster.
+// Hilfe-Bot, Teil 5: wo der Bot erscheint.
 //
 // Zwei Fassungen mit demselben Inhalt: eingebettet auf der Hilfe-Seite (`HilfeBot`) und als schmaler Griff am rechten
 // Rand jeder Seite (`BotKnopf`), der den Bot als Fenster öffnet. Beides schaltet der Plattform-Admin unter Regeln &
 // Benachrichtigungen ein und aus. Der Griff ist standardmäßig aus, damit nichts über den Seiten liegt.
 //
-// Das Gespräch bleibt nur, solange das Fenster offen ist: nichts wird gespeichert, nichts geht an einen Server.
-// Beim ersten Öffnen lernt das kleine Netz im Hintergrund (Anzeige „lernt gerade …“); bis dahin antwortet die Suche.
+// Diese Datei ist klein und gehört zu jeder Seite. Das Gespräch selbst (gespraech.tsx) mit dem ganzen Wissen des Bots
+// wird erst geholt, wenn jemand den Bot sieht oder öffnet. Bis es da ist, steht ein Gerüst in derselben Größe.
+// Das Gespräch bleibt stehen, solange die Seite offen ist (gespraech-stand.ts): Nichts wird gespeichert, nichts geht
+// an einen Server.
 
-import { useEffect, useId, useRef, useState } from "react"
-import Link from "next/link"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { animate, AnimatePresence, motion, useMotionValue, type MotionValue } from "motion/react"
-import { ArrowRight, ExternalLink, RotateCcw, Send, X } from "lucide-react"
+import { RotateCcw, WifiOff, X } from "lucide-react"
 
-import { Abflug } from "@/components/bewegung/abflug"
-import { TeamsKnopf } from "@/components/teams-knopf"
-import { useZaehlen } from "@/components/shell/statistik-erfassung"
+import { BotGesicht } from "@/components/hilfe/bot-gesicht"
 import { useAnsicht } from "@/components/shell/use-ansicht"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAusDemWeg } from "@/hooks/use-aus-dem-weg"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useWenigerBewegung } from "@/hooks/use-weniger-bewegung"
-import { antworte, lerne, netzFertig, neuerVerlauf, type BotAntwort, type BotKontext, type Verlauf } from "@/lib/bot/bot"
 import { useBereit } from "@/lib/prototype-store"
-import { cn } from "@/lib/utils"
 
-type Eintrag = { id: number; von: "ich" | "bot"; text: string; antwort?: BotAntwort }
+// ---------------------------------------------------------------------------
+// Das Gespräch nachladen
+// ---------------------------------------------------------------------------
 
-const START: Record<string, string[]> = {
-  schueler: ["Wie finde ich Nachhilfe?", "Wie werde ich Tutor?", "Kostet das was?"],
-  tutor: ["Wie ändere ich meine Zeiten?", "Ich brauche eine Pause", "Tipps für die erste Stunde"],
-  sv: ["Wie gebe ich eine Anmeldung frei?", "Wie pausiere ich jemanden?", "Wer bekommt welche Benachrichtigung?"],
-  lehrperson: ["Was muss ich als Lehrperson tun?", "Wie sage ich es meinen Klassen?", "Wer sieht das Blatt?"],
-  schuladmin: ["Wie gebe ich eine Anmeldung frei?", "Wie pausiere ich jemanden?", "Was kann ich einstellen?"],
-  plattform: ["Wie blende ich den Kalender ein?", "Wie vergebe ich Rollen?", "Wie mache ich einen QR-Code?"],
+type Teil = typeof import("@/components/hilfe/gespraech")
+
+let teil: Teil | null = null
+let holt: Promise<void> | null = null
+let panne = false
+const hoerer = new Set<() => void>()
+const melde = () => {
+  for (const h of hoerer) h()
 }
-
-/** Lernen anstoßen, sobald der Browser Zeit hat; Fortschritt 0 … 1, danach „fertig“ */
-function useLernen() {
-  const [anteil, setAnteil] = useState(() => (netzFertig() ? 1 : 0))
-  useEffect(() => {
-    if (netzFertig()) return
-    let weg = false
-    const start = () => lerne((a) => !weg && setAnteil(a)).then(() => !weg && setAnteil(1))
-    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }
-    if (w.requestIdleCallback) w.requestIdleCallback(start, { timeout: 1500 })
-    else window.setTimeout(start, 300)
-    return () => {
-      weg = true
-    }
-  }, [])
-  return anteil
-}
-
-/** **fett** in Text umsetzen, Zeilenumbrüche behalten */
-function Formatiert({ text }: { text: string }) {
-  const teile = text.split(/\*\*(.+?)\*\*/g)
-  return <p className="whitespace-pre-line">{teile.map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>
-}
-
-/** Gesicht des Bots: Er blinzelt ab und zu, und solange er überlegt, wandern seine Augen (globals.css) */
-function BotGesicht({ denkt = false, className }: { denkt?: boolean; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M12 8V4H8" />
-      <rect width="16" height="12" x="4" y="8" rx="2" />
-      <path d="M2 14h2M20 14h2" />
-      <path d="M15 13v2M9 13v2" data-bot-augen={denkt ? "denkt" : ""} />
-    </svg>
-  )
-}
-
-/** Blasen im Gespräch springen aus ihrer Ecke auf: die eigene rechts unten, die des Bots links unten */
-const BLASE = {
-  initial: { opacity: 0, y: 18, scale: 0.82 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  transition: { type: "spring", stiffness: 460, damping: 25, mass: 0.75, opacity: { duration: 0.15 } },
-} as const
-
-/** Das Gespräch selbst (für beide Fassungen) */
-function Gespraech({ kompakt = false, onSchliessen }: { kompakt?: boolean; onSchliessen?: () => void }) {
-  const { ansicht, ich, daten: d, tab, istTutor } = useAnsicht()
-  const ruhig = useWenigerBewegung()
-  const eingabeId = useId()
-  const lernAnteil = useLernen()
-  const [eintraege, setEintraege] = useState<Eintrag[]>([])
-  const [text, setText] = useState("")
-  const [schreibt, setSchreibt] = useState(false)
-  const verlauf = useRef<Verlauf>(neuerVerlauf())
-  const naechste = useRef(1)
-  const [gesendet, setGesendet] = useState(0)
-  const zaehlen = useZaehlen()
-  const liste = useRef<HTMLDivElement>(null)
-  const feld = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    const el = liste.current
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: ruhig ? "auto" : "smooth" })
-  }, [eintraege, schreibt, ruhig])
-
-  function frage(inhalt: string) {
-    const f = inhalt.trim()
-    if (!f || schreibt) return
-    const k: BotKontext = { d, ansicht, ich, tab, istTutor }
-    // Anonyme Statistik „Hilfe-Bot benutzt“: einmal je Gespräch, nie die Frage selbst
-    if (!eintraege.length) zaehlen("hilfe-bot")
-    setEintraege((alt) => [...alt, { id: naechste.current++, von: "ich", text: f }])
-    setGesendet((n) => n + 1)
-    setText("")
-    setSchreibt(true)
-    // Kurz „tippen“ lassen: wirkt natürlicher, und das Netz hat einen Moment, falls es gerade fertig lernt
-    window.setTimeout(
-      () => {
-        const antwort = antworte(f, k, verlauf.current)
-        setEintraege((alt) => [...alt, { id: naechste.current++, von: "bot", text: "", antwort }])
-        setSchreibt(false)
-        // Weiterschreiben können, ohne dass die Seite zum Feld springt: Man liest gerade die Antwort
-        feld.current?.focus({ preventScroll: true })
-      },
-      ruhig ? 50 : 380 + Math.min(600, f.length * 8)
-    )
+const abonniere = (h: () => void) => {
+  hoerer.add(h)
+  return () => {
+    hoerer.delete(h)
   }
+}
 
-  const start = START[ansicht] ?? START.schueler
+/** Das Gespräch holen. Mehrfach aufrufen schadet nicht: schon beim Zeigen auf den Griff, damit es beim Klick da ist. */
+function hole() {
+  if (teil || holt) return
+  panne = false
+  holt = import("@/components/hilfe/gespraech")
+    .then((m) => {
+      teil = m
+    })
+    .catch(() => {
+      panne = true
+    })
+    .finally(() => {
+      holt = null
+      melde()
+    })
+  melde()
+}
 
+/** Kopf und Platz des Gesprächs, solange es noch geholt wird (oder nicht geholt werden konnte) */
+function Geruest({ onSchliessen, fehlt }: { onSchliessen?: () => void; fehlt: boolean }) {
   return (
-    <div className={cn("flex min-h-0 flex-col", kompakt ? "h-full" : "h-[34rem] max-h-[75dvh]")}>
-      <header className="flex items-center gap-3 border-b border-linie/80 px-4 py-3">
-        <span className="relative flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marke text-primary-foreground">
-          <BotGesicht className="size-5" denkt={schreibt} />
-          <span aria-hidden="true" className={cn("absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-card", lernAnteil >= 1 ? "bg-gut" : "bg-achtung")} />
+    <div className="flex h-full min-h-0 flex-col" aria-busy={!fehlt}>
+      <div className="flex items-center gap-3 border-b border-linie/80 px-4 py-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marke text-primary-foreground">
+          <BotGesicht className="size-6" laune={fehlt ? "ratlos" : "denkt"} />
         </span>
         <div className="grid min-w-0 flex-1 grid-cols-1 leading-tight">
-          <h2 className="font-heading text-h3">Hilfe-Bot</h2>
-          <p className="text-xs text-muted-foreground" aria-live="polite">
-            {lernAnteil >= 1 ? "Bereit · läuft nur hier im Browser" : `Lernt gerade dazu … ${Math.round(lernAnteil * 100)} %`}
-          </p>
+          <p className="font-heading text-h3">Hilfe-Bot</p>
+          <p className="text-xs text-muted-foreground">{fehlt ? "Nicht erreichbar" : "Kommt gleich …"}</p>
         </div>
-        {eintraege.length ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Gespräch neu beginnen"
-            onClick={() => {
-              setEintraege([])
-              verlauf.current = neuerVerlauf()
-            }}
-          >
-            <RotateCcw />
-          </Button>
-        ) : null}
         {onSchliessen ? (
           <Button variant="ghost" size="icon-sm" aria-label="Bot schließen" onClick={onSchliessen}>
             <X />
           </Button>
         ) : null}
-      </header>
-
-      <div ref={liste} role="log" aria-live="polite" aria-label="Gespräch mit dem Hilfe-Bot" className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        <div className="grid grid-cols-1 gap-3">
-          <BotBlase>
-            <Formatiert text={ansicht === "lehrperson" ? "Grüß Gott! Ich beantworte Fragen zur Nachhilfe-Seite. Schreiben Sie einfach, was Sie wissen möchten." : "Hi! Ich bin der Hilfe-Bot. Frag mich alles zur Nachhilfe-Seite, gern auch mit Tippfehlern oder so, wie du redest. 🙂"} />
-            {eintraege.length === 0 ? <Vorschlaege werte={start} onWahl={frage} /> : null}
-          </BotBlase>
-          <AnimatePresence initial={false}>
-            {eintraege.map((e) =>
-              e.von === "ich" ? (
-                <motion.div
-                  key={e.id}
-                  {...BLASE}
-                  initial={ruhig ? false : BLASE.initial}
-                  style={{ originX: 1, originY: 1 }}
-                  className="max-w-[85%] justify-self-end rounded-tile rounded-br-[6px] bg-marke px-3.5 py-2.5 text-primary-foreground"
-                >
-                  <p className="break-words whitespace-pre-line">{e.text}</p>
-                </motion.div>
-              ) : (
-                <motion.div key={e.id} {...BLASE} initial={ruhig ? false : BLASE.initial} style={{ originX: 0, originY: 1 }}>
-                  <BotBlase ernst={e.antwort?.ernst}>
-                    {e.antwort?.text.map((absatz, i) => <Formatiert key={i} text={absatz} />)}
-                    {e.antwort?.links?.length ? (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {e.antwort.links.map((l) =>
-                          l.href.startsWith("/") ? (
-                            <Button key={l.href} asChild size="sm" variant="secondary" onClick={kompakt ? onSchliessen : undefined}>
-                              <Link href={l.href}>
-                                {l.text}
-                                <ArrowRight />
-                              </Link>
-                            </Button>
-                          ) : (
-                            <Button key={l.href} asChild size="sm" variant="secondary">
-                              <a href={l.href} target="_blank" rel="noopener noreferrer">
-                                {l.text}
-                                <ExternalLink />
-                              </a>
-                            </Button>
-                          )
-                        )}
-                      </div>
-                    ) : null}
-                    {e.antwort?.teams ? (
-                      <div className="pt-1">
-                        <TeamsKnopf email={e.antwort.teams.email} name={e.antwort.teams.name} text={e.antwort.teams.text} size="sm" variant="outline" label={`${e.antwort.teams.name.split(" ")[0]} in Teams schreiben`} />
-                      </div>
-                    ) : null}
-                    {e.antwort?.vorschlaege?.length ? <Vorschlaege werte={e.antwort.vorschlaege} onWahl={frage} /> : null}
-                  </BotBlase>
-                </motion.div>
-              )
-            )}
-          </AnimatePresence>
-          {schreibt ? (
-            <motion.div {...BLASE} initial={ruhig ? false : BLASE.initial} style={{ originX: 0, originY: 1 }} className="flex w-fit items-center gap-1 rounded-tile rounded-bl-[6px] bg-vertieft px-3.5 py-3" aria-label="Der Bot schreibt">
-              {[0, 1, 2].map((i) => (
-                <motion.span
-                  key={i}
-                  className="size-1.5 rounded-full bg-muted-foreground"
-                  animate={ruhig ? undefined : { y: [0, -5, 0], scaleY: [0.85, 1.15, 0.85] }}
-                  transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.12 }}
-                />
-              ))}
-            </motion.div>
-          ) : null}
-        </div>
       </div>
-
-      <form
-        className="flex items-end gap-2 border-t border-linie/80 p-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          frage(text)
-        }}
-      >
-        <label htmlFor={eingabeId} className="sr-only">
-          Frage an den Bot
-        </label>
-        <textarea
-          id={eingabeId}
-          ref={feld}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault()
-              frage(text)
-            }
-          }}
-          rows={1}
-          maxLength={400}
-          placeholder="Frag mich etwas …"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-lg border-2 border-input bg-card px-3 py-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-body"
-        />
-        <Button type="submit" size="icon-lg" disabled={!text.trim() || schreibt} aria-label="Frage senden">
-          <Abflug icon={Send} nr={gesendet} />
-        </Button>
-      </form>
+      {fehlt ? (
+        <div className="grid min-h-0 flex-1 place-content-center justify-items-center gap-3 px-6 py-6 text-center" role="alert">
+          <WifiOff aria-hidden="true" className="size-7 text-muted-foreground" />
+          <p className="max-w-xs text-small text-muted-foreground">Der Hilfe-Bot konnte nicht geladen werden. Vielleicht ist die Verbindung gerade weg.</p>
+          <Button size="sm" variant="secondary" onClick={hole}>
+            <RotateCcw />
+            Noch einmal versuchen
+          </Button>
+        </div>
+      ) : (
+        <div aria-hidden="true" className="grid min-h-0 flex-1 content-start gap-3 px-4 py-4">
+          <Skeleton className="h-16 w-[min(92%,30rem)] rounded-tile rounded-bl-[6px]" />
+          <Skeleton className="h-14 w-full max-w-[46rem] rounded-tile" />
+          <Skeleton className="h-14 w-full max-w-[46rem] rounded-tile" />
+        </div>
+      )}
+      <span className="sr-only" role="status">
+        {fehlt ? "" : "Der Hilfe-Bot wird geladen"}
+      </span>
     </div>
   )
 }
 
-function BotBlase({ children, ernst }: { children: React.ReactNode; ernst?: boolean }) {
-  return (
-    <div className={cn("grid max-w-[92%] grid-cols-1 gap-2 justify-self-start rounded-tile rounded-bl-[6px] px-3.5 py-3 text-foreground", ernst ? "bg-rosa ring-2 ring-schlecht/40" : "bg-vertieft")}>
-      {children}
-    </div>
-  )
-}
-
-function Vorschlaege({ werte, onWahl }: { werte: string[]; onWahl: (f: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1.5 pt-1">
-      {werte.map((w, i) => (
-        <button
-          key={w}
-          type="button"
-          onClick={() => onWahl(w)}
-          style={{ "--nr": 2 + i * 2 } as React.CSSProperties}
-          className="faellt-ein inline-flex min-h-9 items-center rounded-[10px] bg-card px-3 text-left text-small font-bold text-marke-tief ring-1 ring-marke/30 outline-none transition-colors hover:bg-marke-hell focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {w}
-        </button>
-      ))}
-    </div>
-  )
+/** Das Gespräch, sobald es da ist. `kompakt`: im Fenster oder Blatt (sonst eingebettet auf der Hilfe-Seite). */
+function Bot({ kompakt, onSchliessen }: { kompakt?: boolean; onSchliessen?: () => void }) {
+  const da = useSyncExternalStore(abonniere, () => teil, () => null)
+  const fehlt = useSyncExternalStore(abonniere, () => panne, () => false)
+  useEffect(() => hole(), [])
+  if (!da) return <Geruest onSchliessen={onSchliessen} fehlt={fehlt} />
+  return <da.Gespraech kompakt={kompakt} onSchliessen={onSchliessen} />
 }
 
 // ---------------------------------------------------------------------------
 // Fassungen
 // ---------------------------------------------------------------------------
 
-/** Eingebettet (Hilfe-Seite) */
+/**
+ * Eingebettet (Hilfe-Seite). Geholt wird der Bot erst, wenn er in die Nähe des Bildschirms kommt.
+ * Die Höhe lässt Platz für Kopfzeile und Handy-Leiste: So sieht man Kopf und Eingabe des Bots gleichzeitig.
+ */
 export function HilfeBot() {
   const bereit = useBereit()
+  const rahmen = useRef<HTMLElement>(null)
+  const [nah, setNah] = useState(false)
+  useEffect(() => {
+    const el = rahmen.current
+    if (!el || nah) return
+    const waechter = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setNah(true), { rootMargin: "500px 0px" })
+    waechter.observe(el)
+    return () => waechter.disconnect()
+  }, [nah])
   return (
-    <section aria-label="Hilfe-Bot" className="overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
-      {bereit ? <Gespraech /> : <div className="h-[34rem] max-h-[75dvh]" />}
+    <section ref={rahmen} aria-label="Hilfe-Bot" className="nicht-drucken h-[38rem] max-h-[max(22rem,calc(100dvh-12rem))] overflow-hidden rounded-card bg-card shadow-weich ring-1 ring-linie/70">
+      {bereit && nah ? <Bot /> : <Geruest fehlt={false} />}
     </section>
   )
 }
@@ -340,12 +177,16 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
   const gezogen = useRef(false)
   const warOffen = useRef(false)
 
-  // Tastatur (Computer): Beim Öffnen springt der Fokus ins Fenster, Escape schließt es von überall, und danach steht der
-  // Fokus wieder auf dem Griff. Am Handy macht das alles das Blatt.
+  // Tastatur (Computer): Beim Öffnen springt der Fokus ins Fenster, mit der Maus gleich ins Feld zum Lostippen. Escape
+  // schließt es von überall, und danach steht der Fokus wieder auf dem Griff. Am Handy macht das alles das Blatt.
   useEffect(() => {
     if (mobil || offen === warOffen.current) return
     warOffen.current = offen
-    const t = window.setTimeout(() => (offen ? fenster.current : knopf.current)?.focus({ preventScroll: true }), 60)
+    const t = window.setTimeout(() => {
+      // Ist das Gespräch noch nicht geholt, gibt es das Feld noch nicht: Dann holt es sich den Fokus selbst (gespraech.tsx)
+      const feld = offen && window.matchMedia("(pointer: fine)").matches ? fenster.current?.querySelector<HTMLElement>("textarea") : null
+      ;(feld ?? (offen ? fenster.current : knopf.current))?.focus({ preventScroll: true })
+    }, 60)
     if (!offen) return () => window.clearTimeout(t)
     const taste = (e: KeyboardEvent) => {
       if (e.key === "Escape" && (fenster.current?.contains(document.activeElement) || document.activeElement === document.body)) setOffen(false)
@@ -361,7 +202,7 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
     if (gezogen.current) return
     const k = knopf.current?.getBoundingClientRect()
     if (k) {
-      const hoch = Math.min(576, window.innerHeight - 96)
+      const hoch = Math.min(640, window.innerHeight - 96)
       const oben = window.innerHeight - 24 - hoch
       setUrsprung(Math.min(1, Math.max(0, (k.top + k.height / 2 - oben) / hoch)))
     }
@@ -394,8 +235,10 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
           dragElastic={0.22}
           dragMomentum={!ruhig}
           dragTransition={{ power: 0.28, timeConstant: 240, bounceStiffness: 420, bounceDamping: 17 }}
+          onPointerEnter={hole}
           onPointerDown={() => {
             gezogen.current = false
+            hole()
           }}
           onDragStart={() => {
             gezogen.current = true
@@ -408,7 +251,10 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
           style={{ y: lage, originX: 1, boxShadow: "1.5rem 0 0 var(--ds-primaer), var(--ds-schatten-schwebend)" }}
           onClick={oeffnen}
           onKeyDown={schieben}
-          onFocus={(e) => setImFokus(e.currentTarget.matches(":focus-visible"))}
+          onFocus={(e) => {
+            setImFokus(e.currentTarget.matches(":focus-visible"))
+            hole()
+          }}
           onBlur={() => setImFokus(false)}
           aria-label="Hilfe-Bot öffnen"
           aria-haspopup="dialog"
@@ -440,9 +286,9 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
             transition={{ type: "spring", stiffness: 380, damping: 27, mass: 0.85, opacity: { duration: 0.16 } }}
             style={{ originX: 1, originY: ursprung }}
             onKeyDown={(e) => e.key === "Escape" && setOffen(false)}
-            className="nicht-drucken fixed right-6 bottom-6 z-50 h-[min(36rem,calc(100dvh-6rem))] w-[24rem] overflow-hidden rounded-card bg-card shadow-schwebend ring-1 ring-linie outline-none"
+            className="nicht-drucken fixed right-6 bottom-6 z-50 h-[min(40rem,calc(100dvh-6rem))] w-[26rem] overflow-hidden rounded-card bg-card shadow-schwebend ring-1 ring-linie outline-none"
           >
-            <Gespraech kompakt onSchliessen={() => setOffen(false)} />
+            <Bot kompakt onSchliessen={() => setOffen(false)} />
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -452,7 +298,7 @@ function Griff({ lage }: { lage: MotionValue<number> }) {
           <SheetTitle className="sr-only">Hilfe-Bot</SheetTitle>
           <span aria-hidden="true" className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-linie" />
           <div className="min-h-0 flex-1">
-            <Gespraech kompakt onSchliessen={() => setOffen(false)} />
+            <Bot kompakt onSchliessen={() => setOffen(false)} />
           </div>
         </SheetContent>
       </Sheet>
